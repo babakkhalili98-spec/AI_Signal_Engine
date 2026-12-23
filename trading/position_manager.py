@@ -529,7 +529,7 @@ def risk_reward(
     position
 ):
 
-    risk = fabs(
+    risk = abs(
 
         position.entry_price
         -
@@ -537,7 +537,7 @@ def risk_reward(
 
     )
 
-    reward = fabs(
+    reward = abs(
 
         position.take_profit_1
         -
