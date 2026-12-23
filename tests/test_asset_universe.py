@@ -48,3 +48,23 @@ def test_asset_universe_uses_fallback_when_exchange_has_no_symbols():
     )
 
     assert symbols == fallback
+
+
+class SecondExchange:
+    def symbols(self):
+        return ["SOLUSDT", "ETHUSDT"]
+
+    def get_all_tickers(self):
+        return [
+            {"symbol": "SOLUSDT", "quote_volume": "1500"},
+            {"symbol": "ETHUSDT", "quote_volume": "2000"},
+        ]
+
+
+def test_asset_universe_merges_sources_and_uses_highest_reported_turnover():
+    symbols = AssetUniverse(
+        FakeExchange(),
+        additional_sources=[SecondExchange()],
+    ).load_crypto_symbols(limit=3)
+
+    assert symbols == ["ETHUSDT", "SOLUSDT", "BTCUSDT"]
