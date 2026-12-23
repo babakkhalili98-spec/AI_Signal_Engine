@@ -544,7 +544,10 @@ class MarketData:
             "low": [c["low"] for c in candles],
             "close": [c["close"] for c in candles],
             "volume": [c["volume"] for c in candles],
-            "time": [c["time"] for c in candles],
+            "time": [
+                c.get("time", c.get("timestamp"))
+                for c in candles
+            ],
             "last_price": candles[-1]["close"],
         }
 
