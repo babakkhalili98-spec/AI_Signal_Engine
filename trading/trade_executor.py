@@ -148,7 +148,7 @@ class TradeExecutor:
         if not normalized:
             return False
 
-        if self._supported_symbols_cache is None:
+        if getattr(self, "_supported_symbols_cache", None) is None:
             method = (
                 getattr(self.exchange, "symbols", None)
                 or getattr(self.exchange, "get_symbols", None)
