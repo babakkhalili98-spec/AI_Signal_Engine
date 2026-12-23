@@ -485,33 +485,33 @@ class MarketData:
         دریافت کندل با Retry
         """
 
+        cache_key = self._cache_key(
+            symbol,
+            timeframe,
+            limit,
+        )
+
         for attempt in range(retry):
-
             try:
-
                 candles = self.get_ohlcv(
-
                     symbol,
-
                     timeframe,
-
-                    limit
-
+                    limit,
                 )
 
-                if self.validate_data(
-
-                    candles
-
-                ):
-
+                if self.validate_data(candles):
                     return candles
 
-            except Exception as ex:
+                # Do not let a malformed cached response be reused by
+                # the next retry; force a fresh provider request.
+                self.cache.pop(cache_key, None)
 
+            except Exception as ex:
+                self.cache.pop(cache_key, None)
                 self.logger.exception(ex)
 
-            time.sleep(1)
+            if attempt < retry - 1:
+                time.sleep(1)
 
         return None
 
