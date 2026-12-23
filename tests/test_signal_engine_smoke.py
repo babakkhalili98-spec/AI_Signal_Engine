@@ -61,6 +61,12 @@ def test_signal_engine_accepts_market_data_payload():
     assert 0 <= result["score"] <= 100
     assert isinstance(result["engines"], list)
     assert len(result["engines"]) == 8
+    engine_errors = [
+        item["reason"]
+        for item in result["engines"]
+        if str(item.get("reason", "")).startswith("Engine error:")
+    ]
+    assert not engine_errors, "; ".join(engine_errors)
 
 
 def test_signal_engine_rejects_missing_candles():
