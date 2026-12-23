@@ -785,39 +785,24 @@ class PivotEngine:
     # Breakout Detection
     # -------------------------------------------------
 
-    def _detect_breakout(
+    def _detect_breakout(self, price, levels):
+        resistance_levels = (
+            ("R3", "Strong Bull Breakout"),
+            ("R2", "Bull Breakout"),
+            ("R1", "Weak Bull Breakout"),
+        )
+        for key, label in resistance_levels:
+            if key in levels and price > levels[key]:
+                return label
 
-        self,
-
-        price,
-
-        levels,
-
-    ):
-
-        if price > levels["R3"]:
-
-            return "Strong Bull Breakout"
-
-        if price > levels["R2"]:
-
-            return "Bull Breakout"
-
-        if price > levels["R1"]:
-
-            return "Weak Bull Breakout"
-
-        if price < levels["S3"]:
-
-            return "Strong Bear Breakout"
-
-        if price < levels["S2"]:
-
-            return "Bear Breakout"
-
-        if price < levels["S1"]:
-
-            return "Weak Bear Breakout"
+        support_levels = (
+            ("S3", "Strong Bear Breakout"),
+            ("S2", "Bear Breakout"),
+            ("S1", "Weak Bear Breakout"),
+        )
+        for key, label in support_levels:
+            if key in levels and price < levels[key]:
+                return label
 
         return None
 
@@ -975,45 +960,30 @@ class PivotEngine:
     # Position
     # -------------------------------------------------
 
-    def _price_position(
-
-        self,
-
-        price,
-
-        levels,
-
-    ):
-
-        if price > levels["R3"]:
-
+    def _price_position(self, price, levels):
+        if "R3" in levels and price > levels["R3"]:
             return "Above R3"
-
-        if price > levels["R2"]:
-
-            return "Between R2-R3"
-
-        if price > levels["R1"]:
-
-            return "Between R1-R2"
-
+        if "R2" in levels and price > levels["R2"]:
+            return "Between R2-R3" if "R3" in levels else "Above R2"
+        if "R1" in levels and price > levels["R1"]:
+            return "Between R1-R2" if "R2" in levels else "Above R1"
         if price > levels["PP"]:
-
             return "Between PP-R1"
 
-        if price > levels["S1"]:
-
+        if "S1" in levels and price > levels["S1"]:
             return "Between S1-PP"
+        if "S2" in levels and price > levels["S2"]:
+            return "Between S2-S1" if "S1" in levels else "Above S2"
+        if "S3" in levels and price > levels["S3"]:
+            return "Between S3-S2" if "S2" in levels else "Above S3"
 
-        if price > levels["S2"]:
-
-            return "Between S2-S1"
-
-        if price > levels["S3"]:
-
-            return "Between S3-S2"
-
-        return "Below S3"
+        if "S3" in levels:
+            return "Below S3"
+        if "S2" in levels:
+            return "Below S2"
+        if "S1" in levels:
+            return "Below S1"
+        return "Below PP"
 
     # -------------------------------------------------
     # Analyze Price
