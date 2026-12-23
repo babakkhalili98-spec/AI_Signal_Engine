@@ -47,12 +47,19 @@ class ExchangeClient:
         self,
         provider: Optional[Any] = None,
         exchange_name: Optional[str] = None,
+        live_trading_enabled: Optional[bool] = None,
     ):
         self.logger = logging.getLogger(
             "ExchangeClient"
         )
 
         self.connected = False
+
+        self.live_trading_enabled = (
+            bool(live_trading_enabled)
+            if live_trading_enabled is not None
+            else bool(getattr(Settings, "LIVE_TRADING_ENABLED", False))
+        )
 
         self.provider = provider
 
@@ -634,6 +641,12 @@ class ExchangeClient:
         self,
         **kwargs,
     ):
+
+        if not self.live_trading_enabled:
+            raise PermissionError(
+                "Live order placement is disabled. "
+                "Set LIVE_TRADING_ENABLED=True explicitly to enable it."
+            )
 
         method = getattr(
             self.provider,
