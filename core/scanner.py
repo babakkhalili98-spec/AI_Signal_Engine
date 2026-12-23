@@ -516,6 +516,7 @@ class Scanner:
                 score_result
             )
 
+            signal["score"] = score
             signal["final_score"] = score
 
             minimum_score = (
@@ -578,23 +579,20 @@ class Scanner:
 
                 signal["metadata"] = metadata
 
-            # Preserve risk-derived trade values.
-            for source_key, target_key in (
-                ("entry", "entry"),
-                ("stop_loss", "stop_loss"),
-                ("tp1", "tp1"),
-                ("tp2", "tp2"),
-                ("tp3", "tp3"),
-            ):
+            # Promote normalized risk levels to the signal contract.
+            risk_levels = {
+                "entry": risk.get("entry"),
+                "stop_loss": risk.get("stop_loss", risk.get("sl")),
+                "sl": risk.get("sl", risk.get("stop_loss")),
+                "tp1": risk.get("tp1"),
+                "tp2": risk.get("tp2"),
+                "tp3": risk.get("tp3"),
+            }
 
-                if (
-                    target_key not in metadata
-                    and source_key in risk
-                ):
-
-                    metadata[target_key] = (
-                        risk[source_key]
-                    )
+            for key, value in risk_levels.items():
+                if value is not None:
+                    signal.setdefault(key, value)
+                    metadata.setdefault(key, value)
 
             return signal
 
