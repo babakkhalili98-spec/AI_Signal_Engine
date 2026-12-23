@@ -258,7 +258,10 @@ class Scanner:
 
             value = score_result.get(
                 "minimum_score",
-                score_result.get("min_score"),
+                score_result.get(
+                    "min_score",
+                    score_result.get("dna_minimum_score"),
+                ),
             )
 
             if value is not None:
