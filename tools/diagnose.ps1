@@ -1,570 +1,68 @@
-
-param(
-    [string]$File = "",
-    [switch]$NoTests,
-    [switch]$FixSafe,
-    [switch]$VerboseOutput
-)
-
-$ErrorActionPreference = "Continue"
-
-# ============================================================
-# AI_Signal_Engine Diagnostic Tool
-# Version: 1.0
-# Purpose:
-#   - Detect Python syntax errors
-#   - Detect broken triple-quoted strings
-#   - Detect indentation errors
-#   - Check project structure
-#   - Check missing package files
-#   - Detect duplicate Python module names
-#   - Check main.py import
-#   - Run pytest when available
-#   - Create a diagnostic report
-#
-# Usage:
-#   .\tools\diagnose.ps1
-#   .\tools\diagnose.ps1 -File "RnD\backtest_engine.py"
-#   .\tools\diagnose.ps1 -NoTests
-#   .\tools\diagnose.ps1 -FixSafe
-# ============================================================
-
-$ProjectRoot = (Get-Location).Path
-$ToolsDir = Join-Path $ProjectRoot "tools"
-$ReportsDir = Join-Path $ProjectRoot "reports"
-$ReportFile = Join-Path $ReportsDir "diagnostic_latest.txt"
-
-New-Item -ItemType Directory -Force -Path $ToolsDir | Out-Null
-New-Item -ItemType Directory -Force -Path $ReportsDir | Out-Null
-
-$Report = New-Object System.Collections.Generic.List[string]
-
-$Stats = [ordered]@{
-    FilesChecked      = 0
-    SyntaxPassed      = 0
-    SyntaxFailed      = 0
-    StructureProblems = 0
-    ImportPassed      = 0
-    ImportFailed      = 0
-    TestsPassed       = 0
-    TestsFailed       = 0
+param([string]$ProjectRoot = "", [string]$File = "", [switch]$NoTests)
+$ErrorActionPreference = "Stop"
+if ([string]::IsNullOrWhiteSpace($ProjectRoot)) { $ProjectRoot = Split-Path -Parent $PSScriptRoot }
+$ProjectRoot = (Resolve-Path -LiteralPath $ProjectRoot).Path
+$ReportDir = Join-Path $ProjectRoot "reports"
+New-Item -ItemType Directory -Force -Path $ReportDir | Out-Null
+$Findings = New-Object System.Collections.Generic.List[object]
+function Add-Finding {
+ param([string]$Level,[string]$Code,[string]$Message,[string]$Path="")
+ $Findings.Add([PSCustomObject]@{severity=$Level;code=$Code;path=$Path;message=$Message})
+ $color = if ($Level -eq "FAIL") {"Red"} elseif ($Level -eq "WARN") {"Yellow"} elseif ($Level -eq "PASS") {"Green"} else {"Gray"}
+ Write-Host "[$Level] $Code $Path - $Message" -ForegroundColor $color
 }
-
-function Add-Report {
-    param(
-        [string]$Text = "",
-        [ConsoleColor]$Color = [ConsoleColor]::Gray
-    )
-
-    Write-Host $Text -ForegroundColor $Color
-    $Report.Add($Text)
+$Python = $null
+$Prefix = @()
+if (Get-Command py -ErrorAction SilentlyContinue) { & py -3 --version *> $null; if ($LASTEXITCODE -eq 0) {$Python="py";$Prefix=@("-3")} }
+if (-not $Python -and (Get-Command python -ErrorAction SilentlyContinue)) { & python --version *> $null; if ($LASTEXITCODE -eq 0) {$Python="python"} }
+if ($Python) { Add-Finding "PASS" "PYTHON_FOUND" "Python 3 is available." } else { Add-Finding "FAIL" "PYTHON_MISSING" "Python 3 not found in PATH." }
+$required = @("main.py","config/settings.py","core","signal_engine","score","risk","database","RnD","tools/diagnose.ps1")
+foreach ($item in $required) {
+ if (Test-Path -LiteralPath (Join-Path $ProjectRoot $item)) { Add-Finding "PASS" "STRUCTURE_OK" "Exists" $item }
+ else { Add-Finding "FAIL" "STRUCTURE_MISSING" "Missing required item" $item }
 }
-
-function Add-Section {
-    param([string]$Title)
-
-    Add-Report ""
-    Add-Report ("=" * 72) Cyan
-    Add-Report $Title Cyan
-    Add-Report ("=" * 72) Cyan
+if (Test-Path (Join-Path $ProjectRoot "github.tokens")) { Add-Finding "FAIL" "POSSIBLE_SECRET_FILE" "Credential file exists; contents were not read. Rotate any real token." "github.tokens" }
+$excluded = '[\\/](\.git|__pycache__|\.venv|venv|env|node_modules|\.tox|\.pytest_cache)[\\/]'
+$files = @(Get-ChildItem -LiteralPath $ProjectRoot -Filter "*.py" -File -Recurse | Where-Object {$_.FullName -notmatch $excluded})
+if ($File) {
+ $target = Join-Path $ProjectRoot $File
+ if (Test-Path -LiteralPath $target -PathType Leaf) {$files=@(Get-Item -LiteralPath $target)}
+ else {Add-Finding "FAIL" "TARGET_FILE_MISSING" "Target file not found" $File;$files=@()}
 }
-
-function Get-RelativePath {
-    param([string]$FullPath)
-
-    if ($FullPath.StartsWith($ProjectRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
-        return $FullPath.Substring($ProjectRoot.Length).TrimStart('\', '/')
-    }
-
-    return $FullPath
+$checked=0;$passed=0;$failed=0
+if ($Python) {
+ foreach ($source in $files) {
+  $checked++
+  $args=@();$args+=$Prefix;$args+=@("-m","py_compile",$source.FullName)
+  $output=& $Python @args 2>&1
+  if ($LASTEXITCODE -eq 0) {$passed++;Add-Finding "PASS" "SYNTAX_OK" "Syntax valid" $source.FullName}
+  else {$failed++;Add-Finding "FAIL" "SYNTAX_ERROR" (($output | ForEach-Object {"$_"}) -join " ") $source.FullName}
+ }
 }
-
-function Test-CommandExists {
-    param([string]$CommandName)
-
-    return $null -ne (Get-Command $CommandName -ErrorAction SilentlyContinue)
+Add-Finding "INFO" "SYNTAX_TOTAL" "Checked $checked; passed $passed; failed $failed."
+$ImportStatus="NOT_RUN"
+if ($Python -and $failed -eq 0) {
+ $old=Get-Location;$oldEnv=$env:PYTHONDONTWRITEBYTECODE
+ try {Set-Location $ProjectRoot;$env:PYTHONDONTWRITEBYTECODE="1";$args=@();$args+=$Prefix;$args+=@("-c","import main");$out=& $Python @args 2>&1
+  if ($LASTEXITCODE -eq 0) {$ImportStatus="PASS";Add-Finding "PASS" "MAIN_IMPORT_OK" "import main succeeded."}
+  else {$ImportStatus="FAIL";Add-Finding "FAIL" "MAIN_IMPORT_ERROR" (($out | ForEach-Object {"$_"}) -join " ") "main.py"}
+ } finally {Set-Location $old;$env:PYTHONDONTWRITEBYTECODE=$oldEnv}
+} elseif ($failed -gt 0) {$ImportStatus="SKIPPED_SYNTAX_ERRORS"}
+$tests="NOT_RUN"
+if ($NoTests) {$tests="SKIPPED_BY_USER"} else {
+ $testFiles=@(Get-ChildItem -LiteralPath $ProjectRoot -Recurse -File | Where-Object {$_.Name -like "test_*.py" -or $_.Name -like "*_test.py"})
+ if ($testFiles.Count -eq 0) {$tests="NO_TEST_FILES";Add-Finding "WARN" "NO_TESTS" "No pytest test files found."}
+ elseif ($Python) {$old=Get-Location;try {Set-Location $ProjectRoot;$args=@();$args+=$Prefix;$args+=@("-m","pytest","-q");$out=& $Python @args 2>&1;if ($LASTEXITCODE -eq 0) {$tests="PASS";Add-Finding "PASS" "PYTEST_PASS" (($out | ForEach-Object {"$_"}) -join " ")} else {$tests="FAIL";Add-Finding "FAIL" "PYTEST_FAIL" (($out | ForEach-Object {"$_"}) -join " ")}} finally {Set-Location $old}}
 }
-
-function Get-PythonVersion {
-    Add-Section "PYTHON ENVIRONMENT"
-
-    if (-not (Test-CommandExists "python")) {
-        Add-Report "FAIL - Python was not found in PATH." Red
-        return
-    }
-
-    $versionOutput = & python --version 2>&1
-    $exitCode = $LASTEXITCODE
-
-    if ($exitCode -eq 0) {
-        Add-Report "Python: $versionOutput" Green
-    }
-    else {
-        Add-Report "FAIL - Unable to execute Python." Red
-    }
-
-    try {
-        $detail = & python -c "import sys; print(sys.executable); print(sys.version)" 2>&1
-
-        if ($detail) {
-            foreach ($line in $detail) {
-                Add-Report "  $line" Gray
-            }
-        }
-    }
-    catch {
-        Add-Report "WARNING - Could not retrieve Python executable information." Yellow
-    }
-}
-
-function Test-RequiredStructure {
-    Add-Section "PROJECT STRUCTURE"
-
-    $requiredItems = @(
-        "main.py",
-        "settings.py",
-        "core",
-        "RnD"
-    )
-
-    foreach ($item in $requiredItems) {
-        $path = Join-Path $ProjectRoot $item
-
-        if (Test-Path -LiteralPath $path) {
-            Add-Report "PASS  $item" Green
-        }
-        else {
-            Add-Report "MISS  $item" Red
-            $Stats.StructureProblems++
-        }
-    }
-
-    Add-Report ""
-    Add-Report "Python package directories:" Yellow
-
-    $directories = Get-ChildItem `
-        -LiteralPath $ProjectRoot `
-        -Directory `
-        -Recurse `
-        -ErrorAction SilentlyContinue |
-        Where-Object {
-            $_.FullName -notmatch '\\(\.git|__pycache__|\.venv|venv|env|node_modules)\\'
-        }
-
-    foreach ($directory in $directories) {
-        $initFile = Join-Path $directory.FullName "__init__.py"
-
-        if (Test-Path -LiteralPath $initFile) {
-            $relative = Get-RelativePath $directory.FullName
-            Add-Report "  PACKAGE $relative" Gray
-        }
-    }
-}
-
-function Get-PythonFiles {
-    $allPythonFiles = Get-ChildItem `
-        -LiteralPath $ProjectRoot `
-        -Filter "*.py" `
-        -File `
-        -Recurse `
-        -ErrorAction SilentlyContinue
-
-    return $allPythonFiles | Where-Object {
-        $_.FullName -notmatch '\\(\.git|__pycache__|\.venv|venv|env|node_modules)\\'
-    }
-}
-
-function Test-TripleQuotes {
-    param([string]$Target)
-
-    Add-Report "Triple-quote analysis:" Yellow
-
-    if (-not (Test-Path -LiteralPath $Target)) {
-        Add-Report "  Could not read target file." Red
-        return
-    }
-
-    $lines = Get-Content -LiteralPath $Target -ErrorAction SilentlyContinue
-
-    if ($null -eq $lines) {
-        Add-Report "  Could not read target file." Red
-        return
-    }
-
-    $markerCount = 0
-    $markerLines = New-Object System.Collections.Generic.List[object]
-
-    for ($i = 0; $i -lt $lines.Count; $i++) {
-        $count = ([regex]::Matches($lines[$i], '"""')).Count
-
-        if ($count -gt 0) {
-            $markerCount += $count
-
-            $markerLines.Add([PSCustomObject]@{
-                Line  = $i + 1
-                Count = $count
-                Text  = $lines[$i].Trim()
-            })
-        }
-    }
-
-    if ($markerCount -eq 0) {
-        Add-Report "  No triple-quote markers found." Gray
-        return
-    }
-
-    foreach ($entry in $markerLines) {
-        Add-Report (
-            "  Line {0,-5} markers={1}  {2}" -f `
-            $entry.Line,
-            $entry.Count,
-            $entry.Text
-        ) Gray
-    }
-
-    Add-Report "  Total markers: $markerCount" Gray
-
-    if (($markerCount % 2) -ne 0) {
-        Add-Report "  FAIL - Odd number of triple-quote markers." Red
-        Add-Report "  LIKELY CAUSE - An unclosed triple-quoted string exists." Magenta
-    }
-    else {
-        Add-Report "  PASS - Triple-quote marker count is even." Green
-    }
-}
-
-function Test-PythonSyntax {
-    param([string]$Target)
-
-    if (-not (Test-CommandExists "python")) {
-        Add-Report "SKIP - Python unavailable." Yellow
-        return $false
-    }
-
-    $relative = Get-RelativePath $Target
-
-    Add-Report ""
-    Add-Report "FILE: $relative" White
-
-    $Stats.FilesChecked++
-
-    $compileOutput = & python -m py_compile $Target 2>&1
-    $exitCode = $LASTEXITCODE
-
-    if ($compileOutput) {
-        foreach ($line in $compileOutput) {
-            Add-Report "  $line" $(if ($exitCode -eq 0) { "Gray" } else { "Red" })
-        }
-    }
-
-    if ($exitCode -eq 0) {
-        Add-Report "  PASS - Syntax valid." Green
-        $Stats.SyntaxPassed++
-        return $true
-    }
-
-    $Stats.SyntaxFailed++
-    Add-Report "  FAIL - Syntax error." Red
-
-    $errorText = ($compileOutput -join "`n")
-
-    if ($errorText -match "unterminated triple-quoted string") {
-        Add-Report "  CATEGORY: Unterminated triple-quoted string." Magenta
-        Test-TripleQuotes -Target $Target
-    }
-    elseif ($errorText -match "unterminated string literal") {
-        Add-Report "  CATEGORY: Unterminated string literal." Magenta
-    }
-    elseif ($errorText -match "IndentationError") {
-        Add-Report "  CATEGORY: Indentation error." Magenta
-    }
-    elseif ($errorText -match "TabError") {
-        Add-Report "  CATEGORY: Tab/space indentation conflict." Magenta
-    }
-    elseif ($errorText -match "invalid syntax") {
-        Add-Report "  CATEGORY: Invalid Python syntax." Magenta
-    }
-    else {
-        Add-Report "  CATEGORY: Python parser error." Magenta
-    }
-
-    return $false
-}
-
-function Test-TargetFile {
-    param([string]$RelativeFile)
-
-    $target = Join-Path $ProjectRoot $RelativeFile
-
-    if (-not (Test-Path -LiteralPath $target)) {
-        Add-Report "FAIL - File not found: $RelativeFile" Red
-        return
-    }
-
-    Add-Section "TARGET FILE DIAGNOSTIC"
-
-    Test-PythonSyntax -Target $target | Out-Null
-
-    Add-Report ""
-    Test-TripleQuotes -Target $target
-
-    if ($VerboseOutput) {
-        Add-Report ""
-        Add-Report "First 60 lines:" Yellow
-
-        $content = Get-Content -LiteralPath $target -ErrorAction SilentlyContinue
-
-        if ($content) {
-            $limit = [Math]::Min(60, $content.Count)
-
-            for ($i = 0; $i -lt $limit; $i++) {
-                Add-Report (
-                    "{0,4}: {1}" -f ($i + 1), $content[$i]
-                ) Gray
-            }
-        }
-    }
-}
-
-function Test-AllPythonFiles {
-    Add-Section "PYTHON SYNTAX SCAN"
-
-    $files = Get-PythonFiles
-
-    if (-not $files -or $files.Count -eq 0) {
-        Add-Report "No Python files found." Red
-        return
-    }
-
-    foreach ($file in $files) {
-        Test-PythonSyntax -Target $file.FullName | Out-Null
-    }
-
-    Add-Report ""
-    Add-Report "Files checked : $($Stats.FilesChecked)" Gray
-    Add-Report "Syntax PASS   : $($Stats.SyntaxPassed)" Green
-    Add-Report "Syntax FAIL   : $($Stats.SyntaxFailed)" $(if ($Stats.SyntaxFailed -eq 0) { "Green" } else { "Red" })
-}
-
-function Test-DuplicateModules {
-    Add-Section "DUPLICATE PYTHON MODULE NAMES"
-
-    $files = Get-PythonFiles
-
-    $groups = $files |
-        Group-Object -Property Name |
-        Where-Object { $_.Count -gt 1 }
-
-    if (-not $groups -or $groups.Count -eq 0) {
-        Add-Report "PASS - No duplicate Python filenames detected." Green
-        return
-    }
-
-    foreach ($group in $groups) {
-        Add-Report "DUPLICATE: $($group.Name)" Yellow
-
-        foreach ($file in $group.Group) {
-            Add-Report "  $(Get-RelativePath $file.FullName)" Gray
-        }
-    }
-}
-
-function Test-MainImport {
-    Add-Section "MAIN IMPORT TEST"
-
-    $mainPath = Join-Path $ProjectRoot "main.py"
-
-    if (-not (Test-Path -LiteralPath $mainPath)) {
-        Add-Report "SKIP - main.py does not exist." Yellow
-        return
-    }
-
-    if (-not (Test-CommandExists "python")) {
-        Add-Report "SKIP - Python unavailable." Yellow
-        return
-    }
-
-    Add-Report "Running: python -c ""import main""" Yellow
-
-    $output = & python -c "import main" 2>&1
-    $exitCode = $LASTEXITCODE
-
-    if ($output) {
-        foreach ($line in $output) {
-            Add-Report "  $line" $(if ($exitCode -eq 0) { "Gray" } else { "Red" })
-        }
-    }
-
-    if ($exitCode -eq 0) {
-        Add-Report "PASS - main.py imported successfully." Green
-        $Stats.ImportPassed++
-    }
-    else {
-        Add-Report "FAIL - main.py import failed." Red
-        $Stats.ImportFailed++
-
-        $errorText = ($output -join "`n")
-
-        if ($errorText -match "ModuleNotFoundError") {
-            Add-Report "CATEGORY: Missing module / wrong project structure / wrong import path." Magenta
-        }
-        elseif ($errorText -match "ImportError") {
-            Add-Report "CATEGORY: ImportError." Magenta
-        }
-        elseif ($errorText -match "SyntaxError") {
-            Add-Report "CATEGORY: A dependency contains invalid Python syntax." Magenta
-        }
-    }
-}
-
-function Test-Pytest {
-    if ($NoTests) {
-        Add-Section "TESTS"
-        Add-Report "Tests skipped because -NoTests was supplied." Yellow
-        return
-    }
-
-    Add-Section "TESTS"
-
-    if (-not (Test-CommandExists "pytest")) {
-        Add-Report "pytest not found in PATH." Yellow
-        Add-Report "Tests skipped." Gray
-        return
-    }
-
-    Add-Report "Running pytest..." Yellow
-
-    $output = & pytest -q 2>&1
-    $exitCode = $LASTEXITCODE
-
-    if ($output) {
-        foreach ($line in $output) {
-            Add-Report "  $line" $(if ($exitCode -eq 0) { "Gray" } else { "Red" })
-        }
-    }
-
-    if ($exitCode -eq 0) {
-        Add-Report "PASS - Tests completed successfully." Green
-        $Stats.TestsPassed++
-    }
-    else {
-        Add-Report "FAIL - Tests returned exit code $exitCode." Red
-        $Stats.TestsFailed++
-    }
-}
-
-function Test-SafeFixes {
-    if (-not $FixSafe) {
-        return
-    }
-
-    Add-Section "SAFE AUTOMATIC FIXES"
-
-    Add-Report "Safe fix mode enabled." Yellow
-    Add-Report "Only obvious Markdown pollution in Python future-import lines will be considered." Gray
-
-    $files = Get-PythonFiles
-
-    foreach ($file in $files) {
-        $lines = Get-Content -LiteralPath $file.FullName -ErrorAction SilentlyContinue
-
-        if (-not $lines) {
-            continue
-        }
-
-        $changed = $false
-
-        for ($i = 0; $i -lt $lines.Count; $i++) {
-            if ($lines[$i] -match '^\s*from\s+\*\*future\*\*\s+import\s+annotations\s*$') {
-                $indent = ($lines[$i] -replace '^(\s*).*$', '$1')
-                $lines[$i] = "${indent}from __future__ import annotations"
-                $changed = $true
-
-                Add-Report (
-                    "FIXED: $(Get-RelativePath $file.FullName) line $($i + 1)"
-                ) Green
-            }
-        }
-
-        if ($changed) {
-            Set-Content `
-                -LiteralPath $file.FullName `
-                -Value $lines `
-                -Encoding UTF8
-
-            Add-Report "  File updated." Green
-        }
-    }
-}
-
-function Write-FinalSummary {
-    Add-Section "FINAL DIAGNOSTIC SUMMARY"
-
-    Add-Report "Project root       : $ProjectRoot" Gray
-    Add-Report "Report             : $ReportFile" Gray
-    Add-Report ""
-
-    Add-Report "Python files checked: $($Stats.FilesChecked)" Gray
-    Add-Report "Syntax passed       : $($Stats.SyntaxPassed)" Green
-    Add-Report "Syntax failed       : $($Stats.SyntaxFailed)" $(if ($Stats.SyntaxFailed -eq 0) { "Green" } else { "Red" })
-    Add-Report "Structure problems  : $($Stats.StructureProblems)" $(if ($Stats.StructureProblems -eq 0) { "Green" } else { "Red" })
-    Add-Report "Main import passed  : $($Stats.ImportPassed)" Green
-    Add-Report "Main import failed  : $($Stats.ImportFailed)" $(if ($Stats.ImportFailed -eq 0) { "Green" } else { "Red" })
-    Add-Report "Tests passed        : $($Stats.TestsPassed)" Green
-    Add-Report "Tests failed        : $($Stats.TestsFailed)" $(if ($Stats.TestsFailed -eq 0) { "Green" } else { "Red" })
-
-    Add-Report ""
-
-    $problemCount =
-        $Stats.SyntaxFailed +
-        $Stats.StructureProblems +
-        $Stats.ImportFailed +
-        $Stats.TestsFailed
-
-    if ($problemCount -eq 0) {
-        Add-Report "OVERALL STATUS: PASS" Green
-    }
-    else {
-        Add-Report "OVERALL STATUS: PROBLEMS DETECTED" Red
-        Add-Report ""
-        Add-Report "The report above contains the exact failing files and categories." Yellow
-    }
-
-    try {
-        $Report | Set-Content -LiteralPath $ReportFile -Encoding UTF8
-        Add-Report ""
-        Add-Report "Diagnostic report saved successfully." Green
-    }
-    catch {
-        Add-Report ""
-        Add-Report "WARNING - Could not save diagnostic report." Yellow
-    }
-}
-
-# ============================================================
-# MAIN
-# ============================================================
-
-Add-Section "AI SIGNAL ENGINE DIAGNOSTIC"
-
-Add-Report "Diagnostic tool version: 1.0" Gray
-Add-Report "Started: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')" Gray
-Add-Report "Project root: $ProjectRoot" Gray
-
-Get-PythonVersion
-Test-RequiredStructure
-Test-SafeFixes
-
-if ($File -ne "") {
-    Test-TargetFile -RelativeFile $File
-}
-else {
-    Test-AllPythonFiles
-}
-
-Test-DuplicateModules
-Test-MainImport
-Test-Pytest
-
-Write-FinalSummary
-
+$failures=@($Findings | Where-Object {$_.severity -eq "FAIL"}).Count
+$warnings=@($Findings | Where-Object {$_.severity -eq "WARN"}).Count
+$status=if ($failures -gt 0) {"FAIL"} elseif ($warnings -gt 0) {"WARNING"} else {"PASS"}
+$report=[PSCustomObject]@{project_root=$ProjectRoot;generated_at=(Get-Date).ToString("o");overall_status=$status;files_checked=$checked;syntax_passed=$passed;syntax_failed=$failed;main_import_status=$ImportStatus;tests_status=$tests;failures=$failures;warnings=$warnings;findings=@($Findings)}
+$report | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $ReportDir "diagnostic_latest.json") -Encoding UTF8
+$lines=@("AI SIGNAL ENGINE DIAGNOSTIC","Overall: $status","Files checked: $checked","Syntax passed: $passed","Syntax failed: $failed","Main import: $ImportStatus","Tests: $tests","Failures: $failures; Warnings: $warnings","")
+foreach ($f in $Findings) {$lines += "[$($f.severity)] $($f.code) $($f.path) - $($f.message)"}
+$lines | Set-Content -LiteralPath (Join-Path $ReportDir "diagnostic_latest.txt") -Encoding UTF8
+Write-Host "OVERALL STATUS: $status"
+Write-Host "Reports saved in reports folder."
+if ($failures -gt 0) {exit 1}
+exit 0
