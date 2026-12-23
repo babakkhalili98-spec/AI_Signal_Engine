@@ -1,95 +1,51 @@
-<<<<<<< HEAD
-```
-# Python
+# Python bytecode
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
+*.py[cod]
+*$py.class
 
-# Logs and temp files
-*.log
-*.tmp
-
-# Environment
-=======
-```gitignore
-# Python compiled files
-*.pyc
-__pycache__/
-
-# Logs and temporary files
-*.log
-*.tmp
-
-# Environment files
->>>>>>> origin/master
-.env
-.env.local
-*.env.*
-
-<<<<<<< HEAD
-# Editors
-.vscode/
-.idea/
-
-# Dependencies
+# Virtual environments
 .venv/
 venv/
-node_modules/
+env/
+ENV/
 
-# Build artifacts
-dist/
-build/
-target/
-=======
-# Editors and IDE
+# Environment variables and credentials
+.env
+.env.*
+*.env
+github.tokens
+*.token
+*.tokens
+secrets/
+credentials/
+
+# IDE and editor files
 .vscode/
 .idea/
 *.swp
 *.swo
 
-# Dependencies and build artifacts
-.venv/
-venv/
-node_modules/
-dist/
+# Build and test artifacts
 build/
-.mypy_cache/
+dist/
+*.egg-info/
 .pytest_cache/
-target/
-.gradle/
-
-# System files
-.DS_Store
-Thumbs.db
-
-# Coverage reports
+.mypy_cache/
+.ruff_cache/
+.coverage
 coverage/
 htmlcov/
-.coverage
 
-# Compressed files
-*.zip
-*.gz
-*.tar
-*.tgz
-*.bz2
-*.xz
-*.7z
-*.rar
-*.zst
-*.lz4
-*.lzh
-*.cab
-*.arj
-*.rpm
-*.deb
-*.Z
-*.lz
-*.lzo
-*.tar.gz
-*.tar.bz2
-*.tar.xz
-*.tar.zst
->>>>>>> origin/master
-```
+# Logs, temporary files, and runtime data
+*.log
+*.tmp
+temp/
+cache/
+logs/
+reports/diagnostic_latest.txt
+reports/diagnostic_latest.json
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
