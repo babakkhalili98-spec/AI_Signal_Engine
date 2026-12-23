@@ -99,6 +99,11 @@ class MarketData:
                 return method
         return None
 
+    @staticmethod
+    def _source_label(source):
+        provider = getattr(source, "provider", None)
+        return type(provider).__name__ if provider is not None else type(source).__name__
+
     # -----------------------------------------------------
 
     def _cache_key(
@@ -216,7 +221,7 @@ class MarketData:
                 if isinstance(data, (list, tuple)) and data:
                     data = list(data)
                     self._set_cache(key, data)
-                    self.source_cache[key] = type(source).__name__
+                    self.source_cache[key] = self._source_label(source)
                     return data
             except Exception as exc:
                 self.logger.warning(
