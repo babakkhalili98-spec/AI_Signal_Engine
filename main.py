@@ -135,7 +135,10 @@ class AISignalEngine:
         self.score_engine = ScoreEngine(dna_selector=self.dna_selector)
 
         self.risk_manager = (
-            RiskManagementEngine(dna_selector=self.dna_selector)
+            RiskManagementEngine(
+                dna_selector=self.dna_selector,
+                risk_per_trade=getattr(Settings, "RISK_PER_TRADE", 0.02),
+            )
         )
 
         self.signal_engine = (
