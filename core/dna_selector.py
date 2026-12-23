@@ -156,7 +156,53 @@ class DNASelector:
                     )
 
         # -----------------------------------------------------
-        # 2. DATABASE API
+        # 2. LEGACY ASSET × TIMEFRAME FILES
+        # -----------------------------------------------------
+
+        legacy_timeframes = {
+            "M5": ("5m",),
+            "M15": ("15m",),
+            "M30": ("30m",),
+            "H1": ("1H",),
+            "H2": ("2H",),
+            "H4": ("4H",),
+            "H6": ("6H",),
+            "H8": ("8H",),
+            "H12": ("12H",),
+            "D1": ("1D", "1d"),
+        }
+
+        for legacy_timeframe in legacy_timeframes.get(timeframe, ()):
+            filepath = dna_dir / (
+                f"{market}_{symbol}_{legacy_timeframe}_dna.json"
+            )
+
+            if filepath.exists():
+                try:
+                    import json
+
+                    with open(filepath, "r", encoding="utf-8") as file:
+                        data = json.load(file)
+
+                    data["_dna_source"] = "legacy_asset_timeframe"
+                    data["_dna_key"] = (
+                        f"{symbol}:{direction}:{timeframe}"
+                    )
+
+                    return self._normalize_dna(
+                        data,
+                        direction,
+                        timeframe,
+                    )
+
+                except Exception:
+                    self.logger.exception(
+                        "Failed loading legacy DNA: %s",
+                        filepath,
+                    )
+
+        # -----------------------------------------------------
+        # 3. DATABASE API
         # -----------------------------------------------------
 
         if self.research_database is not None:
@@ -186,7 +232,7 @@ class DNASelector:
                 )
 
         # -----------------------------------------------------
-        # 3. NO DNA
+        # 4. NO DNA
         # -----------------------------------------------------
 
         return self._empty_dna(
