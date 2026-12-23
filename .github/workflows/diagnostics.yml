@@ -21,8 +21,10 @@ jobs:
           python-version: "3.11"
       - name: Compile all Python files
         run: python -m compileall -q .
-      - name: Install test runner
-        run: python -m pip install --upgrade pip pytest
+      - name: Install lightweight runtime dependencies
+        run: python -m pip install --upgrade pip pytest numpy pandas python-dotenv requests
+      - name: Import core application modules
+        run: python -c "import main; import RnD; print('Core and RnD imports passed.')"
       - name: Run tests when present
         shell: bash
         run: |
