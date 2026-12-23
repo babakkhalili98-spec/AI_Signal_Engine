@@ -60,7 +60,7 @@ def test_signal_engine_accepts_market_data_payload():
     assert result["signal"] in {"BUY", "SELL", "NO TRADE"}
     assert 0 <= result["score"] <= 100
     assert isinstance(result["engines"], list)
-    assert len(result["engines"]) == 9
+    assert len(result["engines"]) == 10
     engine_errors = [
         item["reason"]
         for item in result["engines"]
