@@ -103,7 +103,7 @@ class AISignalEngine:
 
         self.exchange = ExchangeClient()
 
-        self.market = MarketData()
+        self.market = MarketData(client=self.exchange)
 
         try:
 
@@ -146,6 +146,8 @@ class AISignalEngine:
             score_engine=self.score_engine,
             risk_manager=self.risk_manager,
             dna_selector=self.dna_selector,
+            market=self.market,
+            signal_engine=self.signal_engine,
         )
 
         # =================================================
