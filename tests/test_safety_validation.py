@@ -200,3 +200,27 @@ def test_risk_rejects_non_finite_price_levels(field, value):
     signal = make_signal("BUY", 95, 105)
     signal[field] = value
     assert make_risk_engine().calculate("BTCUSDT", signal) is None
+
+
+def test_score_engine_rejects_non_finite_inputs_and_clamps_confluence():
+    engine = ScoreEngine()
+    assert engine._number(float("nan"), 7.0) == 7.0
+    assert engine._number(float("inf"), 7.0) == 7.0
+
+    result = engine.calculate({
+        "signal": "BUY",
+        "symbol": "BTCUSDT",
+        "timeframe": "1h",
+        "confluence": 150.0,
+        "risk": {"rr1": 1.0},
+    })
+    assert result["confluence_score"] == 40.0
+
+    rejected = engine.calculate({
+        "signal": "BUY",
+        "symbol": "BTCUSDT",
+        "timeframe": "1h",
+        "confluence": float("nan"),
+        "risk": {"rr1": float("nan")},
+    })
+    assert rejected == 0
