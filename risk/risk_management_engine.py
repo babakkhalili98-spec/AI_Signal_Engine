@@ -9,6 +9,7 @@ Version : 9.0
 from __future__ import annotations
 
 import logging
+import math
 from typing import Dict, Optional
 
 
@@ -84,6 +85,9 @@ class RiskManagementEngine:
         except (TypeError, ValueError):
             value = 0.0
 
+        if not math.isfinite(value):
+            return 0.0
+
         return max(
             0.0,
             min(value, self.max_capital_percent),
@@ -100,6 +104,9 @@ class RiskManagementEngine:
             value = float(value)
         except (TypeError, ValueError):
             value = self.default_leverage
+
+        if not math.isfinite(value):
+            return self.default_leverage
 
         return max(
             1.0,
@@ -164,7 +171,13 @@ class RiskManagementEngine:
             except (TypeError, ValueError):
                 continue
 
-            if high <= 0 or low <= 0 or close <= 0 or high < low:
+            if (
+                not all(math.isfinite(value) for value in (high, low, close))
+                or high <= 0
+                or low <= 0
+                or close <= 0
+                or high < low
+            ):
                 continue
 
             candles.append({"high": high, "low": low, "close": close})
@@ -182,7 +195,7 @@ class RiskManagementEngine:
         except (TypeError, ValueError):
             return {}
 
-        if entry <= 0:
+        if entry <= 0 or not math.isfinite(entry):
             return {}
 
         window = candles[-81:-1]
@@ -364,7 +377,15 @@ class RiskManagementEngine:
         except (TypeError, ValueError):
             return None
 
-        if entry <= 0 or stop_loss <= 0:
+        numeric_levels = [
+            value for value in (entry, stop_loss, tp1, tp2, tp3)
+            if value is not None
+        ]
+        if (
+            not all(math.isfinite(value) for value in numeric_levels)
+            or entry <= 0
+            or stop_loss <= 0
+        ):
             return None
 
         # Enforce directional price geometry. Absolute-distance RR
