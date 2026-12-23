@@ -1,0 +1,128 @@
+import logging
+
+from core.scanner import Scanner
+from core.message_dispatcher import MessageDispatcher
+from messengers.telegram_sender import TelegramSender
+
+
+class FakeMarket:
+    def get_market_data(self, **kwargs):
+        return {"candles": [{"close": 100.0}]}
+
+
+class FakeSignalEngine:
+    def analyze(self, **kwargs):
+        return {
+            "symbol": kwargs["symbol"],
+            "timeframe": kwargs["timeframe"],
+            "signal": "BUY",
+            "confluence": 90.0,
+            "score": 80.0,
+            "valid": True,
+        }
+
+
+class FakeRiskManager:
+    def calculate(self, **kwargs):
+        return {
+            "entry": 100.0,
+            "sl": 95.0,
+            "tp1": 105.0,
+            "tp2": 110.0,
+            "tp3": 115.0,
+            "rr": 1.0,
+            "rr1": 1.0,
+            "valid": True,
+            "status": "RESEARCH_ONLY",
+            "execution_allowed": False,
+        }
+
+
+class FakeScoreEngine:
+    def calculate(self, signal):
+        return {
+            "final_score": 80.0,
+            "score": 80.0,
+            "minimum_score": 72.0,
+        }
+
+
+def test_scanner_promotes_risk_levels_and_final_score():
+    scanner = Scanner(
+        logger=logging.getLogger("test.scanner.delivery"),
+        exchange=None,
+        database=None,
+        score_engine=FakeScoreEngine(),
+        risk_manager=FakeRiskManager(),
+        market=FakeMarket(),
+        signal_engine=FakeSignalEngine(),
+        max_workers=1,
+    )
+
+    signal = scanner.scan_symbol("BTCUSDT", "1h")
+
+    assert signal is not None
+    assert signal["entry"] == 100.0
+    assert signal["stop_loss"] == 95.0
+    assert signal["sl"] == 95.0
+    assert signal["tp1"] == 105.0
+    assert signal["score"] == 80.0
+    assert signal["final_score"] == 80.0
+    assert signal["metadata"]["stop_loss"] == 95.0
+
+
+def test_telegram_sender_labels_research_only_and_handles_missing_confidence():
+    sender = TelegramSender.__new__(TelegramSender)
+    captured = {}
+
+    def fake_send_message(report_id, text):
+        captured["report_id"] = report_id
+        captured["text"] = text
+        return True
+
+    sender.send_message = fake_send_message
+
+    result = sender.send_signal(
+        "SIG-TEST-1",
+        {
+            "symbol": "BTCUSDT",
+            "signal": "BUY",
+            "timeframe": "1h",
+            "risk": {
+                "entry": 100.0,
+                "sl": 95.0,
+                "tp1": 105.0,
+                "execution_allowed": False,
+                "status": "RESEARCH_ONLY",
+            },
+            "final_score": 80.0,
+            "created_at": "2026-12-24T00:00:00+00:00",
+        },
+    )
+
+    assert result is True
+    assert "RESEARCH ONLY" in captured["text"]
+    assert "LIVE EXECUTION DISABLED" in captured["text"]
+    assert "Confidence : N/A" in captured["text"]
+    assert "Stop : 95.0" in captured["text"]
+
+
+def test_dispatcher_uses_the_signal_report_id_for_deduplication():
+    dispatcher = MessageDispatcher.__new__(MessageDispatcher)
+    captured = {}
+
+    def fake_send_message(message):
+        captured.update(message)
+        return True
+
+    dispatcher.send_message = fake_send_message
+
+    result = dispatcher.send_signal({
+        "report_id": "SIG-UNIQUE-123",
+        "symbol": "BTCUSDT",
+        "timeframe": "1h",
+        "signal": "BUY",
+    })
+
+    assert result is True
+    assert captured["report_id"] == "SIG-UNIQUE-123"
