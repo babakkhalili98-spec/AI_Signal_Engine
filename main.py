@@ -138,6 +138,8 @@ class AISignalEngine:
             RiskManagementEngine(
                 dna_selector=self.dna_selector,
                 risk_per_trade=getattr(Settings, "RISK_PER_TRADE", 0.02),
+                max_capital_percent=getattr(Settings, "POSITION_SIZE_PERCENT", 5.0),
+                max_leverage=getattr(Settings, "DEFAULT_LEVERAGE", 8.0),
             )
         )
 
