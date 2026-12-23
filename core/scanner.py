@@ -1,4 +1,3 @@
-```python
 """
 =========================================================
 AI SIGNAL ENGINE
@@ -1111,4 +1110,3 @@ class Scanner:
             ),
             "max_workers": self.max_workers,
         }
-```
