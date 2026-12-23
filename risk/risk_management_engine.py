@@ -15,7 +15,13 @@ from typing import Dict, Optional
 
 class RiskManagementEngine:
 
-    def __init__(self, dna_selector=None, risk_per_trade=0.02):
+    def __init__(
+        self,
+        dna_selector=None,
+        risk_per_trade=0.02,
+        max_capital_percent=5.0,
+        max_leverage=8.0,
+    ):
 
         self.logger = logging.getLogger("RiskManagementEngine")
 
@@ -35,8 +41,17 @@ class RiskManagementEngine:
         self.default_leverage = 1.0
 
         self.minimum_rr = 1.0
-        self.max_leverage = 50.0
-        self.max_capital_percent = 100.0
+        try:
+            max_capital_percent = float(max_capital_percent)
+            max_leverage = float(max_leverage)
+        except (TypeError, ValueError):
+            max_capital_percent, max_leverage = 5.0, 8.0
+        if not math.isfinite(max_capital_percent) or max_capital_percent <= 0:
+            max_capital_percent = 5.0
+        if not math.isfinite(max_leverage) or max_leverage < 1.0:
+            max_leverage = 8.0
+        self.max_leverage = max_leverage
+        self.max_capital_percent = max_capital_percent
 
         self.logger.info("RiskManagementEngine Loaded - DNA Based")
 
@@ -560,6 +575,9 @@ class RiskManagementEngine:
             return 0.0
         if capital_percent <= 0 or leverage <= 0:
             return 0.0
+
+        capital_percent = min(capital_percent, self.max_capital_percent)
+        leverage = min(leverage, self.max_leverage)
 
         stop_distance = abs(entry - stop_loss)
         if stop_distance <= 0:
