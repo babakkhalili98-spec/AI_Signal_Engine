@@ -278,7 +278,12 @@ class SignalEngine:
             f"{result['engine']}: {result['reason']}"
             for result in agreeing
         ]
-        opposing = sell_results if direction == "BUY" else buy_results
+        if direction == "BUY":
+            opposing = sell_results
+        elif direction == "SELL":
+            opposing = buy_results
+        else:
+            opposing = []
         reasons.extend(
             f"{result['engine']} opposes: {result['reason']}"
             for result in opposing
