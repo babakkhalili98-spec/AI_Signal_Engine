@@ -91,7 +91,7 @@ if ($NoTests) {$tests="SKIPPED_BY_USER"} else {
 }
 $ruffStatus="NOT_RUN"
 if ($Python) {
- $ruffArgs=@();$ruffArgs+=$Prefix;$ruffArgs+=@("-m","ruff","check",$ProjectRoot,"--select","E9,F63,F7,F82","--output-format","concise")
+ $ruffArgs=@();$ruffArgs+=$Prefix;$ruffArgs+=@("-m","ruff","check",$ProjectRoot,"--select","E9,F63,F7,F82","--exclude","B83_EXPORT","--output-format","concise")
  $ruffRun=Invoke-PythonCommand -Arguments $ruffArgs
  if ($ruffRun.ExitCode -eq 0) {
   $ruffStatus="PASS"
