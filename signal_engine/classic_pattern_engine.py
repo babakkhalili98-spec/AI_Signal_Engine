@@ -57,9 +57,13 @@ class ClassicPatternEngine:
             window = values[index - radius:index + radius + 1]
             value = values[index]
             if find_high and value >= max(window):
-                result.append((index, value))
+                prominence = value - min(window)
+                if prominence / max(abs(value), 1e-12) >= 0.003:
+                    result.append((index, value))
             elif not find_high and value <= min(window):
-                result.append((index, value))
+                prominence = max(window) - value
+                if prominence / max(abs(value), 1e-12) >= 0.003:
+                    result.append((index, value))
         return result
 
     @staticmethod
@@ -256,15 +260,20 @@ class ClassicPatternEngine:
 
         # Cup-and-handle: rounded base, matched rims, shallow handle, then breakout.
         if len(closes) >= 60:
-            left_rim = max(highs[-60:-40])
-            cup_bottom = min(lows[-40:-15])
-            right_rim = max(highs[-15:-5])
+            left_section = highs[-60:-40]
+            cup_section = lows[-40:-15]
+            right_section = highs[-15:-5]
+            left_rim = max(left_section)
+            cup_bottom = min(cup_section)
+            right_rim = max(right_section)
+            bottom_position = cup_section.index(cup_bottom) / max(len(cup_section) - 1, 1)
             handle_low = min(lows[-5:])
             rim_match = self._near(left_rim, right_rim, 0.02)
             depth = (min(left_rim, right_rim) - cup_bottom) / max(left_rim, right_rim)
             handle_depth = (right_rim - handle_low) / right_rim if right_rim > 0 else 1.0
             if (
                 rim_match
+                and 0.25 <= bottom_position <= 0.75
                 and 0.03 <= depth <= 0.20
                 and 0.005 <= handle_depth <= 0.06
                 and close > max(left_rim, right_rim) * (1 + self.BREAKOUT_BUFFER)
