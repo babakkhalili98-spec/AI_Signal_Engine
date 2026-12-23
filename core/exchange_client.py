@@ -348,6 +348,16 @@ class ExchangeClient:
 
     get_ticker = ticker
 
+    def tickers(self):
+        """Return a provider's all-market ticker snapshot when supported."""
+        method = getattr(self.provider, "get_all_tickers", None)
+        if not callable(method):
+            return []
+        result = method()
+        return result if isinstance(result, list) else []
+
+    get_all_tickers = tickers
+
     # =====================================================
     # LAST PRICE
     # =====================================================
