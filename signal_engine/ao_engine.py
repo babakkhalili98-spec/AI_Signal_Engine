@@ -9177,3 +9177,120 @@ class TradeManagementEngine:
                 self.current_loss,
 
         }
+
+# ==========================================================
+# PUBLIC AO ADAPTER
+# ==========================================================
+
+class AOEngine:
+    """Stable adapter used by the main SignalEngine.
+
+    Accepts the market-data payload used by the other indicator
+    engines and returns the common {direction, score, reason} shape.
+    """
+
+    def __init__(self):
+        self.calculator = AOCalculator()
+
+    @staticmethod
+    def _to_frame(data):
+        if hasattr(data, "columns"):
+            frame = data.copy()
+        else:
+            payload = data
+            if isinstance(payload, dict):
+                payload = payload.get("candles", payload)
+                if isinstance(payload, dict):
+                    aliases = {
+                        "high": payload.get("high", payload.get("High")),
+                        "low": payload.get("low", payload.get("Low")),
+                        "close": payload.get("close", payload.get("Close")),
+                    }
+                    if all(isinstance(v, (list, tuple)) for v in aliases.values()):
+                        frame = pd.DataFrame(aliases)
+                    else:
+                        raise ValueError("AO input requires high, low and close candle arrays")
+                else:
+                    frame = pd.DataFrame(payload)
+            else:
+                frame = pd.DataFrame(payload)
+
+        rename = {}
+        for column in frame.columns:
+            key = str(column).strip().lower()
+            if key in {"high", "low", "close"}:
+                rename[column] = key.title()
+        frame = frame.rename(columns=rename)
+
+        required = ["High", "Low", "Close"]
+        missing = [column for column in required if column not in frame.columns]
+        if missing:
+            raise ValueError("AO input missing columns: " + ", ".join(missing))
+        return frame[required].apply(pd.to_numeric, errors="coerce").dropna()
+
+    def analyze(self, symbol, timeframe, data):
+        try:
+            frame = self._to_frame(data)
+            if len(frame) < 35:
+                return {
+                    "symbol": symbol,
+                    "timeframe": timeframe,
+                    "direction": "NONE",
+                    "score": 0.0,
+                    "reason": "Insufficient candles for AO (minimum 35)",
+                    "valid": False,
+                }
+
+            calculated = self.calculator.run(frame)
+            if len(calculated) < 2:
+                raise ValueError("AO calculation returned insufficient values")
+
+            current = float(calculated["AO"].iloc[-1])
+            previous = float(calculated["AO"].iloc[-2])
+            rising = current > previous
+            falling = current < previous
+
+            if current > 0 and rising:
+                direction = "BUY"
+                reason = "AO is above zero and rising"
+            elif current < 0 and falling:
+                direction = "SELL"
+                reason = "AO is below zero and falling"
+            else:
+                direction = "NONE"
+                reason = "AO momentum is mixed or weakening"
+
+            scale = max(
+                abs(float(calculated["AO"].tail(20).mean())),
+                abs(float(calculated["AO"].tail(20).std())),
+                1e-12,
+            )
+            strength = min(45.0, abs(current - previous) / scale * 20.0)
+            score = round(50.0 + strength, 2) if direction != "NONE" else 0.0
+
+            crossed_up = previous <= 0 < current
+            crossed_down = previous >= 0 > current
+            if crossed_up or crossed_down:
+                score = min(100.0, score + 10.0)
+                reason += "; zero-line cross confirmed"
+
+            return {
+                "symbol": symbol,
+                "timeframe": timeframe,
+                "direction": direction,
+                "score": round(min(100.0, score), 2),
+                "reason": reason,
+                "ao": current,
+                "previous_ao": previous,
+                "zero_cross": "UP" if crossed_up else "DOWN" if crossed_down else "NONE",
+                "valid": True,
+            }
+        except (TypeError, ValueError, KeyError, IndexError) as exc:
+            return {
+                "symbol": symbol,
+                "timeframe": timeframe,
+                "direction": "NONE",
+                "score": 0.0,
+                "reason": f"AO analysis unavailable: {exc}",
+                "valid": False,
+            }
