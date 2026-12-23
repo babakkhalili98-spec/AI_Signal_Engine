@@ -467,6 +467,7 @@ class RiskManagementEngine:
         return {
             "entry": entry,
             "sl": stop_loss,
+            "stop_loss": stop_loss,
             "tp1": tp1,
             "tp2": tp2,
             "tp3": tp3,
