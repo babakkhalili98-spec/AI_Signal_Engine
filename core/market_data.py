@@ -54,6 +54,8 @@ class MarketData:
             self.sources.append(self.client)
 
         self.cache: Dict[str, Any] = {}
+        # Track which provider populated each cached market-data response.
+        self.source_cache: Dict[str, str] = {}
         self.cache_time = 5
         self.initialized = False
 
