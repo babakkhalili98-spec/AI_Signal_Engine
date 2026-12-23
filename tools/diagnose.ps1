@@ -13,8 +13,20 @@ function Add-Finding {
 }
 $Python = $null
 $Prefix = @()
-if (Get-Command py -ErrorAction SilentlyContinue) { & py -3 --version *> $null; if ($LASTEXITCODE -eq 0) {$Python="py";$Prefix=@("-3")} }
-if (-not $Python -and (Get-Command python -ErrorAction SilentlyContinue)) { & python --version *> $null; if ($LASTEXITCODE -eq 0) {$Python="python"} }
+# Prefer the executable on PATH to respect setup-python and active virtual environments.
+if (Get-Command python -ErrorAction SilentlyContinue) {
+ & python --version *> $null
+ if ($LASTEXITCODE -eq 0) {$Python="python"}
+}
+# Fall back to the Windows launcher if python.exe is unavailable.
+if (-not $Python -and (Get-Command py -ErrorAction SilentlyContinue)) {
+ & py -3.11 --version *> $null
+ if ($LASTEXITCODE -eq 0) {$Python="py";$Prefix=@("-3.11")}
+}
+if (-not $Python -and (Get-Command py -ErrorAction SilentlyContinue)) {
+ & py -3 --version *> $null
+ if ($LASTEXITCODE -eq 0) {$Python="py";$Prefix=@("-3")}
+}
 if ($Python) { Add-Finding "PASS" "PYTHON_FOUND" "Python 3 is available." } else { Add-Finding "FAIL" "PYTHON_MISSING" "Python 3 not found in PATH." }
 function Invoke-PythonCommand {
  param([string[]]$Arguments)
@@ -75,7 +87,7 @@ if ($NoTests) {$tests="SKIPPED_BY_USER"} else {
 $failures=@($Findings | Where-Object {$_.severity -eq "FAIL"}).Count
 $warnings=@($Findings | Where-Object {$_.severity -eq "WARN"}).Count
 $status=if ($failures -gt 0) {"FAIL"} elseif ($warnings -gt 0) {"WARNING"} else {"PASS"}
-$report=[PSCustomObject]@{project_root=$ProjectRoot;generated_at=(Get-Date).ToString("o");overall_status=$status;files_checked=$checked;syntax_passed=$passed;syntax_failed=$failed;main_import_status=$ImportStatus;tests_status=$tests;failures=$failures;warnings=$warnings;findings=@($Findings)}
+$report=[PSCustomObject]@{project_root=$ProjectRoot;generated_at=(Get-Date).ToString("o");overall_status=$status;files_checked=$checked;syntax_passed=$passed;syntax_failed=$failed;main_import_status=$ImportStatus;tests_status=$tests;failures=$failures;warnings=$warnings;findings=$Findings.ToArray()}
 $report | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $ReportDir "diagnostic_latest.json") -Encoding UTF8
 $lines=@("AI SIGNAL ENGINE DIAGNOSTIC","Overall: $status","Files checked: $checked","Syntax passed: $passed","Syntax failed: $failed","Main import: $ImportStatus","Tests: $tests","Failures: $failures; Warnings: $warnings","")
 foreach ($f in $Findings) {$lines += "[$($f.severity)] $($f.code) $($f.path) - $($f.message)"}
