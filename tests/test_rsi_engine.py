@@ -71,7 +71,7 @@ def test_rsi_engine_fails_safely_when_rsi_calculation_raises():
     def fail_calculation(*args, **kwargs):
         raise ValueError("invalid input")
 
-    engine.calculation.calculate_rsi = fail_calculation
+    engine.calculation.calculate = fail_calculation
     candles = [
         {
             "open": 100.0,
