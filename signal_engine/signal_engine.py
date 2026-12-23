@@ -18,6 +18,24 @@ class SignalEngine:
 
     MIN_SIGNAL_SCORE = 72.0
     MIN_DIRECTIONAL_CONFIRMATIONS = 2
+    MIN_CONFLUENCE = 60.0
+
+    # Primary engines follow the priorities defined for this project.
+    # Classic-pattern and pullback weights are reserved for their integrations.
+    PRIMARY_WEIGHTS = {
+        "RSI": 20.0,
+        "ICHIMOKU": 20.0,
+        "AO": 15.0,
+        "HARMONIC": 15.0,
+        "PIVOT": 10.0,
+        "CLASSIC_PATTERN": 10.0,
+        "PULLBACK": 10.0,
+    }
+    AUXILIARY_ENGINES = {
+        "CANDLESTICK",
+        "FIBONACCI",
+        "SMART_MONEY",
+    }
 
     def __init__(self):
         self.pivot = PivotEngine()
@@ -118,7 +136,7 @@ class SignalEngine:
 
         normalized = dict(raw)
         normalized.update({
-            "engine": raw.get("engine", name),
+            "engine": str(name).upper(),
             "direction": direction,
             "score": round(score, 2),
             "reason": str(reason),
@@ -178,57 +196,108 @@ class SignalEngine:
         except Exception as exc:
             noise = {"level": "UNKNOWN", "reason": f"Noise analysis error: {exc}"}
 
-        directional = [
+        primary_directional = [
             result for result in results
             if (
-                result["direction"] in {"BUY", "SELL"}
+                result["engine"] in self.PRIMARY_WEIGHTS
+                and result["direction"] in {"BUY", "SELL"}
                 and result["score"] > 0
                 and result.get("valid", True) is not False
             )
         ]
-        buy_results = [r for r in directional if r["direction"] == "BUY"]
-        sell_results = [r for r in directional if r["direction"] == "SELL"]
+        buy_results = [
+            result for result in primary_directional
+            if result["direction"] == "BUY"
+        ]
+        sell_results = [
+            result for result in primary_directional
+            if result["direction"] == "SELL"
+        ]
 
-        if len(buy_results) > len(sell_results):
+        buy_weight = sum(self.PRIMARY_WEIGHTS[r["engine"]] for r in buy_results)
+        sell_weight = sum(self.PRIMARY_WEIGHTS[r["engine"]] for r in sell_results)
+
+        if buy_weight > sell_weight:
             direction = "BUY"
             agreeing = buy_results
-        elif len(sell_results) > len(buy_results):
+            agreeing_weight = buy_weight
+        elif sell_weight > buy_weight:
             direction = "SELL"
             agreeing = sell_results
+            agreeing_weight = sell_weight
         else:
             direction = "NONE"
             agreeing = []
+            agreeing_weight = 0.0
 
+        total_directional_weight = buy_weight + sell_weight
         confluence = (
-            round(len(agreeing) / len(directional) * 100, 2)
-            if directional else 0.0
+            round(agreeing_weight / total_directional_weight * 100.0, 2)
+            if total_directional_weight > 0
+            else 0.0
         )
         score = (
-            round(sum(r["score"] for r in agreeing) / len(agreeing), 2)
-            if agreeing else 0.0
+            round(
+                sum(
+                    result["score"] * self.PRIMARY_WEIGHTS[result["engine"]]
+                    for result in agreeing
+                ) / agreeing_weight,
+                2,
+            )
+            if agreeing_weight > 0
+            else 0.0
         )
 
-        noise_level = str((noise or {}).get("level", "UNKNOWN")).upper() if isinstance(noise, dict) else "UNKNOWN"
-        enough_confirmation = len(agreeing) >= self.MIN_DIRECTIONAL_CONFIRMATIONS
+        auxiliary_results = [
+            result for result in results
+            if result["engine"] in self.AUXILIARY_ENGINES
+        ]
+        noise_level = (
+            str((noise or {}).get("level", "UNKNOWN")).upper()
+            if isinstance(noise, dict)
+            else "UNKNOWN"
+        )
+
+        enough_confirmation = (
+            len(agreeing) >= self.MIN_DIRECTIONAL_CONFIRMATIONS
+        )
         score_passes = score >= self.MIN_SIGNAL_SCORE
+        confluence_passes = confluence >= self.MIN_CONFLUENCE
         noise_passes = noise_level != "HIGH"
 
         is_valid = (
             direction in {"BUY", "SELL"}
             and enough_confirmation
             and score_passes
+            and confluence_passes
             and noise_passes
         )
         signal = direction if is_valid else "NO TRADE"
 
         reasons = [
-            f"{r['engine']}: {r['reason']}"
-            for r in agreeing
+            f"{result['engine']}: {result['reason']}"
+            for result in agreeing
         ]
+        opposing = sell_results if direction == "BUY" else buy_results
+        reasons.extend(
+            f"{result['engine']} opposes: {result['reason']}"
+            for result in opposing
+        )
+        reasons.extend(
+            f"Auxiliary {result['engine']}: {result['reason']}"
+            for result in auxiliary_results
+            if result["direction"] in {"BUY", "SELL"}
+        )
+
         if not enough_confirmation:
-            reasons.append("Insufficient independent indicator confirmations")
+            reasons.append(
+                "Insufficient primary-engine confirmations "
+                f"({len(agreeing)}/{self.MIN_DIRECTIONAL_CONFIRMATIONS})"
+            )
         if not score_passes:
-            reasons.append(f"Consensus score below {self.MIN_SIGNAL_SCORE:g}")
+            reasons.append(f"Weighted primary score below {self.MIN_SIGNAL_SCORE:g}")
+        if not confluence_passes:
+            reasons.append(f"Primary confluence below {self.MIN_CONFLUENCE:g}%")
         if not noise_passes:
             reasons.append("High market noise: signal rejected")
 
@@ -240,6 +309,9 @@ class SignalEngine:
             "score": score,
             "confidence": round(score * confluence / 100.0, 2),
             "confluence": confluence,
+            "primary_confirmations": len(agreeing),
+            "primary_weight": agreeing_weight,
+            "auxiliary_engines": auxiliary_results,
             "noise": noise,
             "reasons": reasons,
             "engines": results,
