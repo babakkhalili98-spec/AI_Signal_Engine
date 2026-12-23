@@ -5268,6 +5268,8 @@ class IchimokuConflictEngine:
 
                 self.conflicts,
 
+        }
+
 #         }
 # {
 # 
@@ -5283,7 +5285,7 @@ class IchimokuConflictEngine:
 # 
 # "Trend vs Chikou",
 # 
-"Projection vs Gravity"
+# "Projection vs Gravity"
 # 
 # ]
 # 
