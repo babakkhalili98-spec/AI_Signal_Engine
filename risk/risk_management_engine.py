@@ -1,4 +1,3 @@
-```python
 """
 ==========================================================
 AI SIGNAL ENGINE
@@ -796,4 +795,3 @@ class RiskManagementEngine:
                 "UNKNOWN",
             ),
         }
-```
