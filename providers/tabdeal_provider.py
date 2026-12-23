@@ -455,6 +455,9 @@ class TabdealProvider(BaseProvider):
                         "timestamp": int(
                             row[0]
                         ),
+                        "time": int(
+                            row[0]
+                        ),
                         "open": float(
                             row[1]
                         ),
@@ -526,6 +529,9 @@ class TabdealProvider(BaseProvider):
                 result.append(
                     {
                         "timestamp": int(
+                            timestamp
+                        ),
+                        "time": int(
                             timestamp
                         ),
                         "open": float(
