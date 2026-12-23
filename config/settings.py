@@ -85,6 +85,9 @@ BUILD_DATE = "2026-07-26"
 
 DEBUG = True
 
+# Live orders require an explicit opt-in.
+LIVE_TRADING_ENABLED = False
+
 TIMEZONE = "Asia/Tehran"
 
 LANGUAGE = "fa"
