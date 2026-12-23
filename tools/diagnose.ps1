@@ -56,7 +56,7 @@ foreach ($secretFile in $secretFiles) {
   Add-Finding "FAIL" "POSSIBLE_SECRET_FILE" "Credential/configuration file exists; contents were not read. Keep it out of GitHub and rotate exposed credentials." $secretFile
  }
 }
-$excluded = '[\\/](\.git|__pycache__|\.venv|venv|env|node_modules|\.tox|\.pytest_cache)[\\/]'
+$excluded = '[\\/](B83_EXPORT|\.git|__pycache__|\.venv|venv|env|node_modules|\.tox|\.pytest_cache)[\\/]'
 $files = @(Get-ChildItem -LiteralPath $ProjectRoot -Filter "*.py" -File -Recurse | Where-Object {$_.FullName -notmatch $excluded})
 if ($File) {
  $target = Join-Path $ProjectRoot $File
