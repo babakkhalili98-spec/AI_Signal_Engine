@@ -283,7 +283,7 @@ class MarketData:
                 data = method(symbol)
                 if isinstance(data, dict) and data:
                     self._set_cache(key, data)
-                    self.source_cache[key] = type(source).__name__
+                    self.source_cache[key] = self._source_label(source)
                     return data
             except Exception as exc:
                 self.logger.warning(
