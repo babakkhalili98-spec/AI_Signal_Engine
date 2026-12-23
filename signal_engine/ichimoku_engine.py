@@ -303,14 +303,26 @@ class IchimokuEngine:
             )
             signal.flat_tenkan = abs(tenkan - previous_tenkan) <= tolerance
             signal.flat_kijun = abs(kijun - previous_kijun) <= tolerance
-            signal.flat_senkou_a = abs(future_a - cloud_a) <= tolerance
-            signal.flat_senkou_b = abs(future_b - cloud_b) <= tolerance
+            previous_future_a = self.calculate_senkou_a(
+                previous_tenkan, previous_kijun
+            )
+            previous_future_b = self.calculate_senkou_b(
+                highs[:-1], lows[:-1]
+            )
+            signal.flat_senkou_a = (
+                previous_future_a is not None
+                and abs(future_a - previous_future_a) <= tolerance
+            )
+            signal.flat_senkou_b = (
+                previous_future_b is not None
+                and abs(future_b - previous_future_b) <= tolerance
+            )
 
             signal.tenkan = tenkan
             signal.kijun = kijun
             signal.senkou_a = future_a
             signal.senkou_b = future_b
-            signal.chikou = closes[-1-CHIKOU_SHIFT]
+            signal.chikou = current_close
             signal.support = cloud_bottom
             signal.resistance = cloud_top
             signal.ichimoku_levels = {
