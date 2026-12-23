@@ -9,6 +9,8 @@ Version : 2.0
 from datetime import datetime
 from typing import Optional
 
+from config import settings as Settings
+
 
 class TradeExecutor:
 
@@ -23,7 +25,8 @@ class TradeExecutor:
        learning_engine=None,
        journal_manager=None,
        performance_analyzer=None,
-       notification_manager=None
+       notification_manager=None,
+       live_trading_enabled=None
     ):
 
         self.exchange = exchange
@@ -39,6 +42,12 @@ class TradeExecutor:
         self.logger = logger
 
         self.learning_engine = learning_engine
+
+        self.live_trading_enabled = (
+            bool(live_trading_enabled)
+            if live_trading_enabled is not None
+            else bool(getattr(Settings, "LIVE_TRADING_ENABLED", False))
+        )
 
         self.active_orders = {}
 
@@ -119,6 +128,9 @@ class TradeExecutor:
             return False
 
         return True
+
+    def _execution_enabled(self):
+        return bool(getattr(self, "live_trading_enabled", False))
 
     # =====================================================
     # RISK CHECK
@@ -250,6 +262,10 @@ class TradeExecutor:
         package
     ):
 
+        if not self._execution_enabled():
+            self.logger.warning("Live execution is disabled")
+            return None
+
         try:
 
             result = self.exchange.market_order(
@@ -278,6 +294,10 @@ class TradeExecutor:
         self,
         package
     ):
+
+        if not self._execution_enabled():
+            self.logger.warning("Live execution is disabled")
+            return None
 
         try:
 
@@ -309,6 +329,10 @@ class TradeExecutor:
         self,
         package
     ):
+
+        if not self._execution_enabled():
+            self.logger.warning("Live execution is disabled")
+            return None
 
         try:
 
@@ -342,6 +366,10 @@ class TradeExecutor:
         retries=3
     ):
 
+        if not self._execution_enabled():
+            self.logger.warning("Live execution is disabled")
+            return None
+
         for attempt in range(retries):
 
             result = self.execute_market_order(
@@ -371,6 +399,10 @@ class TradeExecutor:
         package,
         order_type="market"
     ):
+
+        if not self._execution_enabled():
+            self.logger.warning("Live execution is disabled")
+            return None
 
         if order_type == "market":
 
@@ -411,6 +443,10 @@ class TradeExecutor:
         package,
         order_type="market"
     ):
+
+        if not self._execution_enabled():
+            self.logger.warning("Live execution is disabled")
+            return None
 
         result = self.execute_order(
 
@@ -813,6 +849,10 @@ class TradeExecutor:
         signal,
         order_type="market"
     ):
+
+        if not self._execution_enabled():
+            self.logger.warning("Live execution is disabled")
+            return None
 
         if not self.check_connection():
 
