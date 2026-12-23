@@ -16,6 +16,23 @@ $Prefix = @()
 if (Get-Command py -ErrorAction SilentlyContinue) { & py -3 --version *> $null; if ($LASTEXITCODE -eq 0) {$Python="py";$Prefix=@("-3")} }
 if (-not $Python -and (Get-Command python -ErrorAction SilentlyContinue)) { & python --version *> $null; if ($LASTEXITCODE -eq 0) {$Python="python"} }
 if ($Python) { Add-Finding "PASS" "PYTHON_FOUND" "Python 3 is available." } else { Add-Finding "FAIL" "PYTHON_MISSING" "Python 3 not found in PATH." }
+function Invoke-PythonCommand {
+ param([string[]]$Arguments)
+ $previousErrorActionPreference = $ErrorActionPreference
+ try {
+  # Python writes tracebacks to stderr on failures. Keep those lines as
+  # captured output instead of allowing PowerShell to abort the diagnostic.
+  $ErrorActionPreference = "Continue"
+  $commandOutput = @(& $Python @Arguments 2>&1)
+  $commandExitCode = $LASTEXITCODE
+  return [PSCustomObject]@{
+   Output = $commandOutput
+   ExitCode = $commandExitCode
+  }
+ } finally {
+  $ErrorActionPreference = $previousErrorActionPreference
+ }
+}
 $required = @("main.py","config/settings.py","core","signal_engine","score","risk","database","RnD","tools/diagnose.ps1")
 foreach ($item in $required) {
  if (Test-Path -LiteralPath (Join-Path $ProjectRoot $item)) { Add-Finding "PASS" "STRUCTURE_OK" "Exists" $item }
@@ -34,8 +51,9 @@ if ($Python) {
  foreach ($source in $files) {
   $checked++
   $pyArgs=@();$pyArgs+=$Prefix;$pyArgs+=@("-m","py_compile",$source.FullName)
-  $output=& $Python @pyArgs 2>&1
-  if ($LASTEXITCODE -eq 0) {$passed++;Add-Finding "PASS" "SYNTAX_OK" "Syntax valid" $source.FullName}
+  $run = Invoke-PythonCommand -Arguments $pyArgs
+  $output = $run.Output
+  if ($run.ExitCode -eq 0) {$passed++;Add-Finding "PASS" "SYNTAX_OK" "Syntax valid" $source.FullName}
   else {$failed++;Add-Finding "FAIL" "SYNTAX_ERROR" (($output | ForEach-Object {"$_"}) -join " ") $source.FullName}
  }
 }
@@ -43,8 +61,8 @@ Add-Finding "INFO" "SYNTAX_TOTAL" "Checked $checked; passed $passed; failed $fai
 $ImportStatus="NOT_RUN"
 if ($Python -and $failed -eq 0) {
  $old=Get-Location;$oldEnv=$env:PYTHONDONTWRITEBYTECODE
- try {Set-Location $ProjectRoot;$env:PYTHONDONTWRITEBYTECODE="1";$pyArgs=@();$pyArgs+=$Prefix;$pyArgs+=@("-c","import main");$out=& $Python @pyArgs 2>&1
-  if ($LASTEXITCODE -eq 0) {$ImportStatus="PASS";Add-Finding "PASS" "MAIN_IMPORT_OK" "import main succeeded."}
+ try {Set-Location $ProjectRoot;$env:PYTHONDONTWRITEBYTECODE="1";$pyArgs=@();$pyArgs+=$Prefix;$pyArgs+=@("-c","import main");$run=Invoke-PythonCommand -Arguments $pyArgs;$out=$run.Output
+  if ($run.ExitCode -eq 0) {$ImportStatus="PASS";Add-Finding "PASS" "MAIN_IMPORT_OK" "import main succeeded."}
   else {$ImportStatus="FAIL";Add-Finding "FAIL" "MAIN_IMPORT_ERROR" (($out | ForEach-Object {"$_"}) -join " ") "main.py"}
  } finally {Set-Location $old;$env:PYTHONDONTWRITEBYTECODE=$oldEnv}
 } elseif ($failed -gt 0) {$ImportStatus="SKIPPED_SYNTAX_ERRORS"}
@@ -52,7 +70,7 @@ $tests="NOT_RUN"
 if ($NoTests) {$tests="SKIPPED_BY_USER"} else {
  $testFiles=@(Get-ChildItem -LiteralPath $ProjectRoot -Recurse -File | Where-Object {$_.FullName -notmatch $excluded -and ($_.Name -like "test_*.py" -or $_.Name -like "*_test.py")})
  if ($testFiles.Count -eq 0) {$tests="NO_TEST_FILES";Add-Finding "WARN" "NO_TESTS" "No pytest test files found."}
- elseif ($Python) {$old=Get-Location;try {Set-Location $ProjectRoot;$pyArgs=@();$pyArgs+=$Prefix;$pyArgs+=@("-m","pytest","-q");$out=& $Python @pyArgs 2>&1;if ($LASTEXITCODE -eq 0) {$tests="PASS";Add-Finding "PASS" "PYTEST_PASS" (($out | ForEach-Object {"$_"}) -join " ")} else {$tests="FAIL";Add-Finding "FAIL" "PYTEST_FAIL" (($out | ForEach-Object {"$_"}) -join " ")}} finally {Set-Location $old}}
+ elseif ($Python) {$old=Get-Location;try {Set-Location $ProjectRoot;$pyArgs=@();$pyArgs+=$Prefix;$pyArgs+=@("-m","pytest","-q");$run=Invoke-PythonCommand -Arguments $pyArgs;$out=$run.Output;if ($run.ExitCode -eq 0) {$tests="PASS";Add-Finding "PASS" "PYTEST_PASS" (($out | ForEach-Object {"$_"}) -join " ")} else {$tests="FAIL";Add-Finding "FAIL" "PYTEST_FAIL" (($out | ForEach-Object {"$_"}) -join " ")}} finally {Set-Location $old}}
 }
 $failures=@($Findings | Where-Object {$_.severity -eq "FAIL"}).Count
 $warnings=@($Findings | Where-Object {$_.severity -eq "WARN"}).Count
