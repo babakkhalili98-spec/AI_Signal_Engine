@@ -212,22 +212,8 @@ class AISignalEngine:
             )
         )
 
-        self.max_open_positions = int(
-            getattr(
-                Settings,
-                "MAX_OPEN_POSITIONS",
-                getattr(
-                    self.scanner,
-                    "max_open_positions",
-                    7,
-                ),
-            )
-        )
-
-        # Scanner remains the authoritative selector.
-        self.scanner.max_open_positions = (
-            self.max_open_positions
-        )
+        # Signal-only mode: open-position limits belong to a future
+        # execution adapter and must not suppress signal generation.
 
         self.logger.info(
             f"Symbols : {len(self.symbols)}"
@@ -238,8 +224,7 @@ class AISignalEngine:
         )
 
         self.logger.info(
-            f"Max Open Positions : "
-            f"{self.max_open_positions}"
+            "Operating mode : SIGNAL ONLY (no order execution)"
         )
 
         self.logger.info(
@@ -455,43 +440,6 @@ class AISignalEngine:
 
             self.logger.error(
                 "No timeframes configured"
-            )
-
-            return []
-
-        # =================================================
-        # CURRENT POSITIONS
-        # =================================================
-
-        try:
-
-            open_positions = (
-                self.scanner.get_open_positions()
-            )
-
-            open_count = len(
-                open_positions
-            )
-
-        except Exception:
-
-            self.logger.exception(
-                "Could not read open positions; aborting scan for safety"
-            )
-            return []
-
-        self.logger.info(
-            f"Current Open Positions : "
-            f"{open_count}"
-        )
-
-        if (
-            open_count
-            >= self.max_open_positions
-        ):
-
-            self.logger.info(
-                "Maximum open positions reached"
             )
 
             return []
