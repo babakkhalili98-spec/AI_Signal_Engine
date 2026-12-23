@@ -192,17 +192,41 @@ class Scanner:
 
         return 0.0
 
+    @staticmethod
+    def _timeframe_seconds(timeframe):
+        value = str(timeframe or "").strip()
+        if not value:
+            return None
+
+        try:
+            if value.endswith("M") and value[:-1].isdigit():
+                return int(value[:-1]) * 30 * 24 * 60 * 60
+
+            unit = value[-1].lower()
+            amount = int(value[:-1])
+            multipliers = {
+                "m": 60,
+                "h": 60 * 60,
+                "d": 24 * 60 * 60,
+                "w": 7 * 24 * 60 * 60,
+            }
+            multiplier = multipliers.get(unit)
+            return amount * multiplier if multiplier else None
+        except (TypeError, ValueError):
+            return None
+
     def _is_fresh(self, signal):
         """
-        Reject stale, malformed, or implausibly future-dated signals.
+        Reject malformed, stale, or implausibly future-dated signals.
 
-        Missing timestamps are allowed because scan_symbol assigns a
-        current UTC created_at value after validation. If a timestamp
-        is supplied, it must be parseable and within the freshness window.
+        Prefer the source candle timestamp when available. Candle timestamps
+        are opening times, so allow up to two full timeframe intervals.
         """
 
+        market_timestamp = signal.get("market_timestamp")
         timestamp = (
-            signal.get("created_at")
+            market_timestamp
+            or signal.get("created_at")
             or signal.get("timestamp")
             or signal.get("signal_time")
         )
@@ -216,7 +240,6 @@ class Scanner:
             else:
                 text = str(timestamp).strip()
 
-                # Accept Unix timestamps in seconds or milliseconds.
                 try:
                     numeric_timestamp = float(text)
                 except (TypeError, ValueError):
@@ -243,9 +266,22 @@ class Scanner:
                 self._utc_now() - dt.astimezone(timezone.utc)
             ).total_seconds()
 
-            # Allow up to five minutes of clock skew, but reject
-            # timestamps that are further in the future.
-            return -300 <= age <= self.MAX_SIGNAL_AGE_SECONDS
+            if market_timestamp is not None:
+                timeframe_seconds = self._timeframe_seconds(
+                    signal.get("timeframe")
+                )
+                max_age = (
+                    max(
+                        self.MAX_SIGNAL_AGE_SECONDS,
+                        timeframe_seconds * 2,
+                    )
+                    if timeframe_seconds
+                    else self.MAX_SIGNAL_AGE_SECONDS
+                )
+            else:
+                max_age = self.MAX_SIGNAL_AGE_SECONDS
+
+            return -300 <= age <= max_age
 
         except (OverflowError, OSError, TypeError, ValueError):
             self.logger.warning(
@@ -448,6 +484,18 @@ class Scanner:
                 timeframe=timeframe,
                 data=data,
             )
+
+            if isinstance(signal, dict):
+                candles = data.get("candles") if isinstance(data, dict) else None
+                if candles:
+                    latest_candle = candles[-1]
+                    if isinstance(latest_candle, dict):
+                        market_timestamp = latest_candle.get(
+                            "timestamp",
+                            latest_candle.get("time"),
+                        )
+                        if market_timestamp is not None:
+                            signal["market_timestamp"] = market_timestamp
 
             if signal is None:
                 return None
