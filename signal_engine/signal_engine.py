@@ -203,6 +203,7 @@ class SignalEngine:
             "signal": signal,
             "direction": direction if is_valid else "NONE",
             "score": score,
+            "confidence": round(score * confluence / 100.0, 2),
             "confluence": confluence,
             "noise": noise,
             "reasons": reasons,
