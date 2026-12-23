@@ -37,3 +37,20 @@ jobs:
           else
             echo "No pytest test files found; compile check completed."
           fi
+
+  windows-diagnostics:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+      - name: Run the Windows PowerShell diagnostic tool
+        shell: powershell
+        run: .\tools\diagnose.ps1 -ProjectRoot $PWD
