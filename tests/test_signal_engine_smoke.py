@@ -1,0 +1,70 @@
+import math
+
+from signal_engine.ao_engine import AOEngine
+from signal_engine.signal_engine import SignalEngine
+
+
+def sample_candles(count=120):
+    candles = []
+    for index in range(count):
+        close = 100.0 + index * 0.08 + (index * index) * 0.001
+        candles.append({
+            "time": index,
+            "open": close - 0.15,
+            "high": close + 0.6,
+            "low": close - 0.6,
+            "close": close,
+            "volume": 1000.0 + index,
+        })
+    return candles
+
+
+def test_ao_engine_returns_standard_result():
+    result = AOEngine().analyze("BTCUSDT", "1h", sample_candles())
+
+    assert result["symbol"] == "BTCUSDT"
+    assert result["timeframe"] == "1h"
+    assert result["direction"] in {"BUY", "SELL", "NONE"}
+    assert 0 <= result["score"] <= 100
+    assert isinstance(result["reason"], str)
+
+
+def test_ao_engine_handles_insufficient_history():
+    result = AOEngine().analyze("BTCUSDT", "1h", sample_candles(20))
+
+    assert result["valid"] is False
+    assert result["direction"] == "NONE"
+    assert result["score"] == 0
+
+
+def test_signal_engine_accepts_market_data_payload():
+    candles = sample_candles()
+    payload = {
+        "symbol": "BTCUSDT",
+        "timeframe": "1h",
+        "candles": candles,
+        "open": [item["open"] for item in candles],
+        "high": [item["high"] for item in candles],
+        "low": [item["low"] for item in candles],
+        "close": [item["close"] for item in candles],
+        "volume": [item["volume"] for item in candles],
+        "time": [item["time"] for item in candles],
+    }
+
+    result = SignalEngine().analyze("BTCUSDT", "1h", payload)
+
+    assert result["symbol"] == "BTCUSDT"
+    assert result["timeframe"] == "1h"
+    assert result["signal"] in {"BUY", "SELL", "NO TRADE"}
+    assert 0 <= result["score"] <= 100
+    assert isinstance(result["engines"], list)
+    assert len(result["engines"]) == 8
+
+
+def test_signal_engine_rejects_missing_candles():
+    result = SignalEngine().analyze("BTCUSDT", "1h", {})
+
+    assert result["signal"] == "NO TRADE"
+    assert result["direction"] == "NONE"
+    assert result["score"] == 0
+    assert result["engines"] == []
