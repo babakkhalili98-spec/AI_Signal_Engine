@@ -1114,326 +1114,326 @@ class PivotEngine:
 # Confluence Distance
 # -------------------------------------------------
 
-def _confluence_distance(
+    def _confluence_distance(
 
-    self,
+        self,
 
-    price1,
+        price1,
 
-    price2,
+        price2,
 
-):
+    ):
 
-    if price1 == 0:
+        if price1 == 0:
 
-        return 999
+            return 999
 
-    return abs(
+        return abs(
 
-        price1 - price2
+            price1 - price2
 
-    ) / price1
+        ) / price1
 
 
-# -------------------------------------------------
-# Is Confluence
-# -------------------------------------------------
+    # -------------------------------------------------
+    # Is Confluence
+    # -------------------------------------------------
 
-def _is_confluence(
+    def _is_confluence(
 
-    self,
-
-    level1,
-
-    level2,
-
-    tolerance=0.002,
-
-):
-
-    """
-    دو سطح اگر کمتر از 0.2 درصد اختلاف داشته باشند
-    Confluence محسوب می‌شوند.
-    """
-
-    d = self._confluence_distance(
+        self,
 
         level1,
 
         level2,
 
-    )
-
-    return d <= tolerance
-
-
-# -------------------------------------------------
-# Multi TimeFrame Confluence
-# -------------------------------------------------
-
-def _detect_confluence(
-
-    self,
-
-    pivots,
-
-):
-
-    """
-    pivots = {
-
-        "1h": {...},
-
-        "4h": {...},
-
-        "1d": {...},
-
-        "1w": {...},
-
-        "1M": {...},
-
-    }
-
-    """
-
-    result = []
-
-    frames = list(
-
-        pivots.keys()
-
-    )
-
-    for i in range(
-
-        len(frames)
+        tolerance=0.002,
 
     ):
 
-        for j in range(
+        """
+        دو سطح اگر کمتر از 0.2 درصد اختلاف داشته باشند
+        Confluence محسوب می‌شوند.
+        """
 
-            i + 1,
+        d = self._confluence_distance(
 
-            len(frames),
+            level1,
 
-        ):
-
-            tf1 = frames[i]
-
-            tf2 = frames[j]
-
-            p1 = pivots[tf1]["PP"]
-
-            p2 = pivots[tf2]["PP"]
-
-            if self._is_confluence(
-
-                p1,
-
-                p2,
-
-            ):
-
-                result.append({
-
-                    "tf1": tf1,
-
-                    "tf2": tf2,
-
-                    "level": (
-
-                        p1 + p2
-
-                    ) / 2,
-
-                    "type": "PP",
-
-                })
-
-    return result
-
-
-# -------------------------------------------------
-# Strong Confluence
-# -------------------------------------------------
-
-def _strong_confluence(
-
-    self,
-
-    confluences,
-
-):
-
-    """
-    اگر بیش از 2 Confluence وجود داشته باشد
-    منطقه بسیار مهم محسوب می‌شود.
-    """
-
-    if len(
-
-        confluences
-
-    ) >= 3:
-
-        return True
-
-    return False
-
-
-# -------------------------------------------------
-# Confluence Score
-# -------------------------------------------------
-
-def _confluence_score(
-
-    self,
-
-    confluences,
-
-):
-
-    if len(
-
-        confluences
-
-    ) == 0:
-
-        return 0
-
-    if len(
-
-        confluences
-
-    ) == 1:
-
-        return 10
-
-    if len(
-
-        confluences
-
-    ) == 2:
-
-        return 20
-
-    if len(
-
-        confluences
-
-    ) == 3:
-
-        return 30
-
-    return 40
-
-
-# -------------------------------------------------
-# Nearest Confluence
-# -------------------------------------------------
-
-def _nearest_confluence(
-
-    self,
-
-    price,
-
-    confluences,
-
-):
-
-    if len(
-
-        confluences
-
-    ) == 0:
-
-        return None
-
-    nearest = None
-
-    distance = 999999999
-
-    for item in confluences:
-
-        d = abs(
-
-            item["level"]
-
-            - price
+            level2,
 
         )
 
-        if d < distance:
-
-            distance = d
-
-            nearest = item
-
-    return nearest
+        return d <= tolerance
 
 
-# -------------------------------------------------
-# Analyze Confluence
-# -------------------------------------------------
+    # -------------------------------------------------
+    # Multi TimeFrame Confluence
+    # -------------------------------------------------
 
-def _analyze_confluence(
+    def _detect_confluence(
 
-    self,
+        self,
 
-    price,
+        pivots,
 
-    pivots,
+    ):
 
-):
+        """
+        pivots = {
 
-    confluences = self._detect_confluence(
+            "1h": {...},
 
-        pivots
+            "4h": {...},
 
-    )
+            "1d": {...},
 
-    return {
+            "1w": {...},
 
-        "count":
+            "1M": {...},
 
-            len(
+        }
 
-                confluences
+        """
 
-            ),
+        result = []
 
-        "score":
+        frames = list(
 
-            self._confluence_score(
+            pivots.keys()
 
-                confluences
+        )
 
-            ),
+        for i in range(
 
-        "strong":
+            len(frames)
 
-            self._strong_confluence(
+        ):
 
-                confluences
+            for j in range(
 
-            ),
+                i + 1,
 
-        "nearest":
+                len(frames),
 
-            self._nearest_confluence(
+            ):
 
-                price,
+                tf1 = frames[i]
+
+                tf2 = frames[j]
+
+                p1 = pivots[tf1]["PP"]
+
+                p2 = pivots[tf2]["PP"]
+
+                if self._is_confluence(
+
+                    p1,
+
+                    p2,
+
+                ):
+
+                    result.append({
+
+                        "tf1": tf1,
+
+                        "tf2": tf2,
+
+                        "level": (
+
+                            p1 + p2
+
+                        ) / 2,
+
+                        "type": "PP",
+
+                    })
+
+        return result
+
+
+    # -------------------------------------------------
+    # Strong Confluence
+    # -------------------------------------------------
+
+    def _strong_confluence(
+
+        self,
+
+        confluences,
+
+    ):
+
+        """
+        اگر بیش از 2 Confluence وجود داشته باشد
+        منطقه بسیار مهم محسوب می‌شود.
+        """
+
+        if len(
+
+            confluences
+
+        ) >= 3:
+
+            return True
+
+        return False
+
+
+    # -------------------------------------------------
+    # Confluence Score
+    # -------------------------------------------------
+
+    def _confluence_score(
+
+        self,
+
+        confluences,
+
+    ):
+
+        if len(
+
+            confluences
+
+        ) == 0:
+
+            return 0
+
+        if len(
+
+            confluences
+
+        ) == 1:
+
+            return 10
+
+        if len(
+
+            confluences
+
+        ) == 2:
+
+            return 20
+
+        if len(
+
+            confluences
+
+        ) == 3:
+
+            return 30
+
+        return 40
+
+
+    # -------------------------------------------------
+    # Nearest Confluence
+    # -------------------------------------------------
+
+    def _nearest_confluence(
+
+        self,
+
+        price,
+
+        confluences,
+
+    ):
+
+        if len(
+
+            confluences
+
+        ) == 0:
+
+            return None
+
+        nearest = None
+
+        distance = 999999999
+
+        for item in confluences:
+
+            d = abs(
+
+                item["level"]
+
+                - price
+
+            )
+
+            if d < distance:
+
+                distance = d
+
+                nearest = item
+
+        return nearest
+
+
+    # -------------------------------------------------
+    # Analyze Confluence
+    # -------------------------------------------------
+
+    def _analyze_confluence(
+
+        self,
+
+        price,
+
+        pivots,
+
+    ):
+
+        confluences = self._detect_confluence(
+
+            pivots
+
+        )
+
+        return {
+
+            "count":
+
+                len(
+
+                    confluences
+
+                ),
+
+            "score":
+
+                self._confluence_score(
+
+                    confluences
+
+                ),
+
+            "strong":
+
+                self._strong_confluence(
+
+                    confluences
+
+                ),
+
+            "nearest":
+
+                self._nearest_confluence(
+
+                    price,
+
+                    confluences,
+
+                ),
+
+            "zones":
 
                 confluences,
 
-            ),
-
-        "zones":
-
-            confluences,
-
-    }
+        }
     # -------------------------------------------------
     # Analyze
     # -------------------------------------------------
