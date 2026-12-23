@@ -19,7 +19,9 @@ Version : 3.0.0
 from __future__ import annotations
 
 import logging
+import math
 import time
+from datetime import datetime
 
 from typing import Dict
 from typing import Any
@@ -388,56 +390,75 @@ class MarketData:
     # Validate Candles
     # -----------------------------------------------------
 
-    def validate_data(
-
-        self,
-
-        candles
-
-    ):
-
+    def validate_data(self, candles):
         """
-        بررسی صحت داده‌های کندل
+        Validate normalized OHLCV rows before indicators consume them.
+
+        Reject malformed, non-finite, or internally inconsistent candles.
         """
-
-        if candles is None:
-
+        if not isinstance(candles, list) or not candles:
             return False
 
-        if not isinstance(
-
-            candles,
-
-            list
-
-        ):
-
-            return False
-
-        if len(candles) == 0:
-
-            return False
-
-        required = [
-
-            "open",
-
-            "high",
-
-            "low",
-
-            "close",
-
-            "volume"
-
-        ]
+        required = ("open", "high", "low", "close", "volume")
+        previous_timestamp = None
 
         for candle in candles:
+            if not isinstance(candle, dict):
+                return False
 
-            for field in required:
+            if any(field not in candle for field in required):
+                return False
 
-                if field not in candle:
+            try:
+                open_price, high, low, close, volume = (
+                    float(candle[field]) for field in required
+                )
+            except (TypeError, ValueError, OverflowError):
+                return False
 
+            values = (open_price, high, low, close, volume)
+            if not all(math.isfinite(value) for value in values):
+                return False
+
+            if (
+                open_price <= 0
+                or high <= 0
+                or low <= 0
+                or close <= 0
+                or volume < 0
+                or high < low
+                or high < max(open_price, close)
+                or low > min(open_price, close)
+            ):
+                return False
+
+            timestamp = candle.get("timestamp", candle.get("time"))
+            if timestamp is not None:
+                try:
+                    if isinstance(timestamp, (int, float)):
+                        timestamp_value = float(timestamp)
+                    else:
+                        timestamp_text = str(timestamp).strip()
+                        try:
+                            timestamp_value = float(timestamp_text)
+                        except ValueError:
+                            if timestamp_text.endswith("Z"):
+                                timestamp_text = timestamp_text[:-1] + "+00:00"
+                            timestamp_value = (
+                                datetime.fromisoformat(timestamp_text).timestamp()
+                            )
+
+                    if not math.isfinite(timestamp_value):
+                        return False
+
+                    if (
+                        previous_timestamp is not None
+                        and timestamp_value <= previous_timestamp
+                    ):
+                        return False
+
+                    previous_timestamp = timestamp_value
+                except (OverflowError, OSError, TypeError, ValueError):
                     return False
 
         return True
