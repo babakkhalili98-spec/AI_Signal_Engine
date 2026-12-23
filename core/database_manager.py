@@ -9,6 +9,7 @@ Version : 4.1
 from __future__ import annotations
 
 import sqlite3
+import json
 import threading
 import logging
 
@@ -264,11 +265,23 @@ class DatabaseManager:
 
             tp3 REAL,
 
-            created_at TEXT
+            created_at TEXT,
+
+            payload_json TEXT
 
         )
 
         """)
+
+        # Migrate databases created before the signal payload column existed.
+        signal_columns = {
+            row[1]
+            for row in self.fetchall("PRAGMA table_info(signals)")
+        }
+        if "payload_json" not in signal_columns:
+            self.execute(
+                "ALTER TABLE signals ADD COLUMN payload_json TEXT"
+            )
 
         self.execute("""
 
@@ -1013,9 +1026,10 @@ class DatabaseManager:
                 tp1,
                 tp2,
                 tp3,
-                created_at
+                created_at,
+                payload_json
             )
-            VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
             """,
             (
                 signal["report_id"],
@@ -1030,6 +1044,11 @@ class DatabaseManager:
                 tp2,
                 tp3,
                 signal.get("created_at") or datetime.utcnow().isoformat(),
+                json.dumps(
+                    signal,
+                    ensure_ascii=False,
+                    default=str,
+                ),
             ),
         )
 
