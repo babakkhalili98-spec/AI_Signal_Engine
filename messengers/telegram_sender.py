@@ -372,49 +372,68 @@ class TelegramSender:
     # -------------------------------------------------
 
     def send_signal(
-
         self,
-
         report_id,
-
-        signal
-
+        signal,
     ):
+        """
+        Send a normalized signal payload.
 
+        Research-only candidates are explicitly labeled because live
+        execution is disabled in this engine.
         """
-        ارسال سیگنال معامله
-        """
+        risk = signal.get("risk") or {}
+        metadata = signal.get("metadata") or {}
+
+        entry = signal.get("entry", risk.get("entry", metadata.get("entry", "N/A")))
+        stop_loss = signal.get(
+            "stop_loss",
+            signal.get(
+                "sl",
+                risk.get("stop_loss", risk.get("sl", metadata.get("stop_loss", "N/A"))),
+            ),
+        )
+        tp1 = signal.get("tp1", risk.get("tp1", metadata.get("tp1", "N/A")))
+        tp2 = signal.get("tp2", risk.get("tp2", metadata.get("tp2", "N/A")))
+        tp3 = signal.get("tp3", risk.get("tp3", metadata.get("tp3", "N/A")))
+
+        score = signal.get("score", signal.get("final_score", "N/A"))
+        confidence = signal.get("confidence")
+        confidence_text = f"{confidence}%" if confidence is not None else "N/A"
+
+        execution_allowed = bool(risk.get("execution_allowed", False))
+        if execution_allowed:
+            status_line = "📌 <b>Execution status: ENABLED</b>"
+        else:
+            status_line = "🧪 <b>RESEARCH ONLY — LIVE EXECUTION DISABLED</b>"
 
         text = f"""
 📊 <b>AI Signal Engine</b>
 
-🪙 Symbol : {signal['symbol']}
-📈 Signal : {signal['signal']}
-⏰ TF : {signal['timeframe']}
+{status_line}
 
-💰 Entry : {signal['entry']}
+🪙 Symbol : {signal.get('symbol', 'N/A')}
+📈 Signal : {signal.get('signal', 'N/A')}
+⏰ TF : {signal.get('timeframe', 'N/A')}
 
-🛑 Stop : {signal['stop_loss']}
+💰 Entry : {entry}
+🛑 Stop : {stop_loss}
 
-🎯 TP1 : {signal['tp1']}
-🎯 TP2 : {signal['tp2']}
-🎯 TP3 : {signal['tp3']}
+🎯 TP1 : {tp1}
+🎯 TP2 : {tp2}
+🎯 TP3 : {tp3}
 
-⭐ Score : {signal['score']}
-🎯 Confidence : {signal['confidence']}%
+⭐ Score : {score}
+🎯 Confidence : {confidence_text}
 
-📅 {signal['created_at']}
+📅 {signal.get('created_at', 'N/A')}
 """
 
         return self.send_message(
-
             report_id,
-
-            text
-
+            text,
         )
 
-    # -------------------------------------------------
     # Error Message
     # -------------------------------------------------
 
