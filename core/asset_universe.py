@@ -34,8 +34,15 @@ class AssetUniverse:
     def load_crypto_symbols(self, limit=100, quote="USDT", fallback=None):
         fallback = list(fallback or [])
         quote = self.normalize_symbol(quote)
+        symbol_method = (
+            getattr(self.exchange, "symbols", None)
+            or getattr(self.exchange, "get_symbols", None)
+        )
+        if not callable(symbol_method):
+            return fallback
+
         try:
-            raw_symbols = self.exchange.symbols()
+            raw_symbols = symbol_method()
         except Exception as exc:
             if self.logger:
                 self.logger.warning("Could not load exchange symbols: %s", exc)
@@ -44,8 +51,12 @@ class AssetUniverse:
         if not isinstance(raw_symbols, (list, tuple)) or not raw_symbols:
             return fallback
 
+        ticker_method = (
+            getattr(self.exchange, "tickers", None)
+            or getattr(self.exchange, "get_all_tickers", None)
+        )
         try:
-            tickers = self.exchange.tickers()
+            tickers = ticker_method() if callable(ticker_method) else []
         except Exception:
             tickers = []
 
