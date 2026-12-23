@@ -40,6 +40,17 @@ class AssetUniverse:
         order = 0
 
         for source in self.sources:
+            connected = getattr(source, "connected", None)
+            if connected is None:
+                connection_check = getattr(source, "is_connected", None)
+                if callable(connection_check):
+                    try:
+                        connected = bool(connection_check())
+                    except Exception:
+                        connected = False
+            if connected is False:
+                continue
+
             symbol_method = (
                 getattr(source, "symbols", None)
                 or getattr(source, "get_symbols", None)
