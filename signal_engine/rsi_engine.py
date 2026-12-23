@@ -1010,21 +1010,61 @@ class RSITrendEngine:
 
             return 0
 
-        x = np.arange(length)
+        values = np.asarray(rsi, dtype=float)[-length:]
 
-        y = rsi.tail(length).values
+        if not np.isfinite(values).all():
+            return 0.0
 
-        slope = np.polyfit(
+        x = np.arange(len(values))
+        slope = np.polyfit(x, values, 1)[0]
 
-            x,
+        return float(slope)
+    # ------------------------------------------------------
 
-            y,
+    def analyze_trend(self, closes, rsi_values):
+        """
+        Return a compact RSI trend state for the main RSI combiner.
+        """
+        try:
+            values = np.asarray(rsi_values, dtype=float)
+            if len(values) < 10 or not np.isfinite(values[-10:]).all():
+                return {
+                    "bullish": False,
+                    "bearish": False,
+                    "score": 0.0,
+                    "reason": "Insufficient or invalid RSI history",
+                }
 
-            1,
+            slope = self.calculate_slope(values, length=10)
+            self.calculate_strength(slope)
 
-        )[0]
+            current_rsi = float(values[-1])
+            bullish = slope > 0 and current_rsi > 50.0
+            bearish = slope < 0 and current_rsi < 50.0
 
-        return slope
+            return {
+                "bullish": bullish,
+                "bearish": bearish,
+                "score": self.trend_strength,
+                "slope": round(slope, 4),
+                "current_rsi": round(current_rsi, 2),
+                "reason": (
+                    "Rising RSI above 50"
+                    if bullish
+                    else "Falling RSI below 50"
+                    if bearish
+                    else "No directional RSI trend"
+                ),
+            }
+
+        except (TypeError, ValueError, OverflowError):
+            return {
+                "bullish": False,
+                "bearish": False,
+                "score": 0.0,
+                "reason": "RSI trend calculation failed",
+            }
+
     # ------------------------------------------------------
 
     def calculate_strength(
