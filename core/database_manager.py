@@ -927,7 +927,7 @@ class DatabaseManager:
 
         from shutil import copy2
 
-        backup_folder = Path(BACKUP_FOLDER)
+        backup_folder = Path(DATABASE_BACKUP)
 
         backup_folder.mkdir(
 
