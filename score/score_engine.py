@@ -312,8 +312,13 @@ class ScoreEngine:
             )
         )
 
+        # SignalEngine reports confluence as a percentage (0..100).
+        # Accept legacy ratios (0..1) without saturating the score.
+        if 0.0 <= confluence <= 1.0:
+            confluence *= 100.0
+
         confluence_score = min(
-            confluence * 5,
+            (confluence / 100.0) * self.max_confluence_score,
             self.max_confluence_score,
         )
 
