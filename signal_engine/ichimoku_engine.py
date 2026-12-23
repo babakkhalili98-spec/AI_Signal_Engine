@@ -5642,28 +5642,29 @@ class IchimokuMarketPhase:
             "reasons": self.reasons,
 
         }
-{
-
-"phase":"TREND_UP",
-
-"score":95,
-
-"confidence":95,
-
-"reasons":[
-
-"Strong Bull Trend",
-
-"Cloud Bullish",
-
-"Chikou Confirmed"
-
-]
-
-}
-phase = phase_engine.report()
-
-internal_score += phase["score"] * 0.05
+# Example phase report retained as comments:
+# {
+#
+# "phase":"TREND_UP",
+#
+# "score":95,
+#
+# "confidence":95,
+#
+# "reasons":[
+#
+# "Strong Bull Trend",
+#
+# "Cloud Bullish",
+#
+# "Chikou Confirmed"
+#
+# ]
+#
+# }
+# phase = phase_engine.report()
+#
+# internal_score += phase["score"] * 0.05
 # ==========================================================
 # SECTION 9-14
 # SIGNAL QUALITY ENGINE
