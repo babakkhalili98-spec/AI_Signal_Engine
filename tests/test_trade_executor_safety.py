@@ -1,4 +1,5 @@
 from trading.trade_executor import TradeExecutor
+from core.exchange_client import ExchangeClient
 
 
 class FakeLogger:
@@ -84,3 +85,34 @@ def test_order_submission_requires_explicit_opt_in():
 
     assert result == {"order_id": "test-market"}
     assert len(instance.exchange.calls) == 1
+
+
+def test_exchange_gateway_blocks_direct_order_placement_by_default():
+    class FakeProvider:
+        def __init__(self):
+            self.calls = []
+
+        def place_order(self, **kwargs):
+            self.calls.append(kwargs)
+            return {"order_id": "gateway-test"}
+
+    provider = FakeProvider()
+    client = ExchangeClient(provider=provider)
+
+    try:
+        client.place_order(symbol="BTCUSDT", side="BUY", quantity=1.0)
+    except PermissionError as exc:
+        assert "disabled" in str(exc).lower()
+    else:
+        raise AssertionError("Direct order placement should be blocked")
+
+    assert provider.calls == []
+
+    client.live_trading_enabled = True
+    result = client.place_order(
+        symbol="BTCUSDT",
+        side="BUY",
+        quantity=1.0,
+    )
+    assert result == {"order_id": "gateway-test"}
+    assert len(provider.calls) == 1
