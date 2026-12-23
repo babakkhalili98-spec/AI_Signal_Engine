@@ -14,7 +14,7 @@ def bullish_pullback_candles():
     closes.extend([132.0, 134.0, 136.0, 138.0, 140.0, 139.5, 139.0, 138.5, 138.0])
 
     # Pullback into the rising EMA zone followed by a bullish rejection candle.
-    closes.extend([137.8, 137.5, 137.2, 137.0, 137.5])
+    closes.extend([136.8, 136.5, 136.2, 136.0, 136.5])
 
     candles = []
     for index, close in enumerate(closes):
