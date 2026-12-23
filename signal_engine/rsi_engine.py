@@ -4329,218 +4329,330 @@ def report(
 }
 
 class RSIEngine:
-    """
-    Main RSI Engine for SignalEngine integration.
-    
-    Orchestrates all RSI sub-engines and provides a unified analyze() interface.
-    """
-    
+    """Coordinate RSI calculation, trend, divergence and momentum modules."""
+
     def __init__(self):
         self.validation = RSIValidationEngine()
         self.calculation = RSICalculationEngine()
         self.dynamic_level = RSIDynamicLevelEngine()
         self.trend = RSITrendEngine()
-        self.structure_break = RSIStructureBreakEngine()
         self.regular_divergence = RSIRegularDivergence()
         self.hidden_divergence = RSIHiddenDivergence()
-        self.triple_divergence = RSITripleDivergenceEngine()
-        self.failure_swing = RSIFailureSwingEngine()
         self.momentum = RSIMomentumEngine()
-        self.momentum_persistence = RSIMomentumPersistence()
-        self.velocity = RSIVelocityEngine()
-        self.velocity_persistence = RSIVelocityPersistence()
-        self.compression = RSICompressionEngine()
-        self.pivot_quality = RSIPivotQualityEngine()
-        self.conflict = RSIConflictEngine()
-        self.signal_quality = RSISignalQualityEngine()
-        self.output = RSIOutputEngine()
-        self.score_normalizer = ScoreNormalizer()
-    
+
+    @staticmethod
+    def _records(data):
+        if hasattr(data, "to_dict") and hasattr(data, "columns"):
+            try:
+                return data.to_dict("records")
+            except Exception:
+                return []
+        if isinstance(data, dict):
+            data = data.get("candles", [])
+        return list(data) if isinstance(data, (list, tuple)) else []
+
+    @staticmethod
+    def _pivot_indices(values, find_high=True):
+        indices = []
+        for index in range(2, len(values) - 2):
+            window = values[index - 2:index + 3]
+            value = values[index]
+            if find_high and value >= max(window):
+                indices.append(index)
+            elif not find_high and value <= min(window):
+                indices.append(index)
+        return indices
+
     def analyze(self, symbol, timeframe, data):
-        """
-        Analyze RSI for given symbol/timeframe/data.
-        
-        Args:
-            symbol: Trading symbol
-            timeframe: Timeframe string
-            data: List of candle dicts with OHLCV
-        
-        Returns:
-            dict with keys: engine, signal, direction, score, reason, details
-        """
-        if not data or len(data) < 14:
-            return {
-                "engine": "RSI",
-                "signal": "NONE",
-                "direction": None,
-                "score": 0,
-                "reason": "INSUFFICIENT_DATA",
-                "details": {}
-            }
-        
-        # Extract closes for RSI calculation
-        closes = [candle.get('close') for candle in data if candle.get('close') is not None]
-        
-        if len(closes) < 14:
-            return {
-                "engine": "RSI",
-                "signal": "NONE",
-                "direction": None,
-                "score": 0,
-                "reason": "INSUFFICIENT_CLOSES",
-                "details": {}
-            }
-        
-        # Calculate basic RSI
-        try:
-            rsi_values = self.calculation.calculate_rsi(
-                closes,
-                period=14,
-            )
-            if rsi_values is None or len(rsi_values) == 0:
-                raise ValueError("RSI calculation returned no values")
-            current_rsi = float(rsi_values[-1])
-        except Exception as exc:
+        rows = self._records(data)
+        if len(rows) < 14:
             return {
                 "engine": "RSI",
                 "signal": "NONE",
                 "direction": "NONE",
                 "score": 0.0,
-                "reason": f"RSI calculation failed: {exc}",
-                "details": {"error": str(exc)},
+                "confidence": 0.0,
                 "valid": False,
+                "reason": "INSUFFICIENT_DATA",
+                "details": {},
             }
-        
-        # Validate RSI levels
-        level_signal = self.validation.validate_levels(current_rsi)
-        
-        # Check trend
-        trend_result = self.trend.analyze_trend(closes, rsi_values)
-        
-        # Check divergences
-        divergence_result = self._check_divergences(data, rsi_values)
-        
-        # Check momentum
-        momentum_result = self.momentum.analyze_momentum(closes, rsi_values)
-        
-        # Combine signals
-        signal, direction, score, reason = self._combine_signals(
-            level_signal, trend_result, divergence_result, momentum_result, current_rsi
-        )
-        
-        return {
-            "engine": "RSI",
-            "signal": signal,
-            "direction": direction,
-            "score": score,
-            "reason": reason,
-            "details": {
-                "current_rsi": current_rsi,
-                "trend": trend_result,
-                "divergence": divergence_result,
-                "momentum": momentum_result,
-                "level_signal": level_signal
+
+        try:
+            frame = pd.DataFrame(rows)
+            required = ("open", "high", "low", "close", "volume")
+            if any(column not in frame.columns for column in required):
+                raise ValueError("Missing OHLCV columns")
+
+            for column in required:
+                frame[column] = pd.to_numeric(frame[column], errors="coerce")
+
+            self.validation.reset()
+            self.validation.validate_dataframe(frame)
+            self.validation.validate_columns(frame)
+            self.validation.validate_candle_count(frame, minimum=14)
+            self.validation.validate_nan(frame)
+            self.validation.validate_inf(frame)
+            self.validation.validate_prices(frame)
+            self.validation.validate_volume(frame)
+            self.validation.validate_duplicates(frame)
+
+            validation_report = self.validation.report()
+            if not self.validation.valid:
+                return {
+                    "engine": "RSI",
+                    "signal": "NONE",
+                    "direction": "NONE",
+                    "score": 0.0,
+                    "confidence": 0.0,
+                    "valid": False,
+                    "reason": "INVALID_DATA: " + "; ".join(self.validation.errors),
+                    "details": {"validation": validation_report},
+                }
+
+            closes = frame["close"].astype(float)
+            highs = frame["high"].astype(float).tolist()
+            lows = frame["low"].astype(float).tolist()
+
+            rsi_values = self.calculation.calculate(closes, period=14)
+            current_rsi = self.calculation.latest(rsi_values)
+            if current_rsi is None or not math.isfinite(float(current_rsi)):
+                raise ValueError("RSI calculation returned a non-finite value")
+            current_rsi = float(current_rsi)
+
+            # Price structure trend.
+            self.trend.reset()
+            self.trend.detect_higher_high(highs[-2:])
+            self.trend.detect_higher_low(lows[-2:])
+            self.trend.detect_lower_high(highs[-2:])
+            self.trend.detect_lower_low(lows[-2:])
+            self.trend.determine_direction()
+            slope = self.trend.calculate_slope(rsi_values, length=10)
+            self.trend.calculate_strength(slope)
+            self.trend.calculate_score()
+            trend_result = self.trend.report()
+            trend_result["bullish"] = trend_result.get("direction") == "BUY"
+            trend_result["bearish"] = trend_result.get("direction") == "SELL"
+
+            # Adapt RSI thresholds to recent volatility and trend strength.
+            average_range = (frame["high"] - frame["low"]).tail(14).mean()
+            atr_percent = (
+                float(average_range) / float(closes.iloc[-1]) * 100.0
+                if float(closes.iloc[-1]) > 0
+                else 0.0
+            )
+            self.dynamic_level.reset()
+            self.dynamic_level.detect_market_state(
+                atr_percent,
+                float(trend_result.get("trend_strength", 0)),
+            )
+            self.dynamic_level.calculate_levels()
+            dynamic_position = self.dynamic_level.classify_position(current_rsi)
+
+            level_signal = self.validation.validate_levels(current_rsi)
+            level_signal["bullish"] = dynamic_position == "BULLISH"
+            level_signal["bearish"] = dynamic_position == "BEARISH"
+            if dynamic_position == "OVERSOLD":
+                level_signal["oversold"] = True
+            elif dynamic_position == "OVERBOUGHT":
+                level_signal["overbought"] = True
+            dynamic_result = self.dynamic_level.report(current_rsi)
+
+            divergence_result = self._check_divergences(rows, rsi_values)
+
+            self.momentum.reset()
+            momentum_value = self.momentum.calculate(rsi_values, period=5)
+            self.momentum.detect_direction()
+            self.momentum.classify_strength()
+            if len(rsi_values) >= 7:
+                current_momentum = float(rsi_values.iloc[-1] - rsi_values.iloc[-6])
+                previous_momentum = float(rsi_values.iloc[-2] - rsi_values.iloc[-7])
+                self.momentum.center_cross(
+                    float(rsi_values.iloc[-1]),
+                    float(rsi_values.iloc[-2]),
+                )
+                self.momentum.detect_weakening(
+                    current_momentum,
+                    previous_momentum,
+                )
+            self.momentum.normalize()
+            momentum_result = self.momentum.report()
+            momentum_result["positive"] = momentum_result.get("direction") == "BUY"
+            momentum_result["negative"] = momentum_result.get("direction") == "SELL"
+
+            signal, direction, score, reason = self._combine_signals(
+                level_signal,
+                trend_result,
+                divergence_result,
+                momentum_result,
+                current_rsi,
+            )
+
+            valid = direction in {"BUY", "SELL"} and score >= 60.0
+            return {
+                "engine": "RSI",
+                "symbol": symbol,
+                "timeframe": timeframe,
+                "signal": signal,
+                "direction": direction,
+                "score": round(float(score), 2),
+                "confidence": round(float(score), 2),
+                "valid": valid,
+                "reason": reason,
+                "details": {
+                    "current_rsi": round(current_rsi, 2),
+                    "trend": trend_result,
+                    "divergence": divergence_result,
+                    "momentum": momentum_result,
+                    "level_signal": level_signal,
+                    "dynamic_levels": dynamic_result,
+                    "validation": validation_report,
+                },
             }
-        }
-    
+
+        except Exception as exc:
+            return {
+                "engine": "RSI",
+                "symbol": symbol,
+                "timeframe": timeframe,
+                "signal": "NONE",
+                "direction": "NONE",
+                "score": 0.0,
+                "confidence": 0.0,
+                "valid": False,
+                "reason": f"Engine error: {exc}",
+                "details": {},
+            }
+
     def _check_divergences(self, data, rsi_values):
-        """Check for regular and hidden divergences"""
         result = {
             "regular_bullish": False,
             "regular_bearish": False,
             "hidden_bullish": False,
-            "hidden_bearish": False
+            "hidden_bearish": False,
+            "score": 0.0,
+            "reasons": [],
         }
-        
+
         try:
-            if len(data) >= 20 and len(rsi_values) >= 20:
-                # Simplified divergence check
-                highs = [candle.get('high', 0) for candle in data[-20:]]
-                lows = [candle.get('low', 0) for candle in data[-20:]]
-                
-                # Check for higher lows in price with lower lows in RSI (bullish divergence)
-                if lows[-1] > lows[-5] and rsi_values[-1] < rsi_values[-5]:
-                    result["regular_bullish"] = True
-                
-                # Check for lower highs in price with higher highs in RSI (bearish divergence)
-                if highs[-1] < highs[-5] and rsi_values[-1] > rsi_values[-5]:
-                    result["regular_bearish"] = True
+            highs = [float(item["high"]) for item in data]
+            lows = [float(item["low"]) for item in data]
+            rsi = [float(value) for value in rsi_values.tolist()]
+
+            self.regular_divergence.reset()
+            self.hidden_divergence.reset()
+
+            low_points = self._pivot_indices(lows, find_high=False)
+            high_points = self._pivot_indices(highs, find_high=True)
+
+            if len(low_points) >= 2:
+                first, second = low_points[-2:]
+                self.regular_divergence.bullish(
+                    lows[first], lows[second], rsi[first], rsi[second]
+                )
+                self.hidden_divergence.bullish(
+                    lows[first], lows[second], rsi[first], rsi[second]
+                )
+
+            if len(high_points) >= 2:
+                first, second = high_points[-2:]
+                self.regular_divergence.bearish(
+                    highs[first], highs[second], rsi[first], rsi[second]
+                )
+                self.hidden_divergence.bearish(
+                    highs[first], highs[second], rsi[first], rsi[second]
+                )
+
+            regular = self.regular_divergence.report()
+            hidden = self.hidden_divergence.report()
+
+            result.update({
+                "regular_bullish": regular.get("direction") == "BUY",
+                "regular_bearish": regular.get("direction") == "SELL",
+                "hidden_bullish": hidden.get("direction") == "BUY",
+                "hidden_bearish": hidden.get("direction") == "SELL",
+                "score": max(
+                    float(regular.get("score", 0)),
+                    float(hidden.get("score", 0)),
+                ),
+                "reasons": list(regular.get("reasons", []))
+                + list(hidden.get("reasons", [])),
+            })
         except Exception:
-            pass
-        
+            # Divergence is optional; a failure must not invalidate RSI itself.
+            return result
+
         return result
-    
-    def _combine_signals(self, level_signal, trend_result, divergence_result, momentum_result, current_rsi):
-        """Combine all RSI signals into final decision"""
-        score = 0
-        reasons = []
+
+    def _combine_signals(
+        self,
+        level_signal,
+        trend_result,
+        divergence_result,
+        momentum_result,
+        current_rsi,
+    ):
         buy_signals = 0
         sell_signals = 0
-        
-        # Level-based signals
-        if level_signal.get('oversold'):
+        reasons = []
+
+        if level_signal.get("oversold"):
             buy_signals += 1
             reasons.append("OVERSOLD")
-        if level_signal.get('overbought'):
+        if level_signal.get("overbought"):
             sell_signals += 1
             reasons.append("OVERBOUGHT")
-        
-        # Trend signals
-        if trend_result.get('bullish'):
+        if level_signal.get("bullish"):
+            buy_signals += 1
+            reasons.append("DYNAMIC_BULLISH_LEVEL")
+        if level_signal.get("bearish"):
+            sell_signals += 1
+            reasons.append("DYNAMIC_BEARISH_LEVEL")
+        if trend_result.get("bullish"):
             buy_signals += 1
             reasons.append("BULLISH_TREND")
-        if trend_result.get('bearish'):
+        if trend_result.get("bearish"):
             sell_signals += 1
             reasons.append("BEARISH_TREND")
-        
-        # Divergence signals
-        if divergence_result.get('regular_bullish'):
+        if divergence_result.get("regular_bullish"):
             buy_signals += 2
-            reasons.append("BULLISH_DIVERGENCE")
-        if divergence_result.get('regular_bearish'):
+            reasons.append("BULLISH_REGULAR_DIVERGENCE")
+        if divergence_result.get("regular_bearish"):
             sell_signals += 2
-            reasons.append("BEARISH_DIVERGENCE")
-        
-        # Momentum signals
-        if momentum_result.get('positive'):
+            reasons.append("BEARISH_REGULAR_DIVERGENCE")
+        if divergence_result.get("hidden_bullish"):
+            buy_signals += 1
+            reasons.append("BULLISH_HIDDEN_DIVERGENCE")
+        if divergence_result.get("hidden_bearish"):
+            sell_signals += 1
+            reasons.append("BEARISH_HIDDEN_DIVERGENCE")
+        if momentum_result.get("positive"):
             buy_signals += 1
             reasons.append("POSITIVE_MOMENTUM")
-        if momentum_result.get('negative'):
+        if momentum_result.get("negative"):
             sell_signals += 1
             reasons.append("NEGATIVE_MOMENTUM")
-        
-        # Calculate score
-        total_signals = buy_signals + sell_signals
-        if total_signals > 0:
-            if buy_signals > sell_signals:
-                score = min(100, int((buy_signals / total_signals) * 100))
-                direction = "BUY"
-                signal = "BUY"
-            elif sell_signals > buy_signals:
-                score = min(100, int((sell_signals / total_signals) * 100))
-                direction = "SELL"
-                signal = "SELL"
-            else:
-                score = 50
-                direction = None
-                signal = "NEUTRAL"
+
+        if buy_signals > sell_signals:
+            direction = "BUY"
+            score = min(
+                100.0,
+                50.0 + 10.0 * (buy_signals - sell_signals)
+                + 5.0 * buy_signals - 5.0 * sell_signals,
+            )
+        elif sell_signals > buy_signals:
+            direction = "SELL"
+            score = min(
+                100.0,
+                50.0 + 10.0 * (sell_signals - buy_signals)
+                + 5.0 * sell_signals - 5.0 * buy_signals,
+            )
         else:
-            score = 0
-            direction = None
-            signal = "NONE"
-        
-        # Adjust based on RSI extreme levels
-        if current_rsi < 30:
-            score = max(score, 60)
-            if direction != "SELL":
-                direction = "BUY"
-                signal = "BUY"
-        elif current_rsi > 70:
-            score = max(score, 60)
-            if direction != "BUY":
-                direction = "SELL"
-                signal = "SELL"
-        
-        reason = ", ".join(reasons) if reasons else "NO_SIGNAL"
-        
-        return signal, direction, score, reason
+            direction = "NONE"
+            score = 50.0 if buy_signals else 0.0
+
+        reason = (
+            f"RSI {current_rsi:.2f}: " + ", ".join(reasons)
+            if reasons
+            else f"RSI {current_rsi:.2f}: no directional confirmation"
+        )
+        return direction, direction, round(score, 2), reason
