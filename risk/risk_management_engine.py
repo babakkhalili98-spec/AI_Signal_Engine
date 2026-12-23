@@ -169,7 +169,9 @@ class RiskManagementEngine:
 
             candles.append({"high": high, "low": low, "close": close})
 
-        if len(candles) < 10:
+        # Keep the latest candle as the reference entry only. It may
+        # still be forming, so never use its high/low to define structure.
+        if len(candles) < 11:
             return {}
 
         if entry is None:
@@ -183,7 +185,10 @@ class RiskManagementEngine:
         if entry <= 0:
             return {}
 
-        window = candles[-80:]
+        window = candles[-81:-1]
+        if len(window) < 10:
+            return {}
+
         ranges = [item["high"] - item["low"] for item in window[-14:]]
         average_range = sum(ranges) / len(ranges) if ranges else 0.0
         buffer = average_range * 0.10
