@@ -75,3 +75,25 @@ def test_tabdeal_ohlcv_exposes_time_alias_for_market_data():
     assert candles[0]["timestamp"] == 1767225600000
     assert candles[0]["time"] == 1767225600000
     assert candles[0]["close"] == 101.0
+
+
+def test_scanner_reuses_shared_market_and_signal_engine():
+    import logging
+
+    from core.scanner import Scanner
+
+    shared_market = object()
+    shared_signal_engine = object()
+
+    scanner = Scanner(
+        logger=logging.getLogger("test.scanner"),
+        exchange=object(),
+        database=object(),
+        score_engine=object(),
+        risk_manager=object(),
+        market=shared_market,
+        signal_engine=shared_signal_engine,
+    )
+
+    assert scanner.market is shared_market
+    assert scanner.signal_engine is shared_signal_engine
