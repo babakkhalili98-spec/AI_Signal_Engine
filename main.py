@@ -42,6 +42,8 @@ import config.settings as Settings
 
 from core.database_manager import DatabaseManager
 from core.asset_universe import AssetUniverse
+from providers.binance_public_provider import BinancePublicProvider
+from providers.bybit_public_provider import BybitPublicProvider
 from core.exchange_client import ExchangeClient
 from core.market_data import MarketData
 from core.scanner import Scanner
@@ -104,7 +106,15 @@ class AISignalEngine:
 
         self.exchange = ExchangeClient()
 
-        self.market = MarketData(client=self.exchange)
+        # Public providers are read-only research sources. Tabdeal remains
+        # the configured execution exchange.
+        self.binance = BinancePublicProvider()
+        self.bybit = BybitPublicProvider()
+
+        self.market = MarketData(
+            client=self.exchange,
+            sources=[self.binance, self.bybit, self.exchange],
+        )
 
         try:
 
@@ -170,14 +180,24 @@ class AISignalEngine:
                 int(getattr(Settings, "MAX_CRYPTO_SYMBOLS", 100)),
                 int(getattr(Settings, "MAX_SYMBOLS_PER_SCAN", 160)),
             )
-            self.symbols = AssetUniverse(
-                self.exchange,
+            loaded_symbols = AssetUniverse(
+                self.binance,
                 logger=self.logger,
             ).load_crypto_symbols(
                 limit=crypto_limit,
                 quote="USDT",
-                fallback=self.symbols,
+                fallback=[],
             )
+            if not loaded_symbols:
+                loaded_symbols = AssetUniverse(
+                    self.bybit,
+                    logger=self.logger,
+                ).load_crypto_symbols(
+                    limit=crypto_limit,
+                    quote="USDT",
+                    fallback=self.symbols,
+                )
+            self.symbols = loaded_symbols
 
         self.timeframes = list(
             getattr(
