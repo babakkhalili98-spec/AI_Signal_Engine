@@ -23,6 +23,7 @@ Scanner only produces and stores validated signal candidates.
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 import logging
+import math
 import traceback
 
 
@@ -183,12 +184,11 @@ class Scanner:
 
     def _is_fresh(self, signal):
         """
-        Reject signals older than one hour when a timestamp
-        is available.
+        Reject stale, malformed, or implausibly future-dated signals.
 
-        Signals without a usable timestamp are not rejected
-        solely because of this check; SignalEngine may use
-        another internal timestamp representation.
+        Missing timestamps are allowed because scan_symbol assigns a
+        current UTC created_at value after validation. If a timestamp
+        is supplied, it must be parseable and within the freshness window.
         """
 
         timestamp = (
@@ -201,38 +201,48 @@ class Scanner:
             return True
 
         try:
-
             if isinstance(timestamp, datetime):
-
                 dt = timestamp
-
             else:
-
                 text = str(timestamp).strip()
 
-                if text.endswith("Z"):
+                # Accept Unix timestamps in seconds or milliseconds.
+                try:
+                    numeric_timestamp = float(text)
+                except (TypeError, ValueError):
+                    numeric_timestamp = None
 
-                    text = text[:-1] + "+00:00"
-
-                dt = datetime.fromisoformat(text)
+                if numeric_timestamp is not None:
+                    if not math.isfinite(numeric_timestamp):
+                        return False
+                    if abs(numeric_timestamp) >= 1e12:
+                        numeric_timestamp /= 1000.0
+                    dt = datetime.fromtimestamp(
+                        numeric_timestamp,
+                        tz=timezone.utc,
+                    )
+                else:
+                    if text.endswith("Z"):
+                        text = text[:-1] + "+00:00"
+                    dt = datetime.fromisoformat(text)
 
             if dt.tzinfo is None:
-
-                dt = dt.replace(
-                    tzinfo=timezone.utc
-                )
+                dt = dt.replace(tzinfo=timezone.utc)
 
             age = (
                 self._utc_now() - dt.astimezone(timezone.utc)
             ).total_seconds()
 
-            return age <= self.MAX_SIGNAL_AGE_SECONDS
+            # Allow up to five minutes of clock skew, but reject
+            # timestamps that are further in the future.
+            return -300 <= age <= self.MAX_SIGNAL_AGE_SECONDS
 
-        except Exception:
-
-            # Invalid timestamp must not silently create a
-            # false freshness failure.
-            return True
+        except (OverflowError, OSError, TypeError, ValueError):
+            self.logger.warning(
+                "Rejecting signal with invalid timestamp: %r",
+                timestamp,
+            )
+            return False
 
     def _minimum_score(self, signal):
         """
