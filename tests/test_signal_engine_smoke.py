@@ -3,6 +3,7 @@ import math
 from signal_engine.ao_engine import AOEngine
 from signal_engine.ichimoku_engine import IchimokuEngine
 from signal_engine.signal_engine import SignalEngine
+from core.scanner import Scanner
 
 
 def sample_candles(count=120):
@@ -85,3 +86,11 @@ def test_ichimoku_engine_calculates_lines_and_direction():
     assert result.senkou_a > 0
     assert result.senkou_b > 0
     assert isinstance(result.reasons, list)
+
+
+def test_scanner_uses_dna_minimum_score_from_score_engine():
+    scanner = Scanner.__new__(Scanner)
+
+    assert scanner._minimum_score({
+        "score_result": {"dna_minimum_score": 70}
+    }) == 70
