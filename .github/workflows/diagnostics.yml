@@ -55,4 +55,4 @@ jobs:
           python -m pip install -r requirements-dev.txt
       - name: Run the Windows PowerShell diagnostic tool
         shell: powershell
-        run: .\tools\diagnose.ps1 -ProjectRoot $PWD
+        run: .\tools\AI_Engine_Inspector.ps1 -ProjectRoot $PWD
