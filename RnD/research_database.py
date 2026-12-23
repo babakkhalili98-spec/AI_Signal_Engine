@@ -133,14 +133,38 @@ class ResearchDatabase:
         Returns:
             DNA profile data or None if not found
         """
-        filename = f"{market}_{symbol}_{timeframe}_dna.json"
-        filepath = self.knowledge_path / "dna" / filename
-        
-        if not filepath.exists():
-            return None
-        
-        with open(filepath, 'r') as f:
-            return json.load(f)
+        # Accept both normalized engine labels (H1, H4, D1)
+        # and collector/legacy labels (1H, 4H, 1D, 30m, ...).
+        timeframe_value = str(timeframe).strip()
+        timeframe_upper = timeframe_value.upper()
+        aliases = {
+            "M5": ("5m",),
+            "M15": ("15m",),
+            "M30": ("30m",),
+            "H1": ("1H",),
+            "H2": ("2H",),
+            "H4": ("4H",),
+            "H6": ("6H",),
+            "H8": ("8H",),
+            "H12": ("12H",),
+            "D1": ("1D", "1d"),
+        }
+
+        candidates = [timeframe_value]
+        candidates.extend(aliases.get(timeframe_upper, ()))
+
+        dna_dir = self.knowledge_path / "dna"
+        for candidate_timeframe in dict.fromkeys(candidates):
+            filename = (
+                f"{market}_{symbol}_{candidate_timeframe}_dna.json"
+            )
+            filepath = dna_dir / filename
+
+            if filepath.exists():
+                with open(filepath, "r", encoding="utf-8") as file:
+                    return json.load(file)
+
+        return None
     
     def save_research_finding(self, category: str, finding_id: str, finding_data: Dict[str, Any]):
         """
