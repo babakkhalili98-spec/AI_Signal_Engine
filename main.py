@@ -180,24 +180,15 @@ class AISignalEngine:
                 int(getattr(Settings, "MAX_CRYPTO_SYMBOLS", 100)),
                 int(getattr(Settings, "MAX_SYMBOLS_PER_SCAN", 160)),
             )
-            loaded_symbols = AssetUniverse(
+            self.symbols = AssetUniverse(
                 self.binance,
                 logger=self.logger,
+                additional_sources=[self.bybit, self.exchange],
             ).load_crypto_symbols(
                 limit=crypto_limit,
                 quote="USDT",
-                fallback=[],
+                fallback=self.symbols,
             )
-            if not loaded_symbols:
-                loaded_symbols = AssetUniverse(
-                    self.bybit,
-                    logger=self.logger,
-                ).load_crypto_symbols(
-                    limit=crypto_limit,
-                    quote="USDT",
-                    fallback=self.symbols,
-                )
-            self.symbols = loaded_symbols
 
         self.timeframes = list(
             getattr(
