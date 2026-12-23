@@ -56,6 +56,7 @@ class MarketData:
         self.cache: Dict[str, Any] = {}
         # Track which provider populated each cached market-data response.
         self.source_cache: Dict[str, str] = {}
+        self.source_status: Dict[int, bool] = {}
         self.cache_time = 5
         self.initialized = False
 
@@ -70,12 +71,21 @@ class MarketData:
         for source in self.sources:
             connect = getattr(source, "connect", None)
             if not callable(connect):
+                self.source_status[id(source)] = True
                 connected_sources.append(source)
                 continue
             try:
-                if connect():
+                connected = bool(connect())
+                self.source_status[id(source)] = connected
+                if connected:
                     connected_sources.append(source)
+                else:
+                    self.logger.warning(
+                        "Market-data source %s is unavailable",
+                        type(source).__name__,
+                    )
             except Exception as exc:
+                self.source_status[id(source)] = False
                 self.logger.warning(
                     "Market-data source %s could not connect: %s",
                     type(source).__name__,
@@ -213,6 +223,8 @@ class MarketData:
             return cached
 
         for source in self.sources:
+            if self.source_status.get(id(source), True) is False:
+                continue
             method = self._source_method(source, "get_symbols", "symbols")
             if method is None:
                 continue
@@ -262,6 +274,8 @@ class MarketData:
             return cached
 
         for source in self.sources:
+            if self.source_status.get(id(source), True) is False:
+                continue
             method = self._source_method(source, "get_ticker", "ticker")
             if method is None:
                 continue
@@ -348,6 +362,8 @@ class MarketData:
             return cached
 
         for source in self.sources:
+            if self.source_status.get(id(source), True) is False:
+                continue
             method = self._source_method(
                 source,
                 "get_ohlcv",
@@ -397,6 +413,8 @@ class MarketData:
     ):
 
         for source in self.sources:
+            if self.source_status.get(id(source), True) is False:
+                continue
             method = self._source_method(source, "get_orderbook", "orderbook")
             if method is None:
                 continue
@@ -644,6 +662,10 @@ class MarketData:
             "cache_items": len(self.cache),
             "exchange": exchange_health,
             "sources": source_health,
+            "source_status": {
+                type(source).__name__: self.source_status.get(id(source), None)
+                for source in self.sources
+            },
         }
 
     # -----------------------------------------------------
@@ -669,6 +691,7 @@ class MarketData:
                     )
 
         self.initialized = False
+        self.source_status.clear()
 
         self.clear_cache()
 
