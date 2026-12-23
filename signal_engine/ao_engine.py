@@ -4689,11 +4689,7 @@ class AODynamicExhaustion:
         self.limit = 0
 
         self.reasons = []
-Persistence
-
-Timeframe
-
-Market Type
+        # Persistence, timeframe, and market-type limits are configured below.
     # --------------------------------------------
 
     def base_limit(
