@@ -143,12 +143,8 @@ class ScoreEngine:
             )
         ).upper()
 
-        if status in {
-            "DATA_NOT_ENOUGH",
-            "INSUFFICIENT_DATA",
-            "UNVALIDATED",
-            "SAMPLE_SUFFICIENT",
-        }:
+        # Only an explicitly validated profile may influence ranking.
+        if status != "VALIDATED":
             return 0.0
 
         score = 0.0
