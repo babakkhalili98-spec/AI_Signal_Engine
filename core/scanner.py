@@ -880,77 +880,33 @@ class Scanner:
         )
 
     # =====================================================
-    # POSITION SELECTION
+    # SIGNAL SELECTION
     # =====================================================
 
-    def select_positions(
+    def select_signals(
         self,
         signals,
     ):
         """
-        Select the strongest candidates globally.
+        Rank and deduplicate valid signal candidates.
 
-        Existing open positions consume slots.
-
-        Maximum simultaneous positions are capped by
-        max_open_positions.
-
-        A candidate with the same
-        symbol + direction + timeframe
-        as an existing open trade is rejected.
+        This application is signal-only: selection must not depend
+        on open trades, account state, or execution position limits.
         """
 
         if not signals:
             return []
 
-        open_positions = (
-            self.get_open_positions()
+        return self.sort_signals(
+            self.deduplicate_signals(signals)
         )
 
-        available_slots = (
-            self.max_open_positions
-            - len(open_positions)
-        )
-
-        if available_slots <= 0:
-
-            self.logger.info(
-                "Maximum open positions reached"
-            )
-
-            return []
-
-        ranked = self.sort_signals(
-            self.deduplicate_signals(
-                signals
-            )
-        )
-
-        selected = []
-        selected_keys = set()
-
-        for signal in ranked:
-
-            if len(selected) >= available_slots:
-                break
-
-            if self._has_existing_open_position(
-                signal,
-                open_positions,
-            ):
-                continue
-
-            key = self._signal_key(
-                signal
-            )
-
-            if key in selected_keys:
-                continue
-
-            selected.append(signal)
-            selected_keys.add(key)
-
-        return selected
+    def select_positions(
+        self,
+        signals,
+    ):
+        """Backward-compatible alias; returns signals, not positions."""
+        return self.select_signals(signals)
 
     # =====================================================
     # SAVE
@@ -1086,7 +1042,7 @@ class Scanner:
             signals
         )
 
-        selected = self.select_positions(
+        selected = self.select_signals(
             signals
         )
 
