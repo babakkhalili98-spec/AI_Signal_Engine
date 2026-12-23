@@ -181,6 +181,29 @@ class RiskManagementEngine:
         if entry <= 0 or stop_loss <= 0:
             return None
 
+        # Enforce directional price geometry. Absolute-distance RR
+        # alone would incorrectly accept stops/targets on the wrong side.
+        if direction == "BUY":
+            if stop_loss >= entry:
+                return None
+            targets = [value for value in (tp1, tp2, tp3) if value is not None]
+            if any(value <= entry for value in targets):
+                return None
+            if tp2 is not None and tp1 is not None and tp2 < tp1:
+                return None
+            if tp3 is not None and tp2 is not None and tp3 < tp2:
+                return None
+        else:  # SELL
+            if stop_loss <= entry:
+                return None
+            targets = [value for value in (tp1, tp2, tp3) if value is not None]
+            if any(value >= entry for value in targets):
+                return None
+            if tp2 is not None and tp1 is not None and tp2 > tp1:
+                return None
+            if tp3 is not None and tp2 is not None and tp3 > tp2:
+                return None
+
         risk_distance = abs(entry - stop_loss)
 
         if risk_distance <= 0:
