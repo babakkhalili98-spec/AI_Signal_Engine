@@ -1,4 +1,3 @@
-```python
 """
 =========================================================
 AI SIGNAL ENGINE
@@ -724,4 +723,3 @@ class ExchangeClient:
         self.shutdown()
 
         return False
-```
