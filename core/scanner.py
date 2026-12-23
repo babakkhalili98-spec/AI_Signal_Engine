@@ -296,34 +296,44 @@ class Scanner:
         """
         Read current OPEN trades from the database.
 
-        Live execution is disabled, so the database is the
-        source of truth for the current application state.
+        Position limits are a safety control: if the database cannot
+        provide a trustworthy position list, selection must stop rather
+        than treating the failure as zero open positions.
         """
 
         if self.database is None:
-            return []
-
-        try:
-
-            if hasattr(
-                self.database,
-                "get_open_trades",
-            ):
-
-                rows = self.database.get_open_trades()
-
-                if rows is None:
-                    return []
-
-                return list(rows)
-
-        except Exception:
-
-            self.logger.exception(
-                "Failed to read open trades"
+            raise RuntimeError(
+                "Cannot enforce position limits: database is unavailable"
             )
 
-        return []
+        getter = getattr(
+            self.database,
+            "get_open_trades",
+            None,
+        )
+
+        if not callable(getter):
+            raise RuntimeError(
+                "Cannot enforce position limits: "
+                "database.get_open_trades is unavailable"
+            )
+
+        try:
+            rows = getter()
+            if rows is None:
+                raise RuntimeError(
+                    "Database returned no open-position result"
+                )
+            return list(rows)
+
+        except Exception as exc:
+            self.logger.exception(
+                "Failed to read open trades; refusing position selection"
+            )
+            raise RuntimeError(
+                "Cannot enforce position limits because open trades "
+                "could not be read"
+            ) from exc
 
     def get_open_position_count(self):
         return len(
