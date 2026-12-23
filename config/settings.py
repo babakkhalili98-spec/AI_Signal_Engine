@@ -77,7 +77,7 @@ APP_NAME = "AI Signal Engine"
 
 ENGINE_NAME = APP_NAME
 
-ENGINE_VERSION = "3.0"
+ENGINE_VERSION = "4.0"
 
 ENGINE_AUTHOR = "Babak Khalili"
 
@@ -145,15 +145,15 @@ API_TIMEOUT = 20
 
 API_RETRY = 3
 
-API_RETRY_DELAY = 3
+API_RETRY_DELAY = 2
 
-VERIFY_SSL = True
+
 
 REQUESTS_PER_SECOND = 2
 
-MAX_THREADS = 2
 
-WORKER_THREADS = 2
+
+
 
 # =========================================================
 # Nobitex
@@ -261,13 +261,13 @@ TP3_PERCENT = 0.40
 
 SCAN_INTERVAL = 30
 
-SCAN_DELAY_SECONDS = 30
+
 
 MAX_SYMBOLS_PER_SCAN = 300
 
-MAX_THREADS = 2
 
-WORKER_THREADS = 2
+
+
 
 SAVE_SCAN_HISTORY = True
 
@@ -431,34 +431,6 @@ USE_SIGNAL_MEMORY = True
 USE_PATTERN_MEMORY = True
 
 AI_CONFIDENCE_LIMIT = 70
-
-# =========================================================
-# SCORE ENGINE
-# =========================================================
-
-MIN_SIGNAL_SCORE = 72
-
-BUY_SCORE_LIMIT = 72
-
-SELL_SCORE_LIMIT = 72
-
-STRONG_SIGNAL_SCORE = 90
-
-WEAK_SIGNAL_SCORE = 50
-
-SIGNAL_GRADE = {
-
-    "C": 72,
-
-    "B": 80,
-
-    "B+": 85,
-
-    "A": 90,
-
-    "A+": 95,
-
-}
 
 # =========================================================
 # INDICATORS
@@ -642,18 +614,6 @@ MAX_CPU_USAGE = 90
 MAX_RAM_USAGE = 85
 
 # =========================================================
-# API
-# =========================================================
-
-API_TIMEOUT = 20
-
-API_RETRY = 3
-
-API_RETRY_DELAY = 2
-
-REQUESTS_PER_SECOND = 2
-
-# =========================================================
 # SCHEDULER
 # =========================================================
 
@@ -726,18 +686,6 @@ PRINT_INDICATORS = False
 PRINT_RISK = False
 
 PRINT_TIMEFRAME = True
-
-# =========================================================
-# ENGINE
-# =========================================================
-
-ENGINE_NAME = "AI Signal Engine"
-
-ENGINE_VERSION = "2.0"
-
-ENGINE_AUTHOR = "Babak Khalili"
-
-BUILD_DATE = "2026-07-26"
 
 # =========================================================
 # STARTUP
