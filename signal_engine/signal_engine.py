@@ -180,7 +180,11 @@ class SignalEngine:
 
         directional = [
             result for result in results
-            if result["direction"] in {"BUY", "SELL"} and result["score"] > 0
+            if (
+                result["direction"] in {"BUY", "SELL"}
+                and result["score"] > 0
+                and result.get("valid", True) is not False
+            )
         ]
         buy_results = [r for r in directional if r["direction"] == "BUY"]
         sell_results = [r for r in directional if r["direction"] == "SELL"]
