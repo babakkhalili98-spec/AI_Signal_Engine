@@ -50,6 +50,7 @@ from signal_engine.signal_engine import SignalEngine
 from score.score_engine import ScoreEngine
 
 from risk.risk_management_engine import RiskManagementEngine
+from core.dna_selector import DNASelector
 
 from core.message_dispatcher import MessageDispatcher
 
@@ -120,8 +121,10 @@ class AISignalEngine:
 
         self.score_engine = ScoreEngine()
 
+        self.dna_selector = DNASelector()
+
         self.risk_manager = (
-            RiskManagementEngine()
+            RiskManagementEngine(dna_selector=self.dna_selector)
         )
 
         self.signal_engine = (
@@ -142,6 +145,7 @@ class AISignalEngine:
             database=self.database,
             score_engine=self.score_engine,
             risk_manager=self.risk_manager,
+            dna_selector=self.dna_selector,
         )
 
         # =================================================
