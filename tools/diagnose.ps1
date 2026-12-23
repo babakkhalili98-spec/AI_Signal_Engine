@@ -45,12 +45,17 @@ function Invoke-PythonCommand {
   $ErrorActionPreference = $previousErrorActionPreference
  }
 }
-$required = @("main.py","config/settings.py","core","signal_engine","score","risk","database","RnD","tools/diagnose.ps1")
+$required = @("main.py","config/settings.py","core","signal_engine","score","risk","database","RnD","tools/diagnose.ps1","tools/AI_Engine_Inspector.ps1")
 foreach ($item in $required) {
  if (Test-Path -LiteralPath (Join-Path $ProjectRoot $item)) { Add-Finding "PASS" "STRUCTURE_OK" "Exists" $item }
  else { Add-Finding "FAIL" "STRUCTURE_MISSING" "Missing required item" $item }
 }
-if (Test-Path (Join-Path $ProjectRoot "github.tokens")) { Add-Finding "FAIL" "POSSIBLE_SECRET_FILE" "Credential file exists; contents were not read. Rotate any real token." "github.tokens" }
+$secretFiles = @("github.tokens", ".env", ".token", ".tokens")
+foreach ($secretFile in $secretFiles) {
+ if (Test-Path -LiteralPath (Join-Path $ProjectRoot $secretFile)) {
+  Add-Finding "FAIL" "POSSIBLE_SECRET_FILE" "Credential/configuration file exists; contents were not read. Keep it out of GitHub and rotate exposed credentials." $secretFile
+ }
+}
 $excluded = '[\\/](\.git|__pycache__|\.venv|venv|env|node_modules|\.tox|\.pytest_cache)[\\/]'
 $files = @(Get-ChildItem -LiteralPath $ProjectRoot -Filter "*.py" -File -Recurse | Where-Object {$_.FullName -notmatch $excluded})
 if ($File) {
