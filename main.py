@@ -41,6 +41,7 @@ import uuid
 import config.settings as Settings
 
 from core.database_manager import DatabaseManager
+from core.asset_universe import AssetUniverse
 from core.exchange_client import ExchangeClient
 from core.market_data import MarketData
 from core.scanner import Scanner
@@ -163,6 +164,20 @@ class AISignalEngine:
             )
             or []
         )
+
+        if getattr(Settings, "AUTO_LOAD_SYMBOLS", False):
+            crypto_limit = min(
+                int(getattr(Settings, "MAX_CRYPTO_SYMBOLS", 100)),
+                int(getattr(Settings, "MAX_SYMBOLS_PER_SCAN", 160)),
+            )
+            self.symbols = AssetUniverse(
+                self.exchange,
+                logger=self.logger,
+            ).load_crypto_symbols(
+                limit=crypto_limit,
+                quote="USDT",
+                fallback=self.symbols,
+            )
 
         self.timeframes = list(
             getattr(
