@@ -25,6 +25,7 @@ import logging
 import threading
 import traceback
 import time
+import uuid
 
 from typing import Optional
 
@@ -572,17 +573,20 @@ class MessageDispatcher:
     # =====================================================
 
     def send_signal(self, signal):
+        report_id = signal.get("report_id")
+
+        if not report_id:
+            report_id = (
+                f"{signal.get('symbol', 'UNKNOWN')}_"
+                f"{signal.get('timeframe', 'UNKNOWN')}_"
+                f"{uuid.uuid4().hex[:8].upper()}"
+            )
 
         message = {
-
             "messenger": "telegram",
-
-            "report_id": f"{signal['symbol']}_{signal['timeframe']}",
-
+            "report_id": report_id,
             "message_type": "signal",
-
             "payload": signal,
-
         }
 
         return self.send_message(message)
