@@ -126,6 +126,34 @@ class RSIValidationEngine:
 
     # ------------------------------------------------------
 
+    def validate_levels(self, current_rsi):
+        """
+        Classify RSI extremes for the main RSI signal combiner.
+        """
+        try:
+            value = float(current_rsi)
+        except (TypeError, ValueError, OverflowError):
+            return {
+                "oversold": False,
+                "overbought": False,
+                "valid": False,
+            }
+
+        if not math.isfinite(value):
+            return {
+                "oversold": False,
+                "overbought": False,
+                "valid": False,
+            }
+
+        return {
+            "oversold": value < 30.0,
+            "overbought": value > 70.0,
+            "valid": 0.0 <= value <= 100.0,
+        }
+
+    # ------------------------------------------------------
+
     def validate_nan(
 
         self,
