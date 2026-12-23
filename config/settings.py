@@ -2,7 +2,7 @@
 =========================================================
 AI SIGNAL ENGINE
 Settings V3
-Optimized For Nobitex
+Optimized For Tabdeal
 =========================================================
 """
 
@@ -136,7 +136,7 @@ LOG_FORMAT = (
 # Exchange
 # =========================================================
 
-EXCHANGE_NAME = "NOBITEX"
+EXCHANGE_NAME = os.getenv("EXCHANGE_NAME", "TABDEAL").strip().upper()
 
 API_TIMEOUT = 20
 
@@ -173,7 +173,7 @@ NOBITEX_SLEEP = 1.5
 # Telegram
 # =========================================================
 
-TELEGRAM_ENABLED = True
+TELEGRAM_ENABLED = os.getenv("TELEGRAM_ENABLED", "false").strip().lower() in {"1", "true", "yes"}
 
 TELEGRAM_BOT_TOKEN = os.getenv(
     "TELEGRAM_BOT_TOKEN",
@@ -193,7 +193,7 @@ TELEGRAM_RETRY = 3
 # Bale
 # =========================================================
 
-BALE_ENABLED = False
+BALE_ENABLED = os.getenv("BALE_ENABLED", "false").strip().lower() in {"1", "true", "yes"}
 
 BALE_BOT_TOKEN = os.getenv(
     "BALE_BOT_TOKEN",
@@ -269,20 +269,18 @@ WORKER_THREADS = 2
 SAVE_SCAN_HISTORY = True
 
 # =========================================================
-# TimeFrames Supported By Nobitex API
+# Signal Timeframes Supported By Tabdeal API
 # =========================================================
 
 TIMEFRAMES = [
 
-    "1m",
-    "5m",
-    "15m",
     "30m",
-
     "1h",
     "2h",
     "4h",
-
+    "6h",
+    "8h",
+    "12h",
     "1d",
 
 ]
@@ -293,10 +291,6 @@ TIMEFRAMES = [
 # =========================================================
 
 CUSTOM_TIMEFRAMES = {
-
-    "8h":  ("4h", 2),
-
-    "12h": ("4h", 3),
 
     "3d":  ("1d", 3),
 
@@ -313,11 +307,12 @@ CUSTOM_TIMEFRAMES = {
 PRIMARY_TIMEFRAMES = [
 
     "30m",
-
     "1h",
-
+    "2h",
     "4h",
-
+    "6h",
+    "8h",
+    "12h",
     "1d",
 
 ]
@@ -328,14 +323,13 @@ PRIMARY_TIMEFRAMES = [
 
 SCAN_TIMEFRAMES = [
 
-    "15m",
-
     "30m",
-
     "1h",
-
+    "2h",
     "4h",
-
+    "6h",
+    "8h",
+    "12h",
     "1d",
 
 ]
