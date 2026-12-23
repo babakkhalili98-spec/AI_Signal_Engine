@@ -6,6 +6,7 @@ import pytest
 from core.scanner import Scanner
 from core.dna_selector import DNASelector
 from risk.risk_management_engine import RiskManagementEngine
+from score.score_engine import ScoreEngine
 
 
 class ValidDNA:
@@ -116,7 +117,7 @@ def test_dna_selector_loads_legacy_1h_profile(tmp_path):
         timeframe="1h",
     )
 
-    assert dna["dna_status"] == "VALIDATED"
+    assert dna["dna_status"] == "UNVALIDATED"
     assert dna["sample_size"] == 180
     assert dna["_dna_source"] == "legacy_asset_timeframe"
     # Historical profile has no approved allocation parameters.
@@ -140,3 +141,29 @@ def test_structural_levels_do_not_use_latest_candle_extreme():
     )
 
     assert levels == {}
+
+
+def test_score_engine_does_not_reward_unvalidated_dna():
+    score = ScoreEngine().calculate_dna_score(
+        {
+            "dna_status": "UNVALIDATED",
+            "sample_size": 5000,
+            "win_rate": 0.95,
+            "best_timeframe": "H1",
+        },
+        timeframe="1h",
+    )
+    assert score == 0.0
+
+
+def test_score_engine_normalizes_validated_dna_timeframes():
+    score = ScoreEngine().calculate_dna_score(
+        {
+            "dna_status": "VALIDATED",
+            "sample_size": 500,
+            "win_rate": 0.65,
+            "best_timeframe": "H1",
+        },
+        timeframe="1h",
+    )
+    assert score == 19.0
