@@ -4,6 +4,7 @@ import logging
 import pytest
 
 from core.scanner import Scanner
+from core.dna_selector import DNASelector
 from risk.risk_management_engine import RiskManagementEngine
 
 
@@ -90,3 +91,52 @@ def test_scanner_fails_closed_when_open_trade_query_fails():
     scanner.database = BrokenDatabase()
     with pytest.raises(RuntimeError, match="open trades could not be read"):
         scanner.get_open_positions()
+
+
+def test_dna_selector_loads_legacy_1h_profile(tmp_path):
+    import json
+
+    dna_dir = tmp_path / "knowledge" / "dna"
+    dna_dir.mkdir(parents=True)
+    profile = {
+        "market": "CRYPTO",
+        "symbol": "BTCUSDT",
+        "timeframe": "1H",
+        "total_signals_observed": 180,
+        "overall_success_rate": 0.38,
+    }
+    (dna_dir / "CRYPTO_BTCUSDT_1H_dna.json").write_text(
+        json.dumps(profile),
+        encoding="utf-8",
+    )
+
+    dna = DNASelector(base_path=str(tmp_path)).get_dna(
+        symbol="BTCUSDT",
+        direction="BUY",
+        timeframe="1h",
+    )
+
+    assert dna["dna_status"] == "VALIDATED"
+    assert dna["sample_size"] == 180
+    assert dna["_dna_source"] == "legacy_asset_timeframe"
+    # Historical profile has no approved allocation parameters.
+    assert dna["capital_percent"] == 0.0
+
+
+def test_structural_levels_do_not_use_latest_candle_extreme():
+    from risk.risk_management_engine import RiskManagementEngine
+
+    candles = [
+        {"open": 98.0, "high": 99.0, "low": 95.0, "close": 98.0, "volume": 1.0}
+        for _ in range(11)
+    ]
+    candles.append(
+        {"open": 98.0, "high": 120.0, "low": 97.0, "close": 98.0, "volume": 1.0}
+    )
+
+    levels = RiskManagementEngine.derive_structural_levels(
+        {"candles": candles},
+        direction="BUY",
+    )
+
+    assert levels == {}
