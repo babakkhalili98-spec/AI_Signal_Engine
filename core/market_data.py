@@ -42,47 +42,60 @@ class MarketData:
     هیچ تحلیل تکنیکالی اینجا انجام نمی‌شود.
     """
 
-    def __init__(self, client: Optional[ExchangeClient] = None):
-
-        self.logger = logging.getLogger(
-
-            "MarketData"
-
-        )
-
+    def __init__(
+        self,
+        client: Optional[ExchangeClient] = None,
+        sources: Optional[list] = None,
+    ):
+        self.logger = logging.getLogger("MarketData")
         self.client = client if client is not None else ExchangeClient()
+        self.sources = list(sources or [])
+        if self.client not in self.sources:
+            self.sources.append(self.client)
 
         self.cache: Dict[str, Any] = {}
-
         self.cache_time = 5
-
         self.initialized = False
 
     # -----------------------------------------------------
 
     def initialize(self):
-
-        """
-        اتصال به صرافی
-        """
-
+        """Connect available read-only research sources and the execution client."""
         if self.initialized:
-
             return
 
-        connected = self.client.connect()
+        connected_sources = []
+        for source in self.sources:
+            connect = getattr(source, "connect", None)
+            if not callable(connect):
+                connected_sources.append(source)
+                continue
+            try:
+                if connect():
+                    connected_sources.append(source)
+            except Exception as exc:
+                self.logger.warning(
+                    "Market-data source %s could not connect: %s",
+                    type(source).__name__,
+                    exc,
+                )
 
-        if not connected:
-
-            raise ConnectionError(
-                "Exchange Connection Failed"
-            )
+        if not connected_sources:
+            raise ConnectionError("No market-data source is reachable")
 
         self.initialized = True
-
         self.logger.info(
-            "MarketData Ready"
+            "MarketData Ready: %s",
+            ", ".join(type(source).__name__ for source in connected_sources),
         )
+
+    @staticmethod
+    def _source_method(source, *names):
+        for name in names:
+            method = getattr(source, name, None)
+            if callable(method):
+                return method
+        return None
 
     # -----------------------------------------------------
 
@@ -191,17 +204,24 @@ class MarketData:
 
             return cached
 
-        data = self.client.symbols()
+        for source in self.sources:
+            method = self._source_method(source, "get_symbols", "symbols")
+            if method is None:
+                continue
+            try:
+                data = method()
+                if isinstance(data, (list, tuple)) and data:
+                    data = list(data)
+                    self._set_cache(key, data)
+                    return data
+            except Exception as exc:
+                self.logger.warning(
+                    "Symbol lookup failed on %s: %s",
+                    type(source).__name__,
+                    exc,
+                )
 
-        self._set_cache(
-
-            key,
-
-            data
-
-        )
-
-        return data
+        return []
 
     # Alias
     symbols = get_symbols
@@ -232,21 +252,24 @@ class MarketData:
 
             return cached
 
-        data = self.client.ticker(
+        for source in self.sources:
+            method = self._source_method(source, "get_ticker", "ticker")
+            if method is None:
+                continue
+            try:
+                data = method(symbol)
+                if isinstance(data, dict) and data:
+                    self._set_cache(key, data)
+                    return data
+            except Exception as exc:
+                self.logger.warning(
+                    "Ticker lookup for %s failed on %s: %s",
+                    symbol,
+                    type(source).__name__,
+                    exc,
+                )
 
-            symbol
-
-        )
-
-        self._set_cache(
-
-            key,
-
-            data
-
-        )
-
-        return data
+        return {}
 
     # Alias
     ticker = get_ticker
@@ -314,25 +337,37 @@ class MarketData:
 
             return cached
 
-        candles = self.client.ohlcv(
+        for source in self.sources:
+            method = self._source_method(
+                source,
+                "get_ohlcv",
+                "ohlcv",
+                "klines",
+            )
+            if method is None:
+                continue
+            try:
+                candles = method(symbol, timeframe, limit)
+                if self.validate_data(candles):
+                    self._set_cache(key, candles)
+                    return candles
+                if candles:
+                    self.logger.warning(
+                        "Rejected malformed OHLCV from %s for %s %s",
+                        type(source).__name__,
+                        symbol,
+                        timeframe,
+                    )
+            except Exception as exc:
+                self.logger.warning(
+                    "OHLCV lookup for %s %s failed on %s: %s",
+                    symbol,
+                    timeframe,
+                    type(source).__name__,
+                    exc,
+                )
 
-            symbol,
-
-            timeframe,
-
-            limit
-
-        )
-
-        self._set_cache(
-
-            key,
-
-            candles
-
-        )
-
-        return candles
+        return None
 
     # Alias
     ohlcv = get_ohlcv
@@ -350,11 +385,22 @@ class MarketData:
 
     ):
 
-        return self.client.orderbook(
-
-            symbol
-
-        )
+        for source in self.sources:
+            method = self._source_method(source, "get_orderbook", "orderbook")
+            if method is None:
+                continue
+            try:
+                result = method(symbol)
+                if isinstance(result, dict) and (result.get("bids") or result.get("asks")):
+                    return result
+            except Exception as exc:
+                self.logger.warning(
+                    "Order-book lookup for %s failed on %s: %s",
+                    symbol,
+                    type(source).__name__,
+                    exc,
+                )
+        return {}
 
     # Alias
     orderbook = get_orderbook
@@ -561,20 +607,30 @@ class MarketData:
         وضعیت MarketData
         """
 
+        source_health = []
+        for source in self.sources:
+            method = getattr(source, "health_check", None)
+            try:
+                source_health.append(
+                    method() if callable(method)
+                    else {"provider": type(source).__name__}
+                )
+            except Exception as exc:
+                source_health.append({
+                    "provider": type(source).__name__,
+                    "error": str(exc),
+                })
+
+        try:
+            exchange_health = self.client.health_check()
+        except Exception as exc:
+            exchange_health = {"error": str(exc)}
+
         return {
-
-            "initialized":
-
-                self.initialized,
-
-            "cache_items":
-
-                len(self.cache),
-
-            "exchange":
-
-                self.client.health_check()
-
+            "initialized": self.initialized,
+            "cache_items": len(self.cache),
+            "exchange": exchange_health,
+            "sources": source_health,
         }
 
     # -----------------------------------------------------
@@ -587,13 +643,17 @@ class MarketData:
         بستن اتصال
         """
 
-        try:
-
-            self.client.disconnect()
-
-        except Exception:
-
-            pass
+        for source in self.sources:
+            disconnect = getattr(source, "disconnect", None)
+            if callable(disconnect):
+                try:
+                    disconnect()
+                except Exception as exc:
+                    self.logger.warning(
+                        "Could not disconnect %s: %s",
+                        type(source).__name__,
+                        exc,
+                    )
 
         self.initialized = False
 
