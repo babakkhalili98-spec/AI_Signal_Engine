@@ -445,6 +445,19 @@ class RSICalculationEngine:
         return rsi.fillna(50)
     # ------------------------------------------------------
 
+    def calculate_rsi(self, close, period=14):
+        """
+        Compatibility adapter used by RSIEngine.analyze().
+        """
+        series = (
+            close
+            if isinstance(close, pd.Series)
+            else pd.Series(close, dtype=float)
+        )
+        return self.calculate(series, period=period)
+
+    # ------------------------------------------------------
+
     def calculate_multi(
 
         self,
@@ -2343,6 +2356,54 @@ class RSIMomentumEngine:
         self.strength = "UNKNOWN"
 
         self.reasons = []
+    # ------------------------------------------------------
+
+    def analyze_momentum(self, closes, rsi_values):
+        """
+        Normalize RSI momentum into the boolean contract consumed by
+        RSIEngine._combine_signals().
+        """
+        self.reset()
+
+        try:
+            rsi_series = pd.Series(rsi_values, dtype=float)
+            if len(rsi_series) < 5 or not np.isfinite(rsi_series.values).all():
+                return {
+                    "positive": False,
+                    "negative": False,
+                    "direction": "NONE",
+                    "score": 0.0,
+                    "reason": "Insufficient or invalid RSI momentum history",
+                }
+
+            self.calculate(rsi_series, period=5)
+            self.detect_direction()
+            self.classify_strength()
+
+            current = float(rsi_series.iloc[-1])
+            previous = float(rsi_series.iloc[-2])
+            self.center_cross(current, previous)
+            self.normalize()
+
+            return {
+                "positive": self.direction == "BUY",
+                "negative": self.direction == "SELL",
+                "direction": self.direction,
+                "momentum": round(float(self.momentum), 4),
+                "strength": self.strength,
+                "score": float(self.score),
+                "reason": ", ".join(self.reasons) or self.strength,
+            }
+
+        except (TypeError, ValueError, OverflowError):
+            return {
+                "positive": False,
+                "negative": False,
+                "direction": "NONE",
+                "score": 0.0,
+                "reason": "RSI momentum calculation failed",
+            }
+
     # ------------------------------------------------------
 
     def calculate(
