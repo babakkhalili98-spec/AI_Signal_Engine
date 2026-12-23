@@ -3393,21 +3393,6 @@ class GravityClusterEngine:
             return 15
 
         return 0
-
-
-        self.reasons.append(
-
-            f"Priority : {nearest.priority}"
-
-        )
-
-        self.reasons.append(
-
-            f"Strength : {nearest.strength:.1f}"
-
-        )
-
-        return self.output()
     # -------------------------------------------------
 
     def output(self):
