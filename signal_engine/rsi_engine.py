@@ -427,22 +427,26 @@ class RSICalculationEngine:
         ).mean()
 
         rs = avg_gain / avg_loss.replace(
-
             0,
-
             np.nan,
-
         )
 
         rsi = 100 - (
-
-            100 /
-
-            (1 + rs)
-
+            100 / (1 + rs)
         )
 
-        return rsi.fillna(50)
+        # A zero average loss with positive gains is RSI 100, not 50.
+        # A completely flat series (zero gains and losses) is neutral 50.
+        rsi = rsi.mask(
+            (avg_loss == 0) & (avg_gain > 0),
+            100.0,
+        )
+        rsi = rsi.mask(
+            (avg_loss == 0) & (avg_gain == 0),
+            50.0,
+        )
+
+        return rsi.fillna(50.0)
     # ------------------------------------------------------
 
     def calculate_rsi(self, close, period=14):
