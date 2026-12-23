@@ -33,6 +33,7 @@ def make_engine(**directions):
         "ichimoku",
         "ao",
         "harmonic",
+        "classic_pattern",
         "candlestick",
         "fibonacci",
         "smart_money",
