@@ -1,6 +1,7 @@
+```python
 """
 =========================================================
-AI Signal Engine
+AI SIGNAL ENGINE
 Exchange Client
 Version : 5.0
 =========================================================
@@ -9,45 +10,34 @@ Exchange Gateway
 
 تمام ارتباط موتور با صرافی از این کلاس انجام می‌شود.
 
-Engine های پروژه نباید مستقیماً Provider را بشناسند.
+هدف:
+- جداسازی کامل Engine از Exchange Provider
+- پشتیبانی از Tabdeal و Nobitex
+- امکان اضافه کردن Provider جدید بدون تغییر Engine
+- حفظ APIهای قدیمی برای سازگاری با پروژه
+- استانداردسازی OHLCV
+- مدیریت اتصال و Health Check
+- آماده برای اجرای Research / Backtest / Signal
 
-Provider از طریق:
-    ExchangeClient(provider=...)
-
-انتخاب می‌شود.
-
-نمونه:
-
-    ExchangeClient()
-
-یا:
-
-    ExchangeClient("TABDEAL")
-
-یا:
-
-    ExchangeClient("NOBITEX")
 =========================================================
 """
 
 from __future__ import annotations
 
 import logging
-import os
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
-from providers.base_provider import BaseProvider
+import config.settings as Settings
+
 from providers.nobitex_provider import NobitexProvider
-
-try:
-    from providers.tabdeal_provider import TabdealProvider
-except ImportError:
-    TabdealProvider = None
 
 
 class ExchangeClient:
     """
-    لایه Gateway بین Engine و Exchange Provider.
+    Exchange Gateway
+
+    سایر قسمت‌های پروژه نباید مستقیماً Provider را بسازند.
+    همه ارتباطات باید از این کلاس عبور کند.
     """
 
     # =====================================================
@@ -59,66 +49,79 @@ class ExchangeClient:
         provider: Optional[Any] = None,
         exchange_name: Optional[str] = None,
     ):
-        self.logger = logging.getLogger("ExchangeClient")
+        self.logger = logging.getLogger(
+            "ExchangeClient"
+        )
 
         self.connected = False
 
-        # -------------------------------------------------
-        # Provider object مستقیم
-        # -------------------------------------------------
+        self.provider = provider
 
-        if provider is not None:
+        if self.provider is None:
 
-            if not hasattr(provider, "get_ohlcv"):
-                raise TypeError(
-                    "Provider must implement get_ohlcv()"
-                )
-
-            self.provider = provider
-
-        else:
-
-            name = (
+            selected_exchange = (
                 exchange_name
-                or os.getenv("EXCHANGE_NAME")
-                or "NOBITEX"
+                or getattr(
+                    Settings,
+                    "EXCHANGE_NAME",
+                    "TABDEAL",
+                )
             )
 
-            self.provider = self._create_provider(name)
+            self.provider = self._create_provider(
+                selected_exchange
+            )
 
-        self.logger.info(
-            "ExchangeClient initialized | provider=%s",
-            self.provider_name,
+        self.exchange_name = (
+            exchange_name
+            or getattr(
+                Settings,
+                "EXCHANGE_NAME",
+                self.provider.__class__.__name__,
+            )
         )
 
     # =====================================================
     # PROVIDER FACTORY
     # =====================================================
 
-    def _create_provider(self, exchange_name: str) -> BaseProvider:
+    def _create_provider(
+        self,
+        exchange_name: str,
+    ) -> Any:
         """
         ساخت Provider بر اساس نام صرافی.
         """
 
-        name = str(exchange_name).strip().upper()
+        name = str(
+            exchange_name
+        ).strip().upper()
 
         if name in {
             "TABDEAL",
-            "TABAADOL",
             "TABADOL",
             "تبدیل",
         }:
 
-            if TabdealProvider is None:
-                raise ImportError(
-                    "TabdealProvider is not available."
+            try:
+
+                from providers.tabdeal_provider import (
+                    TabdealProvider
                 )
+
+            except ImportError as exc:
+
+                raise ImportError(
+                    "TabdealProvider is not available. "
+                    "Create providers/tabdeal_provider.py "
+                    "before using EXCHANGE_NAME='TABDEAL'."
+                ) from exc
 
             return TabdealProvider()
 
         if name in {
             "NOBITEX",
-            "NOBITEX_PROVIDER",
+            "نوبیتکس",
         }:
 
             return NobitexProvider()
@@ -145,25 +148,26 @@ class ExchangeClient:
             if self.connected:
 
                 self.logger.info(
-                    "Connected | provider=%s",
-                    self.provider_name,
+                    "Connected To %s",
+                    self.exchange_name,
                 )
 
             else:
 
                 self.logger.error(
-                    "Connection failed | provider=%s",
-                    self.provider_name,
+                    "Connection Failed: %s",
+                    self.exchange_name,
                 )
 
             return self.connected
 
-        except Exception:
+        except Exception as exc:
 
             self.connected = False
 
             self.logger.exception(
-                "Exchange connection failed"
+                "Exchange connection failed: %s",
+                exc,
             )
 
             return False
@@ -186,12 +190,14 @@ class ExchangeClient:
             )
 
             if callable(close_method):
+
                 close_method()
 
-        except Exception:
+        except Exception as exc:
 
             self.logger.exception(
-                "Provider close failed"
+                "Provider close failed: %s",
+                exc,
             )
 
         finally:
@@ -220,43 +226,91 @@ class ExchangeClient:
                 self.provider.ping()
             )
 
-        except Exception:
+        except Exception as exc:
 
             self.logger.exception(
-                "Provider ping failed"
+                "Provider ping failed: %s",
+                exc,
             )
 
             return False
 
     # =====================================================
-    # HEALTH
+    # HEALTH CHECK
     # =====================================================
 
-    def health_check(self) -> Dict[str, Any]:
+    def health_check(self) -> dict:
+        """
+        Health information.
 
-        ping_result = self.ping()
+        نکته:
+        شکست server_time نباید باعث شود کل health check
+        با Exception متوقف شود.
+        """
+
+        result = {
+            "provider": self.provider_name,
+            "exchange": self.exchange_name,
+            "connected": self.connected,
+            "ping": False,
+            "server_time": None,
+            "status": "DOWN",
+        }
 
         try:
-            server_time = (
+
+            result["ping"] = bool(
+                self.provider.ping()
+            )
+
+        except Exception as exc:
+
+            self.logger.warning(
+                "Ping health check failed: %s",
+                exc,
+            )
+
+        try:
+
+            result["server_time"] = (
                 self.provider.get_server_time()
             )
-        except Exception:
-            server_time = None
 
-        return {
-            "provider": self.provider_name,
-            "connected": self.connected,
-            "ping": ping_result,
-            "server_time": server_time,
-        }
+        except Exception as exc:
+
+            self.logger.warning(
+                "Server time health check failed: %s",
+                exc,
+            )
+
+        if result["ping"]:
+
+            result["status"] = "OK"
+
+        return result
 
     # =====================================================
     # SYMBOLS
     # =====================================================
 
-    def symbols(self) -> List[str]:
+    def symbols(self):
+        """
+        دریافت لیست نمادها.
+        """
 
-        return self.provider.get_symbols()
+        method = getattr(
+            self.provider,
+            "get_symbols",
+            None,
+        )
+
+        if not callable(method):
+
+            raise NotImplementedError(
+                "Provider does not support get_symbols()"
+            )
+
+        return method()
 
     get_symbols = symbols
 
@@ -267,11 +321,24 @@ class ExchangeClient:
     def ticker(
         self,
         symbol: str,
-    ) -> Dict[str, Any]:
+    ) -> dict:
+        """
+        اطلاعات ticker.
+        """
 
-        return self.provider.get_ticker(
-            symbol
+        method = getattr(
+            self.provider,
+            "get_ticker",
+            None,
         )
+
+        if not callable(method):
+
+            raise NotImplementedError(
+                "Provider does not support get_ticker()"
+            )
+
+        return method(symbol)
 
     get_ticker = ticker
 
@@ -283,26 +350,21 @@ class ExchangeClient:
         self,
         symbol: str,
     ) -> Optional[float]:
+        """
+        آخرین قیمت.
+        """
 
-        ticker = self.provider.get_ticker(
+        ticker = self.ticker(
             symbol
         )
 
         if not ticker:
+
             return None
 
-        value = ticker.get("last")
-
-        if value is None:
-            value = ticker.get("price")
-
-        if value is None:
-            return None
-
-        try:
-            return float(value)
-        except (TypeError, ValueError):
-            return None
+        return ticker.get(
+            "last"
+        )
 
     get_last_price = last_price
 
@@ -313,22 +375,24 @@ class ExchangeClient:
     def orderbook(
         self,
         symbol: str,
-        limit: int = 50,
-    ) -> Dict[str, Any]:
+    ) -> dict:
+        """
+        دفتر سفارشات.
+        """
 
-        try:
+        method = getattr(
+            self.provider,
+            "get_orderbook",
+            None,
+        )
 
-            return self.provider.get_orderbook(
-                symbol=symbol,
-                limit=limit,
+        if not callable(method):
+
+            raise NotImplementedError(
+                "Provider does not support get_orderbook()"
             )
 
-        except TypeError:
-
-            # سازگاری با Provider های قدیمی
-            return self.provider.get_orderbook(
-                symbol
-            )
+        return method(symbol)
 
     get_orderbook = orderbook
 
@@ -341,9 +405,26 @@ class ExchangeClient:
         symbol: str,
         timeframe: str = "15m",
         limit: int = 500,
-    ) -> List[Dict[str, Any]]:
+    ) -> list:
+        """
+        استاندارد اصلی دریافت کندل.
 
-        return self.provider.get_ohlcv(
+        همه Engineها باید از OHLCV استاندارد استفاده کنند.
+        """
+
+        method = getattr(
+            self.provider,
+            "get_ohlcv",
+            None,
+        )
+
+        if not callable(method):
+
+            raise NotImplementedError(
+                "Provider does not support get_ohlcv()"
+            )
+
+        return method(
             symbol=symbol,
             timeframe=timeframe,
             limit=limit,
@@ -360,9 +441,15 @@ class ExchangeClient:
         symbol: str,
         timeframe: str = "15m",
         limit: int = 500,
-    ) -> List[Dict[str, Any]]:
+    ) -> list:
+        """
+        Compatibility alias.
 
-        return self.provider.get_klines(
+        در معماری جدید OHLCV نام استاندارد است،
+        اما برای کدهای قدیمی klines حفظ می‌شود.
+        """
+
+        return self.ohlcv(
             symbol=symbol,
             timeframe=timeframe,
             limit=limit,
@@ -379,9 +466,12 @@ class ExchangeClient:
         symbol: str,
         timeframe: str = "15m",
         limit: int = 500,
-    ) -> List[Dict[str, Any]]:
+    ) -> list:
+        """
+        Compatibility alias.
+        """
 
-        return self.provider.get_ohlcv(
+        return self.ohlcv(
             symbol=symbol,
             timeframe=timeframe,
             limit=limit,
@@ -393,9 +483,21 @@ class ExchangeClient:
     # SERVER TIME
     # =====================================================
 
-    def server_time(self) -> int:
+    def server_time(self):
 
-        return self.provider.get_server_time()
+        method = getattr(
+            self.provider,
+            "get_server_time",
+            None,
+        )
+
+        if not callable(method):
+
+            raise NotImplementedError(
+                "Provider does not support get_server_time()"
+            )
+
+        return method()
 
     get_server_time = server_time
 
@@ -403,25 +505,40 @@ class ExchangeClient:
     # PROVIDER INFO
     # =====================================================
 
-    def provider_info(self) -> Dict[str, Any]:
+    def provider_info(self) -> dict:
+        """
+        اطلاعات Provider.
+        """
 
-        info_method = getattr(
+        method = getattr(
             self.provider,
             "info",
             None,
         )
 
-        if callable(info_method):
+        if callable(method):
 
             try:
-                return info_method()
-            except Exception:
-                self.logger.exception(
-                    "Provider info failed"
+
+                info = method()
+
+                if isinstance(
+                    info,
+                    dict,
+                ):
+
+                    return info
+
+            except Exception as exc:
+
+                self.logger.warning(
+                    "Provider info failed: %s",
+                    exc,
                 )
 
         return {
             "name": self.provider_name,
+            "exchange": self.exchange_name,
             "connected": self.connected,
         }
 
@@ -439,9 +556,7 @@ class ExchangeClient:
 
         if not callable(method):
 
-            raise NotImplementedError(
-                "Provider does not support get_balance()"
-            )
+            return None
 
         return method()
 
@@ -461,9 +576,7 @@ class ExchangeClient:
 
         if not callable(method):
 
-            raise NotImplementedError(
-                "Provider does not support get_positions()"
-            )
+            return []
 
         return method()
 
@@ -473,10 +586,7 @@ class ExchangeClient:
     # OPEN ORDERS
     # =====================================================
 
-    def open_orders(
-        self,
-        symbol: Optional[str] = None,
-    ):
+    def open_orders(self):
 
         method = getattr(
             self.provider,
@@ -486,15 +596,9 @@ class ExchangeClient:
 
         if not callable(method):
 
-            raise NotImplementedError(
-                "Provider does not support "
-                "get_open_orders()"
-            )
+            return []
 
-        try:
-            return method(symbol=symbol)
-        except TypeError:
-            return method(symbol)
+        return method()
 
     get_open_orders = open_orders
 
@@ -504,8 +608,7 @@ class ExchangeClient:
 
     def cancel_order(
         self,
-        order_id: Any,
-        symbol: Optional[str] = None,
+        order_id,
     ):
 
         method = getattr(
@@ -517,23 +620,21 @@ class ExchangeClient:
         if not callable(method):
 
             raise NotImplementedError(
-                "Provider does not support "
-                "cancel_order()"
+                "Provider does not support cancel_order()"
             )
 
-        try:
-            return method(
-                order_id=order_id,
-                symbol=symbol,
-            )
-        except TypeError:
-            return method(order_id)
+        return method(
+            order_id
+        )
 
     # =====================================================
     # PLACE ORDER
     # =====================================================
 
-    def place_order(self, **kwargs):
+    def place_order(
+        self,
+        **kwargs,
+    ):
 
         method = getattr(
             self.provider,
@@ -544,19 +645,29 @@ class ExchangeClient:
         if not callable(method):
 
             raise NotImplementedError(
-                "Provider does not support "
-                "place_order()"
+                "Provider does not support place_order()"
             )
 
-        return method(**kwargs)
+        return method(
+            **kwargs
+        )
 
     # =====================================================
     # SHUTDOWN
     # =====================================================
 
-    def shutdown(self) -> None:
+    def shutdown(self):
 
-        self.disconnect()
+        try:
+
+            self.disconnect()
+
+        except Exception as exc:
+
+            self.logger.exception(
+                "Exchange shutdown failed: %s",
+                exc,
+            )
 
         self.logger.info(
             "Exchange Client Closed"
@@ -581,13 +692,14 @@ class ExchangeClient:
         return self.provider.__class__.__name__
 
     # =====================================================
-    # REPRESENTATION
+    # STRING
     # =====================================================
 
-    def __repr__(self) -> str:
+    def __repr__(self):
 
         return (
             f"<ExchangeClient "
+            f"exchange={self.exchange_name} "
             f"provider={self.provider_name} "
             f"connected={self.connected}>"
         )
@@ -612,3 +724,4 @@ class ExchangeClient:
         self.shutdown()
 
         return False
+```
