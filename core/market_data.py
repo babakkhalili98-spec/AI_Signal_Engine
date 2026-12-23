@@ -184,6 +184,7 @@ class MarketData:
     def clear_cache(self):
 
         self.cache.clear()
+        self.source_cache.clear()
 
         self.logger.info(
 
@@ -213,6 +214,7 @@ class MarketData:
                 if isinstance(data, (list, tuple)) and data:
                     data = list(data)
                     self._set_cache(key, data)
+                    self.source_cache[key] = type(source).__name__
                     return data
             except Exception as exc:
                 self.logger.warning(
@@ -260,6 +262,7 @@ class MarketData:
                 data = method(symbol)
                 if isinstance(data, dict) and data:
                     self._set_cache(key, data)
+                    self.source_cache[key] = type(source).__name__
                     return data
             except Exception as exc:
                 self.logger.warning(
@@ -350,6 +353,7 @@ class MarketData:
                 candles = method(symbol, timeframe, limit)
                 if self.validate_data(candles):
                     self._set_cache(key, candles)
+                    self.source_cache[key] = type(source).__name__
                     return candles
                 if candles:
                     self.logger.warning(
@@ -581,9 +585,11 @@ class MarketData:
         if not candles:
             return None
 
+        source_key = self._cache_key(symbol, timeframe, limit)
         return {
             "symbol": symbol,
             "timeframe": timeframe,
+            "source": self.source_cache.get(source_key, "UNKNOWN"),
             "candles": candles,
             "open": [c["open"] for c in candles],
             "high": [c["high"] for c in candles],
