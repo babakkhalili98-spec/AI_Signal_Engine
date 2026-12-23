@@ -1,3 +1,5 @@
+import json
+
 from core.database_manager import DatabaseManager
 
 
@@ -18,6 +20,8 @@ def test_save_signal_v2_accepts_missing_confidence_and_optional_targets(tmp_path
             "tp1": 105.0,
             "tp2": None,
             "tp3": None,
+            "status": "RESEARCH_ONLY",
+            "execution_allowed": False,
         },
         "metadata": {},
     }
@@ -37,6 +41,10 @@ def test_save_signal_v2_accepts_missing_confidence_and_optional_targets(tmp_path
         assert row["tp1"] == 105.0
         assert row["tp2"] is None
         assert row["tp3"] is None
+
+        payload = json.loads(row["payload_json"])
+        assert payload["risk"]["status"] == "RESEARCH_ONLY"
+        assert payload["risk"]["execution_allowed"] is False
     finally:
         database.close()
 
