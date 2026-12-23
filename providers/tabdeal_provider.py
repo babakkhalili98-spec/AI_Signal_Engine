@@ -286,31 +286,10 @@ class TabdealProvider(BaseProvider):
     # TICKER
     # =====================================================
 
-    def get_ticker(
-        self,
-        symbol: str,
-    ) -> Dict[str, Any]:
-
-        normalized = (
-            self._normalize_symbol(symbol)
-        )
-
-        result = self._request(
-            "GET",
-            "/r/api/v1/ticker/24hr",
-            {
-                "symbol": normalized,
-            },
-        )
-
-        if isinstance(result, list):
-            result = result[0] if result else {}
-
+    def _normalize_ticker(self, result: Dict[str, Any]) -> Dict[str, Any]:
         if not isinstance(result, dict):
             return {}
 
-        # Normalize Binance-compatible ticker names to the internal
-        # ExchangeClient / MarketData contract.
         normalized_result = dict(result)
         aliases = {
             "last": ("lastPrice", "close"),
@@ -326,7 +305,6 @@ class TabdealProvider(BaseProvider):
         for target, sources in aliases.items():
             if normalized_result.get(target) is not None:
                 continue
-
             for source in sources:
                 value = result.get(source)
                 if value is not None:
@@ -334,6 +312,34 @@ class TabdealProvider(BaseProvider):
                     break
 
         return normalized_result
+
+    def get_ticker(self, symbol: str) -> Dict[str, Any]:
+        normalized = self._normalize_symbol(symbol)
+        result = self._request(
+            "GET",
+            "/r/api/v1/ticker/24hr",
+            {"symbol": normalized},
+        )
+        if isinstance(result, list):
+            result = result[0] if result else {}
+        return self._normalize_ticker(result)
+
+    def get_all_tickers(self) -> List[Dict[str, Any]]:
+        """Fetch all 24-hour tickers in one request for universe ranking."""
+        result = self._request(
+            "GET",
+            "/r/api/v1/ticker/24hr",
+            {},
+        )
+        if isinstance(result, dict):
+            result = [result]
+        if not isinstance(result, list):
+            return []
+        return [
+            self._normalize_ticker(item)
+            for item in result
+            if isinstance(item, dict)
+        ]
 
     # =====================================================
     # ORDER BOOK
