@@ -12,7 +12,7 @@ Responsibilities:
 - Support DNA-aware scoring/risk
 - Reject invalid / stale candidates
 - Rank candidates globally
-- Respect maximum simultaneous positions
+- Rank and deduplicate signals without reading open positions
 - Preserve backward compatibility with run(symbols, timeframe)
 - Avoid duplicate candidates in the same scan cycle
 
