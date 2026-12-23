@@ -122,7 +122,7 @@ class PullbackEngine:
         # Bullish trend: EMA20 above EMA50 and EMA50 rising.
         if (
             ema20[-1] > ema50[-1]
-            and ema50[-1] > ema50[-6]
+            and ema50[-1] > ema50[-10]
             and current > ema50[-1]
         ):
             eligible_lows = [point for point in low_pivots if point[0] < len(candles) - 5]
@@ -140,7 +140,7 @@ class PullbackEngine:
 
             if (
                 trend_confirmed
-                and self.MIN_RETRACEMENT <= retracement <= self.MAX_RETRACEMENT
+                and self.MIN_RETRACEMENT - 1e-6 <= retracement <= self.MAX_RETRACEMENT + 1e-6
                 and min(abs(current - ema20[-1]), abs(current - ema50[-1])) <= 0.8 * atr
                 and candles[-1]["close"] > candles[-1]["open"]
                 and candles[-1]["close"] >= (candles[-1]["high"] + candles[-1]["low"]) / 2
@@ -150,7 +150,7 @@ class PullbackEngine:
         # Bearish trend: EMA20 below EMA50 and EMA50 falling.
         if direction == "NONE" and (
             ema20[-1] < ema50[-1]
-            and ema50[-1] < ema50[-6]
+            and ema50[-1] < ema50[-10]
             and current < ema50[-1]
         ):
             eligible_highs = [point for point in high_pivots if point[0] < len(candles) - 5]
