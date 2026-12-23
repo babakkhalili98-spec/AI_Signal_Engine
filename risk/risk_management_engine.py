@@ -15,13 +15,21 @@ from typing import Dict, Optional
 
 class RiskManagementEngine:
 
-    def __init__(self, dna_selector=None):
+    def __init__(self, dna_selector=None, risk_per_trade=0.02):
 
         self.logger = logging.getLogger("RiskManagementEngine")
 
         # DNA determines capital engagement and leverage.
         # These are only safety fallbacks, not production defaults.
         self.dna_selector = dna_selector
+        try:
+            configured_risk = float(risk_per_trade)
+        except (TypeError, ValueError):
+            configured_risk = 0.02
+        if not math.isfinite(configured_risk) or not 0.0 < configured_risk <= 1.0:
+            configured_risk = 0.02
+        # Fraction of account equity risked if the stop loss is reached.
+        self.risk_per_trade = configured_risk
 
         self.default_capital_percent = 0.0
         self.default_leverage = 1.0
@@ -536,30 +544,29 @@ class RiskManagementEngine:
         leverage: float,
     ) -> float:
 
-        if capital <= 0:
+        values = (capital, entry, stop_loss, capital_percent, leverage)
+        if not all(math.isfinite(float(value)) for value in values):
             return 0.0
 
-        if entry <= 0:
+        if capital <= 0 or entry <= 0 or stop_loss <= 0:
+            return 0.0
+        if capital_percent <= 0 or leverage <= 0:
             return 0.0
 
-        if stop_loss <= 0:
+        stop_distance = abs(entry - stop_loss)
+        if stop_distance <= 0:
             return 0.0
 
-        if capital_percent <= 0:
-            return 0.0
+        # Position quantity is determined by the loss budget at the
+        # actual stop, then capped by the DNA-approved margin allocation.
+        risk_budget = capital * self.risk_per_trade
+        risk_based_quantity = risk_budget / stop_distance
 
-        if leverage <= 0:
-            return 0.0
+        maximum_margin = capital * (capital_percent / 100.0)
+        maximum_notional = maximum_margin * leverage
+        maximum_quantity = maximum_notional / entry
 
-        margin = capital * (
-            capital_percent / 100.0
-        )
-
-        notional = margin * leverage
-
-        quantity = notional / entry
-
-        return round(quantity, 12)
+        return round(min(risk_based_quantity, maximum_quantity), 12)
 
     # =====================================================
     # EXPOSURE
@@ -642,11 +649,14 @@ class RiskManagementEngine:
             leverage=leverage,
         )
 
-        exposure = self.calculate_exposure(
-            capital=capital,
-            capital_percent=capital_percent,
-            leverage=leverage,
-        )
+        entry = float(risk["entry"])
+        stop_loss = float(risk["sl"])
+        notional = quantity * entry
+        margin = notional / leverage if leverage > 0 else 0.0
+        exposure = {
+            "margin": round(margin, 8),
+            "notional": round(notional, 8),
+        }
 
         stop_loss_loss = (
             self.calculate_stop_loss_loss(
@@ -658,6 +668,9 @@ class RiskManagementEngine:
 
         return {
             "capital": capital,
+
+            "risk_per_trade": self.risk_per_trade,
+            "risk_budget": round(capital * self.risk_per_trade, 8),
 
             "capital_percent": capital_percent,
             "position_percent": capital_percent,
