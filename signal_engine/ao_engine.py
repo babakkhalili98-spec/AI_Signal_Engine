@@ -6437,19 +6437,20 @@ class AOTimeframeSynchronization:
         self.alignment = False
 
         self.reasons = []
-{
-
-"M15":"BUY",
-
-"M30":"BUY",
-
-"H1":"BUY",
-
-"H4":"BUY",
-
-"D1":"BUY"
-
-}
+# Example timeframe directions:
+# {
+#
+# "M15":"BUY",
+#
+# "M30":"BUY",
+#
+# "H1":"BUY",
+#
+# "H4":"BUY",
+#
+# "D1":"BUY"
+#
+# }
     # --------------------------------------------
 
     def calculate(
