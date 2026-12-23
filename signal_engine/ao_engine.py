@@ -7012,124 +7012,125 @@ class AOMultiTimeframeAgreement:
                 self.timeframes,
 
         }
-{
-
-"M15":"BUY",
-
-"M30":"BUY",
-
-"H1":"BUY",
-
-"H4":"SELL",
-
-"D1":"BUY"
-
-}
-{
-
-"direction":"BUY",
-
-"agreement_percent":80,
-
-"aligned":4,
-
-"total":5
-
-}
-{
-
-"agreement":80,
-
-"direction":"BUY",
-
-"aligned":4,
-
-"total":5
-
-}
-multi_timeframe_snapshot = {
-
-    "M15":"BUY",
-
-    "M30":"BUY",
-
-    "H1":"BUY",
-
-    "H4":"SELL",
-
-    "D1":"BUY"
-
-}
-"timeframe_snapshot":{
-
-"M15":"BUY",
-
-"M30":"BUY",
-
-"H1":"BUY",
-
-"H4":"SELL",
-
-"D1":"BUY"
-
-}
-timeframe_snapshot = {
-
-    "M15":"BUY",
-
-    "M30":"BUY",
-
-    "H1":"BUY",
-
-    "H4":"SELL",
-
-    "D1":"BUY"
-
-}
-{
-
-"time":"...",
-
-"symbol":"BTCUSDT",
-
-"timeframe_snapshot":{
-
-"M15":"BUY",
-
-"M30":"BUY",
-
-"H1":"BUY",
-
-"H4":"SELL",
-
-"D1":"BUY"
-
-}
-
-}
-{
-
-"id":...,
-
-"symbol":"BTCUSDT",
-
-"entry_time":"...",
-
-"timeframe_snapshot":{
-
-"M15":"BUY",
-
-"M30":"BUY",
-
-"H1":"BUY",
-
-"H4":"SELL",
-
-"D1":"BUY"
-
-}
-
-}
+# Sample payloads retained as comments:
+# {
+#
+# "M15":"BUY",
+#
+# "M30":"BUY",
+#
+# "H1":"BUY",
+#
+# "H4":"SELL",
+#
+# "D1":"BUY"
+#
+# }
+# {
+#
+# "direction":"BUY",
+#
+# "agreement_percent":80,
+#
+# "aligned":4,
+#
+# "total":5
+#
+# }
+# {
+#
+# "agreement":80,
+#
+# "direction":"BUY",
+#
+# "aligned":4,
+#
+# "total":5
+#
+# }
+# multi_timeframe_snapshot = {
+#
+#     "M15":"BUY",
+#
+#     "M30":"BUY",
+#
+#     "H1":"BUY",
+#
+#     "H4":"SELL",
+#
+#     "D1":"BUY"
+#
+# }
+# "timeframe_snapshot":{
+#
+# "M15":"BUY",
+#
+# "M30":"BUY",
+#
+# "H1":"BUY",
+#
+# "H4":"SELL",
+#
+# "D1":"BUY"
+#
+# }
+# timeframe_snapshot = {
+#
+#     "M15":"BUY",
+#
+#     "M30":"BUY",
+#
+#     "H1":"BUY",
+#
+#     "H4":"SELL",
+#
+#     "D1":"BUY"
+#
+# }
+# {
+#
+# "time":"...",
+#
+# "symbol":"BTCUSDT",
+#
+# "timeframe_snapshot":{
+#
+# "M15":"BUY",
+#
+# "M30":"BUY",
+#
+# "H1":"BUY",
+#
+# "H4":"SELL",
+#
+# "D1":"BUY"
+#
+# }
+#
+# }
+# {
+#
+# "id":...,
+#
+# "symbol":"BTCUSDT",
+#
+# "entry_time":"...",
+#
+# "timeframe_snapshot":{
+#
+# "M15":"BUY",
+#
+# "M30":"BUY",
+#
+# "H1":"BUY",
+#
+# "H4":"SELL",
+#
+# "D1":"BUY"
+#
+# }
+#
+# }
 # =====================================================
 # AO ENTERPRISE ENGINE
 # SECTION 13-5
