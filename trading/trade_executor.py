@@ -49,6 +49,8 @@ class TradeExecutor:
             else bool(getattr(Settings, "LIVE_TRADING_ENABLED", False))
         )
 
+        self._supported_symbols_cache = None
+
         self.active_orders = {}
 
         self.pending_orders = {}
@@ -131,6 +133,43 @@ class TradeExecutor:
 
     def _execution_enabled(self):
         return bool(getattr(self, "live_trading_enabled", False))
+
+    @staticmethod
+    def _normalize_symbol(symbol):
+        return "".join(
+            character
+            for character in str(symbol or "").upper()
+            if character.isalnum()
+        )
+
+    def _execution_symbol_supported(self, symbol):
+        """Fail closed unless the configured execution exchange lists the asset."""
+        normalized = self._normalize_symbol(symbol)
+        if not normalized:
+            return False
+
+        if self._supported_symbols_cache is None:
+            method = (
+                getattr(self.exchange, "symbols", None)
+                or getattr(self.exchange, "get_symbols", None)
+            )
+            if not callable(method):
+                return False
+            try:
+                available = method()
+            except Exception as exc:
+                self.logger.warning(
+                    "Could not verify Tabdeal symbol support: %s",
+                    exc,
+                )
+                return False
+            if not isinstance(available, (list, tuple, set)):
+                return False
+            self._supported_symbols_cache = {
+                self._normalize_symbol(item) for item in available
+            }
+
+        return normalized in self._supported_symbols_cache
 
     # =====================================================
     # RISK CHECK
@@ -266,6 +305,13 @@ class TradeExecutor:
             self.logger.warning("Live execution is disabled")
             return None
 
+        if not self._execution_symbol_supported(package.get("symbol")):
+            self.logger.warning(
+                "Execution rejected: %s is not listed on the configured exchange",
+                package.get("symbol"),
+            )
+            return None
+
         try:
 
             result = self.exchange.market_order(
@@ -297,6 +343,13 @@ class TradeExecutor:
 
         if not self._execution_enabled():
             self.logger.warning("Live execution is disabled")
+            return None
+
+        if not self._execution_symbol_supported(package.get("symbol")):
+            self.logger.warning(
+                "Execution rejected: %s is not listed on the configured exchange",
+                package.get("symbol"),
+            )
             return None
 
         try:
@@ -332,6 +385,13 @@ class TradeExecutor:
 
         if not self._execution_enabled():
             self.logger.warning("Live execution is disabled")
+            return None
+
+        if not self._execution_symbol_supported(package.get("symbol")):
+            self.logger.warning(
+                "Execution rejected: %s is not listed on the configured exchange",
+                package.get("symbol"),
+            )
             return None
 
         try:
@@ -856,6 +916,13 @@ class TradeExecutor:
 
         if not self.check_connection():
 
+            return None
+
+        if not self._execution_symbol_supported(signal.get("symbol")):
+            self.logger.warning(
+                "Execution rejected: %s is not listed on the configured exchange",
+                signal.get("symbol"),
+            )
             return None
 
         package = self.risk_check(
