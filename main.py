@@ -444,11 +444,10 @@ class AISignalEngine:
 
         except Exception:
 
-            open_count = 0
-
             self.logger.exception(
-                "Could not read open positions"
+                "Could not read open positions; aborting scan for safety"
             )
+            return []
 
         self.logger.info(
             f"Current Open Positions : "
