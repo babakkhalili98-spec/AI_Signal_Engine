@@ -544,8 +544,16 @@ class RiskManagementEngine:
         leverage: float,
     ) -> float:
 
+        try:
+            capital, entry, stop_loss, capital_percent, leverage = (
+                float(value)
+                for value in (capital, entry, stop_loss, capital_percent, leverage)
+            )
+        except (TypeError, ValueError, OverflowError):
+            return 0.0
+
         values = (capital, entry, stop_loss, capital_percent, leverage)
-        if not all(math.isfinite(float(value)) for value in values):
+        if not all(math.isfinite(value) for value in values):
             return 0.0
 
         if capital <= 0 or entry <= 0 or stop_loss <= 0:
