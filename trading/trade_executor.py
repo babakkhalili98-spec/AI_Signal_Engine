@@ -12,7 +12,7 @@ from typing import Optional
 
 class TradeExecutor:
 
-   def __init__(
+    def __init__(
        self,
        exchange,
        database,
