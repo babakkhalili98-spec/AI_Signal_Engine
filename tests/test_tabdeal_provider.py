@@ -45,3 +45,32 @@ def test_tabdeal_ticker_handles_empty_and_non_dict_payloads():
 
     provider._request = lambda *args, **kwargs: "unexpected"
     assert provider.get_ticker("BTCUSDT") == {}
+
+
+def test_tabdeal_all_tickers_normalizes_market_snapshot():
+    provider = TabdealProvider()
+    captured = {}
+
+    def fake_request(method, endpoint, params=None, signed=False):
+        captured.update({"method": method, "endpoint": endpoint, "params": params})
+        return [
+            {
+                "symbol": "BTCUSDT",
+                "lastPrice": "65000",
+                "quoteVolume": "9000000",
+            },
+            {
+                "symbol": "ETHUSDT",
+                "lastPrice": "3000",
+                "quoteVolume": "5000000",
+            },
+        ]
+
+    provider._request = fake_request
+    tickers = provider.get_all_tickers()
+
+    assert captured["endpoint"] == "/r/api/v1/ticker/24hr"
+    assert captured["params"] == {}
+    assert len(tickers) == 2
+    assert tickers[0]["last"] == "65000"
+    assert tickers[0]["quote_volume"] == "9000000"
