@@ -1,4 +1,3 @@
-```python
 """
 ==========================================================
 AI SIGNAL ENGINE
@@ -487,4 +486,3 @@ class ScoreEngine:
             return False
 
         return True
-```
