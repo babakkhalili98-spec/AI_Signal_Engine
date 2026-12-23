@@ -1515,6 +1515,52 @@ class PivotEngine:
 
             )
 
+        buy_votes = 0
+        sell_votes = 0
+
+        for model_analysis in price_analysis.values():
+            trend = str(model_analysis.get("trend", "")).upper()
+            if trend in {"BULLISH", "BUY"}:
+                buy_votes += 1
+            elif trend in {"BEARISH", "SELL"}:
+                sell_votes += 1
+
+        direction = "NONE"
+        agreeing_votes = max(buy_votes, sell_votes)
+        opposing_votes = min(buy_votes, sell_votes)
+
+        if buy_votes > sell_votes and buy_votes >= 3:
+            direction = "BUY"
+        elif sell_votes > buy_votes and sell_votes >= 3:
+            direction = "SELL"
+
+        score = 0.0
+        if direction != "NONE":
+            score = 60.0 + (agreeing_votes - opposing_votes) * 7.0 + agreeing_votes * 2.0
+
+            classic_analysis = price_analysis.get("classic", {})
+            breakout = str(classic_analysis.get("breakout") or "").upper()
+
+            if direction == "BUY" and "BULL" in breakout:
+                score += 5.0
+            elif direction == "SELL" and "BEAR" in breakout:
+                score += 5.0
+
+            if classic_analysis.get("pullback") or classic_analysis.get("retest"):
+                score += 2.0
+
+            if classic_analysis.get("fake_breakout"):
+                score -= 10.0
+
+            score = round(max(0.0, min(100.0, score)), 2)
+
+        reason = (
+            f"Pivot consensus: {buy_votes}/5 bullish, "
+            f"{sell_votes}/5 bearish"
+        )
+        if direction == "NONE":
+            reason += "; no 3-of-5 directional agreement"
+
         result = {
 
             "engine": self.ENGINE_NAME,
@@ -1530,6 +1576,16 @@ class PivotEngine:
             "pivot_models": models,
 
             "analysis": price_analysis,
+
+            "direction": direction,
+            "score": score,
+            "reason": reason,
+            "valid": direction != "NONE" and score >= 72.0,
+            "model_votes": {
+                "buy": buy_votes,
+                "sell": sell_votes,
+                "total": len(price_analysis),
+            },
 
             "status": "OK",
 
