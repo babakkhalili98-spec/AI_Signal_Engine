@@ -20,6 +20,9 @@ class FakeExchange:
     def __init__(self):
         self.calls = []
 
+    def symbols(self):
+        return ["BTCUSDT"]
+
     def market_order(self, **kwargs):
         self.calls.append(("market", kwargs))
         return {"order_id": "test-market"}
