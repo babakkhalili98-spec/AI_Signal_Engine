@@ -224,3 +224,15 @@ def test_score_engine_rejects_non_finite_inputs_and_clamps_confluence():
         "risk": {"rr1": float("nan")},
     })
     assert rejected == 0
+
+
+def test_score_engine_requires_explicit_validated_dna_status():
+    score = ScoreEngine().calculate_dna_score(
+        {
+            "sample_size": 5000,
+            "win_rate": 0.95,
+            "best_timeframe": "H1",
+        },
+        timeframe="1h",
+    )
+    assert score == 0.0
