@@ -9,6 +9,7 @@ Version : 4.0
 from __future__ import annotations
 
 import logging
+import math
 from typing import Any, Dict, Optional
 
 
@@ -77,9 +78,11 @@ class ScoreEngine:
     ) -> float:
 
         try:
-            return float(value)
-        except (TypeError, ValueError):
+            number = float(value)
+        except (TypeError, ValueError, OverflowError):
             return default
+
+        return number if math.isfinite(number) else default
 
     # =====================================================
     # CONFIDENCE NORMALIZATION
@@ -318,10 +321,10 @@ class ScoreEngine:
         if 0.0 <= confluence <= 1.0:
             confluence *= 100.0
 
-        confluence_score = min(
-            (confluence / 100.0) * self.max_confluence_score,
-            self.max_confluence_score,
-        )
+        confluence = max(0.0, min(confluence, 100.0))
+        confluence_score = (
+            confluence / 100.0
+        ) * self.max_confluence_score
 
         score += confluence_score
 
