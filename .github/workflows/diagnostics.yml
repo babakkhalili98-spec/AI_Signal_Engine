@@ -6,6 +6,10 @@ on:
       - development
   workflow_dispatch:
 
+concurrency:
+  group: project-diagnostics-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
