@@ -1,4 +1,10 @@
-from signal_engine.rsi_engine import RSIValidationEngine, RSITrendEngine
+from signal_engine.rsi_engine import (
+    RSIValidationEngine,
+    RSITrendEngine,
+    RSICalculationEngine,
+    RSIMomentumEngine,
+    RSIEngine,
+)
 
 
 def test_rsi_validation_classifies_oversold_and_overbought_levels():
@@ -83,3 +89,60 @@ def test_rsi_engine_fails_safely_when_rsi_calculation_raises():
     assert result["signal"] == "NONE"
     assert result["score"] == 0.0
     assert result["valid"] is False
+
+
+def test_rsi_calculation_handles_zero_loss_and_flat_series():
+    calculator = RSICalculationEngine()
+
+    rising = calculator.calculate_rsi(
+        [float(index) for index in range(30)],
+        period=14,
+    )
+    falling = calculator.calculate_rsi(
+        [float(30 - index) for index in range(30)],
+        period=14,
+    )
+    flat = calculator.calculate_rsi(
+        [100.0] * 30,
+        period=14,
+    )
+
+    assert rising.iloc[-1] == 100.0
+    assert falling.iloc[-1] == 0.0
+    assert flat.iloc[-1] == 50.0
+
+
+def test_rsi_momentum_component_returns_expected_direction():
+    momentum = RSIMomentumEngine()
+
+    bullish = momentum.analyze_momentum(
+        closes=[100 + index for index in range(5)],
+        rsi_values=[40, 43, 46, 49, 53],
+    )
+    bearish = momentum.analyze_momentum(
+        closes=[105 - index for index in range(5)],
+        rsi_values=[60, 57, 54, 51, 47],
+    )
+
+    assert bullish["positive"] is True
+    assert bearish["negative"] is True
+
+
+def test_rsi_engine_analyze_uses_connected_sub_engines():
+    engine = RSIEngine()
+    candles = [
+        {
+            "open": 100.0 + index,
+            "high": 101.0 + index,
+            "low": 99.0 + index,
+            "close": 100.5 + index,
+            "volume": 10.0,
+        }
+        for index in range(40)
+    ]
+
+    result = engine.analyze("BTCUSDT", "1h", candles)
+
+    assert result["engine"] == "RSI"
+    assert result["direction"] in {"BUY", "SELL", "NONE", None}
+    assert "Engine error" not in result["reason"]
