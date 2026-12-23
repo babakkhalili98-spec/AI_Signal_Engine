@@ -4393,10 +4393,23 @@ class RSIEngine:
         
         # Calculate basic RSI
         try:
-            rsi_values = self.calculation.calculate_rsi(closes, period=14)
-            current_rsi = rsi_values[-1] if rsi_values else 50
-        except Exception:
-            current_rsi = 50
+            rsi_values = self.calculation.calculate_rsi(
+                closes,
+                period=14,
+            )
+            if rsi_values is None or len(rsi_values) == 0:
+                raise ValueError("RSI calculation returned no values")
+            current_rsi = float(rsi_values[-1])
+        except Exception as exc:
+            return {
+                "engine": "RSI",
+                "signal": "NONE",
+                "direction": "NONE",
+                "score": 0.0,
+                "reason": f"RSI calculation failed: {exc}",
+                "details": {"error": str(exc)},
+                "valid": False,
+            }
         
         # Validate RSI levels
         level_signal = self.validation.validate_levels(current_rsi)
