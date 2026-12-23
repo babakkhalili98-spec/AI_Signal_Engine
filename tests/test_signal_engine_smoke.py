@@ -110,7 +110,7 @@ def test_signal_engine_adapts_timestamp_only_candles_for_pivot():
 
     pivot_result = next(
         item for item in result["engines"]
-        if item["engine"] == "PIVOT"
+        if str(item["engine"]).upper() == "PIVOT"
     )
 
     assert "Engine error" not in pivot_result["reason"]
