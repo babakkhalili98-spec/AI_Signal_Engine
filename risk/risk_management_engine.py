@@ -315,8 +315,33 @@ class RiskManagementEngine:
             signal.get("tp3"),
         )
 
-        if entry is None or stop_loss is None:
-            return None
+        levels_source = signal.get("levels_source", "signal_provided")
+
+        if entry is None or stop_loss is None or tp1 is None:
+            derived = self.derive_structural_levels(
+                data=data,
+                direction=direction,
+                entry=entry,
+            )
+            if not derived:
+                return None
+
+            if entry is None:
+                entry = derived["entry"]
+            if stop_loss is None:
+                stop_loss = derived["stop_loss"]
+            if tp1 is None:
+                tp1 = derived["tp1"]
+            if tp2 is None:
+                tp2 = derived.get("tp2")
+            if tp3 is None:
+                tp3 = derived.get("tp3")
+
+            if levels_source == "signal_provided":
+                levels_source = derived.get(
+                    "levels_source",
+                    "confirmed_recent_swing_structure",
+                )
 
         try:
             entry = float(entry)
@@ -375,20 +400,21 @@ class RiskManagementEngine:
             dna.get("status", "DATA_NOT_ENOUGH")
         ).upper()
 
-        # Do not invent production risk parameters
-        # when DNA is not validated.
-        if dna_status in {
-            "DATA_NOT_ENOUGH",
-            "INSUFFICIENT_DATA",
-            "UNVALIDATED",
-        }:
-            return None
-
-        capital_percent = self.get_capital_percent(dna)
-        leverage = self.get_leverage(dna)
-
-        if capital_percent <= 0:
-            return None
+        # Until the DNA sample is validated, keep the signal in
+        # research-only mode. Do not assign capital or leverage.
+        dna_validated = dna_status == "VALIDATED"
+        capital_percent = (
+            self.get_capital_percent(dna)
+            if dna_validated
+            else 0.0
+        )
+        leverage = (
+            self.get_leverage(dna)
+            if dna_validated
+            else 1.0
+        )
+        position_eligible = dna_validated and capital_percent > 0
+        risk_status = "VALIDATED" if position_eligible else "RESEARCH_ONLY"
 
         rr1 = self.calculate_rr(
             entry=entry,
@@ -420,7 +446,7 @@ class RiskManagementEngine:
             "tp3": tp3,
             "risk_distance": risk_distance,
 
-            "rr": rr3,
+            "rr": rr1,
             "rr1": rr1,
             "rr2": rr2,
             "rr3": rr3,
@@ -431,6 +457,11 @@ class RiskManagementEngine:
             "leverage": leverage,
 
             "dna_status": dna_status,
+            "status": risk_status,
+            "valid": True,
+            "position_eligible": position_eligible,
+            "execution_allowed": False,
+            "levels_source": levels_source,
             "dna": dna,
         }
 
