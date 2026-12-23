@@ -199,12 +199,24 @@ class ExperimentResult:
         else:
             self.confidence = ConfidenceLevel.STATISTICALLY_RELEVANT
 
-    def update_dna_status(self, minimum_sample: int = 100) -> DNAValidationStatus:
-        self.dna_status = (
-            DNAValidationStatus.VALIDATED
-            if self.sample_size >= minimum_sample
-            else DNAValidationStatus.DATA_NOT_ENOUGH
-        )
+    def update_dna_status(
+        self,
+        minimum_sample: int = 100,
+        out_of_sample_validated: bool = False,
+    ) -> DNAValidationStatus:
+        """Require both sufficient observations and explicit OOS validation.
+
+        Sample size alone measures evidence volume, not predictive quality.
+        The caller must pass out_of_sample_validated=True only after the
+        configured walk-forward / out-of-sample checks have passed.
+        """
+        if self.sample_size < minimum_sample:
+            self.dna_status = DNAValidationStatus.DATA_NOT_ENOUGH
+        elif out_of_sample_validated is True:
+            self.dna_status = DNAValidationStatus.VALIDATED
+        else:
+            self.dna_status = DNAValidationStatus.UNVALIDATED
+
         return self.dna_status
 
     def calculate_metrics(self) -> Dict[str, Any]:
