@@ -194,12 +194,157 @@ class IchimokuEngine:
         """
 
         signal = IchimokuSignal()
-
         signal.symbol = symbol
-
         signal.timeframe = timeframe
 
-        return signal
+        if not candles or len(candles) < SENKOU_B_PERIOD + CHIKOU_SHIFT:
+            signal.reasons.append("Insufficient candles for Ichimoku (minimum 78)")
+            self.last_signal = signal
+            return signal
+
+        try:
+            highs = [float(item["high"]) for item in candles]
+            lows = [float(item["low"]) for item in candles]
+            closes = [float(item["close"]) for item in candles]
+            current_close = closes[-1]
+            previous_close = closes[-2]
+
+            tenkan = self.calculate_tenkan(highs, lows)
+            kijun = self.calculate_kijun(highs, lows)
+            future_a = self.calculate_senkou_a(tenkan, kijun)
+            future_b = self.calculate_senkou_b(highs, lows)
+
+            # Align the cloud with today's candle: Senkou spans are
+            # plotted 26 periods ahead, so today's cloud was calculated
+            # 26 candles earlier.
+            aligned_end = len(candles) - CHIKOU_SHIFT
+            aligned_highs = highs[:aligned_end]
+            aligned_lows = lows[:aligned_end]
+            aligned_tenkan = self.calculate_tenkan(aligned_highs, aligned_lows)
+            aligned_kijun = self.calculate_kijun(aligned_highs, aligned_lows)
+            cloud_a = self.calculate_senkou_a(aligned_tenkan, aligned_kijun)
+            cloud_b = self.calculate_senkou_b(aligned_highs, aligned_lows)
+
+            if None in (tenkan, kijun, future_a, future_b, cloud_a, cloud_b):
+                signal.reasons.append("Ichimoku lines could not be calculated")
+                self.last_signal = signal
+                return signal
+
+            # Previous Tenkan/Kijun values are used to detect a fresh cross.
+            previous_tenkan = self._midpoint(highs[-TENKAN_PERIOD-1:-1], lows[-TENKAN_PERIOD-1:-1])
+            previous_kijun = self._midpoint(highs[-KIJUN_PERIOD-1:-1], lows[-KIJUN_PERIOD-1:-1])
+            tolerance = max(abs(current_close) * 0.0005, 1e-12)
+
+            buy_score = 0.0
+            sell_score = 0.0
+            reasons = []
+
+            cloud_top = max(cloud_a, cloud_b)
+            cloud_bottom = min(cloud_a, cloud_b)
+            if current_close > cloud_top:
+                buy_score += 30
+                reasons.append("Price above the current Kumo")
+            elif current_close < cloud_bottom:
+                sell_score += 30
+                reasons.append("Price below the current Kumo")
+            else:
+                reasons.append("Price inside the current Kumo")
+
+            if tenkan > kijun:
+                buy_score += 20
+                reasons.append("Tenkan above Kijun")
+            elif tenkan < kijun:
+                sell_score += 20
+                reasons.append("Tenkan below Kijun")
+
+            if current_close > kijun:
+                buy_score += 10
+            elif current_close < kijun:
+                sell_score += 10
+
+            if closes[-1] > closes[-1-CHIKOU_SHIFT]:
+                buy_score += 15
+                signal.chikou_confirm = current_close > closes[-1-CHIKOU_SHIFT]
+            elif closes[-1] < closes[-1-CHIKOU_SHIFT]:
+                sell_score += 15
+                signal.chikou_confirm = current_close < closes[-1-CHIKOU_SHIFT]
+
+            if future_a > future_b:
+                signal.future_cloud = "BULLISH"
+                buy_score += 10
+            elif future_a < future_b:
+                signal.future_cloud = "BEARISH"
+                sell_score += 10
+            else:
+                signal.future_cloud = "FLAT"
+
+            current_spread = tenkan - kijun
+            previous_spread = previous_tenkan - previous_kijun
+            if previous_spread <= 0 < current_spread:
+                signal.tk_cross = "BULLISH"
+                buy_score += 15
+                reasons.append("Bullish Tenkan/Kijun cross")
+            elif previous_spread >= 0 > current_spread:
+                signal.tk_cross = "BEARISH"
+                sell_score += 15
+                reasons.append("Bearish Tenkan/Kijun cross")
+            elif current_spread > 0:
+                signal.tk_cross = "BULLISH"
+            elif current_spread < 0:
+                signal.tk_cross = "BEARISH"
+
+            signal.cloud_break = (
+                (previous_close <= cloud_top < current_close)
+                or (previous_close >= cloud_bottom > current_close)
+            )
+            signal.cloud_twist = (
+                (aligned_tenkan is not None and aligned_kijun is not None)
+                and ((future_a - future_b) * (cloud_a - cloud_b) < 0)
+            )
+            signal.flat_tenkan = abs(tenkan - previous_tenkan) <= tolerance
+            signal.flat_kijun = abs(kijun - previous_kijun) <= tolerance
+            signal.flat_senkou_a = abs(future_a - cloud_a) <= tolerance
+            signal.flat_senkou_b = abs(future_b - cloud_b) <= tolerance
+
+            signal.tenkan = tenkan
+            signal.kijun = kijun
+            signal.senkou_a = future_a
+            signal.senkou_b = future_b
+            signal.chikou = closes[-1-CHIKOU_SHIFT]
+            signal.support = cloud_bottom
+            signal.resistance = cloud_top
+            signal.ichimoku_levels = {
+                "current_cloud_a": cloud_a,
+                "current_cloud_b": cloud_b,
+                "future_cloud_a": future_a,
+                "future_cloud_b": future_b,
+            }
+            signal.buy_score = round(buy_score, 2)
+            signal.sell_score = round(sell_score, 2)
+            signal.strength = round(abs(buy_score - sell_score), 2)
+
+            if buy_score >= sell_score + 10:
+                signal.trend = "BUY"
+                signal.score = min(100.0, buy_score)
+                signal.confidence = signal.score
+            elif sell_score >= buy_score + 10:
+                signal.trend = "SELL"
+                signal.score = min(100.0, sell_score)
+                signal.confidence = signal.score
+            else:
+                signal.trend = "NEUTRAL"
+                signal.score = min(100.0, max(buy_score, sell_score))
+                signal.confidence = signal.score
+                reasons.append("Ichimoku direction is mixed")
+
+            signal.reasons.extend(reasons)
+            self.last_signal = signal
+            return signal
+
+        except (KeyError, TypeError, ValueError, IndexError) as exc:
+            signal.reasons.append(f"Ichimoku analysis unavailable: {exc}")
+            self.last_signal = signal
+            return signal
 # ==========================================================
 # Calculate Lines
 # ==========================================================
