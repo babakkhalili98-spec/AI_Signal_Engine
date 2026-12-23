@@ -720,28 +720,29 @@ class AOZeroLineEngine:
                 self.reasons,
 
         }
-{
-
-"engine":"AO Zero Line",
-
-"direction":"BUY",
-
-"position":"ABOVE",
-
-"cross":True,
-
-"score":86,
-
-"reasons":[
-
-"Bull Zero Cross"
-
-]
-
-}
-# Legacy sample calculations removed from module import:
-# zero = zero_line_engine.report()
-# internal_score += zero["score"] * 0.15
+# Example zero-line report retained as comments:
+# {
+#
+# "engine":"AO Zero Line",
+#
+# "direction":"BUY",
+#
+# "position":"ABOVE",
+#
+# "cross":True,
+#
+# "score":86,
+#
+# "reasons":[
+#
+# "Bull Zero Cross"
+#
+# ]
+#
+# }
+# # Legacy sample calculations removed from module import:
+# # zero = zero_line_engine.report()
+# # internal_score += zero["score"] * 0.15
 # ==========================================================
 # AO ENTERPRISE ENGINE
 # SECTION 4
