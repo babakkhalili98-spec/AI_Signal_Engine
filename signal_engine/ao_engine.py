@@ -6158,58 +6158,59 @@ class AOConfidenceReport:
             }
 
         }
-{
-
-"AO REPORT":{
-
-"Direction":"BUY",
-
-"Raw Score":86,
-
-"Reliability":93,
-
-"Confidence":"VERY HIGH",
-
-"Quality":94,
-
-"Conflict":False,
-
-"Noise":"LOW",
-
-"Active Engines":"10/12",
-
-"Momentum":"STRONG",
-
-"Velocity":"STRONG",
-
-"Zone":"ABOVE"
-
-}
-
-}
-AO REPORT
-
-Direction : BUY
-
-Raw Score : 86
-
-Reliability : 93
-
-Confidence : VERY HIGH
-
-Quality : 94
-
-Conflict : NO
-
-Noise : LOW
-
-Momentum : STRONG
-
-Velocity : STRONG
-
-Zone : ABOVE ZERO
-
-Active Engines : 10 / 12
+# Example output retained as comments:
+# {
+#
+# "AO REPORT":{
+#
+# "Direction":"BUY",
+#
+# "Raw Score":86,
+#
+# "Reliability":93,
+#
+# "Confidence":"VERY HIGH",
+#
+# "Quality":94,
+#
+# "Conflict":False,
+#
+# "Noise":"LOW",
+#
+# "Active Engines":"10/12",
+#
+# "Momentum":"STRONG",
+#
+# "Velocity":"STRONG",
+#
+# "Zone":"ABOVE"
+#
+# }
+#
+# }
+# AO REPORT
+#
+# Direction : BUY
+#
+# Raw Score : 86
+#
+# Reliability : 93
+#
+# Confidence : VERY HIGH
+#
+# Quality : 94
+#
+# Conflict : NO
+#
+# Noise : LOW
+#
+# Momentum : STRONG
+#
+# Velocity : STRONG
+#
+# Zone : ABOVE ZERO
+#
+# Active Engines : 10 / 12
 # =====================================================
 # AO ENTERPRISE ENGINE
 # SECTION 12-10
