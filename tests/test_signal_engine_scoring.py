@@ -34,6 +34,7 @@ def make_engine(**directions):
         "ao",
         "harmonic",
         "classic_pattern",
+        "pullback",
         "candlestick",
         "fibonacci",
         "smart_money",
