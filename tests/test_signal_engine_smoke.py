@@ -123,3 +123,39 @@ def test_signal_engine_adapts_timestamp_only_candles_for_pivot():
     assert pivot_result["direction"] in {"BUY", "SELL", "NONE"}
     assert 0.0 <= pivot_result["score"] <= 100.0
     assert pivot_result["model_votes"]["total"] == 5
+
+
+def test_signal_engine_ignores_invalid_directional_engine_results():
+    class FakeIndicator:
+        def __init__(self, direction, score, valid):
+            self.direction = direction
+            self.score = score
+            self.valid = valid
+
+        def analyze(self, symbol, timeframe, data):
+            return {
+                "direction": self.direction,
+                "score": self.score,
+                "valid": self.valid,
+                "reason": "test",
+            }
+
+    class QuietNoise:
+        def analyze(self, symbol, timeframe, candles):
+            return {"level": "LOW", "reason": "quiet"}
+
+    engine = SignalEngine()
+    engine.pivot = FakeIndicator("BUY", 80.0, True)
+    engine.rsi = FakeIndicator("BUY", 100.0, False)
+    engine.ichimoku = FakeIndicator("NONE", 0.0, False)
+    engine.candlestick = FakeIndicator("NONE", 0.0, False)
+    engine.fibonacci = FakeIndicator("NONE", 0.0, False)
+    engine.harmonic = FakeIndicator("NONE", 0.0, False)
+    engine.ao = FakeIndicator("NONE", 0.0, False)
+    engine.smart_money = FakeIndicator("NONE", 0.0, False)
+    engine.noise = QuietNoise()
+
+    result = engine.analyze("BTCUSDT", "1h", sample_candles())
+
+    assert result["signal"] == "NO TRADE"
+    assert result["direction"] == "NONE"
