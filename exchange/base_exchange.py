@@ -386,6 +386,7 @@ class BaseExchange(ABC):
 
     @abstractmethod
     def trading_enabled(self) -> bool:
+        pass
     # =====================================================
     # WEBSOCKET / STREAM
     # =====================================================
