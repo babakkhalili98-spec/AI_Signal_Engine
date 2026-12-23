@@ -756,6 +756,25 @@ class PivotEngine:
         )
 
     # -------------------------------------------------
+    # Pivot Reference
+    # -------------------------------------------------
+
+    @staticmethod
+    def _pivot_point(levels):
+        pivot = levels.get("PP")
+        if pivot is not None:
+            return pivot
+
+        # Camarilla does not define a central PP. Its R1/S1 midpoint
+        # is the close-based reference level used by this engine.
+        resistance = levels.get("R1")
+        support = levels.get("S1")
+        if resistance is not None and support is not None:
+            return (resistance + support) / 2.0
+
+        return None
+
+    # -------------------------------------------------
     # Pivot Trend
     # -------------------------------------------------
 
@@ -769,7 +788,9 @@ class PivotEngine:
 
     ):
 
-        pp = levels["PP"]
+        pp = self._pivot_point(levels)
+        if pp is None:
+            return "Neutral"
 
         if price > pp:
 
@@ -828,7 +849,9 @@ class PivotEngine:
 
         prev = candles[-2]["close"]
 
-        pp = levels["PP"]
+        pp = self._pivot_point(levels)
+        if pp is None:
+            return False
 
         if prev > pp and last <= pp:
 
@@ -860,7 +883,9 @@ class PivotEngine:
 
         last = candles[-1]["close"]
 
-        pp = levels["PP"]
+        pp = self._pivot_point(levels)
+        if pp is None or pp == 0:
+            return False
 
         distance = abs(
 
@@ -961,13 +986,17 @@ class PivotEngine:
     # -------------------------------------------------
 
     def _price_position(self, price, levels):
+        pp = self._pivot_point(levels)
+        if pp is None:
+            return "Position unavailable"
+
         if "R3" in levels and price > levels["R3"]:
             return "Above R3"
         if "R2" in levels and price > levels["R2"]:
             return "Between R2-R3" if "R3" in levels else "Above R2"
         if "R1" in levels and price > levels["R1"]:
             return "Between R1-R2" if "R2" in levels else "Above R1"
-        if price > levels["PP"]:
+        if price > pp:
             return "Between PP-R1"
 
         if "S1" in levels and price > levels["S1"]:
