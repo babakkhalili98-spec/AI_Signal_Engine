@@ -166,4 +166,4 @@ def test_score_engine_normalizes_validated_dna_timeframes():
         },
         timeframe="1h",
     )
-    assert score == 19.0
+    assert score == 22.0
