@@ -55,6 +55,8 @@ class Scanner:
         dna_selector=None,
         max_workers=None,
         max_open_positions=None,
+        market=None,
+        signal_engine=None,
     ):
 
         self.logger = (
@@ -71,8 +73,16 @@ class Scanner:
 
         self.dna_selector = dna_selector
 
-        self.market = MarketData()
-        self.signal_engine = SignalEngine()
+        self.market = (
+            market
+            if market is not None
+            else MarketData(client=exchange)
+        )
+        self.signal_engine = (
+            signal_engine
+            if signal_engine is not None
+            else SignalEngine()
+        )
 
         self.max_workers = (
             int(max_workers)
