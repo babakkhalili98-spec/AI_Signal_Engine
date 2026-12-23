@@ -94,3 +94,23 @@ def test_scanner_uses_dna_minimum_score_from_score_engine():
     assert scanner._minimum_score({
         "score_result": {"dna_minimum_score": 70}
     }) == 70
+
+
+def test_signal_engine_adapts_timestamp_only_candles_for_pivot():
+    candles = sample_candles()
+    for index, candle in enumerate(candles):
+        candle.pop("time", None)
+        candle["timestamp"] = index
+
+    result = SignalEngine().analyze(
+        "BTCUSDT",
+        "1h",
+        {"candles": candles},
+    )
+
+    pivot_result = next(
+        item for item in result["engines"]
+        if item["engine"] == "PIVOT"
+    )
+
+    assert "Engine error" not in pivot_result["reason"]
