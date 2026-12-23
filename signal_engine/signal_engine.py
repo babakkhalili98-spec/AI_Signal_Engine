@@ -1,3 +1,7 @@
+"""Indicator orchestration and normalized signal aggregation."""
+
+from dataclasses import asdict, is_dataclass
+
 from signal_engine.pivot_engine import PivotEngine
 from signal_engine.rsi_engine import RSIEngine
 from signal_engine.ichimoku_engine import IchimokuEngine
@@ -10,125 +14,198 @@ from signal_engine.noise_engine import NoiseEngine
 
 
 class SignalEngine:
+    """Run indicator engines on one normalized candle series."""
+
+    MIN_SIGNAL_SCORE = 72.0
+    MIN_DIRECTIONAL_CONFIRMATIONS = 2
 
     def __init__(self):
-
         self.pivot = PivotEngine()
-
         self.rsi = RSIEngine()
-
         self.ichimoku = IchimokuEngine()
-
         self.candlestick = CandlestickEngine()
-
         self.fibonacci = FibonacciEngine()
-
         self.harmonic = HarmonicEngine()
-
         self.ao = AOEngine()
-
         self.smart_money = SmartMoneyEngine()
-
         self.noise = NoiseEngine()
 
-    def analyze(self, symbol, timeframe, data):
+    @staticmethod
+    def _normalize_candles(data):
+        if isinstance(data, dict):
+            candles = data.get("candles")
+            if candles is not None:
+                return list(candles)
 
-        engines = []
+            keys = ("open", "high", "low", "close", "volume")
+            arrays = {key: data.get(key) for key in keys}
+            if all(isinstance(value, (list, tuple)) for value in arrays.values()):
+                length = min(len(value) for value in arrays.values())
+                times = data.get("time") or [None] * length
+                return [
+                    {
+                        "time": times[i] if i < len(times) else None,
+                        **{key: arrays[key][i] for key in keys},
+                    }
+                    for i in range(length)
+                ]
+            return []
 
-        engines.append(
-            self.pivot.analyze(symbol, timeframe, data)
-        )
+        if data is None:
+            return []
+        return list(data)
 
-        engines.append(
-            self.rsi.analyze(symbol, timeframe, data)
-        )
-
-        engines.append(
-            self.ichimoku.analyze(symbol, timeframe, data)
-        )
-
-        engines.append(
-            self.candlestick.analyze(symbol, timeframe, data)
-        )
-
-        engines.append(
-            self.fibonacci.analyze(symbol, timeframe, data)
-        )
-
-        engines.append(
-            self.harmonic.analyze(symbol, timeframe, data)
-        )
-
-        engines.append(
-            self.ao.analyze(symbol, timeframe, data)
-        )
-
-        engines.append(
-            self.smart_money.analyze(symbol, timeframe, data)
-        )
-
-        noise = self.noise.analyze(symbol, timeframe, data)
-
-        total_score = 0
-
-        buy = 0
-
-        sell = 0
-
-        reasons = []
-
-        for result in engines:
-
-            total_score += result["score"]
-
-            reasons.append(result["reason"])
-
-            if result["direction"] == "BUY":
-
-                buy += 1
-
-            elif result["direction"] == "SELL":
-
-                sell += 1
-
-        confluence = round((max(buy, sell) / len(engines)) * 100, 2)
-
-        direction = "NONE"
-
-        if buy > sell:
-
-            direction = "BUY"
-
-        elif sell > buy:
-
-            direction = "SELL"
-
-        if total_score < 72:
-
-            signal = "NO TRADE"
-
+    @staticmethod
+    def _normalize_result(name, result):
+        if result is None:
+            raw = {}
+        elif is_dataclass(result):
+            raw = asdict(result)
+        elif isinstance(result, dict):
+            raw = dict(result)
+        elif hasattr(result, "__dict__"):
+            raw = vars(result).copy()
         else:
+            raw = {}
 
-            signal = direction
+        direction = (
+            raw.get("direction")
+            or raw.get("trend")
+            or raw.get("signal")
+            or "NONE"
+        )
+        direction = str(direction).strip().upper()
+        if direction in {"BULLISH", "LONG"}:
+            direction = "BUY"
+        elif direction in {"BEARISH", "SHORT"}:
+            direction = "SELL"
+        elif direction not in {"BUY", "SELL"}:
+            direction = "NONE"
+
+        score_value = raw.get("score", raw.get("final_score", 0))
+        try:
+            score = max(0.0, min(100.0, float(score_value or 0)))
+        except (TypeError, ValueError):
+            score = 0.0
+
+        reason = raw.get("reason")
+        if not reason:
+            reason = raw.get("reasons", raw.get("status", "No confirmed direction"))
+        if isinstance(reason, (list, tuple)):
+            reason = "; ".join(str(item) for item in reason) or "No confirmed direction"
+
+        normalized = dict(raw)
+        normalized.update({
+            "engine": raw.get("engine", name),
+            "direction": direction,
+            "score": round(score, 2),
+            "reason": str(reason),
+        })
+        return normalized
+
+    def analyze(self, symbol, timeframe, data):
+        candles = self._normalize_candles(data)
+        if not candles:
+            return {
+                "symbol": symbol,
+                "timeframe": timeframe,
+                "signal": "NO TRADE",
+                "direction": "NONE",
+                "score": 0.0,
+                "confluence": 0.0,
+                "noise": {"level": "UNKNOWN", "reason": "No candle data"},
+                "reasons": ["No valid candle data supplied"],
+                "engines": [],
+            }
+
+        engine_calls = (
+            ("PIVOT", self.pivot),
+            ("RSI", self.rsi),
+            ("ICHIMOKU", self.ichimoku),
+            ("CANDLESTICK", self.candlestick),
+            ("FIBONACCI", self.fibonacci),
+            ("HARMONIC", self.harmonic),
+            ("AO", self.ao),
+            ("SMART_MONEY", self.smart_money),
+        )
+
+        results = []
+        for name, engine in engine_calls:
+            try:
+                raw_result = engine.analyze(symbol, timeframe, candles)
+                results.append(self._normalize_result(name, raw_result))
+            except Exception as exc:
+                results.append(self._normalize_result(name, {
+                    "direction": "NONE",
+                    "score": 0,
+                    "reason": f"Engine error: {exc}",
+                    "valid": False,
+                }))
+
+        try:
+            noise = self.noise.analyze(symbol, timeframe, candles)
+        except Exception as exc:
+            noise = {"level": "UNKNOWN", "reason": f"Noise analysis error: {exc}"}
+
+        directional = [
+            result for result in results
+            if result["direction"] in {"BUY", "SELL"} and result["score"] > 0
+        ]
+        buy_results = [r for r in directional if r["direction"] == "BUY"]
+        sell_results = [r for r in directional if r["direction"] == "SELL"]
+
+        if len(buy_results) > len(sell_results):
+            direction = "BUY"
+            agreeing = buy_results
+        elif len(sell_results) > len(buy_results):
+            direction = "SELL"
+            agreeing = sell_results
+        else:
+            direction = "NONE"
+            agreeing = []
+
+        confluence = (
+            round(len(agreeing) / len(directional) * 100, 2)
+            if directional else 0.0
+        )
+        score = (
+            round(sum(r["score"] for r in agreeing) / len(agreeing), 2)
+            if agreeing else 0.0
+        )
+
+        noise_level = str((noise or {}).get("level", "UNKNOWN")).upper() if isinstance(noise, dict) else "UNKNOWN"
+        enough_confirmation = len(agreeing) >= self.MIN_DIRECTIONAL_CONFIRMATIONS
+        score_passes = score >= self.MIN_SIGNAL_SCORE
+        noise_passes = noise_level != "HIGH"
+
+        is_valid = (
+            direction in {"BUY", "SELL"}
+            and enough_confirmation
+            and score_passes
+            and noise_passes
+        )
+        signal = direction if is_valid else "NO TRADE"
+
+        reasons = [
+            f"{r['engine']}: {r['reason']}"
+            for r in agreeing
+        ]
+        if not enough_confirmation:
+            reasons.append("Insufficient independent indicator confirmations")
+        if not score_passes:
+            reasons.append(f"Consensus score below {self.MIN_SIGNAL_SCORE:g}")
+        if not noise_passes:
+            reasons.append("High market noise: signal rejected")
 
         return {
-
             "symbol": symbol,
-
             "timeframe": timeframe,
-
             "signal": signal,
-
-            "direction": direction,
-
-            "score": total_score,
-
+            "direction": direction if is_valid else "NONE",
+            "score": score,
             "confluence": confluence,
-
             "noise": noise,
-
             "reasons": reasons,
-
-            "engines": engines
-
+            "engines": results,
+            "valid": is_valid,
         }
