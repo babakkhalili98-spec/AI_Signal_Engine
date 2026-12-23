@@ -8,6 +8,7 @@ from signal_engine.ichimoku_engine import IchimokuEngine
 from signal_engine.candlestick_engine import CandlestickEngine
 from signal_engine.fibonacci_engine import FibonacciEngine
 from signal_engine.harmonic_engine import HarmonicEngine
+from signal_engine.classic_pattern_engine import ClassicPatternEngine
 from signal_engine.ao_engine import AOEngine
 from signal_engine.smart_money_engine import SmartMoneyEngine
 from signal_engine.noise_engine import NoiseEngine
@@ -44,6 +45,7 @@ class SignalEngine:
         self.candlestick = CandlestickEngine()
         self.fibonacci = FibonacciEngine()
         self.harmonic = HarmonicEngine()
+        self.classic_pattern = ClassicPatternEngine()
         self.ao = AOEngine()
         self.smart_money = SmartMoneyEngine()
         self.noise = NoiseEngine()
@@ -165,6 +167,7 @@ class SignalEngine:
             ("CANDLESTICK", self.candlestick),
             ("FIBONACCI", self.fibonacci),
             ("HARMONIC", self.harmonic),
+            ("CLASSIC_PATTERN", self.classic_pattern),
             ("AO", self.ao),
             ("SMART_MONEY", self.smart_money),
         )
