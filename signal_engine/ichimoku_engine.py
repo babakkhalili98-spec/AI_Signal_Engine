@@ -5910,80 +5910,116 @@ class IchimokuSignalQualityEngine:
                 self.reasons,
 
         }
-{
+# The original sample output and incomplete draft are retained below
+# as comments; they were executable at import time and referenced
+# undefined variables, preventing the engine from loading.
+# {
+#
+# "engine":"ICHIMOKU",
+#
+# "direction":"BUY",
+#
+# "internal_score":92.40,
+#
+# "confidence":92.40,
+#
+# "quality":"VERY_HIGH",
+#
+# "grade":"A",
+#
+# "reasons":[
+#
+# "Trend Confirmed",
+#
+# "Strong Gravity",
+#
+# "Market Phase Confirmed"
+#
+# ]
+#
+# }
+# ichimoku_result = quality_engine.report()
+# class IchimokuReliabilityEngine:
+#
+#     def __init__(self):
+#
+#         self.score = 100
+#
+#         self.reasons = []
+#
+#         self.stability = "UNKNOWN"
+# Penalty = 8
+# 10
+# {
+#     "engine": "ICHIMOKU",
+#
+#     "direction": "BUY",
+#
+#     "engine_score": 82,
+#
+#     "weight": 20,
+#
+#     "final_score": 16.4,
+#
+#     "confidence": 91,
+#
+#     "market_phase": "TREND_UP",
+#
+#     "quality": "VERY_HIGH",
+#
+#     "grade": "A",
+#
+#     "reasons": [
+#
+#         "Strong Trend",
+#
+#         "Cloud Bullish",
+#
+#         "Gravity Cluster",
+#
+#         "Projection Confirmed"
+#
+#     ],
+#
+#     "warnings": [
+#
+#         "Minor TK Conflict"
+#
+#     ],
+#
+#     "valid": True
+#
+# }
 
-"engine":"ICHIMOKU",
-
-"direction":"BUY",
-
-"internal_score":92.40,
-
-"confidence":92.40,
-
-"quality":"VERY_HIGH",
-
-"grade":"A",
-
-"reasons":[
-
-"Trend Confirmed",
-
-"Strong Gravity",
-
-"Market Phase Confirmed"
-
-]
-
-}
-ichimoku_result = quality_engine.report()
 class IchimokuReliabilityEngine:
+    """Track reliability deductions for an Ichimoku analysis."""
 
     def __init__(self):
+        self.reset()
 
-        self.score = 100
-
+    def reset(self):
+        self.score = 100.0
         self.reasons = []
-
         self.stability = "UNKNOWN"
-Penalty = 8
-10
-{
-    "engine": "ICHIMOKU",
 
-    "direction": "BUY",
+    def add_penalty(self, penalty, reason):
+        try:
+            amount = max(0.0, float(penalty))
+        except (TypeError, ValueError):
+            return self.score
 
-    "engine_score": 82,
+        self.score = max(0.0, min(100.0, self.score - amount))
+        if reason:
+            self.reasons.append(str(reason))
+        return self.score
 
-    "weight": 20,
+    def set_stability(self, stability):
+        self.stability = str(stability or "UNKNOWN").upper()
 
-    "final_score": 16.4,
-
-    "confidence": 91,
-
-    "market_phase": "TREND_UP",
-
-    "quality": "VERY_HIGH",
-
-    "grade": "A",
-
-    "reasons": [
-
-        "Strong Trend",
-
-        "Cloud Bullish",
-
-        "Gravity Cluster",
-
-        "Projection Confirmed"
-
-    ],
-
-    "warnings": [
-
-        "Minor TK Conflict"
-
-    ],
-
-    "valid": True
-
-}
+    def report(self):
+        return {
+            "score": round(self.score, 2),
+            "reliability": round(self.score, 2),
+            "stability": self.stability,
+            "reasons": list(self.reasons),
+        }
