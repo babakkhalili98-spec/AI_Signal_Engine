@@ -627,6 +627,10 @@ class Scanner:
 
                 signal["metadata"] = metadata
 
+            data_source = data.get("source", "UNKNOWN") if isinstance(data, dict) else "UNKNOWN"
+            signal["data_source"] = data_source
+            metadata.setdefault("data_source", data_source)
+
             # Promote normalized risk levels to the signal contract.
             risk_levels = {
                 "entry": risk.get("entry"),
