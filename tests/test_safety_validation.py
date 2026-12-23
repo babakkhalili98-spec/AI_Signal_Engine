@@ -236,3 +236,34 @@ def test_score_engine_requires_explicit_validated_dna_status():
         timeframe="1h",
     )
     assert score == 0.0
+
+
+def test_scanner_uses_market_timestamp_not_new_created_at():
+    scanner = make_scanner()
+    now = datetime.now(timezone.utc)
+    stale_market_data = (now - timedelta(hours=3)).timestamp()
+
+    assert scanner._is_fresh({
+        "created_at": now.isoformat(),
+        "market_timestamp": stale_market_data,
+        "timeframe": "1h",
+    }) is False
+
+
+def test_scanner_allows_older_open_time_for_higher_timeframes():
+    scanner = make_scanner()
+    twelve_hours_ago = (
+        datetime.now(timezone.utc) - timedelta(hours=12)
+    ).timestamp()
+
+    assert scanner._is_fresh({
+        "market_timestamp": twelve_hours_ago,
+        "timeframe": "1d",
+    }) is True
+
+
+def test_scanner_parses_timeframe_durations():
+    assert Scanner._timeframe_seconds("30m") == 1800
+    assert Scanner._timeframe_seconds("4h") == 14400
+    assert Scanner._timeframe_seconds("1d") == 86400
+    assert Scanner._timeframe_seconds("1M") == 30 * 86400
