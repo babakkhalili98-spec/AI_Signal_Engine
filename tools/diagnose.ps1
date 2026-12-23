@@ -84,12 +84,63 @@ if ($NoTests) {$tests="SKIPPED_BY_USER"} else {
  if ($testFiles.Count -eq 0) {$tests="NO_TEST_FILES";Add-Finding "WARN" "NO_TESTS" "No pytest test files found."}
  elseif ($Python) {$old=Get-Location;try {Set-Location $ProjectRoot;$pyArgs=@();$pyArgs+=$Prefix;$pyArgs+=@("-m","pytest","-q");$run=Invoke-PythonCommand -Arguments $pyArgs;$out=$run.Output;if ($run.ExitCode -eq 0) {$tests="PASS";Add-Finding "PASS" "PYTEST_PASS" (($out | ForEach-Object {"$_"}) -join " ")} else {$tests="FAIL";Add-Finding "FAIL" "PYTEST_FAIL" (($out | ForEach-Object {"$_"}) -join " ")}} finally {Set-Location $old}}
 }
+$ruffStatus="NOT_RUN"
+if ($Python) {
+ $ruffArgs=@();$ruffArgs+=$Prefix;$ruffArgs+=@("-m","ruff","check",$ProjectRoot,"--select","E9,F63,F7,F82","--output-format","concise")
+ $ruffRun=Invoke-PythonCommand -Arguments $ruffArgs
+ if ($ruffRun.ExitCode -eq 0) {
+  $ruffStatus="PASS"
+  Add-Finding "PASS" "RUFF_PASS" "Ruff critical-error checks passed."
+ } else {
+  $ruffText=(($ruffRun.Output | ForEach-Object {"$_"}) -join " ")
+  if ($ruffText -match "No module named ruff") {
+   $ruffStatus="NOT_INSTALLED"
+   Add-Finding "WARN" "RUFF_NOT_INSTALLED" "Install requirements-dev.txt to enable Ruff checks."
+  } else {
+   $ruffStatus="WARNING"
+   Add-Finding "WARN" "RUFF_FINDINGS" $ruffText
+  }
+ }
+}
+
+$gitStatus="NOT_AVAILABLE"
+$gitCommand=Get-Command git -ErrorAction SilentlyContinue
+if ($gitCommand) {
+ $previousErrorActionPreference=$ErrorActionPreference
+ try {
+  $ErrorActionPreference="Continue"
+  $gitRoot=@(& git -C $ProjectRoot rev-parse --show-toplevel 2>&1)
+  $gitRootExit=$LASTEXITCODE
+  if ($gitRootExit -eq 0) {
+   $gitBranch=@(& git -C $ProjectRoot branch --show-current 2>&1)
+   $gitBranchExit=$LASTEXITCODE
+   $gitChanges=@(& git -C $ProjectRoot status --short 2>&1)
+   $gitChangesExit=$LASTEXITCODE
+   if ($gitBranchExit -eq 0 -and $gitChangesExit -eq 0) {
+    $changeCount=@($gitChanges | Where-Object {-not [string]::IsNullOrWhiteSpace("$_")}).Count
+    $gitStatus="PASS"
+    Add-Finding "PASS" "GIT_STATUS" "Branch $($gitBranch -join ''). Uncommitted changes: $changeCount."
+   } else {
+    $gitStatus="WARNING"
+    Add-Finding "WARN" "GIT_STATUS_ERROR" "Git repository found, but branch/status could not be read."
+   }
+  } else {
+   $gitStatus="NOT_A_REPOSITORY"
+   Add-Finding "WARN" "GIT_NOT_REPOSITORY" "Project folder is not inside a Git repository."
+  }
+ } finally {
+  $ErrorActionPreference=$previousErrorActionPreference
+ }
+} else {
+ Add-Finding "WARN" "GIT_NOT_INSTALLED" "Git command was not found."
+}
+
 $failures=@($Findings | Where-Object {$_.severity -eq "FAIL"}).Count
 $warnings=@($Findings | Where-Object {$_.severity -eq "WARN"}).Count
 $status=if ($failures -gt 0) {"FAIL"} elseif ($warnings -gt 0) {"WARNING"} else {"PASS"}
-$report=[PSCustomObject]@{project_root=$ProjectRoot;generated_at=(Get-Date).ToString("o");overall_status=$status;files_checked=$checked;syntax_passed=$passed;syntax_failed=$failed;main_import_status=$ImportStatus;tests_status=$tests;failures=$failures;warnings=$warnings;findings=$Findings.ToArray()}
+$report=[PSCustomObject]@{project_root=$ProjectRoot;generated_at=(Get-Date).ToString("o");overall_status=$status;files_checked=$checked;syntax_passed=$passed;syntax_failed=$failed;main_import_status=$ImportStatus;tests_status=$tests;ruff_status=$ruffStatus;git_status=$gitStatus;failures=$failures;warnings=$warnings;findings=$Findings.ToArray()}
 $report | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $ReportDir "diagnostic_latest.json") -Encoding UTF8
-$lines=@("AI SIGNAL ENGINE DIAGNOSTIC","Overall: $status","Files checked: $checked","Syntax passed: $passed","Syntax failed: $failed","Main import: $ImportStatus","Tests: $tests","Failures: $failures; Warnings: $warnings","")
+$lines=@("AI SIGNAL ENGINE DIAGNOSTIC","Overall: $status","Files checked: $checked","Syntax passed: $passed","Syntax failed: $failed","Main import: $ImportStatus","Tests: $tests","Ruff: $ruffStatus","Git: $gitStatus","Failures: $failures; Warnings: $warnings","")
 foreach ($f in $Findings) {$lines += "[$($f.severity)] $($f.code) $($f.path) - $($f.message)"}
 $lines | Set-Content -LiteralPath (Join-Path $ReportDir "diagnostic_latest.txt") -Encoding UTF8
 Write-Host "OVERALL STATUS: $status"
