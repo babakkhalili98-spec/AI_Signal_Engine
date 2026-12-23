@@ -82,16 +82,30 @@ class ClassicPatternEngine:
         high_pivots = self._pivots(highs, True)[-6:]
         low_pivots = self._pivots(lows, False)[-6:]
 
-        # Double and triple tops.
-        if len(high_pivots) >= 2:
-            first, second = high_pivots[-2:]
-            if second[0] - first[0] >= 5 and self._near(first[1], second[1]):
-                neckline = min(lows[first[0]:second[0] + 1])
-                if close < neckline * (1 - self.BREAKOUT_BUFFER):
-                    candidates.append(self._candidate(
-                        "DOUBLE_TOP", "SELL", 84, neckline,
-                        "Two comparable swing highs followed by a neckline break",
-                    ))
+        # Double top: search recent pivot pairs, not only the final two.
+        # A small swing formed during the breakout must not hide the real pair.
+        matching_top_pairs = []
+        for first_index in range(len(high_pivots) - 1):
+            for second_index in range(first_index + 1, len(high_pivots)):
+                first = high_pivots[first_index]
+                second = high_pivots[second_index]
+                if (
+                    second[0] - first[0] >= 5
+                    and self._near(first[1], second[1])
+                ):
+                    matching_top_pairs.append((first, second))
+
+        if matching_top_pairs:
+            first, second = max(
+                matching_top_pairs,
+                key=lambda pair: pair[1][0],
+            )
+            neckline = min(lows[first[0]:second[0] + 1])
+            if close < neckline * (1 - self.BREAKOUT_BUFFER):
+                candidates.append(self._candidate(
+                    "DOUBLE_TOP", "SELL", 84, neckline,
+                    "Two comparable swing highs followed by a neckline break",
+                ))
 
         if len(high_pivots) >= 3:
             first, middle, last = high_pivots[-3:]
@@ -107,16 +121,29 @@ class ClassicPatternEngine:
                         "Three comparable swing highs followed by a neckline break",
                     ))
 
-        # Double and triple bottoms.
-        if len(low_pivots) >= 2:
-            first, second = low_pivots[-2:]
-            if second[0] - first[0] >= 5 and self._near(first[1], second[1]):
-                neckline = max(highs[first[0]:second[0] + 1])
-                if close > neckline * (1 + self.BREAKOUT_BUFFER):
-                    candidates.append(self._candidate(
-                        "DOUBLE_BOTTOM", "BUY", 84, neckline,
-                        "Two comparable swing lows followed by a neckline break",
-                    ))
+        # Double bottom: search recent pivot pairs for the same reason.
+        matching_bottom_pairs = []
+        for first_index in range(len(low_pivots) - 1):
+            for second_index in range(first_index + 1, len(low_pivots)):
+                first = low_pivots[first_index]
+                second = low_pivots[second_index]
+                if (
+                    second[0] - first[0] >= 5
+                    and self._near(first[1], second[1])
+                ):
+                    matching_bottom_pairs.append((first, second))
+
+        if matching_bottom_pairs:
+            first, second = max(
+                matching_bottom_pairs,
+                key=lambda pair: pair[1][0],
+            )
+            neckline = max(highs[first[0]:second[0] + 1])
+            if close > neckline * (1 + self.BREAKOUT_BUFFER):
+                candidates.append(self._candidate(
+                    "DOUBLE_BOTTOM", "BUY", 84, neckline,
+                    "Two comparable swing lows followed by a neckline break",
+                ))
 
         if len(low_pivots) >= 3:
             first, middle, last = low_pivots[-3:]
