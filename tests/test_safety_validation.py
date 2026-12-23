@@ -167,3 +167,25 @@ def test_score_engine_normalizes_validated_dna_timeframes():
         timeframe="1h",
     )
     assert score == 22.0
+
+
+def test_score_engine_scales_percentage_and_ratio_confluence_consistently():
+    engine = ScoreEngine()
+    percentage_result = engine.calculate({
+        "signal": "BUY",
+        "symbol": "BTCUSDT",
+        "timeframe": "1h",
+        "confluence": 25,
+        "risk": {"rr1": 1.0},
+    })
+    ratio_result = engine.calculate({
+        "signal": "BUY",
+        "symbol": "BTCUSDT",
+        "timeframe": "1h",
+        "confluence": 0.25,
+        "risk": {"rr1": 1.0},
+    })
+
+    assert percentage_result["confluence_score"] == 10.0
+    assert ratio_result["confluence_score"] == 10.0
+    assert percentage_result["final_score"] == ratio_result["final_score"]
