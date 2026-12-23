@@ -148,6 +148,7 @@ class AISignalEngine:
             dna_selector=self.dna_selector,
             market=self.market,
             signal_engine=self.signal_engine,
+            max_workers=getattr(Settings, "MAX_THREADS", 2),
         )
 
         # =================================================
