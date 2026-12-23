@@ -114,3 +114,6 @@ def test_signal_engine_adapts_timestamp_only_candles_for_pivot():
     )
 
     assert "Engine error" not in pivot_result["reason"]
+    assert pivot_result["direction"] in {"BUY", "SELL", "NONE"}
+    assert 0.0 <= pivot_result["score"] <= 100.0
+    assert pivot_result["model_votes"]["total"] == 5
