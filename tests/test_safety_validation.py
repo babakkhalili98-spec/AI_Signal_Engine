@@ -189,3 +189,14 @@ def test_score_engine_scales_percentage_and_ratio_confluence_consistently():
     assert percentage_result["confluence_score"] == 10.0
     assert ratio_result["confluence_score"] == 10.0
     assert percentage_result["final_score"] == ratio_result["final_score"]
+
+
+@pytest.mark.parametrize("field,value", [
+    ("entry", float("nan")),
+    ("stop_loss", float("inf")),
+    ("tp1", float("-inf")),
+])
+def test_risk_rejects_non_finite_price_levels(field, value):
+    signal = make_signal("BUY", 95, 105)
+    signal[field] = value
+    assert make_risk_engine().calculate("BTCUSDT", signal) is None
