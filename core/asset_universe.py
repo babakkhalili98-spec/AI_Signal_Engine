@@ -10,8 +10,9 @@ class AssetUniverse:
     }
     LEVERAGED_SUFFIXES = ("UP", "DOWN", "BULL", "BEAR", "3L", "3S", "5L", "5S")
 
-    def __init__(self, exchange, logger=None):
-        self.exchange = exchange
+    def __init__(self, exchange, logger=None, additional_sources=None):
+        self.sources = [exchange]
+        self.sources.extend(list(additional_sources or []))
         self.logger = logger
 
     @staticmethod
@@ -34,70 +35,83 @@ class AssetUniverse:
     def load_crypto_symbols(self, limit=100, quote="USDT", fallback=None):
         fallback = list(fallback or [])
         quote = self.normalize_symbol(quote)
-        symbol_method = (
-            getattr(self.exchange, "symbols", None)
-            or getattr(self.exchange, "get_symbols", None)
-        )
-        if not callable(symbol_method):
-            return fallback
-
-        try:
-            raw_symbols = symbol_method()
-        except Exception as exc:
-            if self.logger:
-                self.logger.warning("Could not load exchange symbols: %s", exc)
-            return fallback
-
-        if not isinstance(raw_symbols, (list, tuple)) or not raw_symbols:
-            return fallback
-
-        ticker_method = (
-            getattr(self.exchange, "tickers", None)
-            or getattr(self.exchange, "get_all_tickers", None)
-        )
-        try:
-            tickers = ticker_method() if callable(ticker_method) else []
-        except Exception:
-            tickers = []
-
         volume_by_symbol = {}
-        for ticker in tickers if isinstance(tickers, list) else []:
-            if not isinstance(ticker, dict):
-                continue
-            symbol = self.normalize_symbol(ticker.get("symbol") or ticker.get("s"))
-            if symbol:
-                volume_by_symbol[symbol] = self._volume_value(ticker)
+        raw_by_symbol = {}
+        order = 0
 
-        eligible = []
-        seen = set()
-        for order, raw_symbol in enumerate(raw_symbols):
-            normalized = self.normalize_symbol(raw_symbol)
-            if not normalized.endswith(quote) or len(normalized) <= len(quote):
+        for source in self.sources:
+            symbol_method = (
+                getattr(source, "symbols", None)
+                or getattr(source, "get_symbols", None)
+            )
+            if not callable(symbol_method):
                 continue
 
-            base = normalized[:-len(quote)]
-            if base in self.STABLE_BASES:
-                continue
-            if any(
-                len(base) > len(suffix) and base.endswith(suffix)
-                for suffix in self.LEVERAGED_SUFFIXES
-            ):
-                continue
-            if normalized in seen:
+            try:
+                raw_symbols = symbol_method()
+            except Exception as exc:
+                if self.logger:
+                    self.logger.warning(
+                        "Could not load symbols from %s: %s",
+                        type(source).__name__,
+                        exc,
+                    )
                 continue
 
-            seen.add(normalized)
-            eligible.append((
+            if not isinstance(raw_symbols, (list, tuple)):
+                continue
+
+            ticker_method = (
+                getattr(source, "tickers", None)
+                or getattr(source, "get_all_tickers", None)
+            )
+            try:
+                tickers = ticker_method() if callable(ticker_method) else []
+            except Exception:
+                tickers = []
+
+            for ticker in tickers if isinstance(tickers, list) else []:
+                if not isinstance(ticker, dict):
+                    continue
+                symbol = self.normalize_symbol(
+                    ticker.get("symbol") or ticker.get("s")
+                )
+                if symbol:
+                    volume_by_symbol[symbol] = max(
+                        volume_by_symbol.get(symbol, 0.0),
+                        self._volume_value(ticker),
+                    )
+
+            for raw_symbol in raw_symbols:
+                normalized = self.normalize_symbol(raw_symbol)
+                if not normalized.endswith(quote) or len(normalized) <= len(quote):
+                    continue
+
+                base = normalized[:-len(quote)]
+                if base in self.STABLE_BASES:
+                    continue
+                if any(
+                    len(base) > len(suffix) and base.endswith(suffix)
+                    for suffix in self.LEVERAGED_SUFFIXES
+                ):
+                    continue
+                if normalized not in raw_by_symbol:
+                    raw_by_symbol[normalized] = (order, str(raw_symbol))
+                order += 1
+
+        eligible = [
+            (
                 volume_by_symbol.get(normalized, 0.0),
-                -order,
-                str(raw_symbol),
-            ))
+                -position,
+                raw_symbol,
+            )
+            for normalized, (position, raw_symbol) in raw_by_symbol.items()
+        ]
 
         if not eligible:
             return fallback
 
-        # Use 24-hour quote turnover when the provider supplies it; otherwise
-        # retain the exchange's own market ordering.
+        # Use the greatest 24-hour quote turnover reported by any source.
         if any(item[0] > 0 for item in eligible):
             eligible.sort(key=lambda item: (item[0], item[1]), reverse=True)
         else:
