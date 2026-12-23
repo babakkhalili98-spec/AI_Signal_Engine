@@ -106,6 +106,162 @@ class RiskManagementEngine:
             min(value, self.max_leverage),
         )
 
+    @staticmethod
+    def _extract_candles(data):
+        """Accept the normalized market-data payload, a DataFrame, or candle rows."""
+        if data is None:
+            return []
+
+        if hasattr(data, "to_dict") and hasattr(data, "columns"):
+            try:
+                return data.to_dict("records")
+            except Exception:
+                return []
+
+        if isinstance(data, dict):
+            rows = data.get("candles")
+            if isinstance(rows, (list, tuple)):
+                return list(rows)
+
+            keys = ("open", "high", "low", "close", "volume")
+            arrays = {key: data.get(key) for key in keys}
+            if all(isinstance(value, (list, tuple)) for value in arrays.values()):
+                length = min(len(value) for value in arrays.values())
+                times = data.get("time") or [None] * length
+                return [
+                    {
+                        "time": times[index] if index < len(times) else None,
+                        **{key: arrays[key][index] for key in keys},
+                    }
+                    for index in range(length)
+                ]
+            return []
+
+        if isinstance(data, (list, tuple)):
+            return list(data)
+
+        return []
+
+    @classmethod
+    def derive_structural_levels(cls, data, direction, entry=None):
+        """
+        Derive entry, stop and targets from confirmed recent swing structure.
+
+        Only completed candles are used for swing detection. If no target
+        provides at least 1:1 reward/risk, the candidate is rejected instead
+        of inventing a fixed-distance target.
+        """
+        rows = cls._extract_candles(data)
+        candles = []
+
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            try:
+                high = float(row.get("high", row.get("High")))
+                low = float(row.get("low", row.get("Low")))
+                close = float(row.get("close", row.get("Close")))
+            except (TypeError, ValueError):
+                continue
+
+            if high <= 0 or low <= 0 or close <= 0 or high < low:
+                continue
+
+            candles.append({"high": high, "low": low, "close": close})
+
+        if len(candles) < 10:
+            return {}
+
+        if entry is None:
+            entry = candles[-1]["close"]
+
+        try:
+            entry = float(entry)
+        except (TypeError, ValueError):
+            return {}
+
+        if entry <= 0:
+            return {}
+
+        window = candles[-80:]
+        ranges = [item["high"] - item["low"] for item in window[-14:]]
+        average_range = sum(ranges) / len(ranges) if ranges else 0.0
+        buffer = average_range * 0.10
+
+        swing_highs = []
+        swing_lows = []
+
+        # A swing is confirmed only after two candles have closed to its right.
+        for index in range(2, len(window) - 2):
+            segment = window[index - 2:index + 3]
+            current = window[index]
+
+            if current["high"] >= max(item["high"] for item in segment):
+                swing_highs.append(current["high"])
+
+            if current["low"] <= min(item["low"] for item in segment):
+                swing_lows.append(current["low"])
+
+        direction = str(direction).upper()
+
+        if direction == "BUY":
+            supports = [level for level in swing_lows if level < entry]
+            stop_base = max(supports) if supports else min(
+                item["low"] for item in window[-20:]
+            )
+            stop_loss = stop_base - buffer
+            risk_distance = entry - stop_loss
+            if risk_distance <= 0:
+                return {}
+
+            targets = [level for level in swing_highs if level > entry]
+            recent_high = max(item["high"] for item in window)
+            if recent_high > entry:
+                targets.append(recent_high)
+
+            targets = sorted(set(targets))
+            qualifying = [
+                level for level in targets
+                if (level - entry) / risk_distance >= 1.0
+            ]
+
+        elif direction == "SELL":
+            resistances = [level for level in swing_highs if level > entry]
+            stop_base = min(resistances) if resistances else max(
+                item["high"] for item in window[-20:]
+            )
+            stop_loss = stop_base + buffer
+            risk_distance = stop_loss - entry
+            if risk_distance <= 0:
+                return {}
+
+            targets = [level for level in swing_lows if level < entry]
+            recent_low = min(item["low"] for item in window)
+            if recent_low < entry:
+                targets.append(recent_low)
+
+            targets = sorted(set(targets), reverse=True)
+            qualifying = [
+                level for level in targets
+                if (entry - level) / risk_distance >= 1.0
+            ]
+
+        else:
+            return {}
+
+        if not qualifying:
+            return {}
+
+        return {
+            "entry": round(entry, 12),
+            "stop_loss": round(stop_loss, 12),
+            "tp1": round(qualifying[0], 12),
+            "tp2": round(qualifying[1], 12) if len(qualifying) > 1 else None,
+            "tp3": round(qualifying[2], 12) if len(qualifying) > 2 else None,
+            "risk_distance": round(risk_distance, 12),
+            "levels_source": "confirmed_recent_swing_structure",
+        }
+
     # =====================================================
     # MAIN CALCULATE
     # =====================================================
