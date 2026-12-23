@@ -1,6 +1,7 @@
 import math
 
 from signal_engine.ao_engine import AOEngine
+from signal_engine.ichimoku_engine import IchimokuEngine
 from signal_engine.signal_engine import SignalEngine
 
 
@@ -68,3 +69,19 @@ def test_signal_engine_rejects_missing_candles():
     assert result["direction"] == "NONE"
     assert result["score"] == 0
     assert result["engines"] == []
+
+
+def test_ichimoku_engine_calculates_lines_and_direction():
+    result = IchimokuEngine().analyze(
+        "BTCUSDT",
+        "1h",
+        sample_candles(),
+    )
+
+    assert result.trend in {"BUY", "SELL", "NEUTRAL"}
+    assert 0 <= result.score <= 100
+    assert result.tenkan > 0
+    assert result.kijun > 0
+    assert result.senkou_a > 0
+    assert result.senkou_b > 0
+    assert isinstance(result.reasons, list)
