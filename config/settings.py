@@ -223,9 +223,11 @@ print("=" * 60)
 
 DEFAULT_CAPITAL = 1000.0
 
+# Maximum margin allocation for one position (percent of account equity).
 POSITION_SIZE_PERCENT = 5.0
 
-RISK_PER_TRADE = 0.05
+# Account-equity fraction risked if the position reaches its stop loss (2%).
+RISK_PER_TRADE = 0.02
 
 DEFAULT_LEVERAGE = 8
 
