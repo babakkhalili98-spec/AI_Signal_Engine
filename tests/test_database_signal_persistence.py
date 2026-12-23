@@ -1,4 +1,5 @@
 import json
+import sqlite3
 
 from core.database_manager import DatabaseManager
 
@@ -70,5 +71,44 @@ def test_save_signal_v2_rejects_missing_required_trade_levels(tmp_path):
             assert "entry, stop_loss and TP1" in str(exc)
         else:
             raise AssertionError("Expected missing required levels to be rejected")
+    finally:
+        database.close()
+
+
+def test_existing_database_migrates_signal_payload_column(tmp_path):
+    database_path = tmp_path / "legacy.sqlite"
+    connection = sqlite3.connect(database_path)
+    connection.execute(
+        """
+        CREATE TABLE signals(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            report_id TEXT UNIQUE,
+            symbol TEXT,
+            timeframe TEXT,
+            signal_type TEXT,
+            score REAL,
+            confidence REAL,
+            entry REAL,
+            stop_loss REAL,
+            tp1 REAL,
+            tp2 REAL,
+            tp3 REAL,
+            created_at TEXT
+        )
+        """
+    )
+    connection.commit()
+    connection.close()
+
+    database = DatabaseManager()
+    database.db_path = database_path
+    database.initialize()
+
+    try:
+        columns = {
+            row[1]
+            for row in database.fetchall("PRAGMA table_info(signals)")
+        }
+        assert "payload_json" in columns
     finally:
         database.close()
