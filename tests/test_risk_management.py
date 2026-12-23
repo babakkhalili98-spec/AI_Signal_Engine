@@ -115,3 +115,13 @@ def test_position_size_rejects_zero_stop_distance():
         leverage=8.0,
     ) == 0.0
 
+def test_dna_exposure_is_clamped_by_configured_caps():
+    engine = RiskManagementEngine(
+        risk_per_trade=0.02,
+        max_capital_percent=5.0,
+        max_leverage=8.0,
+    )
+
+    assert engine.get_capital_percent({"capital_percent": 25.0}) == 5.0
+    assert engine.get_leverage({"leverage": 20.0}) == 8.0
+
