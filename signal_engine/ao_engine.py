@@ -739,9 +739,9 @@ class AOZeroLineEngine:
 ]
 
 }
-zero = zero_line_engine.report()
-
-internal_score += zero["score"] * 0.15
+# Legacy sample calculations removed from module import:
+# zero = zero_line_engine.report()
+# internal_score += zero["score"] * 0.15
 # ==========================================================
 # AO ENTERPRISE ENGINE
 # SECTION 4
