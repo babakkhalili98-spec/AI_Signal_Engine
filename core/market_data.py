@@ -42,7 +42,7 @@ class MarketData:
     هیچ تحلیل تکنیکالی اینجا انجام نمی‌شود.
     """
 
-    def __init__(self):
+    def __init__(self, client: Optional[ExchangeClient] = None):
 
         self.logger = logging.getLogger(
 
@@ -50,7 +50,7 @@ class MarketData:
 
         )
 
-        self.client = ExchangeClient()
+        self.client = client if client is not None else ExchangeClient()
 
         self.cache: Dict[str, Any] = {}
 
