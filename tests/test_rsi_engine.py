@@ -39,7 +39,7 @@ def test_rsi_trend_engine_returns_bullish_and_bearish_states():
     )
     bearish = trend.analyze_trend(
         closes=[110 - index for index in range(10)],
-        rsi_values=[60 - index for index in range(10)],
+        rsi_values=[58 - index for index in range(10)],
     )
 
     assert bullish["bullish"] is True
