@@ -42,3 +42,20 @@ def test_market_data_rejects_duplicate_or_unsorted_timestamps():
     market = MarketData()
     assert market.validate_data([candle(1), candle(1)]) is False
     assert market.validate_data([candle(2), candle(1)]) is False
+
+
+def test_market_data_payload_supports_timestamp_only_provider_candles():
+    class TimestampOnlyClient:
+        def ohlcv(self, symbol, timeframe, limit):
+            return [candle(1000), candle(2000)]
+
+    market = MarketData(client=TimestampOnlyClient())
+    payload = market.get_market_data(
+        symbol="BTCUSDT",
+        timeframe="1h",
+        limit=2,
+    )
+
+    assert payload is not None
+    assert payload["time"] == [1000, 2000]
+    assert payload["candles"][0]["timestamp"] == 1000
