@@ -35,16 +35,27 @@ class SignalEngine:
         if isinstance(data, dict):
             candles = data.get("candles")
             if candles is not None:
-                return list(candles)
+                normalized = []
+                for row in candles:
+                    if not isinstance(row, dict):
+                        continue
+                    candle = dict(row)
+                    if candle.get("time") is None:
+                        candle["time"] = candle.get("timestamp")
+                    if candle.get("timestamp") is None:
+                        candle["timestamp"] = candle.get("time")
+                    normalized.append(candle)
+                return normalized
 
             keys = ("open", "high", "low", "close", "volume")
             arrays = {key: data.get(key) for key in keys}
             if all(isinstance(value, (list, tuple)) for value in arrays.values()):
                 length = min(len(value) for value in arrays.values())
-                times = data.get("time") or [None] * length
+                times = data.get("time") or data.get("timestamp") or [None] * length
                 return [
                     {
                         "time": times[i] if i < len(times) else None,
+                        "timestamp": times[i] if i < len(times) else None,
                         **{key: arrays[key][i] for key in keys},
                     }
                     for i in range(length)
@@ -53,7 +64,18 @@ class SignalEngine:
 
         if data is None:
             return []
-        return list(data)
+
+        normalized = []
+        for row in data:
+            if not isinstance(row, dict):
+                continue
+            candle = dict(row)
+            if candle.get("time") is None:
+                candle["time"] = candle.get("timestamp")
+            if candle.get("timestamp") is None:
+                candle["timestamp"] = candle.get("time")
+            normalized.append(candle)
+        return normalized
 
     @staticmethod
     def _normalize_result(name, result):
@@ -132,7 +154,16 @@ class SignalEngine:
         results = []
         for name, engine in engine_calls:
             try:
-                raw_result = engine.analyze(symbol, timeframe, candles)
+                engine_data = (
+                    {"candles": candles}
+                    if name == "PIVOT"
+                    else candles
+                )
+                raw_result = engine.analyze(
+                    symbol,
+                    timeframe,
+                    engine_data,
+                )
                 results.append(self._normalize_result(name, raw_result))
             except Exception as exc:
                 results.append(self._normalize_result(name, {
