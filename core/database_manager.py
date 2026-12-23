@@ -959,11 +959,49 @@ class DatabaseManager:
     # =====================================================
 
     def save_signal_v2(self, signal):
+        """
+        Persist the normalized scanner signal.
+
+        Entry, stop-loss and TP1 are required. Confidence and TP2/TP3
+        are optional because the signal engine may not calculate them.
+        """
+
+        metadata = signal.get("metadata") or {}
+        risk = signal.get("risk") or {}
+
+        entry = signal.get(
+            "entry",
+            risk.get("entry", metadata.get("entry")),
+        )
+        stop_loss = signal.get(
+            "stop_loss",
+            signal.get(
+                "sl",
+                risk.get(
+                    "stop_loss",
+                    risk.get("sl", metadata.get("stop_loss")),
+                ),
+            ),
+        )
+        tp1 = signal.get("tp1", risk.get("tp1", metadata.get("tp1")))
+        tp2 = signal.get("tp2", risk.get("tp2", metadata.get("tp2")))
+        tp3 = signal.get("tp3", risk.get("tp3", metadata.get("tp3")))
+
+        if entry is None or stop_loss is None or tp1 is None:
+            raise ValueError(
+                "Cannot save signal without entry, stop_loss and TP1"
+            )
+
+        final_score = signal.get(
+            "final_score",
+            signal.get("score"),
+        )
+        if final_score is None:
+            raise ValueError("Cannot save signal without a final score")
 
         self.execute(
             """
             INSERT INTO signals(
-
                 report_id,
                 symbol,
                 timeframe,
@@ -976,40 +1014,23 @@ class DatabaseManager:
                 tp2,
                 tp3,
                 created_at
-
             )
-
             VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
             """,
-
             (
-
                 signal["report_id"],
-
                 signal["symbol"],
-
                 signal["timeframe"],
-
                 signal["signal"],
-
-                signal["final_score"],
-
-                signal["confidence"],
-
-                signal["metadata"]["entry"],
-
-                signal["metadata"]["stop_loss"],
-
-                signal["metadata"]["tp1"],
-
-                signal["metadata"]["tp2"],
-
-                signal["metadata"]["tp3"],
-
-                datetime.utcnow().isoformat(),
-
-            )
-
+                final_score,
+                signal.get("confidence"),
+                entry,
+                stop_loss,
+                tp1,
+                tp2,
+                tp3,
+                signal.get("created_at") or datetime.utcnow().isoformat(),
+            ),
         )
 
     # =====================================================
