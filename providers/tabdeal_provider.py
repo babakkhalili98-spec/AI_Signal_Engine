@@ -303,18 +303,37 @@ class TabdealProvider(BaseProvider):
             },
         )
 
-        if isinstance(
-            result,
-            list,
-        ):
+        if isinstance(result, list):
+            result = result[0] if result else {}
 
-            result = (
-                result[0]
-                if result
-                else {}
-            )
+        if not isinstance(result, dict):
+            return {}
 
-        return result or {}
+        # Normalize Binance-compatible ticker names to the internal
+        # ExchangeClient / MarketData contract.
+        normalized_result = dict(result)
+        aliases = {
+            "last": ("lastPrice", "close"),
+            "volume": ("baseVolume",),
+            "quote_volume": ("quoteVolume",),
+            "high": ("highPrice",),
+            "low": ("lowPrice",),
+            "open": ("openPrice",),
+            "bid": ("bidPrice",),
+            "ask": ("askPrice",),
+        }
+
+        for target, sources in aliases.items():
+            if normalized_result.get(target) is not None:
+                continue
+
+            for source in sources:
+                value = result.get(source)
+                if value is not None:
+                    normalized_result[target] = value
+                    break
+
+        return normalized_result
 
     # =====================================================
     # ORDER BOOK
