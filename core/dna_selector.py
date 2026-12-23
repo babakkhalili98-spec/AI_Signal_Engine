@@ -386,10 +386,10 @@ class DNASelector:
         if sample < 30:
             return "DATA_NOT_ENOUGH"
 
-        if sample < 100:
-            return "UNVALIDATED"
-
-        return "VALIDATED"
+        # Sample count alone does not validate predictive quality.
+        # Production eligibility requires an explicit validation result
+        # from a separate out-of-sample / walk-forward process.
+        return "UNVALIDATED"
 
     @staticmethod
     def _number(value: Any, default: float = 0.0) -> float:
