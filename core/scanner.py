@@ -481,8 +481,6 @@ class Scanner:
             if risk.get("status") in (
                 "INVALID",
                 "REJECTED",
-                "DATA_NOT_ENOUGH",
-                "UNVALIDATED",
                 "INSUFFICIENT_DATA",
             ):
                 return None
