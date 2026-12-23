@@ -34,7 +34,7 @@ if ($Python) {
  foreach ($source in $files) {
   $checked++
   $pyArgs=@();$pyArgs+=$Prefix;$pyArgs+=@("-m","py_compile",$source.FullName)
-  $output=& $Python @args 2>&1
+  $output=& $Python @pyArgs 2>&1
   if ($LASTEXITCODE -eq 0) {$passed++;Add-Finding "PASS" "SYNTAX_OK" "Syntax valid" $source.FullName}
   else {$failed++;Add-Finding "FAIL" "SYNTAX_ERROR" (($output | ForEach-Object {"$_"}) -join " ") $source.FullName}
  }
@@ -43,7 +43,7 @@ Add-Finding "INFO" "SYNTAX_TOTAL" "Checked $checked; passed $passed; failed $fai
 $ImportStatus="NOT_RUN"
 if ($Python -and $failed -eq 0) {
  $old=Get-Location;$oldEnv=$env:PYTHONDONTWRITEBYTECODE
- try {Set-Location $ProjectRoot;$env:PYTHONDONTWRITEBYTECODE="1";$pyArgs=@();$pyArgs+=$Prefix;$pyArgs+=@("-c","import main");$out=& $Python @args 2>&1
+ try {Set-Location $ProjectRoot;$env:PYTHONDONTWRITEBYTECODE="1";$pyArgs=@();$pyArgs+=$Prefix;$pyArgs+=@("-c","import main");$out=& $Python @pyArgs 2>&1
   if ($LASTEXITCODE -eq 0) {$ImportStatus="PASS";Add-Finding "PASS" "MAIN_IMPORT_OK" "import main succeeded."}
   else {$ImportStatus="FAIL";Add-Finding "FAIL" "MAIN_IMPORT_ERROR" (($out | ForEach-Object {"$_"}) -join " ") "main.py"}
  } finally {Set-Location $old;$env:PYTHONDONTWRITEBYTECODE=$oldEnv}
@@ -52,7 +52,7 @@ $tests="NOT_RUN"
 if ($NoTests) {$tests="SKIPPED_BY_USER"} else {
  $testFiles=@(Get-ChildItem -LiteralPath $ProjectRoot -Recurse -File | Where-Object {$_.FullName -notmatch $excluded -and ($_.Name -like "test_*.py" -or $_.Name -like "*_test.py")})
  if ($testFiles.Count -eq 0) {$tests="NO_TEST_FILES";Add-Finding "WARN" "NO_TESTS" "No pytest test files found."}
- elseif ($Python) {$old=Get-Location;try {Set-Location $ProjectRoot;$pyArgs=@();$pyArgs+=$Prefix;$pyArgs+=@("-m","pytest","-q");$out=& $Python @args 2>&1;if ($LASTEXITCODE -eq 0) {$tests="PASS";Add-Finding "PASS" "PYTEST_PASS" (($out | ForEach-Object {"$_"}) -join " ")} else {$tests="FAIL";Add-Finding "FAIL" "PYTEST_FAIL" (($out | ForEach-Object {"$_"}) -join " ")}} finally {Set-Location $old}}
+ elseif ($Python) {$old=Get-Location;try {Set-Location $ProjectRoot;$pyArgs=@();$pyArgs+=$Prefix;$pyArgs+=@("-m","pytest","-q");$out=& $Python @pyArgs 2>&1;if ($LASTEXITCODE -eq 0) {$tests="PASS";Add-Finding "PASS" "PYTEST_PASS" (($out | ForEach-Object {"$_"}) -join " ")} else {$tests="FAIL";Add-Finding "FAIL" "PYTEST_FAIL" (($out | ForEach-Object {"$_"}) -join " ")}} finally {Set-Location $old}}
 }
 $failures=@($Findings | Where-Object {$_.severity -eq "FAIL"}).Count
 $warnings=@($Findings | Where-Object {$_.severity -eq "WARN"}).Count
