@@ -133,12 +133,17 @@ class ScoreEngine:
             return 0.0
 
         status = str(
-            dna.get("status", "")
+            dna.get(
+                "status",
+                dna.get("dna_status", ""),
+            )
         ).upper()
 
         if status in {
             "DATA_NOT_ENOUGH",
             "INSUFFICIENT_DATA",
+            "UNVALIDATED",
+            "SAMPLE_SUFFICIENT",
         }:
             return 0.0
 
@@ -189,13 +194,34 @@ class ScoreEngine:
                 "best_timeframe",
                 "",
             )
-        ).lower()
+        ).upper()
 
-        if best_timeframe:
-            if best_timeframe == str(
-                timeframe
-            ).lower():
-                score += 5
+        requested_timeframe = str(timeframe).upper()
+
+        timeframe_aliases = {
+            "5M": "M5",
+            "15M": "M15",
+            "30M": "M30",
+            "1H": "H1",
+            "2H": "H2",
+            "4H": "H4",
+            "6H": "H6",
+            "8H": "H8",
+            "12H": "H12",
+            "1D": "D1",
+        }
+
+        best_timeframe = timeframe_aliases.get(
+            best_timeframe,
+            best_timeframe,
+        )
+        requested_timeframe = timeframe_aliases.get(
+            requested_timeframe,
+            requested_timeframe,
+        )
+
+        if best_timeframe and best_timeframe == requested_timeframe:
+            score += 5
 
         return min(score, 30.0)
 
