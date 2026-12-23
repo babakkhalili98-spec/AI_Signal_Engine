@@ -24,6 +24,7 @@ class ScoreEngine:
         self.max_confluence_score = 40.0
 
         self.minimum_rr = 1.0
+        self.minimum_signal_score = 72.0
         self.maximum_score = 100.0
 
     # =====================================================
@@ -238,14 +239,14 @@ class ScoreEngine:
             "minimum_score",
             dna.get(
                 "min_score",
-                0,
+                self.minimum_signal_score,
             ),
         )
 
         return max(
-            0.0,
+            self.minimum_signal_score,
             min(
-                self._number(value),
+                self._number(value, self.minimum_signal_score),
                 self.maximum_score,
             ),
         )
@@ -447,14 +448,13 @@ class ScoreEngine:
 
             "rr": rr,
 
-            "dna_minimum_score": (
-                minimum_score
-            ),
+            "minimum_score": minimum_score,
+            "dna_minimum_score": minimum_score,
 
             "dna_status": str(
                 dna.get(
                     "status",
-                    "UNAVAILABLE",
+                    dna.get("dna_status", "DATA_NOT_ENOUGH"),
                 )
             ).upper(),
 
@@ -500,8 +500,8 @@ class ScoreEngine:
 
         minimum_score = self._number(
             result.get(
-                "dna_minimum_score",
-                0,
+                "minimum_score",
+                result.get("dna_minimum_score", self.minimum_signal_score),
             )
         )
 
