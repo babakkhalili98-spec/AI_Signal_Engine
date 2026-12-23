@@ -119,9 +119,9 @@ class AISignalEngine:
         # ENGINES
         # =================================================
 
-        self.score_engine = ScoreEngine()
-
         self.dna_selector = DNASelector()
+
+        self.score_engine = ScoreEngine(dna_selector=self.dna_selector)
 
         self.risk_manager = (
             RiskManagementEngine(dna_selector=self.dna_selector)
