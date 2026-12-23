@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 
 from core.exchange_client import ExchangeClient
+from providers.tabdeal_provider import TabdealProvider
 from signal_engine.signal_engine import SignalEngine
 
 
@@ -61,3 +62,16 @@ def test_signal_engine_accepts_standard_market_data():
     assert "signal" in result
     assert "score" in result
     assert isinstance(result.get("engines"), list)
+
+
+def test_tabdeal_ohlcv_exposes_time_alias_for_market_data():
+    rows = [
+        [1767225600000, "100", "102", "99", "101", "12"],
+    ]
+
+    candles = TabdealProvider._normalize_klines(rows)
+
+    assert len(candles) == 1
+    assert candles[0]["timestamp"] == 1767225600000
+    assert candles[0]["time"] == 1767225600000
+    assert candles[0]["close"] == 101.0
