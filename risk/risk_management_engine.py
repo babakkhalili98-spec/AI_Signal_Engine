@@ -397,7 +397,7 @@ class RiskManagementEngine:
         )
 
         dna_status = str(
-            dna.get("status", "DATA_NOT_ENOUGH")
+            dna.get("status", dna.get("dna_status", "DATA_NOT_ENOUGH"))
         ).upper()
 
         # Until the DNA sample is validated, keep the signal in
