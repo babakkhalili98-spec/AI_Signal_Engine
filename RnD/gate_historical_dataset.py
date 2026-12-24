@@ -8,7 +8,7 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-BASE_URL = "https://api.gateio.ws/api/v4/spot/candlesticks"
+BASE_URL = "https://api.bybit.com/v5/market/kline"
 SYMBOLS = ["BTC_USDT","ETH_USDT","BNB_USDT","XRP_USDT","SOL_USDT","DOGE_USDT","ADA_USDT","TRX_USDT","LINK_USDT","LTC_USDT"]
 SOURCE_INTERVAL, STEP_SECONDS, BATCH_CANDLES = "15m", 900, 1000
 TARGET_INTERVALS = {"15m":"15min","30m":"30min","1h":"1h","2h":"2h","4h":"4h","6h":"6h","8h":"8h","12h":"12h","1d":"1D"}
@@ -32,25 +32,36 @@ def make_session():
 
 def fetch_batch(session, symbol, left, right, batch_candles):
     started = time.perf_counter()
-    # Gate.io rejects limit when from/to are supplied; the bounded time range controls batch size.
-    params = {"currency_pair":symbol,"interval":SOURCE_INTERVAL,"from":left,"to":right}
+    # Bybit V5 supports timestamp-bounded Spot kline queries with up to 1000 rows.
+    params = {
+        "category": "spot",
+        "symbol": symbol.replace("_", ""),
+        "interval": "15",
+        "start": left * 1000,
+        "end": right * 1000,
+        "limit": min(batch_candles, 1000),
+    }
     response = session.get(BASE_URL, params=params, timeout=40)
     http_seconds = response.elapsed.total_seconds()
     try:
         response.raise_for_status()
     except requests.HTTPError as exc:
-        raise RuntimeError(f"Gate API HTTP {response.status_code}: {response.text[:500]}") from exc
+        raise RuntimeError(f"Bybit API HTTP {response.status_code}: {response.text[:500]}") from exc
     payload = response.json()
-    if not isinstance(payload, list):
-        raise RuntimeError(f"Unexpected Gate response for {symbol}: {str(payload)[:300]}")
+    if payload.get("retCode") != 0:
+        raise RuntimeError(f"Bybit API retCode={payload.get('retCode')}: {payload.get('retMsg')}")
+    items = payload.get("result", {}).get("list", [])
     rows = []
-    for item in payload:
-        if len(item) < 7: raise RuntimeError(f"Unexpected candle shape for {symbol}: {item}")
-        ts = int(item[0])
-        if left <= ts < right + 1 and ts % STEP_SECONDS == 0:
-            rows.append([ts,float(item[5]),float(item[3]),float(item[4]),float(item[2]),float(item[6])])
+    for item in items:
+        if len(item) < 6:
+            raise RuntimeError(f"Unexpected Bybit candle shape for {symbol}: {item}")
+        ts_ms = int(item[0])
+        ts = ts_ms // 1000
+        if left <= ts <= right and ts % STEP_SECONDS == 0:
+            rows.append([ts, float(item[1]), float(item[2]), float(item[3]), float(item[4]), float(item[5])])
     frame = pd.DataFrame(rows, columns=COLUMNS)
-    if not frame.empty: frame = frame.drop_duplicates("timestamp").sort_values("timestamp")
+    if not frame.empty:
+        frame = frame.drop_duplicates("timestamp").sort_values("timestamp")
     total_seconds = time.perf_counter() - started
     print(f"{symbol}: HTTP={http_seconds:.3f}s | total_parse={total_seconds:.3f}s | returned={len(frame)} | requested_limit={batch_candles}", flush=True)
     return frame
@@ -62,7 +73,7 @@ def load_manifest(root, start_day, end_day, start_ts, end_ts, symbols, batch_can
         if (manifest.get("start_date") != start_day or manifest.get("end_date_inclusive") != end_day or manifest.get("symbols") != symbols or manifest.get("batch_size_candles") != batch_candles):
             raise RuntimeError("Existing Gate dataset has different date bounds; refusing to mix datasets.")
         return manifest
-    return {"provider":"Gate.io public Spot API v4","market":"spot","source_interval":SOURCE_INTERVAL,"batch_size_candles":batch_candles,"start_date":start_day,"end_date_inclusive":end_day,"requested_start_utc":start_ts,"effective_end_utc":end_ts,"symbols":symbols,"timeframes":list(TARGET_INTERVALS),"data_only_no_orders":True,"status":"COLLECTING","symbols_progress":{s:{"cursor_to_utc":end_ts,"complete":False,"batches":0,"candles":0,"error":None,"timeframes_built":[]} for s in symbols},"updated_at":datetime.now(timezone.utc).isoformat()}
+    return {"provider":"Bybit V5 public Spot API","market":"spot","source_interval":SOURCE_INTERVAL,"batch_size_candles":batch_candles,"start_date":start_day,"end_date_inclusive":end_day,"requested_start_utc":start_ts,"effective_end_utc":end_ts,"symbols":symbols,"timeframes":list(TARGET_INTERVALS),"data_only_no_orders":True,"status":"COLLECTING","symbols_progress":{s:{"cursor_to_utc":end_ts,"complete":False,"batches":0,"candles":0,"error":None,"timeframes_built":[]} for s in symbols},"updated_at":datetime.now(timezone.utc).isoformat()}
 
 def save_manifest(root, manifest):
     manifest["updated_at"] = datetime.now(timezone.utc).isoformat()
