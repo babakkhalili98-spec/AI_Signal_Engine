@@ -341,7 +341,7 @@ class SignalLifecycleJournal:
                 "status": row["status"], "updated_at": row["updated_at"],
                 "realized_r_multiple": outcome.get("realized_r_multiple"),
                 "sources": json.loads(row["source_json"]), "evidence": json.loads(row["evidence_json"]),
-                "risk_amount_usd": (json.loads(row["evidence_json"]).get("position_sizing") or {}).get("risk_amount_usd")}
+                "risk_amount_usd": ((json.loads(row["evidence_json"]).get("position_sizing") or json.loads(row["evidence_json"]).get("risk_snapshot") or {}).get("risk_amount_usd"))}
         closed = [item for item in outcomes.values() if item["realized_r_multiple"] is not None]
         winners = [item for item in closed if item["realized_r_multiple"] > 0]
         losers = [item for item in closed if item["realized_r_multiple"] < 0]
