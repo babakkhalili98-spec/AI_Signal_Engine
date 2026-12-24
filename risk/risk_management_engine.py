@@ -990,16 +990,22 @@ class RiskManagementEngine:
     # =====================================================
 
     def next_target(self, trade):
-
-        if not trade.get("tp1_done", False):
-            return trade.get("tp1")
-
-        if not trade.get("tp2_done", False):
-            return trade.get("tp2")
-
-        if not trade.get("tp3_done", False):
-            return trade.get("tp3")
-
+        """Return the next unhit target, including TP0 or levels beyond TP3."""
+        plan = self.partial_close_plan(trade)
+        for item in plan:
+            name = item["target"]
+            if trade.get(name + "_done", False):
+                continue
+            price = trade.get(name)
+            if price is None and isinstance(trade.get("targets"), (list, tuple)):
+                price = next(
+                    (target.get("price") for target in trade["targets"]
+                     if isinstance(target, dict)
+                     and str(target.get("name", "")).lower() == name),
+                    None,
+                )
+            if price is not None:
+                return price
         return None
 
     # =====================================================
@@ -1099,15 +1105,10 @@ class RiskManagementEngine:
     # RESET TRADE FLAGS
     # =====================================================
 
-    def reset_trade_flags(
-        self,
-        trade,
-    ):
-
-        trade["tp1_done"] = False
-        trade["tp2_done"] = False
-        trade["tp3_done"] = False
-
+    def reset_trade_flags(self, trade):
+        names = [item["target"] for item in self.partial_close_plan(trade)]
+        for name in names:
+            trade[name + "_done"] = False
         return trade
 
     # =====================================================
