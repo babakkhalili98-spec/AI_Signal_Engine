@@ -1,4 +1,5 @@
 from trading.trade_executor import TradeExecutor
+import config.settings as Settings
 
 
 class FakeLogger:
@@ -42,7 +43,9 @@ def make_executor(exchange):
     )
 
 
-def test_executor_rejects_symbols_not_listed_on_tabdeal():
+def test_executor_rejects_symbols_not_listed_on_tabdeal(monkeypatch):
+    monkeypatch.setattr(Settings, "TRADE_EXECUTION_ENABLED", True)
+    monkeypatch.setattr(Settings, "LIVE_TRADING_ENABLED", True)
     exchange = FakeExchange()
     executor = make_executor(exchange)
 
@@ -56,7 +59,7 @@ def test_executor_rejects_symbols_not_listed_on_tabdeal():
     assert exchange.orders == []
 
 
-def test_executor_accepts_supported_symbol_alias():
+def test_executor_accepts_supported_symbol_alias(monkeypatch):
     exchange = FakeExchange()
     executor = make_executor(exchange)
 
