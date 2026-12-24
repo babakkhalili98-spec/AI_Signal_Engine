@@ -1186,6 +1186,20 @@ class DatabaseManager:
         )
         return [dict(row) for row in rows]
 
+    def get_signal_journal_between(self, start_date, end_date):
+        """Return every issued signal in an inclusive local-calendar date range."""
+        if not start_date or not end_date or str(start_date) > str(end_date):
+            raise ValueError("A valid inclusive start_date/end_date range is required")
+        rows = self.fetchall(
+            """
+            SELECT * FROM signal_journal
+            WHERE local_date >= ? AND local_date <= ?
+            ORDER BY created_at_utc ASC, id ASC
+            """,
+            (str(start_date), str(end_date)),
+        )
+        return [dict(row) for row in rows]
+
     def update_signal_journal_outcome(self, report_id, outcome, price=None, at=None):
         """Record later analytical outcome tracking without creating or executing a trade."""
         allowed = {"PENDING", "TP1_HIT", "TP2_HIT", "TP3_HIT", "STOP_LOSS_HIT", "EXPIRED", "CANCELLED"}
