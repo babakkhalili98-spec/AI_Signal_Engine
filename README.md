@@ -110,3 +110,17 @@ The Python analysis engine is the single source of truth. A versioned backend AP
 - Cloud: containerized worker/API, persistent database, cache, scheduler, encrypted secrets, backups, monitoring and restart policy. GitHub Actions is CI, not a permanent market-data worker.
 
 Recommended order: stable data contracts and journal migrations; service/API boundary and authentication; web dashboard; cloud deployment and persistent storage; Windows packaging; Android/iOS clients; notification adapters. Keep provider adapters, bot applications and client UIs separate from the analysis core. Select a cloud vendor and mobile framework only after resource, cost and deployment constraints are assessed.
+
+## گزارش‌های دوره‌ای پروژه و داده‌های ریزساختار بازار
+
+شش خروجی مستقل تعریف شده‌اند: گزارش هفتگی برآیند کار، گزارش دوهفته‌ای،
+ماهانه، سه‌ماهه، شش‌ماهه و سالانه. گزارش کوتاه‌تر جایگزین گزارش بلندتر
+نمی‌شود و هرکدام دامنه و شناسهٔ دورهٔ مستقل دارند. تعریف دوره‌ها در
+`core/reporting_plan.py` است. این مرحله زمان‌بندی و قالب را مشخص می‌کند؛
+ارسال خودکار هنوز به Scheduler پایدار و اتصال کانال انتشار نیاز دارد.
+
+چک‌لیست داده‌های بازار شامل Order Book، Open Interest، Funding Rate،
+Volume Profile، On-chain Data، Market Activity و نیز Scan Timestamp /
+Scan Frequency است. پوشش هر شاخص به نوع بازار و منبع داده وابسته است؛
+مقدار ناموجود یا قدیمی باید صریحاً unavailable/stale گزارش شود و نباید
+به‌صورت صفر یا دادهٔ تخمینی نمایش داده شود.
