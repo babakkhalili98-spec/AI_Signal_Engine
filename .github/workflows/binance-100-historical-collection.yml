@@ -65,7 +65,10 @@ jobs:
           for cycle in $(seq 1 24); do
             echo "===== 100-symbol collection cycle $cycle/24 ====="
             before=$(python -c "import json,os; p='data/historical/binance_vision_100_all/progress.json'; d=json.load(open(p)) if os.path.exists(p) else {}; print(d.get('archive_tasks_done',0))")
-            python -m RnD.binance_vision_historical_dataset --start 2024-01-01 --output data/historical/binance_vision_100_all --symbols "$symbols" --max-files 1000 --pause 0.05 || true
+            if ! python -m RnD.binance_vision_historical_dataset --start 2024-01-01 --output data/historical/binance_vision_100_all --symbols "$symbols" --max-files 1000 --pause 0.05; then
+              echo "Collection command failed; preserve checkpoint and fail run."
+              exit 1
+            fi
             after=$(python -c "import json; d=json.load(open('data/historical/binance_vision_100_all/progress.json')); print(d.get('archive_tasks_done',0))")
             total=$(python -c "import json; d=json.load(open('data/historical/binance_vision_100_all/progress.json')); print(d.get('archive_tasks_total',0))")
             status=$(python -c "import json; d=json.load(open('data/historical/binance_vision_100_all/progress.json')); print(d.get('status','UNKNOWN'))")
