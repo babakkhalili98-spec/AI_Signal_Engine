@@ -63,35 +63,30 @@ def make_scanner():
 def test_scanner_rejects_malformed_and_future_timestamps():
     scanner = make_scanner()
     future = datetime.now(timezone.utc) + timedelta(minutes=10)
-    assert scanner._is_fresh({"created_at": "not-a-date"}) is False
-    assert scanner._is_fresh({"created_at": future.isoformat()}) is False
+    assert scanner._is_fresh({"market_timestamp": "not-a-date", "timeframe": "1h"}) is False
+    assert scanner._is_fresh({"market_timestamp": future.isoformat(), "timeframe": "1h"}) is False
 
 
 def test_scanner_accepts_recent_iso_and_unix_timestamps():
     scanner = make_scanner()
     recent = datetime.now(timezone.utc) - timedelta(minutes=5)
-    assert scanner._is_fresh({"created_at": recent.isoformat()}) is True
+    assert scanner._is_fresh({"market_timestamp": recent.isoformat(), "timeframe": "1h"}) is True
     now = datetime.now(timezone.utc).timestamp()
-    assert scanner._is_fresh({"timestamp": now}) is True
-    assert scanner._is_fresh({"timestamp": now * 1000}) is True
+    assert scanner._is_fresh({"market_timestamp": now, "timeframe": "1h"}) is True
+    assert scanner._is_fresh({"market_timestamp": now * 1000, "timeframe": "1h"}) is True
 
 
-def test_scanner_fails_closed_when_database_is_unavailable():
+def test_signal_selection_is_independent_of_open_trades_and_database():
     scanner = make_scanner()
     scanner.database = None
-    with pytest.raises(RuntimeError, match="database is unavailable"):
-        scanner.get_open_positions()
+    signals = [
+        {"symbol": "ETHUSDT", "signal": "BUY", "timeframe": "1h", "final_score": 75.0},
+        {"symbol": "BTCUSDT", "signal": "SELL", "timeframe": "4h", "final_score": 88.0},
+    ]
 
+    selected = scanner.select_signals(signals)
 
-def test_scanner_fails_closed_when_open_trade_query_fails():
-    class BrokenDatabase:
-        def get_open_trades(self):
-            raise OSError("database unavailable")
-
-    scanner = make_scanner()
-    scanner.database = BrokenDatabase()
-    with pytest.raises(RuntimeError, match="open trades could not be read"):
-        scanner.get_open_positions()
+    assert [item["symbol"] for item in selected] == ["BTCUSDT", "ETHUSDT"]
 
 
 def test_dna_selector_loads_legacy_1h_profile(tmp_path):
