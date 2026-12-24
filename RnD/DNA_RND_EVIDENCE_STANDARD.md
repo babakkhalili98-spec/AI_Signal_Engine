@@ -54,3 +54,47 @@ Store directional co-movement, negative correlation, conditional correlation, ro
 ## Score-table freeze
 
 The current 100-point scoring table remains unchanged throughout exploration and initial validation. R&D may record alternative weight sets as isolated experiments, but cannot change production weights. Dynamic scoring is considered only after the user and project complete the final agreed backtest pack and independently review the results.
+
+
+## External research and the gradual path into DNA
+
+The project uses two complementary DNA layers. Do not mix them:
+
+### A. Reference DNA — established external knowledge
+
+A finding from reputable, traceable research may be recorded in the reference DNA library when its mechanism is well-supported or replicated. It must include the exact source, publication date, scope, method, finding, limitations and confidence class. This is the project's accumulated reference knowledge.
+
+Examples of mechanisms that can be stored as conditional reference knowledge:
+- unexpected hawkish monetary-policy repricing can support the currency and pressure gold when real yields rise;
+- the response depends on the surprise relative to market expectations, not simply on the announced rate level;
+- common macro announcements can move several assets simultaneously and create apparent pairwise lead-lag;
+- volatility spillovers and return spillovers are distinct;
+- cross-asset correlations can change across policy, liquidity and risk regimes.
+
+These are not unconditional trading rules. Preserve counterexamples and scope limitations alongside the finding.
+
+### B. Instrument DNA — evidence learned from this engine's own data
+
+The reference finding becomes an instrument-specific candidate only when the engine tests it on the relevant symbol, venue, timeframe, event class and regime. For example, a literature finding about USD and gold does not prove that every XAUUSD feed, timeframe or event window behaves the same way.
+
+The gradual workflow is:
+1. **Discover:** R&D finds a new mechanism, paper, dataset or recurring behavior.
+2. **Verify:** check source quality, independent replication, method, sample, publication date and limitations.
+3. **Record reference DNA:** if sufficiently established, store the sourced mechanism as external reference knowledge with a confidence class and scope.
+4. **Create a testable hypothesis:** define the expected variables, sign, lag, event window, controls and conditions under which it should fail.
+5. **Observe slowly:** accumulate point-in-time observations and resolved outcomes. Keep uncertain findings in R&D; no need to rush.
+6. **Build instrument DNA:** after sufficient quality-controlled evidence, record the relationship for the exact instrument/context, with sample size and uncertainty.
+7. **Validate:** walk-forward and untouched out-of-sample tests, costs and independent review.
+8. **Promote carefully:** only explicitly approved, scoped evidence can influence production DNA. No automatic score-table change.
+
+### Evidence labels
+
+- **ESTABLISHED_MECHANISM:** strong theoretical basis and/or convergent evidence across reputable independent sources; safe to preserve as a conditional reference, not as a trading rule.
+- **REPLICATED_EMPIRICAL:** independently replicated empirical finding with documented scope and limitations.
+- **SINGLE_STUDY:** one credible study; useful research input, not a confirmed general fact.
+- **PRELIMINARY:** weak, indirect, non-peer-reviewed or not independently checked; keep in the R&D queue.
+- **CONTRADICTED_OR_MIXED:** credible evidence conflicts; store both sides and conditions, do not collapse into one rule.
+
+The source's reputation alone is not enough. Check identification strategy, sample period, market coverage, data frequency, publication/revision date, robustness and conflicts of interest. An internet claim without a traceable source is not DNA evidence.
+
+The external reference registry is separate from the instrument outcome bridge. Reference records must never inflate instrument sample counts or be treated as backtest trades.
