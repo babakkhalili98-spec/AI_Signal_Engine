@@ -50,8 +50,8 @@ def capital_scenarios(signals, initial_capital=1000.0):
             "method": "sum of each signal's R multiplied by its recorded USD risk amount",
         },
         "compounded_capital": {
-            "net_profit": fixed_profit,
-            "final_capital": initial + fixed_profit if complete else None,
+            "net_profit": None,
+            "final_capital": None,
             "method": "not simulated until a capital-aware position-sizing rule is recorded",
         },
         "sequence": sequence,
