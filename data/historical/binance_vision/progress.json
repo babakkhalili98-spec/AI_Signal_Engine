@@ -28,7 +28,7 @@
     "1d"
   ],
   "data_only_no_orders": true,
-  "status": "RETRY_REQUIRED",
+  "status": "VALIDATION_REQUIRED",
   "files_done": [
     "ADAUSDT|daily|2026-12-01",
     "ADAUSDT|daily|2026-12-02",
@@ -381,6 +381,26 @@
     "LTCUSDT|daily|2026-12-01",
     "LTCUSDT|daily|2026-12-02",
     "LTCUSDT|daily|2026-12-03",
+    "LTCUSDT|daily|2026-12-04",
+    "LTCUSDT|daily|2026-12-05",
+    "LTCUSDT|daily|2026-12-06",
+    "LTCUSDT|daily|2026-12-07",
+    "LTCUSDT|daily|2026-12-08",
+    "LTCUSDT|daily|2026-12-09",
+    "LTCUSDT|daily|2026-12-10",
+    "LTCUSDT|daily|2026-12-11",
+    "LTCUSDT|daily|2026-12-12",
+    "LTCUSDT|daily|2026-12-13",
+    "LTCUSDT|daily|2026-12-14",
+    "LTCUSDT|daily|2026-12-15",
+    "LTCUSDT|daily|2026-12-16",
+    "LTCUSDT|daily|2026-12-17",
+    "LTCUSDT|daily|2026-12-18",
+    "LTCUSDT|daily|2026-12-19",
+    "LTCUSDT|daily|2026-12-20",
+    "LTCUSDT|daily|2026-12-21",
+    "LTCUSDT|daily|2026-12-22",
+    "LTCUSDT|daily|2026-12-23",
     "LTCUSDT|monthly|2024-01",
     "LTCUSDT|monthly|2024-02",
     "LTCUSDT|monthly|2024-03",
@@ -675,7 +695,643 @@
       "error": "HTTPError: 451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=LTCUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
     }
   ],
-  "updated_at": "2026-12-24T17:14:13.098042+00:00",
+  "updated_at": "2026-12-24T17:15:05.585896+00:00",
   "archive_tasks_total": 580,
-  "archive_tasks_done": 560
+  "archive_tasks_done": 580,
+  "datasets": {
+    "BTCUSDT_15m": {
+      "rows": 104448,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/BTCUSDT_15m.csv.gz"
+    },
+    "BTCUSDT_30m": {
+      "rows": 52224,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/BTCUSDT_30m.csv.gz"
+    },
+    "BTCUSDT_1h": {
+      "rows": 26112,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/BTCUSDT_1h.csv.gz"
+    },
+    "BTCUSDT_2h": {
+      "rows": 13056,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/BTCUSDT_2h.csv.gz"
+    },
+    "BTCUSDT_4h": {
+      "rows": 6528,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/BTCUSDT_4h.csv.gz"
+    },
+    "BTCUSDT_6h": {
+      "rows": 4352,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/BTCUSDT_6h.csv.gz"
+    },
+    "BTCUSDT_8h": {
+      "rows": 3264,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/BTCUSDT_8h.csv.gz"
+    },
+    "BTCUSDT_12h": {
+      "rows": 2176,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/BTCUSDT_12h.csv.gz"
+    },
+    "BTCUSDT_1d": {
+      "rows": 1088,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/BTCUSDT_1d.csv.gz"
+    },
+    "ETHUSDT_15m": {
+      "rows": 104448,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/ETHUSDT_15m.csv.gz"
+    },
+    "ETHUSDT_30m": {
+      "rows": 52224,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/ETHUSDT_30m.csv.gz"
+    },
+    "ETHUSDT_1h": {
+      "rows": 26112,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/ETHUSDT_1h.csv.gz"
+    },
+    "ETHUSDT_2h": {
+      "rows": 13056,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/ETHUSDT_2h.csv.gz"
+    },
+    "ETHUSDT_4h": {
+      "rows": 6528,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/ETHUSDT_4h.csv.gz"
+    },
+    "ETHUSDT_6h": {
+      "rows": 4352,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/ETHUSDT_6h.csv.gz"
+    },
+    "ETHUSDT_8h": {
+      "rows": 3264,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/ETHUSDT_8h.csv.gz"
+    },
+    "ETHUSDT_12h": {
+      "rows": 2176,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/ETHUSDT_12h.csv.gz"
+    },
+    "ETHUSDT_1d": {
+      "rows": 1088,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/ETHUSDT_1d.csv.gz"
+    },
+    "BNBUSDT_15m": {
+      "rows": 104448,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/BNBUSDT_15m.csv.gz"
+    },
+    "BNBUSDT_30m": {
+      "rows": 52224,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/BNBUSDT_30m.csv.gz"
+    },
+    "BNBUSDT_1h": {
+      "rows": 26112,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/BNBUSDT_1h.csv.gz"
+    },
+    "BNBUSDT_2h": {
+      "rows": 13056,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/BNBUSDT_2h.csv.gz"
+    },
+    "BNBUSDT_4h": {
+      "rows": 6528,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/BNBUSDT_4h.csv.gz"
+    },
+    "BNBUSDT_6h": {
+      "rows": 4352,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/BNBUSDT_6h.csv.gz"
+    },
+    "BNBUSDT_8h": {
+      "rows": 3264,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/BNBUSDT_8h.csv.gz"
+    },
+    "BNBUSDT_12h": {
+      "rows": 2176,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/BNBUSDT_12h.csv.gz"
+    },
+    "BNBUSDT_1d": {
+      "rows": 1088,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/BNBUSDT_1d.csv.gz"
+    },
+    "XRPUSDT_15m": {
+      "rows": 104448,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/XRPUSDT_15m.csv.gz"
+    },
+    "XRPUSDT_30m": {
+      "rows": 52224,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/XRPUSDT_30m.csv.gz"
+    },
+    "XRPUSDT_1h": {
+      "rows": 26112,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/XRPUSDT_1h.csv.gz"
+    },
+    "XRPUSDT_2h": {
+      "rows": 13056,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/XRPUSDT_2h.csv.gz"
+    },
+    "XRPUSDT_4h": {
+      "rows": 6528,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/XRPUSDT_4h.csv.gz"
+    },
+    "XRPUSDT_6h": {
+      "rows": 4352,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/XRPUSDT_6h.csv.gz"
+    },
+    "XRPUSDT_8h": {
+      "rows": 3264,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/XRPUSDT_8h.csv.gz"
+    },
+    "XRPUSDT_12h": {
+      "rows": 2176,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/XRPUSDT_12h.csv.gz"
+    },
+    "XRPUSDT_1d": {
+      "rows": 1088,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/XRPUSDT_1d.csv.gz"
+    },
+    "SOLUSDT_15m": {
+      "rows": 104448,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/SOLUSDT_15m.csv.gz"
+    },
+    "SOLUSDT_30m": {
+      "rows": 52224,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/SOLUSDT_30m.csv.gz"
+    },
+    "SOLUSDT_1h": {
+      "rows": 26112,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/SOLUSDT_1h.csv.gz"
+    },
+    "SOLUSDT_2h": {
+      "rows": 13056,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/SOLUSDT_2h.csv.gz"
+    },
+    "SOLUSDT_4h": {
+      "rows": 6528,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/SOLUSDT_4h.csv.gz"
+    },
+    "SOLUSDT_6h": {
+      "rows": 4352,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/SOLUSDT_6h.csv.gz"
+    },
+    "SOLUSDT_8h": {
+      "rows": 3264,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/SOLUSDT_8h.csv.gz"
+    },
+    "SOLUSDT_12h": {
+      "rows": 2176,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/SOLUSDT_12h.csv.gz"
+    },
+    "SOLUSDT_1d": {
+      "rows": 1088,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/SOLUSDT_1d.csv.gz"
+    },
+    "DOGEUSDT_15m": {
+      "rows": 104448,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/DOGEUSDT_15m.csv.gz"
+    },
+    "DOGEUSDT_30m": {
+      "rows": 52224,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/DOGEUSDT_30m.csv.gz"
+    },
+    "DOGEUSDT_1h": {
+      "rows": 26112,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/DOGEUSDT_1h.csv.gz"
+    },
+    "DOGEUSDT_2h": {
+      "rows": 13056,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/DOGEUSDT_2h.csv.gz"
+    },
+    "DOGEUSDT_4h": {
+      "rows": 6528,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/DOGEUSDT_4h.csv.gz"
+    },
+    "DOGEUSDT_6h": {
+      "rows": 4352,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/DOGEUSDT_6h.csv.gz"
+    },
+    "DOGEUSDT_8h": {
+      "rows": 3264,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/DOGEUSDT_8h.csv.gz"
+    },
+    "DOGEUSDT_12h": {
+      "rows": 2176,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/DOGEUSDT_12h.csv.gz"
+    },
+    "DOGEUSDT_1d": {
+      "rows": 1088,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/DOGEUSDT_1d.csv.gz"
+    },
+    "ADAUSDT_15m": {
+      "rows": 104448,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/ADAUSDT_15m.csv.gz"
+    },
+    "ADAUSDT_30m": {
+      "rows": 52224,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/ADAUSDT_30m.csv.gz"
+    },
+    "ADAUSDT_1h": {
+      "rows": 26112,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/ADAUSDT_1h.csv.gz"
+    },
+    "ADAUSDT_2h": {
+      "rows": 13056,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/ADAUSDT_2h.csv.gz"
+    },
+    "ADAUSDT_4h": {
+      "rows": 6528,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/ADAUSDT_4h.csv.gz"
+    },
+    "ADAUSDT_6h": {
+      "rows": 4352,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/ADAUSDT_6h.csv.gz"
+    },
+    "ADAUSDT_8h": {
+      "rows": 3264,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/ADAUSDT_8h.csv.gz"
+    },
+    "ADAUSDT_12h": {
+      "rows": 2176,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/ADAUSDT_12h.csv.gz"
+    },
+    "ADAUSDT_1d": {
+      "rows": 1088,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/ADAUSDT_1d.csv.gz"
+    },
+    "TRXUSDT_15m": {
+      "rows": 104448,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/TRXUSDT_15m.csv.gz"
+    },
+    "TRXUSDT_30m": {
+      "rows": 52224,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/TRXUSDT_30m.csv.gz"
+    },
+    "TRXUSDT_1h": {
+      "rows": 26112,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/TRXUSDT_1h.csv.gz"
+    },
+    "TRXUSDT_2h": {
+      "rows": 13056,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/TRXUSDT_2h.csv.gz"
+    },
+    "TRXUSDT_4h": {
+      "rows": 6528,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/TRXUSDT_4h.csv.gz"
+    },
+    "TRXUSDT_6h": {
+      "rows": 4352,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/TRXUSDT_6h.csv.gz"
+    },
+    "TRXUSDT_8h": {
+      "rows": 3264,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/TRXUSDT_8h.csv.gz"
+    },
+    "TRXUSDT_12h": {
+      "rows": 2176,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/TRXUSDT_12h.csv.gz"
+    },
+    "TRXUSDT_1d": {
+      "rows": 1088,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/TRXUSDT_1d.csv.gz"
+    },
+    "LINKUSDT_15m": {
+      "rows": 104448,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/LINKUSDT_15m.csv.gz"
+    },
+    "LINKUSDT_30m": {
+      "rows": 52224,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/LINKUSDT_30m.csv.gz"
+    },
+    "LINKUSDT_1h": {
+      "rows": 26112,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/LINKUSDT_1h.csv.gz"
+    },
+    "LINKUSDT_2h": {
+      "rows": 13056,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/LINKUSDT_2h.csv.gz"
+    },
+    "LINKUSDT_4h": {
+      "rows": 6528,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/LINKUSDT_4h.csv.gz"
+    },
+    "LINKUSDT_6h": {
+      "rows": 4352,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/LINKUSDT_6h.csv.gz"
+    },
+    "LINKUSDT_8h": {
+      "rows": 3264,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/LINKUSDT_8h.csv.gz"
+    },
+    "LINKUSDT_12h": {
+      "rows": 2176,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/LINKUSDT_12h.csv.gz"
+    },
+    "LINKUSDT_1d": {
+      "rows": 1088,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/LINKUSDT_1d.csv.gz"
+    },
+    "LTCUSDT_15m": {
+      "rows": 104448,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/LTCUSDT_15m.csv.gz"
+    },
+    "LTCUSDT_30m": {
+      "rows": 52224,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/LTCUSDT_30m.csv.gz"
+    },
+    "LTCUSDT_1h": {
+      "rows": 26112,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/LTCUSDT_1h.csv.gz"
+    },
+    "LTCUSDT_2h": {
+      "rows": 13056,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/LTCUSDT_2h.csv.gz"
+    },
+    "LTCUSDT_4h": {
+      "rows": 6528,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/LTCUSDT_4h.csv.gz"
+    },
+    "LTCUSDT_6h": {
+      "rows": 4352,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/LTCUSDT_6h.csv.gz"
+    },
+    "LTCUSDT_8h": {
+      "rows": 3264,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/LTCUSDT_8h.csv.gz"
+    },
+    "LTCUSDT_12h": {
+      "rows": 2176,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/LTCUSDT_12h.csv.gz"
+    },
+    "LTCUSDT_1d": {
+      "rows": 1088,
+      "source_15m_gaps": 0,
+      "source_coverage_ok": true,
+      "invalid_ohlcv": false,
+      "file": "datasets/LTCUSDT_1d.csv.gz"
+    }
+  },
+  "quality_status": "STRUCTURAL_CHECKS_PASSED",
+  "expected_15m_rows_per_symbol": 104448,
+  "effective_end_utc": 1798070400,
+  "note": "Structural validation only; coverage and anti-lookahead review required before backtesting."
 }
