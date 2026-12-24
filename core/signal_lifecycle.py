@@ -18,7 +18,7 @@ def _now():
     return datetime.now(timezone.utc).isoformat()
 
 
-def _targets(raw):
+def _targets(raw, priority_weights=None):
     raw = raw or []
     if not isinstance(raw, (list, tuple)) or len(raw) > 3:
         raise ValueError("A signal can have at most TP1, TP2 and TP3")
@@ -41,6 +41,7 @@ def _targets(raw):
     allocations = allocation_percentages(
         len(result),
         supplied_allocations if any(value is not None for value in supplied_allocations) else None,
+        priority_weights=priority_weights,
     )
     for item, allocation in zip(result, allocations):
         item["allocation_percent"] = allocation
@@ -49,8 +50,9 @@ def _targets(raw):
 class SignalLifecycleJournal:
     """SQLite journal with idempotent signal IDs and lifecycle events."""
 
-    def __init__(self, database_path):
+    def __init__(self, database_path, *, target_priority_weights=(3.0, 2.0, 1.0)):
         self.database_path = str(database_path)
+        self.target_priority_weights = tuple(target_priority_weights)
         Path(self.database_path).parent.mkdir(parents=True, exist_ok=True)
         self._initialize()
 
@@ -101,7 +103,7 @@ class SignalLifecycleJournal:
         entry, stop = float(signal["entry"]), float(signal["stop_loss"])
         if entry <= 0 or stop <= 0 or (direction == "BUY" and stop >= entry) or (direction == "SELL" and stop <= entry):
             raise ValueError("Invalid entry/stop geometry")
-        targets = _targets(signal.get("targets"))
+        targets = _targets(signal.get("targets"), self.target_priority_weights)
         if not targets:
             raise ValueError("At least one structural target is required")
         names = [target["name"] for target in targets]
