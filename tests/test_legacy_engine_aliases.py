@@ -1,10 +1,12 @@
 from core.risk_management_engine import RiskManagementEngine as LegacyRiskEngine
+from core.signal_engine import SignalEngine as LegacySignalEngine
 from core.scanner import Scanner
 from scanner.scanner_engine import ScannerEngine
 from scanner.signal_validator import SignalValidator
 from risk.risk_management_engine import RiskManagementEngine
 from scanner.signal_score_engine import SignalScoreEngine
 from score.score_engine import ScoreEngine
+from signal_engine.signal_engine import SignalEngine as CanonicalSignalEngine
 
 
 def test_legacy_risk_import_uses_canonical_engine():
@@ -61,3 +63,7 @@ def test_legacy_validator_requires_full_analysis_and_risk_contract():
     invalid = dict(valid)
     invalid.pop("analysis_text")
     assert validator.validate(invalid) is False
+
+
+def test_legacy_signal_engine_import_uses_canonical_engine():
+    assert LegacySignalEngine is CanonicalSignalEngine
