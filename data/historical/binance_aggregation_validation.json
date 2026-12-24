@@ -1,0 +1,150 @@
+{
+  "period": "2025-01",
+  "results": [
+    {
+      "symbol": "BTCUSDT",
+      "timeframe": "30m",
+      "pass_test": false,
+      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "timeframe": "1h",
+      "pass_test": false,
+      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "timeframe": "2h",
+      "pass_test": false,
+      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "timeframe": "4h",
+      "pass_test": false,
+      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "timeframe": "6h",
+      "pass_test": false,
+      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "timeframe": "8h",
+      "pass_test": false,
+      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "timeframe": "12h",
+      "pass_test": false,
+      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "timeframe": "1d",
+      "pass_test": false,
+      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "timeframe": "30m",
+      "pass_test": false,
+      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "timeframe": "1h",
+      "pass_test": false,
+      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "timeframe": "2h",
+      "pass_test": false,
+      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "timeframe": "4h",
+      "pass_test": false,
+      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "timeframe": "6h",
+      "pass_test": false,
+      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "timeframe": "8h",
+      "pass_test": false,
+      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "timeframe": "12h",
+      "pass_test": false,
+      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "timeframe": "1d",
+      "pass_test": false,
+      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+    },
+    {
+      "symbol": "SOLUSDT",
+      "timeframe": "30m",
+      "pass_test": false,
+      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+    },
+    {
+      "symbol": "SOLUSDT",
+      "timeframe": "1h",
+      "pass_test": false,
+      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+    },
+    {
+      "symbol": "SOLUSDT",
+      "timeframe": "2h",
+      "pass_test": false,
+      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+    },
+    {
+      "symbol": "SOLUSDT",
+      "timeframe": "4h",
+      "pass_test": false,
+      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+    },
+    {
+      "symbol": "SOLUSDT",
+      "timeframe": "6h",
+      "pass_test": false,
+      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+    },
+    {
+      "symbol": "SOLUSDT",
+      "timeframe": "8h",
+      "pass_test": false,
+      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+    },
+    {
+      "symbol": "SOLUSDT",
+      "timeframe": "12h",
+      "pass_test": false,
+      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+    },
+    {
+      "symbol": "SOLUSDT",
+      "timeframe": "1d",
+      "pass_test": false,
+      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+    }
+  ],
+  "passed": false
+}
