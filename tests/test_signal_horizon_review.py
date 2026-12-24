@@ -11,7 +11,8 @@ def _signal(events=None, observations=None):
         "entry": 100, "stop_loss": 90,
         "targets": [{"name": "tp1", "price": 110, "allocation_percent": 100}],
         "events": events or [], "observations": observations or [],
-        "evidence": {"score_snapshot": {"total": 82},\n                     "position_sizing": {"risk_amount_usd": 20}},
+        "evidence": {"score_snapshot": {"total": 82},
+                     "position_sizing": {"risk_amount_usd": 20}},
     }
 
 
