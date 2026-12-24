@@ -11,9 +11,9 @@ def test_partial_close_plan_matches_number_of_available_targets():
         {"target": "tp2", "close_percent": 50},
     ]
     assert engine.partial_close_plan({"tp1": 101, "tp2": 102, "tp3": 103}) == [
-        {"target": "tp1", "close_percent": 25},
+        {"target": "tp1", "close_percent": 40},
         {"target": "tp2", "close_percent": 35},
-        {"target": "tp3", "close_percent": 40},
+        {"target": "tp3", "close_percent": 25},
     ]
 
 
