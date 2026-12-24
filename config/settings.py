@@ -395,6 +395,8 @@ PIVOT_TIMEFRAMES = [
 # =========================================================
 
 MIN_SIGNAL_SCORE = 70
+MIN_DIRECTIONAL_CONFIRMATIONS = 2
+MIN_SIGNAL_CONFLUENCE = 60.0
 
 BUY_SCORE_LIMIT = 70
 
