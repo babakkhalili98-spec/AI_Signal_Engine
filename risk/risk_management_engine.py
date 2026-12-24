@@ -361,6 +361,18 @@ class RiskManagementEngine:
             signal.get("tp3"),
         )
         target_levels = signal.get("targets")
+        if isinstance(target_levels, (list, tuple)) and target_levels:
+            first_targets = [
+                item.get("price") for item in target_levels
+                if isinstance(item, dict) and item.get("price") is not None
+            ]
+            if first_targets:
+                if tp1 is None:
+                    tp1 = first_targets[0]
+                if tp2 is None and len(first_targets) > 1:
+                    tp2 = first_targets[1]
+                if tp3 is None and len(first_targets) > 2:
+                    tp3 = first_targets[2]
 
         levels_source = signal.get("levels_source", "signal_provided")
 
