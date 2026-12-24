@@ -9,6 +9,8 @@ on:
       - 'data/historical/binance_vision_100/universe_probe.json'
       - '.github/workflows/binance-100-historical-collection.yml'
   workflow_dispatch:
+  schedule:
+    - cron: "37 4 * * *"
 
 permissions:
   contents: write
