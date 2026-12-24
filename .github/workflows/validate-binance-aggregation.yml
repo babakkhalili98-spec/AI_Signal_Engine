@@ -24,6 +24,8 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install pandas requests numpy
+      - name: Test timestamp-unit normalization
+        run: python -m unittest tests.test_timestamp_units
       - name: Compare sample
         run: python RnD/validate_binance_aggregation.py
       - name: Save report
