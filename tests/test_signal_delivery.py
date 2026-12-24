@@ -109,6 +109,7 @@ def test_telegram_sender_labels_research_only_and_handles_missing_confidence():
             "final_score": 80.0,
             "created_at": "2026-12-24T00:00:00+00:00",
             "analysis_text": "شواهد موافق: RSI و ساختار بازار همسو هستند.",
+            "analysis_report": {"decision": "ISSUE_SIGNAL", "data_quality": {"valid": True}, "risk": {"entry": 100.0, "stop_loss": 95.0, "targets": [105.0], "rr": 1.0}},
         },
     )
 
@@ -161,6 +162,8 @@ def test_bale_signal_delivery_includes_analysis_and_optional_targets():
         "tp1": 105.0,
         "final_score": 82.0,
         "analysis_text": "شواهد موافق: RSI و ساختار بازار همسو هستند.",
+        "risk": {"execution_allowed": False},
+        "analysis_report": {"decision": "ISSUE_SIGNAL", "data_quality": {"valid": True}, "risk": {"entry": 100.0, "stop_loss": 95.0, "targets": [105.0], "rr": 1.0}},
     })
 
     assert result is True
