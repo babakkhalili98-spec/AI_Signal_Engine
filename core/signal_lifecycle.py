@@ -488,6 +488,29 @@ class SignalLifecycleJournal:
                     event["occurred_at"], event["signal_id"], detail,
                 )) + "</tr>"
             )
+        horizon_rows = []
+        horizon_labels = {"one_week": "۱ هفته", "one_month": "۱ ماه",
+                          "three_months": "۳ ماه", "one_year": "۱ سال"}
+        for item in report["signal_horizon_review"]["signal_reviews"]:
+            horizon_rows.append(
+                "<tr>" + "".join(f"<td>{html.escape(str(value))}</td>" for value in (
+                    item["signal_id"], horizon_labels[item["horizon"]],
+                    item["status_at_horizon"], ", ".join(item["hit_targets"]),
+                    item["realized_r_multiple"] if item["realized_r_multiple"] is not None else "—",
+                    item["unrealized_r_multiple"] if item["unrealized_r_multiple"] is not None else "—",
+                    item["mark_price"] if item["mark_price"] is not None else "—",
+                )) + "</tr>"
+            )
+        horizon_summary = []
+        for horizon, stats in report["signal_horizon_review"]["performance_by_horizon"].items():
+            if stats["signals_due"]:
+                horizon_summary.append(
+                    f"<li>{horizon_labels[horizon]}: {stats['signals_due']} سیگنال؛ "
+                    f"برد {stats['winners']}، باخت {stats['losers']}، "
+                    f"باز در موعد {stats['still_open_at_horizon']}؛ "
+                    f"سرمایه مرکب نهایی "
+                    f"{stats['capital_scenarios']['compounded_risk']['final_capital']:.2f} دلار.</li>"
+                )
         document = f"""<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -528,6 +551,10 @@ Profit Factor: {metrics['profit_factor']} |
 <h2>نقاط قوت و ضعف</h2>
 <p>قوت: {html.escape(str(report['performance_review']['strengths']))}</p>
 <p>ضعف: {html.escape(str(report['performance_review']['weaknesses']))}</p>
+<h2>پیگیری در افق‌های زمانی از تاریخ انتشار</h2>
+<ul>{''.join(horizon_summary)}</ul>
+<table><thead><tr><th>شناسه</th><th>افق</th><th>وضعیت</th><th>اهداف لمس‌شده</th><th>R تحقق‌یافته</th><th>R شناور</th><th>قیمت مبنا</th></tr></thead>
+<tbody>{''.join(horizon_rows)}</tbody></table>
 <h2>سیگنال‌ها</h2>
 <table><thead><tr><th>شناسه</th><th>بازار/نماد</th><th>جهت</th><th>تایم‌فریم</th><th>وضعیت</th><th>R نهایی</th><th>منابع</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table>
