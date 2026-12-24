@@ -60,7 +60,7 @@ jobs:
             total=$(python -c "import json; d=json.load(open('data/historical/dukascopy/progress.json')); print(d.get('tasks_total',0))")
             status=$(python -c "import json; d=json.load(open('data/historical/dukascopy/progress.json')); print(d.get('status','UNKNOWN'))")
             echo "Instrument progress: $after/$total; status=$status"
-            git add data/historical/dukascopy/raw data/historical/dukascopy/datasets data/historical/dukascopy/progress.json
+            git add -A data/historical/dukascopy/
             if ! git diff --cached --quiet; then
               git commit -m "Checkpoint Dukascopy historical data ($after/$total)"
               pushed=false
