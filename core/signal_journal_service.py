@@ -32,8 +32,25 @@ class SignalJournalService:
             "entry": risk.get("entry", signal.get("entry")),
             "stop_loss": risk.get("stop_loss", risk.get("sl")),
             "targets": targets,
-            "sources": sources or {},
-            "evidence": evidence or {},
+            "sources": {
+                **(sources or {}),
+                "market_timestamp": signal.get("market_timestamp"),
+                "issued_at": signal.get("created_at"),
+                "publication_status": "CONFIRMED_PUBLISHED",
+            },
+            "evidence": {
+                **(evidence or {}),
+                "analysis_snapshot": signal.get("analysis_report") or {},
+                "analysis_text_snapshot": signal.get("analysis_text") or "",
+                "score_snapshot": signal.get("score_result") or signal.get("final_score"),
+                "risk_snapshot": risk,
+                "signal_snapshot": {
+                    key: signal.get(key) for key in (
+                        "symbol", "signal", "direction", "timeframe",
+                        "market_timestamp", "created_at", "data_source",
+                    ) if signal.get(key) is not None
+                },
+            },
         }
         return self.journal.record_signal(payload)
 
