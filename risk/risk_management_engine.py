@@ -439,6 +439,12 @@ class RiskManagementEngine:
         if risk_distance <= 0:
             return None
 
+        # A structural stop must fit within 2% of entry; never force it closer.
+        if risk_distance / entry > 0.02 and not math.isclose(
+            risk_distance / entry, 0.02, rel_tol=1e-12, abs_tol=0.0
+        ):
+            return None
+
         dna = self.get_dna(
             symbol=symbol,
             direction=direction,
