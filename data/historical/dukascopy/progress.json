@@ -128,6 +128,7 @@
   },
   "files_done": [
     "aaplususd",
+    "amznususd",
     "audcad",
     "audjpy",
     "audnzd",
@@ -150,9 +151,12 @@
     "gbpjpy",
     "gbpusd",
     "gbridxgbp",
+    "googususd",
+    "jpmususd",
     "jpnidxjpy",
     "lightcmdusd",
     "msftususd",
+    "nvdaususd",
     "nzdjpy",
     "nzdusd",
     "usa30idxusd",
@@ -2289,14 +2293,226 @@
       },
       "status": "STRUCTURAL_CHECKS_PASSED",
       "raw_file": "raw/equities/msftususd_15m.csv.gz"
+    },
+    "nvdaususd": {
+      "category": "equities",
+      "instrument": "nvdaususd",
+      "raw_15m_rows": 19353,
+      "first_timestamp_utc": "2024-01-02T14:30:00+00:00",
+      "last_timestamp_utc": "2026-12-23T20:45:00+00:00",
+      "duplicate_rows_removed": 0,
+      "timestamp_alignment_ok": true,
+      "finite_values_ok": true,
+      "positive_prices_ok": true,
+      "nonnegative_volume_ok": true,
+      "ohlc_consistency_ok": true,
+      "no_future_timestamps": true,
+      "observed_15m_gaps": 749,
+      "gap_policy": "Session/weekend/holiday gaps are expected for non-24/7 markets; unexplained in-session gaps require review.",
+      "daily_basis": "UTC calendar day; market sessions are not assumed to contain 96 bars.",
+      "derived": {
+        "30m": {
+          "rows": 9675,
+          "file": "datasets/equities/nvdaususd_30m.csv.gz"
+        },
+        "1h": {
+          "rows": 4464,
+          "file": "datasets/equities/nvdaususd_1h.csv.gz"
+        },
+        "2h": {
+          "rows": 1979,
+          "file": "datasets/equities/nvdaususd_2h.csv.gz"
+        },
+        "4h": {
+          "rows": 740,
+          "file": "datasets/equities/nvdaususd_4h.csv.gz"
+        },
+        "6h": {
+          "rows": 0,
+          "file": "datasets/equities/nvdaususd_6h.csv.gz"
+        },
+        "8h": {
+          "rows": 0,
+          "file": "datasets/equities/nvdaususd_8h.csv.gz"
+        },
+        "12h": {
+          "rows": 0,
+          "file": "datasets/equities/nvdaususd_12h.csv.gz"
+        },
+        "1d": {
+          "rows": 748,
+          "file": "datasets/equities/nvdaususd_1d.csv.gz"
+        }
+      },
+      "status": "STRUCTURAL_CHECKS_PASSED",
+      "raw_file": "raw/equities/nvdaususd_15m.csv.gz"
+    },
+    "amznususd": {
+      "category": "equities",
+      "instrument": "amznususd",
+      "raw_15m_rows": 19349,
+      "first_timestamp_utc": "2024-01-02T14:30:00+00:00",
+      "last_timestamp_utc": "2026-12-23T20:45:00+00:00",
+      "duplicate_rows_removed": 0,
+      "timestamp_alignment_ok": true,
+      "finite_values_ok": true,
+      "positive_prices_ok": true,
+      "nonnegative_volume_ok": true,
+      "ohlc_consistency_ok": true,
+      "no_future_timestamps": true,
+      "observed_15m_gaps": 749,
+      "gap_policy": "Session/weekend/holiday gaps are expected for non-24/7 markets; unexplained in-session gaps require review.",
+      "daily_basis": "UTC calendar day; market sessions are not assumed to contain 96 bars.",
+      "derived": {
+        "30m": {
+          "rows": 9673,
+          "file": "datasets/equities/amznususd_30m.csv.gz"
+        },
+        "1h": {
+          "rows": 4463,
+          "file": "datasets/equities/amznususd_1h.csv.gz"
+        },
+        "2h": {
+          "rows": 1979,
+          "file": "datasets/equities/amznususd_2h.csv.gz"
+        },
+        "4h": {
+          "rows": 740,
+          "file": "datasets/equities/amznususd_4h.csv.gz"
+        },
+        "6h": {
+          "rows": 0,
+          "file": "datasets/equities/amznususd_6h.csv.gz"
+        },
+        "8h": {
+          "rows": 0,
+          "file": "datasets/equities/amznususd_8h.csv.gz"
+        },
+        "12h": {
+          "rows": 0,
+          "file": "datasets/equities/amznususd_12h.csv.gz"
+        },
+        "1d": {
+          "rows": 748,
+          "file": "datasets/equities/amznususd_1d.csv.gz"
+        }
+      },
+      "status": "STRUCTURAL_CHECKS_PASSED",
+      "raw_file": "raw/equities/amznususd_15m.csv.gz"
+    },
+    "googususd": {
+      "category": "equities",
+      "instrument": "googususd",
+      "raw_15m_rows": 19359,
+      "first_timestamp_utc": "2024-01-02T14:30:00+00:00",
+      "last_timestamp_utc": "2026-12-23T20:45:00+00:00",
+      "duplicate_rows_removed": 0,
+      "timestamp_alignment_ok": true,
+      "finite_values_ok": true,
+      "positive_prices_ok": true,
+      "nonnegative_volume_ok": true,
+      "ohlc_consistency_ok": true,
+      "no_future_timestamps": true,
+      "observed_15m_gaps": 748,
+      "gap_policy": "Session/weekend/holiday gaps are expected for non-24/7 markets; unexplained in-session gaps require review.",
+      "daily_basis": "UTC calendar day; market sessions are not assumed to contain 96 bars.",
+      "derived": {
+        "30m": {
+          "rows": 9679,
+          "file": "datasets/equities/googususd_30m.csv.gz"
+        },
+        "1h": {
+          "rows": 4466,
+          "file": "datasets/equities/googususd_1h.csv.gz"
+        },
+        "2h": {
+          "rows": 1981,
+          "file": "datasets/equities/googususd_2h.csv.gz"
+        },
+        "4h": {
+          "rows": 741,
+          "file": "datasets/equities/googususd_4h.csv.gz"
+        },
+        "6h": {
+          "rows": 0,
+          "file": "datasets/equities/googususd_6h.csv.gz"
+        },
+        "8h": {
+          "rows": 0,
+          "file": "datasets/equities/googususd_8h.csv.gz"
+        },
+        "12h": {
+          "rows": 0,
+          "file": "datasets/equities/googususd_12h.csv.gz"
+        },
+        "1d": {
+          "rows": 748,
+          "file": "datasets/equities/googususd_1d.csv.gz"
+        }
+      },
+      "status": "STRUCTURAL_CHECKS_PASSED",
+      "raw_file": "raw/equities/googususd_15m.csv.gz"
+    },
+    "jpmususd": {
+      "category": "equities",
+      "instrument": "jpmususd",
+      "raw_15m_rows": 19359,
+      "first_timestamp_utc": "2024-01-02T14:30:00+00:00",
+      "last_timestamp_utc": "2026-12-23T20:45:00+00:00",
+      "duplicate_rows_removed": 0,
+      "timestamp_alignment_ok": true,
+      "finite_values_ok": true,
+      "positive_prices_ok": true,
+      "nonnegative_volume_ok": true,
+      "ohlc_consistency_ok": true,
+      "no_future_timestamps": true,
+      "observed_15m_gaps": 748,
+      "gap_policy": "Session/weekend/holiday gaps are expected for non-24/7 markets; unexplained in-session gaps require review.",
+      "daily_basis": "UTC calendar day; market sessions are not assumed to contain 96 bars.",
+      "derived": {
+        "30m": {
+          "rows": 9679,
+          "file": "datasets/equities/jpmususd_30m.csv.gz"
+        },
+        "1h": {
+          "rows": 4466,
+          "file": "datasets/equities/jpmususd_1h.csv.gz"
+        },
+        "2h": {
+          "rows": 1981,
+          "file": "datasets/equities/jpmususd_2h.csv.gz"
+        },
+        "4h": {
+          "rows": 741,
+          "file": "datasets/equities/jpmususd_4h.csv.gz"
+        },
+        "6h": {
+          "rows": 0,
+          "file": "datasets/equities/jpmususd_6h.csv.gz"
+        },
+        "8h": {
+          "rows": 0,
+          "file": "datasets/equities/jpmususd_8h.csv.gz"
+        },
+        "12h": {
+          "rows": 0,
+          "file": "datasets/equities/jpmususd_12h.csv.gz"
+        },
+        "1d": {
+          "rows": 748,
+          "file": "datasets/equities/jpmususd_1d.csv.gz"
+        }
+      },
+      "status": "STRUCTURAL_CHECKS_PASSED",
+      "raw_file": "raw/equities/jpmususd_15m.csv.gz"
     }
   },
   "status": "COLLECTING",
   "data_only_no_orders": true,
-  "last_completed_instrument": "msftususd",
-  "updated_at": "2026-12-24T18:11:27.791567+00:00",
+  "last_completed_instrument": "jpmususd",
+  "updated_at": "2026-12-24T18:16:10.745430+00:00",
   "tasks_total": 48,
-  "tasks_done": 40,
+  "tasks_done": 44,
   "effective_end_exclusive_utc": 1798070400,
   "effective_end_inclusive_date": "2026-12-23"
 }
