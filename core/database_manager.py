@@ -268,7 +268,9 @@ class DatabaseManager:
 
             created_at TEXT,
 
-            payload_json TEXT
+            payload_json TEXT,
+            analysis_text TEXT,
+            analysis_json TEXT
 
         )
 
@@ -301,7 +303,9 @@ class DatabaseManager:
             outcome TEXT NOT NULL DEFAULT 'PENDING',
             outcome_price REAL,
             outcome_at TEXT,
-            payload_json TEXT
+            payload_json TEXT,
+            analysis_text TEXT NOT NULL DEFAULT '',
+            analysis_json TEXT
         )
         """)
 
@@ -313,6 +317,28 @@ class DatabaseManager:
         if "payload_json" not in signal_columns:
             self.execute(
                 "ALTER TABLE signals ADD COLUMN payload_json TEXT"
+            )
+
+        if "analysis_text" not in signal_columns:
+            self.execute(
+                "ALTER TABLE signals ADD COLUMN analysis_text TEXT"
+            )
+        if "analysis_json" not in signal_columns:
+            self.execute(
+                "ALTER TABLE signals ADD COLUMN analysis_json TEXT"
+            )
+
+        journal_columns = {
+            row[1]
+            for row in self.fetchall("PRAGMA table_info(signal_journal)")
+        }
+        if "analysis_text" not in journal_columns:
+            self.execute(
+                "ALTER TABLE signal_journal ADD COLUMN analysis_text TEXT NOT NULL DEFAULT ''"
+            )
+        if "analysis_json" not in journal_columns:
+            self.execute(
+                "ALTER TABLE signal_journal ADD COLUMN analysis_json TEXT"
             )
 
         self.execute("""
@@ -1012,9 +1038,16 @@ class DatabaseManager:
     # =====================================================
 
     def save_signal_v2(self, signal):
-        """Persist a signal and its immutable issuance-journal record atomically."""
+        """Atomically persist an issued signal and its complete analytical rationale."""
         metadata = signal.get("metadata") or {}
         risk = signal.get("risk") or {}
+        analysis_report = signal.get("analysis_report")
+        analysis_text = signal.get("analysis_text")
+        if not isinstance(analysis_report, dict) or analysis_report.get("decision") != "ISSUE_SIGNAL":
+            raise ValueError("Cannot journal a signal without a successful pre-issuance analysis report")
+        if not isinstance(analysis_text, str) or not analysis_text.strip():
+            raise ValueError("Cannot journal a signal without readable analytical rationale")
+
         entry = signal.get("entry", risk.get("entry", metadata.get("entry")))
         stop_loss = signal.get(
             "stop_loss",
@@ -1052,6 +1085,8 @@ class DatabaseManager:
         rr = risk.get("rr", risk.get("rr1", risk.get("risk_reward")))
         source = signal.get("data_source") or metadata.get("data_source")
         market_timestamp = signal.get("market_timestamp")
+        payload_json = json.dumps(signal, ensure_ascii=False, default=str)
+        analysis_json = json.dumps(analysis_report, ensure_ascii=False, default=str)
 
         self.ensure_connection()
         with self.transaction():
@@ -1059,14 +1094,15 @@ class DatabaseManager:
                 """
                 INSERT INTO signals(
                     report_id, symbol, timeframe, signal_type, score, confidence,
-                    entry, stop_loss, tp1, tp2, tp3, created_at, payload_json
-                ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
+                    entry, stop_loss, tp1, tp2, tp3, created_at, payload_json,
+                    analysis_text, analysis_json
+                ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                 """,
                 (
                     signal["report_id"], signal["symbol"], signal["timeframe"],
                     signal["signal"], final_score, confidence, entry, stop_loss,
-                    tp1, tp2, tp3, created_at_utc,
-                    json.dumps(signal, ensure_ascii=False, default=str),
+                    tp1, tp2, tp3, created_at_utc, payload_json,
+                    analysis_text, analysis_json,
                 ),
             )
             self.cursor.execute(
@@ -1076,8 +1112,8 @@ class DatabaseManager:
                     created_at_utc, created_at_local, local_date, local_time,
                     weekday, weekday_fa, market_timestamp, data_source,
                     entry, stop_loss, tp1, tp2, tp3, rr, tracking_status,
-                    outcome, payload_json
-                ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                    outcome, payload_json, analysis_text, analysis_json
+                ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                 """,
                 (
                     signal["report_id"], signal["symbol"], signal["timeframe"],
@@ -1086,7 +1122,7 @@ class DatabaseManager:
                     local_dt.strftime("%H:%M:%S"), local_dt.strftime("%A"),
                     weekday_fa, str(market_timestamp) if market_timestamp is not None else None,
                     source, entry, stop_loss, tp1, tp2, tp3, rr, "PENDING",
-                    "PENDING", json.dumps(signal, ensure_ascii=False, default=str),
+                    "PENDING", payload_json, analysis_text, analysis_json,
                 ),
             )
 
