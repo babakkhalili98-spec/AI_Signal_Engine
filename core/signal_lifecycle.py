@@ -427,7 +427,31 @@ class SignalLifecycleJournal:
                  "## نقاط قوت و ضعف (حداقل سه سیگنال بسته در هر گروه)", "",
                  "نقاط قوت: " + (", ".join(f"{x['dimension']}={x['group']} ({x['net_r']:.2f}R)" for x in report['performance_review']['strengths']) or "داده کافی نیست."),
                  "نقاط ضعف: " + (", ".join(f"{x['dimension']}={x['group']} ({x['net_r']:.2f}R)" for x in report['performance_review']['weaknesses']) or "داده کافی نیست."), "",
-                 "| شناسه | بازار/ارز | جهت | تایم‌فریم | وضعیت | R نهایی | منابع |",
+                 "## پیگیری سیگنال‌ها در افق‌های زمانی از زمان انتشار", ""]
+        horizon_labels = {"one_week": "۱ هفته", "one_month": "۱ ماه",
+                          "three_months": "۳ ماه", "one_year": "۱ سال"}
+        for horizon, stats in report["signal_horizon_review"]["performance_by_horizon"].items():
+            if stats["signals_due"] == 0:
+                continue
+            lines.append(
+                f"- {horizon_labels[horizon]}: {stats['signals_due']} سیگنال سررسیدشده؛ "
+                f"{stats['winners']} برنده، {stats['losers']} بازنده، "
+                f"{stats['still_open_at_horizon']} باز در موعد؛ "
+                f"بازده کل {stats['net_r']:.2f}R؛ "
+                f"سرمایه مرکب نهایی "
+                f"{stats['capital_scenarios']['compounded_risk']['final_capital']:.2f} دلار."
+            )
+        lines.extend(["", "| شناسه | افق | وضعیت در موعد | اهداف لمس‌شده | R تحقق‌یافته | R شناور | قیمت مبنا |",
+                      "|---|---|---|---|---:|---:|---:|"])
+        for item in report["signal_horizon_review"]["signal_reviews"]:
+            lines.append(
+                f"| {item['signal_id']} | {horizon_labels[item['horizon']]} | "
+                f"{item['status_at_horizon']} | {', '.join(item['hit_targets'])} | "
+                f"{item['realized_r_multiple'] if item['realized_r_multiple'] is not None else '—'} | "
+                f"{item['unrealized_r_multiple'] if item['unrealized_r_multiple'] is not None else '—'} | "
+                f"{item['mark_price'] if item['mark_price'] is not None else '—'} |"
+            )
+        lines.extend(["", "| شناسه | بازار/ارز | جهت | تایم‌فریم | وضعیت | R نهایی | منابع |",
                  "|---|---|---|---|---|---:|---|"]
         for signal_id, item in report["signals"].items():
             lines.append(f"| {signal_id} | {item['market'] or ''}/{item['symbol']} | "
