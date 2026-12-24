@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse, gzip, json, math, subprocess, time
 from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
+import numpy as np
 import pandas as pd
 
 TIMEFRAMES = {
@@ -87,7 +88,7 @@ def validate_and_derive(frame: pd.DataFrame,root: Path,category: str,instrument:
         raise RuntimeError("No 15m candles returned in the requested date range.")
     alignment_ok=bool((frame.timestamp.mod(STEP_SECONDS)==0).all())
     vals=frame[["open","high","low","close","volume"]]
-    finite=bool(vals.applymap(lambda x: math.isfinite(float(x))).all().all())
+    finite=bool(np.isfinite(vals.to_numpy(dtype=float)).all())
     positive=bool((frame[["open","high","low","close"]]>0).all().all())
     nonnegative_volume=bool((frame.volume>=0).all())
     ohlc_ok=bool(
@@ -114,7 +115,7 @@ def validate_and_derive(frame: pd.DataFrame,root: Path,category: str,instrument:
             eligible=counts[counts==expected_count].index
         out=agg.loc[eligible].dropna()
         output=out.copy()
-        output.insert(0,"timestamp",(output.index.view("int64")//10**9).astype("int64"))
+        output.insert(0,"timestamp",(output.index.asi8//10**9).astype("int64"))
         path=root/"datasets"/category/f"{instrument}_{tf}.csv.gz"
         atomic_gzip_csv(output.reset_index(drop=True),path)
         derived[tf]={"rows":int(len(out)),"file":str(path.relative_to(root))}
