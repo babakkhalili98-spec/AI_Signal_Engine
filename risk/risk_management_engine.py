@@ -26,4 +26,8 @@ class RiskManagementEngine:
         self.logger = logging.getLogger("RiskManagementEngine")
         self.target_priority_weights = tuple(target_priority_weights)
 
-        # Position risk is determined by the published structural stop and\n        # the DNA-approved position size; no fixed account-risk percentage.\n        self.dna_selector = dna_selector\n\n
+        # Position risk is determined by the published structural stop and
+        # the DNA-approved position size; no fixed account-risk percentage.
+        self.dna_selector = dna_selector
+
+
