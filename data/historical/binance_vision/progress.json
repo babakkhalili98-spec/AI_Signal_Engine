@@ -35,6 +35,24 @@
     "BTCUSDT|daily|2026-12-03",
     "BTCUSDT|daily|2026-12-04",
     "BTCUSDT|daily|2026-12-05",
+    "BTCUSDT|daily|2026-12-06",
+    "BTCUSDT|daily|2026-12-07",
+    "BTCUSDT|daily|2026-12-08",
+    "BTCUSDT|daily|2026-12-09",
+    "BTCUSDT|daily|2026-12-10",
+    "BTCUSDT|daily|2026-12-11",
+    "BTCUSDT|daily|2026-12-12",
+    "BTCUSDT|daily|2026-12-13",
+    "BTCUSDT|daily|2026-12-14",
+    "BTCUSDT|daily|2026-12-15",
+    "BTCUSDT|daily|2026-12-16",
+    "BTCUSDT|daily|2026-12-17",
+    "BTCUSDT|daily|2026-12-18",
+    "BTCUSDT|daily|2026-12-19",
+    "BTCUSDT|daily|2026-12-20",
+    "BTCUSDT|daily|2026-12-21",
+    "BTCUSDT|daily|2026-12-22",
+    "BTCUSDT|daily|2026-12-23",
     "BTCUSDT|monthly|2024-01",
     "BTCUSDT|monthly|2024-02",
     "BTCUSDT|monthly|2024-03",
@@ -70,6 +88,28 @@
     "BTCUSDT|monthly|2026-09",
     "BTCUSDT|monthly|2026-10",
     "BTCUSDT|monthly|2026-11",
+    "ETHUSDT|monthly|2024-01",
+    "ETHUSDT|monthly|2024-02",
+    "ETHUSDT|monthly|2024-03",
+    "ETHUSDT|monthly|2024-04",
+    "ETHUSDT|monthly|2024-05",
+    "ETHUSDT|monthly|2024-06",
+    "ETHUSDT|monthly|2024-07",
+    "ETHUSDT|monthly|2024-08",
+    "ETHUSDT|monthly|2024-09",
+    "ETHUSDT|monthly|2024-10",
+    "ETHUSDT|monthly|2024-11",
+    "ETHUSDT|monthly|2024-12",
+    "ETHUSDT|monthly|2025-01",
+    "ETHUSDT|monthly|2025-02",
+    "ETHUSDT|monthly|2025-03",
+    "ETHUSDT|monthly|2025-04",
+    "ETHUSDT|monthly|2025-05",
+    "ETHUSDT|monthly|2025-06",
+    "ETHUSDT|monthly|2025-07",
+    "ETHUSDT|monthly|2025-08",
+    "ETHUSDT|monthly|2025-09",
+    "ETHUSDT|monthly|2025-10",
     "REST_CURRENT_DAY"
   ],
   "missing_archives": [],
@@ -113,9 +153,49 @@
     {
       "file": "LTCUSDT|REST_CURRENT_DAY",
       "error": "451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=LTCUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
+    },
+    {
+      "file": "REST_CURRENT_DAY|BTCUSDT",
+      "error": "HTTPError: 451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
+    },
+    {
+      "file": "REST_CURRENT_DAY|ETHUSDT",
+      "error": "HTTPError: 451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=ETHUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
+    },
+    {
+      "file": "REST_CURRENT_DAY|BNBUSDT",
+      "error": "HTTPError: 451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=BNBUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
+    },
+    {
+      "file": "REST_CURRENT_DAY|XRPUSDT",
+      "error": "HTTPError: 451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=XRPUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
+    },
+    {
+      "file": "REST_CURRENT_DAY|SOLUSDT",
+      "error": "HTTPError: 451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=SOLUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
+    },
+    {
+      "file": "REST_CURRENT_DAY|DOGEUSDT",
+      "error": "HTTPError: 451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=DOGEUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
+    },
+    {
+      "file": "REST_CURRENT_DAY|ADAUSDT",
+      "error": "HTTPError: 451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=ADAUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
+    },
+    {
+      "file": "REST_CURRENT_DAY|TRXUSDT",
+      "error": "HTTPError: 451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=TRXUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
+    },
+    {
+      "file": "REST_CURRENT_DAY|LINKUSDT",
+      "error": "HTTPError: 451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=LINKUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
+    },
+    {
+      "file": "REST_CURRENT_DAY|LTCUSDT",
+      "error": "HTTPError: 451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=LTCUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
     }
   ],
-  "updated_at": "2026-12-24T17:07:24.263108+00:00",
+  "updated_at": "2026-12-24T17:07:55.788031+00:00",
   "archive_tasks_total": 580,
-  "archive_tasks_done": 40
+  "archive_tasks_done": 80
 }
