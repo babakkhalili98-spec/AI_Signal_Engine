@@ -10,7 +10,7 @@ from urllib3.util.retry import Retry
 
 SYMBOLS = ["BTCUSDT","ETHUSDT","BNBUSDT","XRPUSDT","SOLUSDT","DOGEUSDT","ADAUSDT","TRXUSDT","LINKUSDT","LTCUSDT"]
 STEP = 900
-TF = {"15m":"15min","30m":"30min","1h":"1h","2h":"2h","4h":"4h","6h":"6h","8h":"8h","12h":"12h","1d":"1D"}
+TF = {"30m":"30min","1h":"1h","2h":"2h","4h":"4h","6h":"6h","8h":"8h","12h":"12h","1d":"1D"}
 COLS = ["timestamp","open","high","low","close","volume"]
 VISION = "https://data.binance.vision"
 PROVIDER = "Binance Vision public Spot monthly/daily archives"
@@ -112,16 +112,23 @@ def tasks(symbols,start,end):
 def build(root,m,symbols,start_ts,end_ts):
     ds=root/"datasets"; ds.mkdir(exist_ok=True)
     quality=m.get("datasets",{})
+    total_duplicates_removed=0
+    total_raw_rows=0
     for sym in symbols:
         paths=sorted((root/"raw"/sym).glob("*.csv.gz"))
         frames=[pd.read_csv(p,compression="gzip") for p in paths]
         if not frames: continue
-        raw=pd.concat(frames,ignore_index=True).drop_duplicates("timestamp",keep="last").sort_values("timestamp")
+        raw=pd.concat(frames,ignore_index=True)
+        duplicate_rows=int(raw.duplicated("timestamp").sum())
+        total_duplicates_removed+=duplicate_rows
+        raw=raw.drop_duplicates("timestamp",keep="last").sort_values("timestamp")
+        total_raw_rows+=len(raw)
         raw=raw[(raw.timestamp>=start_ts)&(raw.timestamp<end_ts)]
         idx=pd.to_datetime(raw.pop("timestamp"),unit="s",utc=True)
         base=raw.set_axis(idx).sort_index()
         delta=base.index.to_series().diff().dropna()
         gaps=int((delta!=pd.Timedelta(minutes=15)).sum())
+        timestamp_alignment_ok=bool((raw.timestamp.mod(STEP)==0).all()) if "timestamp" in raw.columns else True
         expected=(end_ts-start_ts)//STEP
         first=int(base.index[0].timestamp()) if len(base) else None
         last=int(base.index[-1].timestamp()) if len(base) else None
@@ -130,20 +137,23 @@ def build(root,m,symbols,start_ts,end_ts):
         numeric=vals.apply(pd.to_numeric,errors="coerce")
         invalid=bool(numeric.isna().any().any() or not numeric.map(lambda x: abs(float(x))!=float("inf")).all().all() or (numeric[["open","high","low","close"]]<=0).any().any() or (numeric.volume<0).any() or (numeric.high<numeric[["open","close","low"]].max(axis=1)).any() or (numeric.low>numeric[["open","close","high"]].min(axis=1)).any())
         for tf,rule in TF.items():
-            if tf=="15m": out=base.copy()
-            else:
-                n=int(pd.Timedelta(rule)/pd.Timedelta(minutes=15))
-                counts=base.close.resample(rule,origin="epoch",label="left",closed="left").count()
-                agg=base.resample(rule,origin="epoch",label="left",closed="left").agg({"open":"first","high":"max","low":"min","close":"last","volume":"sum"})
-                eligible=counts[(counts.index>=pd.to_datetime(start_ts,unit="s",utc=True)) & ((counts.index+pd.Timedelta(rule))<=pd.to_datetime(end_ts,unit="s",utc=True))]
-                out=agg.loc[eligible[eligible==n].index].dropna()
+            n=int(pd.Timedelta(rule)/pd.Timedelta(minutes=15))
+            counts=base.close.resample(rule,origin="epoch",label="left",closed="left").count()
+            agg=base.resample(rule,origin="epoch",label="left",closed="left").agg({"open":"first","high":"max","low":"min","close":"last","volume":"sum"})
+            eligible=counts[(counts.index>=pd.to_datetime(start_ts,unit="s",utc=True)) & ((counts.index+pd.Timedelta(rule))<=pd.to_datetime(end_ts,unit="s",utc=True))]
+            out=agg.loc[eligible[eligible==n].index].dropna()
             f=out.copy(); f.insert(0,"timestamp",f.index)
             save_frame(f.reset_index(drop=True),ds/f"{sym}_{tf}.csv.gz")
-            quality[f"{sym}_{tf}"]={"rows":int(len(out)),"source_15m_gaps":gaps,"source_coverage_ok":bool(coverage),"invalid_ohlcv":invalid,"file":f"datasets/{sym}_{tf}.csv.gz"}
+            quality[f"{sym}_{tf}"]={"rows":int(len(out)),"source_15m_gaps":gaps,"source_coverage_ok":bool(coverage),"timestamp_alignment_ok":timestamp_alignment_ok,"duplicate_source_rows_removed":duplicate_rows,"invalid_ohlcv":invalid,"file":f"datasets/{sym}_{tf}.csv.gz"}
+        old_15m=ds/f"{sym}_15m.csv.gz"
+        if old_15m.exists(): old_15m.unlink()
     m["datasets"]=quality
+    m["timeframes"]=list(TF)
+    m["total_raw_15m_rows"]=total_raw_rows
+    m["total_source_duplicate_rows_removed"]=total_duplicates_removed
     expected_keys={f"{s}_{t}" for s in symbols for t in TF}
     complete=expected_keys.issubset(quality)
-    m["quality_status"]="REVIEW_REQUIRED" if any(v["source_15m_gaps"] or not v["source_coverage_ok"] or v["invalid_ohlcv"] for v in quality.values()) else ("STRUCTURAL_CHECKS_PASSED" if complete else "IN_PROGRESS")
+    m["quality_status"]="REVIEW_REQUIRED" if any(v["source_15m_gaps"] or not v["source_coverage_ok"] or not v.get("timestamp_alignment_ok",True) or v["invalid_ohlcv"] for v in quality.values()) else ("STRUCTURAL_CHECKS_PASSED" if complete else "IN_PROGRESS")
     m["expected_15m_rows_per_symbol"]=(end_ts-start_ts)//STEP
     m["effective_start_utc"]=start_ts
     m["effective_end_exclusive_utc"]=end_ts
