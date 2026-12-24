@@ -88,12 +88,12 @@ def evaluate_signal_horizons(signals, *, as_of=None):
                 "mark_price": float(last_observation["price"]) if last_observation else None,
                 "last_observation_at": last_observation["observed_at"] if last_observation else None,
                 "outcome_time": outcome_time,
-                "quality_score": _score(signal.get("evidence_json") or signal.get("evidence")),
+                "quality_score": _score(signal.get("evidence_json") or signal.get("evidence")),\n                "risk_amount_usd": _risk_amount(signal.get("evidence_json") or signal.get("evidence")),
             })
     return reviewed
 
 
-def _score(raw):
+def _risk_amount(raw):\n    if not raw:\n        return None\n    data = json.loads(raw) if isinstance(raw, str) else raw\n    sizing = data.get("position_sizing", {}) if isinstance(data, dict) else {}\n    value = sizing.get("risk_amount_usd") if isinstance(sizing, dict) else None\n    try:\n        return float(value) if value is not None and float(value) > 0 else None\n    except (TypeError, ValueError):\n        return None\n\n\ndef _score(raw):
     if not raw:
         return None
     data = json.loads(raw) if isinstance(raw, str) else raw
@@ -106,7 +106,7 @@ def _score(raw):
         return None
 
 
-def summarize_horizon_performance(reviews, *, initial_capital=1000.0, risk_percent=2.0):
+def summarize_horizon_performance(reviews, *, initial_capital=1000.0):
     """Separate realized closed-signal win rate from open mark-to-market portfolio value."""
     from core.journal_performance import capital_scenarios
 
