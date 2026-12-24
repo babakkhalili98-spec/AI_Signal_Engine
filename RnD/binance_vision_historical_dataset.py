@@ -79,14 +79,6 @@ def fetch_archive(s,symbol,kind,period):
         pass
     return parse_csv_bytes(raw),None
 
-def fetch_current_day(s,symbol,start_ms,end_ms):
-    r=s.get(REST,params={"symbol":symbol,"interval":"15m","startTime":start_ms,"endTime":end_ms,"limit":1000},timeout=45)
-    r.raise_for_status()
-    data=r.json()
-    frame=pd.DataFrame([[int(x[0])//1000,*[float(v) for v in x[1:6]]] for x in data],columns=COLS)
-    if not frame.empty: frame=frame.drop_duplicates("timestamp").sort_values("timestamp")
-    return frame
-
 def manifest_load(root,start,end,symbols):
     p=root/"progress.json"
     if p.exists():
