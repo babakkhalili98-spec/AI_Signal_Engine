@@ -293,12 +293,17 @@ class RiskManagementEngine:
         if not qualifying:
             return {}
 
+        structural_targets = [
+            {"name": f"tp{index}", "price": round(level, 12)}
+            for index, level in enumerate(qualifying, start=1)
+        ]
         return {
             "entry": round(entry, 12),
             "stop_loss": round(stop_loss, 12),
             "tp1": round(qualifying[0], 12),
             "tp2": round(qualifying[1], 12) if len(qualifying) > 1 else None,
             "tp3": round(qualifying[2], 12) if len(qualifying) > 2 else None,
+            "targets": structural_targets,
             "risk_distance": round(risk_distance, 12),
             "levels_source": "confirmed_recent_swing_structure",
         }
@@ -355,6 +360,7 @@ class RiskManagementEngine:
             "take_profit_3",
             signal.get("tp3"),
         )
+        target_levels = signal.get("targets")
 
         levels_source = signal.get("levels_source", "signal_provided")
 
@@ -377,6 +383,8 @@ class RiskManagementEngine:
                 tp2 = derived.get("tp2")
             if tp3 is None:
                 tp3 = derived.get("tp3")
+            if target_levels is None:
+                target_levels = derived.get("targets")
 
             if levels_source == "signal_provided":
                 levels_source = derived.get(
@@ -400,10 +408,32 @@ class RiskManagementEngine:
         except (TypeError, ValueError):
             return None
 
-        numeric_levels = [
-            value for value in (entry, stop_loss, tp1, tp2, tp3)
-            if value is not None
-        ]
+        if target_levels is None:
+            target_levels = [
+                {"name": f"tp{index}", "price": value}
+                for index, value in enumerate(
+                    [item for item in (tp1, tp2, tp3) if item is not None], start=1
+                )
+            ]
+        if not isinstance(target_levels, (list, tuple)):
+            return None
+        normalized_targets = []
+        for index, item in enumerate(target_levels, start=1):
+            if not isinstance(item, dict):
+                return None
+            try:
+                target_price = float(item["price"])
+            except (KeyError, TypeError, ValueError):
+                return None
+            if not math.isfinite(target_price) or target_price <= 0:
+                return None
+            normalized_targets.append({
+                "name": str(item.get("name") or f"tp{index}").lower(),
+                "price": target_price,
+                "allocation_percent": item.get("allocation_percent"),
+            })
+
+        numeric_levels = [entry, stop_loss, *[item["price"] for item in normalized_targets]]
         if (
             not all(math.isfinite(value) for value in numeric_levels)
             or entry <= 0
@@ -416,22 +446,18 @@ class RiskManagementEngine:
         if direction == "BUY":
             if stop_loss >= entry:
                 return None
-            targets = [value for value in (tp1, tp2, tp3) if value is not None]
-            if any(value <= entry for value in targets):
+            target_prices = [item["price"] for item in normalized_targets]
+            if any(value <= entry for value in target_prices):
                 return None
-            if tp2 is not None and tp1 is not None and tp2 < tp1:
-                return None
-            if tp3 is not None and tp2 is not None and tp3 < tp2:
+            if target_prices != sorted(target_prices):
                 return None
         else:  # SELL
             if stop_loss <= entry:
                 return None
-            targets = [value for value in (tp1, tp2, tp3) if value is not None]
-            if any(value >= entry for value in targets):
+            target_prices = [item["price"] for item in normalized_targets]
+            if any(value >= entry for value in target_prices):
                 return None
-            if tp2 is not None and tp1 is not None and tp2 > tp1:
-                return None
-            if tp3 is not None and tp2 is not None and tp3 > tp2:
+            if target_prices != sorted(target_prices, reverse=True):
                 return None
 
         risk_distance = abs(entry - stop_loss)
@@ -500,6 +526,7 @@ class RiskManagementEngine:
             "tp1": tp1,
             "tp2": tp2,
             "tp3": tp3,
+            "targets": normalized_targets,
             "risk_distance": risk_distance,
             "stop_loss_percent": round(risk_distance / entry * 100.0, 10),
 
