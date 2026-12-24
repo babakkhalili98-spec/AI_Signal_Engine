@@ -40,7 +40,18 @@ jobs:
           git add RnD/binance_spot_universe_candidates.json
           if ! git diff --cached --quiet; then
             git commit -m "Refresh Binance Spot 100-symbol research candidates"
-            git push origin HEAD:development
+            pushed=false
+            for attempt in 1 2 3 4 5; do
+              git fetch origin development
+              git rebase origin/development || { git rebase --abort || true; exit 1; }
+              if git push origin HEAD:development; then
+                pushed=true
+                break
+              fi
+              echo "Push race; retry $attempt/5"
+              sleep $((attempt * 2))
+            done
+            if [ "$pushed" != "true" ]; then exit 1; fi
           fi
       - name: Upload candidate report
         if: always() && hashFiles('RnD/binance_spot_universe_candidates.json') != ''
