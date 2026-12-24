@@ -216,3 +216,14 @@ Every cross-market study should preserve a single experiment ID and both instrum
 - sample count, missingness, overlapping-event policy, validation folds and conclusion.
 
 No relationship becomes production DNA merely because it appears repeatedly in literature or in a few charts. External evidence can seed a prior; instrument-specific applicability still requires data and validation.
+
+
+## Monetary-policy / FX reference evidence added to external DNA
+
+The following sources are now seeded into `RnD.dna_reference` as literature priors, not as instrument outcomes:
+- Curcuru (Federal Reserve, 2017): unexpected changes in relative U.S. monetary-policy expectations can move the dollar; anticipated decisions should have less announcement effect.
+- Gründler, Mayer and Scharler (2023): pure policy shocks and central-bank information shocks can have different FX response timing and persistence.
+- Yoldas (Federal Reserve, 2024): the average relationship between survey-based rate surprises and currencies was not uniform across a broad sample; advanced-economy currencies showed stronger directional consistency.
+- *Review of Financial Studies* (10 Dec 2026), “U.S. Interest Rate Surprises and Currency Returns”: currency exposure to U.S. policy and information shocks varies across currencies and time.
+
+This evidence supports a conditional reference mechanism, not the shortcut “Fed raises rates, USD always rises, gold always falls.” The gold leg must be separately tested against real yields, USD, inflation compensation, risk stress and the market's pre-event pricing. The literature records above are stored with their scope and limitations and contribute zero to instrument sample counts.
