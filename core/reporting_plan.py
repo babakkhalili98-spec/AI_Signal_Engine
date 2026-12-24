@@ -25,7 +25,33 @@ PROJECT_REPORT_SECTIONS = (
     "known_gaps_and_risks",
     "decisions_and_changed_parameters",
     "next_period_priorities",
+    "signal_quality_and_selectivity",
+    "closed_signal_outcomes_and_target_hits",
+    "fixed_risk_and_compounded_capital_scenarios",
+    "strengths_weaknesses_and_failure_modes",
+    "parameter_and_source_effectiveness",
 )
+SIGNAL_PERFORMANCE_REPORT_SECTIONS = (
+    "issued_signals", "high_quality_signals", "closed_winners_losers_breakeven",
+    "win_rate", "net_r", "expectancy", "profit_factor", "drawdown",
+    "fixed_initial_capital_scenario", "compounded_capital_scenario",
+    "strengths", "weaknesses", "failure_modes",
+)
+
+WHALE_MONITOR_SOURCES = {
+    "arkham": {"url": "https://arkm.com/", "role": "wallet_entity_labels_and_large_wallet_flows", "access": "public_web_review; automated_access_requires_validation"},
+    "whale_alert": {"url": "https://whale-alert.io/", "role": "large_transaction_alerts", "access": "public_alerts; custom_api_access_may_be_paid"},
+    "dune": {"url": "https://dune.com/browse/dashboards", "role": "public_onchain_dashboards", "access": "public_dashboards; query_and_refresh_limits_apply"},
+    "geckoterminal": {"url": "https://api.geckoterminal.com/docs/index.html", "role": "public_dex_trade_and_pool_context", "access": "public_rate_limited_api"},
+}
+
+NEWS_MONITOR_SOURCES = {
+    "forex_factory": {"url": "https://nfs.faireconomy.media/ff_calendar_thisweek.json", "role": "economic_calendar"},
+    "federal_reserve": {"url": "https://www.federalreserve.gov/newsevents.htm", "role": "official_speeches_and_policy"},
+    "ecb": {"url": "https://www.ecb.europa.eu/press/calendars/html/index.en.html", "role": "official_speeches_and_policy"},
+    "bank_of_england": {"url": "https://www.bankofengland.co.uk/news", "role": "official_speeches_and_policy"},
+}
+
 MARKET_MICROSTRUCTURE_FIELDS = (
     "order_book",
     "open_interest",
