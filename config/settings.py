@@ -22,16 +22,20 @@ load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Keep the existing Windows project-local paths unless a deployment explicitly
+# supplies APP_DATA_DIR. Cloud workers then write to an isolated external root.
+RUNTIME_DATA_DIR = Path(os.getenv("APP_DATA_DIR", str(BASE_DIR))).expanduser()
+
 CONFIG_DIR = BASE_DIR / "config"
 CORE_DIR = BASE_DIR / "core"
-DATABASE_DIR = BASE_DIR / "database"
-LOG_DIR = BASE_DIR / "logs"
-REPORT_DIR = BASE_DIR / "reports"
-CACHE_DIR = BASE_DIR / "cache"
-BACKTEST_DIR = BASE_DIR / "backtest"
-MODEL_DIR = BASE_DIR / "models"
-TEMP_DIR = BASE_DIR / "temp"
-EXPORT_DIR = BASE_DIR / "exports"
+DATABASE_DIR = RUNTIME_DATA_DIR / "database"
+LOG_DIR = RUNTIME_DATA_DIR / "logs"
+REPORT_DIR = RUNTIME_DATA_DIR / "reports"
+CACHE_DIR = RUNTIME_DATA_DIR / "cache"
+BACKTEST_DIR = RUNTIME_DATA_DIR / "backtest"
+MODEL_DIR = RUNTIME_DATA_DIR / "models"
+TEMP_DIR = RUNTIME_DATA_DIR / "temp"
+EXPORT_DIR = RUNTIME_DATA_DIR / "exports"
 
 IMAGE_DIR = REPORT_DIR / "charts"
 PDF_DIR = REPORT_DIR / "pdf"
