@@ -26,6 +26,8 @@ from typing import Any, Dict, List, Optional
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+import config.settings as Settings
+
 from providers.base_provider import BaseProvider
 
 
