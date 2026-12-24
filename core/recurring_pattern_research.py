@@ -102,6 +102,36 @@ RECURRING_PATTERN_HYPOTHESES = {
         "conditioning": ("event_type", "surprise_vs_consensus", "response_lag", "volatility_regime", "risk_quantile", "trading_calendar"),
         "caution": "transmission is asymmetric, regime-dependent and sensitive to synchronized timestamps",
     },
+    "news_catalyst_chain": {
+        "markets": ("forex", "crypto", "stocks", "indices", "commodities", "precious_metals", "bonds"),
+        "test": "trace a timestamped causal hypothesis from catalyst to rates/yields, currency, risk appetite and downstream assets; compare direct and mediated responses",
+        "conditioning": ("event_type", "actual_vs_consensus", "policy_path_surprise", "real_yields", "nominal_yields", "usd_basket", "risk_regime", "response_lag", "calendar_overlap"),
+        "caution": "do not infer causality from a familiar narrative; isolate the surprise component and test alternative channels",
+    },
+    "correlation_regime_transition": {
+        "markets": ("forex", "crypto", "stocks", "indices", "commodities", "precious_metals", "bonds"),
+        "test": "detect when rolling conditional correlation changes magnitude, sign or stability and whether the transition persists",
+        "conditioning": ("rolling_window", "volatility_regime", "liquidity_regime", "policy_regime", "event_window", "timeframe", "session"),
+        "caution": "distinguish a genuine regime change from noisy estimates, overlapping windows and structural breaks",
+    },
+    "cross_market_divergence": {
+        "markets": ("forex", "crypto", "stocks", "indices", "commodities", "precious_metals", "bonds"),
+        "test": "measure failure of historically related assets to confirm a new extreme, breakout, trend leg or reversal",
+        "conditioning": ("historical_relationship_state", "relative_strength", "volatility_normalization", "correlation_regime", "event_window", "lead_lag"),
+        "caution": "divergence is a research alert, not an automatic reversal signal; relationships can decouple rationally",
+    },
+    "volatility_leadership": {
+        "markets": ("forex", "crypto", "stocks", "indices", "commodities", "precious_metals", "bonds"),
+        "test": "test whether realized volatility, jump intensity, range expansion, spread widening or order-book stress in one market precedes price discovery or volatility in another",
+        "conditioning": ("volatility_measure", "sampling_frequency", "lag", "session", "liquidity", "event_window", "asset_class"),
+        "caution": "volatility leadership is distinct from return leadership; timestamp quality and market hours are decisive",
+    },
+    "shared_calendar_confounding": {
+        "markets": ("forex", "crypto", "stocks", "indices", "commodities", "precious_metals", "bonds"),
+        "test": "test whether apparent cross-market correlation or lead-lag survives controls for shared scheduled events, overlapping announcements and market-session effects",
+        "conditioning": ("event_calendar", "event_surprise", "announcement_timestamp", "market_session", "holiday", "daylight_saving", "control_assets"),
+        "caution": "simultaneous response to a common cause is not evidence that one asset caused the other",
+    },
 }
 
 RESEARCH_DIMENSIONS = (
@@ -110,6 +140,12 @@ RESEARCH_DIMENSIONS = (
     "news_event_proximity", "spread_bucket", "data_source",
     "related_symbol", "related_market", "correlation_sign", "lead_lag",
     "event_type", "event_surprise", "response_window", "tail_quantile",
+    "event_id", "event_source", "consensus_value", "actual_value",
+    "surprise_standardized", "policy_shock_type", "nominal_yield_change",
+    "real_yield_change", "usd_change", "volatility_measure",
+    "realized_volatility", "jump_intensity", "spread_change",
+    "correlation_regime_id", "regime_transition_timestamp",
+    "common_event_control", "calendar_overlap_count", "market_open_state",
 )
 
 
@@ -131,4 +167,10 @@ def research_requirements() -> tuple[str, ...]:
         "confidence intervals and minimum sample-size disclosure",
         "dynamic rolling leader/follower analysis with lag and stability tests",
         "no promotion to DNA production rules before independent validation",
+        "news-chain tests must isolate actual-versus-consensus surprise and competing transmission channels",
+        "control shared calendar events before attributing cross-market lead-lag or causality",
+        "measure volatility leadership separately from signed return leadership",
+        "detect correlation regime changes with persistence and uncertainty thresholds",
+        "treat divergence as a monitored condition, not an automatic contrarian trade",
+        "record event IDs, publication timestamps, revisions, timezone and affected-market calendars",
     )
