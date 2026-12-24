@@ -45,6 +45,11 @@ WHALE_MONITOR_SOURCES = {
     "geckoterminal": {"url": "https://api.geckoterminal.com/docs/index.html", "role": "public_dex_trade_and_pool_context", "access": "public_rate_limited_api"},
 }
 
+SMART_MONEY_AUTOMATION_REFERENCES = (
+    "Blockmetric", "Xoomar", "HyperliquidWatch",
+    "Liqwall", "Datawallet", "CoinGlass",
+)
+
 NEWS_MONITOR_SOURCES = {
     "forex_factory": {"url": "https://nfs.faireconomy.media/ff_calendar_thisweek.json", "role": "economic_calendar"},
     "federal_reserve": {"url": "https://www.federalreserve.gov/newsevents.htm", "role": "official_speeches_and_policy"},
