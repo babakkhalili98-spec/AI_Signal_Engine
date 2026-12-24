@@ -93,6 +93,8 @@ class IndicatorReaction:
             "average_adverse_move": self.average_adverse_move,
             "consistency_score": self.consistency_score,
             "confidence": self.confidence.value,
+            "confidence_basis": "sample_size_only_not_statistical_significance",
+            "research_only_until_explicit_oos_approval": True,
             "last_updated": self.last_updated.isoformat(),
         }
 
@@ -153,6 +155,8 @@ class PatternReaction:
             "average_favorable_move": self.average_favorable_move,
             "average_move_after_pattern": self.average_move_after_pattern,
             "confidence": self.confidence.value,
+            "confidence_basis": "sample_size_only_not_statistical_significance",
+            "research_only_until_explicit_oos_approval": True,
             "last_updated": self.last_updated.isoformat(),
         }
 
