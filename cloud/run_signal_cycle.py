@@ -1,0 +1,144 @@
+"""Run one isolated, signal-only cloud scan and publish a bot-friendly snapshot.
+
+This module deliberately does not run the desktop scheduler or send messages.
+The Bale bot is a separate project and consumes the published JSON contract.
+"""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
+import sys
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+PUBLISH_DIR = REPO_ROOT / "published"
+LATEST_FILE = PUBLISH_DIR / "latest_signals.json"
+
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+
+def json_safe(value: Any) -> Any:
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    if isinstance(value, dict):
+        return {str(key): json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple, set)):
+        return [json_safe(item) for item in value]
+    if hasattr(value, "isoformat"):
+        try:
+            return value.isoformat()
+        except (TypeError, ValueError):
+            pass
+    if hasattr(value, "item"):
+        try:
+            return json_safe(value.item())
+        except (TypeError, ValueError):
+            pass
+    return str(value)
+
+
+def public_signal(signal: dict[str, Any]) -> dict[str, Any]:
+    allowed = (
+        "signal_id", "report_id", "symbol", "timeframe", "signal", "direction",
+        "final_score", "score", "score_result", "confidence", "entry", "entry_price",
+        "sl", "stop_loss", "tp1", "tp2", "tp3", "targets", "risk_reward",
+        "created_at", "market_timestamp", "data_source", "analysis_text",
+        "analysis_report", "risk", "status", "grade",
+    )
+    result = {key: json_safe(signal[key]) for key in allowed if key in signal}
+    result["publication_status"] = "RESEARCH_ONLY"
+    result["execution_allowed"] = False
+    return result
+
+
+def write_publication(signals: list[dict[str, Any]], generated_at: str) -> None:
+    PUBLISH_DIR.mkdir(parents=True, exist_ok=True)
+    normalized = [public_signal(item) for item in signals if isinstance(item, dict)]
+    snapshot = {
+        "schema_version": 1,
+        "generated_at_utc": generated_at,
+        "engine": "AI_Signal_Engine",
+        "mode": "signal_only",
+        "execution_allowed": False,
+        "scan_status": "signals_found" if normalized else "no_candidates_returned",
+        "signal_count": len(normalized),
+        "signals": normalized,
+    }
+    temporary = LATEST_FILE.with_suffix(".json.tmp")
+    temporary.write_text(
+        json.dumps(snapshot, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
+    temporary.replace(LATEST_FILE)
+
+    day = generated_at[:10]
+    history_file = PUBLISH_DIR / "history" / f"{day}.jsonl"
+    history_file.parent.mkdir(parents=True, exist_ok=True)
+    known_ids: set[str] = set()
+    if history_file.exists():
+        for line in history_file.read_text(encoding="utf-8").splitlines():
+            try:
+                record = json.loads(line)
+                if record.get("signal_id"):
+                    known_ids.add(str(record["signal_id"]))
+            except (json.JSONDecodeError, AttributeError):
+                continue
+    with history_file.open("a", encoding="utf-8", newline="\n") as stream:
+        for item in normalized:
+            signal_id = str(item.get("signal_id") or item.get("report_id") or "")
+            if not signal_id or signal_id in known_ids:
+                continue
+            record = {"generated_at_utc": generated_at, **item}
+            stream.write(json.dumps(record, ensure_ascii=False, allow_nan=False) + "\n")
+            known_ids.add(signal_id)
+
+
+def main() -> int:
+    os.environ.setdefault("APP_ENV", "cloud")
+    os.environ.setdefault("BALE_ENABLED", "false")
+    os.environ.setdefault("TELEGRAM_ENABLED", "false")
+    os.environ["TRADE_EXECUTION_ENABLED"] = "false"
+    os.environ["LIVE_TRADING_ENABLED"] = "false"
+
+    sys.path.insert(0, str(REPO_ROOT))
+    from main import AISignalEngine
+
+    engine = None
+    started_at = utc_now()
+    try:
+        engine = AISignalEngine()
+        engine.dispatch_signal = lambda _signal: False
+        signals = engine.run_cycle()
+        write_publication(signals or [], utc_now())
+        print(f"Cloud signal cycle completed; published {len(signals or [])} signal(s).")
+        return 0
+    except Exception as exc:
+        PUBLISH_DIR.mkdir(parents=True, exist_ok=True)
+        failure = {
+            "schema_version": 1,
+            "generated_at_utc": utc_now(),
+            "started_at_utc": started_at,
+            "engine": "AI_Signal_Engine",
+            "mode": "signal_only",
+            "execution_allowed": False,
+            "scan_status": "error",
+            "signal_count": 0,
+            "signals": [],
+            "error_type": type(exc).__name__,
+            "error": str(exc)[:500],
+        }
+        temporary = LATEST_FILE.with_suffix(".json.tmp")
+        temporary.write_text(json.dumps(failure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        temporary.replace(LATEST_FILE)
+        raise
+    finally:
+        if engine is not None:
+            engine.shutdown()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
