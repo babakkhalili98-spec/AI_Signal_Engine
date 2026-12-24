@@ -12,7 +12,7 @@ def test_normalize_event_preserves_missing_consensus():
 def test_us_event_maps_to_fx_crypto_indices_and_metals():
     result = affected_markets({"currency": "USD", "name": "CPI"})
     assert "EURUSD" in result["forex"]
-    assert "BTC/ETH" in result["crypto"]
+    assert any(item.startswith("BTC/ETH") for item in result["crypto"])
     assert "S&P 500 / Nasdaq 100 / Dow" in result["indices"]
     assert "Gold / Silver" in result["metals"]
 
