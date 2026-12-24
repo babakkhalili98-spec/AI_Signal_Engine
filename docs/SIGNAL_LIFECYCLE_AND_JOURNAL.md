@@ -63,3 +63,12 @@ scheduler and outbound bot delivery are separate deployment tasks.
 - FX: Cboe EVZ is a EuroCurrency volatility index, not a universal forex fear/greed measure. Other FX sentiment should be a labelled internal proxy built from documented inputs such as options risk reversals, positioning and risk-on/risk-off measures.
 
 Only Alternative.me crypto data is currently fetched by this module. The other entries are source references/proxy definitions; provider adapters and scheduled collection remain to be implemented.
+
+
+## Cross-platform application readiness
+
+The analysis core must remain UI- and vendor-independent. `core/platform_config.py` resolves writable paths and runtime mode from environment variables for local Windows and cloud deployments. The same service layer can later be consumed by a desktop UI, web app or mobile app; those presentation applications must not duplicate scoring, risk or journal logic. Cloud deployment requires persistent storage for SQLite (or a later managed database) and secure secret injection. No API credentials are required by the core itself; optional provider adapters may use public pages, RSS/Atom feeds and unauthenticated public endpoints. A source is enabled only after its terms, reliability, timestamp quality and coverage are checked.
+
+## Chart pattern research
+
+`core/chart_patterns.py` provides confirmed swing pivots, basic double-top/bottom and head-and-shoulders candidates, plus provisional Elliott impulse counts. It returns candle indexes and price coordinates for a future chart overlay. Pattern output is research evidence only and does not create a signal by itself. Elliott counts are inherently ambiguous: the engine must preserve competing counts, label confidence conservatively, record invalidation rules and never present a single count as certain. Complex corrections and diagonal structures are not fully modelled by this first implementation.
