@@ -1,0 +1,62 @@
+name: Bybit historical crypto data fallback
+
+on:
+  push:
+    branches:
+      - development
+    paths:
+      - 'RnD/bybit_historical_dataset.py'
+      - '.github/workflows/bybit-historical-data.yml'
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "UTC start date (YYYY-MM-DD)"
+        required: true
+        default: "2024-01-01"
+        type: string
+      end_date:
+        description: "UTC inclusive end date (YYYY-MM-DD)"
+        required: true
+        default: "2026-12-24"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bybit-historical-fallback-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Check out development branch
+        uses: actions/checkout@v4
+        with:
+          ref: development
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+      - name: Collect Bybit Spot candles and derive all timeframes
+        env:
+          START_DATE: ${{ inputs.start_date || '2024-01-01' }}
+          END_DATE: ${{ inputs.end_date || '2026-12-24' }}
+        run: >-
+          python -m RnD.bybit_historical_dataset
+          --start "$START_DATE"
+          --end "$END_DATE"
+          --output artifacts/bybit_history
+      - name: Upload datasets and quality manifest
+        if: always() && hashFiles('artifacts/bybit_history/manifest.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: bybit-spot-history-${{ github.run_id }}
+          path: artifacts/bybit_history/
+          if-no-files-found: warn
+          retention-days: 30
