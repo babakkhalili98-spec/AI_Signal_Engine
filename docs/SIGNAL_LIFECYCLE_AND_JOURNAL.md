@@ -172,3 +172,16 @@ collectors and the additional official-news page collectors are not yet wired
 to a persistent scheduler. Do not describe this as continuous live monitoring
 until those collectors, retry/deduplication, source terms, persistence and
 delivery are deployed and verified.
+
+
+## Large-wallet selection policy
+
+The normalized whale digest now classifies sourced wallet balances: below
+USD 10 million is treated as small and excluded; USD 10–100 million is
+classified as large; USD 100 million or more is very large. If wallet balance
+is unavailable, a large transfer alone is not proof of a large wallet and is
+labelled unverified rather than promoted into the verified large-wallet set.
+These thresholds are configurable at the classifier call. The daily Smart
+Money automation's named Hyperliquid watchlist remains a separate discovery
+and reporting workflow; its account-level positions and public-source
+cross-checks should feed this same normalized evidence contract when integrated.
