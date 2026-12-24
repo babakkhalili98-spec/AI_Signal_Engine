@@ -1,5 +1,6 @@
 """Run all analysis engines and calculate the provisional 100-point score."""
 from dataclasses import asdict, is_dataclass
+from datetime import datetime, timezone
 import math
 
 import config.settings as Settings
@@ -97,6 +98,60 @@ class SignalEngine:
             candle.setdefault("timestamp", candle.get("time"))
             normalized.append(candle)
         return normalized
+
+    @staticmethod
+    def _timeframe_seconds(timeframe):
+        value = str(timeframe or "").strip().lower()
+        if len(value) < 2 or not value[:-1].isdigit():
+            return None
+        unit = value[-1]
+        multipliers = {"m": 60, "h": 3600, "d": 86400, "w": 604800}
+        multiplier = multipliers.get(unit)
+        return int(value[:-1]) * multiplier if multiplier else None
+
+    @staticmethod
+    def _parse_candle_timestamp(value):
+        if value is None:
+            return None
+        try:
+            numeric = float(value)
+        except (TypeError, ValueError, OverflowError):
+            numeric = None
+        if numeric is not None:
+            if not math.isfinite(numeric):
+                return None
+            if abs(numeric) >= 1e12:
+                numeric /= 1000.0
+            try:
+                return datetime.fromtimestamp(numeric, tz=timezone.utc)
+            except (OverflowError, OSError, ValueError):
+                return None
+        try:
+            text = str(value).strip()
+            if text.endswith("Z"):
+                text = text[:-1] + "+00:00"
+            parsed = datetime.fromisoformat(text)
+            return parsed.replace(tzinfo=timezone.utc) if parsed.tzinfo is None else parsed.astimezone(timezone.utc)
+        except (TypeError, ValueError):
+            return None
+
+    @classmethod
+    def _exclude_forming_candle(cls, candles, timeframe):
+        """Do not use the still-forming latest candle in indicator calculations."""
+        if not candles:
+            return [], False, "No candles supplied"
+        latest = candles[-1]
+        timestamp = latest.get("timestamp", latest.get("time"))
+        opened_at = cls._parse_candle_timestamp(timestamp)
+        interval = cls._timeframe_seconds(timeframe)
+        if opened_at is None or interval is None:
+            return [], False, "Missing/invalid candle timestamp or unsupported timeframe"
+        now = datetime.now(timezone.utc)
+        if opened_at > now.replace(microsecond=0):
+            return [], False, "Latest candle timestamp is in the future"
+        if (opened_at.timestamp() + interval) > now.timestamp():
+            return candles[:-1], True, "Latest in-progress candle excluded from analysis"
+        return candles, False, "Latest candle is closed"
 
     @staticmethod
     def _validate_candles(candles):
@@ -258,6 +313,8 @@ class SignalEngine:
                     "reasons": ["No valid candle data supplied"],
                     "noise": {"level": "UNKNOWN", "reason": "No candle data"}}
 
+        source_candle_count = len(candles)
+        candles, forming_candle_excluded, candle_state = self._exclude_forming_candle(candles, timeframe)
         candles_valid, candle_quality_reason = self._validate_candles(candles)
         if not candles_valid:
             return {
@@ -265,7 +322,7 @@ class SignalEngine:
                 "direction": "NONE", "score": 0.0, "final_score": 0.0,
                 "confluence": 0.0, "score_breakdown": {}, "engines": [],
                 "valid": False, "reasons": [candle_quality_reason],
-                "data_quality": {"valid": False, "reason": candle_quality_reason},
+                "data_quality": {"valid": False, "reason": candle_quality_reason, "source_candle_count": source_candle_count, "candle_count": len(candles), "forming_candle_excluded": forming_candle_excluded},
                 "noise": {"level": "UNKNOWN", "reason": "Rejected before indicator analysis"},
             }
 
@@ -404,7 +461,7 @@ class SignalEngine:
             "unconfirmed_evidence": unconfirmed,
             "rejection_reasons": list(reasons) if not valid else [],
             "score_breakdown": breakdown,
-            "data_quality": {"valid": True, "reason": candle_quality_reason, "candle_count": len(candles)},
+            "data_quality": {"valid": True, "reason": candle_quality_reason, "candle_state": candle_state, "source_candle_count": source_candle_count, "candle_count": len(candles), "forming_candle_excluded": forming_candle_excluded},
         }
         analysis_text = self.render_analysis_text(report)
 
