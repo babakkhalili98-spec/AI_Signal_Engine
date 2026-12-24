@@ -8,11 +8,17 @@ from __future__ import annotations
 import html
 import json
 import sqlite3
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
 from core.target_allocation import allocation_percentages
 from core.journal_performance import assess_period_performance
+
+
+def generate_signal_id():
+    """Create a permanent opaque signal identifier; callers must persist and reuse it."""
+    return "sig_" + uuid.uuid4().hex
 
 
 def _now():
@@ -233,6 +239,46 @@ class SignalLifecycleJournal:
                            (json.dumps(targets, ensure_ascii=False), status, timestamp, signal_id))
             db.commit()
         return {"status": "STOPPED" if stop_hit else status, "new_events": events}
+
+    def invalidate_signal(self, signal_id, *, reason_code, reason, timestamp=None, evidence=None):
+        """Permanently invalidate an open analytical signal with an auditable reason."""
+        allowed_reasons = {
+            "DATA_GAP", "SOURCE_MISMATCH", "STALE_SIGNAL", "STRUCTURE_BROKEN",
+            "INVALID_MARKET_DATA", "DUPLICATE_SIGNAL", "PUBLICATION_REJECTED",
+            "MANUAL_REVIEW", "OTHER_DOCUMENTED",
+        }
+        code = str(reason_code or "").upper()
+        explanation = str(reason or "").strip()
+        if code not in allowed_reasons:
+            raise ValueError(f"reason_code must be one of: {', '.join(sorted(allowed_reasons))}")
+        if not explanation:
+            raise ValueError("A precise invalidation reason is required")
+        timestamp = timestamp or _now()
+        details = {
+            "reason_code": code,
+            "reason": explanation,
+            "evidence": evidence or {},
+            "invalidated_at": timestamp,
+        }
+        with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute(
+                "SELECT status FROM signal_journal WHERE signal_id=?", (signal_id,)
+            ).fetchone()
+            if row is None:
+                raise KeyError(signal_id)
+            if row["status"] != "OPEN":
+                return {"status": row["status"], "invalidated": False}
+            self._insert_event(
+                db, signal_id, f"INVALIDATED:{timestamp}", timestamp,
+                "INVALIDATED", None, details,
+            )
+            db.execute(
+                "UPDATE signal_journal SET status='INVALIDATED', updated_at=?, outcome_json=? WHERE signal_id=?",
+                (timestamp, json.dumps(details, ensure_ascii=False), signal_id),
+            )
+            db.commit()
+        return {"status": "INVALIDATED", "invalidated": True, "reason": details}
 
     def horizon_review(self, *, as_of=None, issued_from=None, issued_to=None):
         """Return per-signal 7/30/90/365-day reviews from recorded observations."""
