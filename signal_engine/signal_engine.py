@@ -279,6 +279,15 @@ class SignalEngine:
             )
             lines.append(f"- نتیجه دسته RSI: {rsi_item.get('direction', 'NONE')}؛ {rsi_item.get('reason', '')}")
 
+        context = report.get("research_context") or {}
+        for item in context.get("economic_events", []):
+            event = item.get("event") or {}
+            if event.get("alert_due"):
+                minutes = int((event.get("seconds_to_release", 0) + 59) // 60)
+                lines.append(f"هشدار اقتصادی: {event.get('name', '')}؛ حدود {minutes} دقیقه تا انتشار؛ منبع: {event.get('source')}")
+                lines.append("سناریوها: بالاتر، پایین‌تر یا مطابق انتظار؛ واکنش بازار قطعی نیست.")
+        for flow in context.get("whale_flows", []):
+            lines.append(f"انتقال بزرگ: {flow.get('asset')}، مقدار {flow.get('amount')}، نوع {flow.get('kind')}؛ منبع: {flow.get('source')}؛ جهت معامله نامشخص.")
         quality = report.get("data_quality") or {}
         if quality:
             lines.append(
