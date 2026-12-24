@@ -140,7 +140,7 @@ def build_timeframes(root,manifest,symbols=None):
         source_coverage_ok=(len(base)==expected_source_rows and first_ts==start_ts and last_ts==end_ts-STEP_SECONDS and irregular==0)
         values=base[["open","high","low","close","volume"]]
         finite_ok=bool(values.apply(lambda col: pd.to_numeric(col,errors="coerce").map(lambda x: pd.notna(x) and abs(float(x))!=float("inf")).all()).all()) if len(base) else False
-        bad=(not finite_ok or (values["high"]<values[["open","close","low"]].max(axis=1)).any() or (values["low"]>values[["open","close","high"]].min(axis=1)).any() or (values["volume"]<0).any())
+        bad=(not finite_ok or (values["high"]<values[["open","close","low"]].max(axis=1)).any() or (values["low"]>values[["open","close","high"]].min(axis=1)).any() or (values[["open","high","low","close"]]<=0).any().any() or (values["volume"]<0).any())
         for tf,rule in TARGET_INTERVALS.items():
             incomplete_buckets=0
             if tf=="15m":
@@ -150,11 +150,13 @@ def build_timeframes(root,manifest,symbols=None):
                 expected_bars=int(pd.Timedelta(rule)/pd.Timedelta(minutes=15))
                 counts=base["close"].resample(rule,origin="epoch",label="left",closed="left").count()
                 aggregated=base.resample(rule,origin="epoch",label="left",closed="left").agg({"open":"first","high":"max","low":"min","close":"last","volume":"sum"})
-                valid_index=counts[counts==expected_bars].index
-                result=aggregated.loc[valid_index].dropna()
                 step=pd.Timedelta(rule)
-                result=result[(result.index>=pd.to_datetime(start_ts,unit="s",utc=True))&((result.index+step)<=pd.to_datetime(end_ts,unit="s",utc=True))]
-                incomplete_buckets=int(((counts>0)&(counts<expected_bars)).sum())
+                start_dt=pd.to_datetime(start_ts,unit="s",utc=True)
+                end_dt=pd.to_datetime(end_ts,unit="s",utc=True)
+                eligible=counts[(counts.index>=start_dt)&((counts.index+step)<=end_dt)]
+                valid_index=eligible[eligible==expected_bars].index
+                result=aggregated.loc[valid_index].dropna()
+                incomplete_buckets=int(((eligible>0)&(eligible<expected_bars)).sum())
                 expected_rows=max(0,(end_ts-start_ts)//int(step.total_seconds()))
             key=f"{symbol}_{tf}"; output=result.copy(); output.insert(0,"timestamp",output.index)
             target=final_root/f"{key}.csv.gz"
