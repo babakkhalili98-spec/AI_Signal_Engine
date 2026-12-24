@@ -11,7 +11,7 @@ Exchange Gateway
 
 هدف:
 - جداسازی کامل Engine از Exchange Provider
-- پشتیبانی از Tabdeal و Nobitex
+- پشتیبانی از Tabdeal
 - امکان اضافه کردن Provider جدید بدون تغییر Engine
 - حفظ APIهای قدیمی برای سازگاری با پروژه
 - استانداردسازی OHLCV
@@ -27,8 +27,6 @@ import logging
 from typing import Any, Optional
 
 import config.settings as Settings
-
-from providers.nobitex_provider import NobitexProvider
 
 
 class ExchangeClient:
@@ -124,13 +122,6 @@ class ExchangeClient:
                 ) from exc
 
             return TabdealProvider()
-
-        if name in {
-            "NOBITEX",
-            "نوبیتکس",
-        }:
-
-            return NobitexProvider()
 
         raise ValueError(
             f"Unsupported exchange provider: {exchange_name}"
