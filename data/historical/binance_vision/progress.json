@@ -612,49 +612,8 @@
     "XRPUSDT|monthly|2026-11"
   ],
   "missing_archives": [],
-  "errors": [
-    {
-      "file": "BTCUSDT|REST_CURRENT_DAY",
-      "error": "451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
-    },
-    {
-      "file": "ETHUSDT|REST_CURRENT_DAY",
-      "error": "451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=ETHUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
-    },
-    {
-      "file": "BNBUSDT|REST_CURRENT_DAY",
-      "error": "451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=BNBUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
-    },
-    {
-      "file": "XRPUSDT|REST_CURRENT_DAY",
-      "error": "451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=XRPUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
-    },
-    {
-      "file": "SOLUSDT|REST_CURRENT_DAY",
-      "error": "451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=SOLUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
-    },
-    {
-      "file": "DOGEUSDT|REST_CURRENT_DAY",
-      "error": "451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=DOGEUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
-    },
-    {
-      "file": "ADAUSDT|REST_CURRENT_DAY",
-      "error": "451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=ADAUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
-    },
-    {
-      "file": "TRXUSDT|REST_CURRENT_DAY",
-      "error": "451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=TRXUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
-    },
-    {
-      "file": "LINKUSDT|REST_CURRENT_DAY",
-      "error": "451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=LINKUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
-    },
-    {
-      "file": "LTCUSDT|REST_CURRENT_DAY",
-      "error": "451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=LTCUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
-    }
-  ],
-  "updated_at": "2026-12-24T17:29:33.653590+00:00",
+  "errors": [],
+  "updated_at": "2026-12-24T18:02:34.244614+00:00",
   "archive_tasks_total": 580,
   "archive_tasks_done": 580,
   "datasets": {
@@ -1387,7 +1346,7 @@
   "effective_end_exclusive_utc": 1798070400,
   "effective_end_inclusive_utc": 1798069500,
   "effective_end_inclusive_date": "2026-12-23",
-  "requested_end_date_inclusive": "2026-12-24",
+  "requested_end_date_inclusive": null,
   "total_raw_15m_rows": 1044480,
   "total_source_duplicate_rows_removed": 0
 }
