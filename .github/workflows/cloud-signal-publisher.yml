@@ -47,6 +47,7 @@ jobs:
           APP_ENV: cloud
           APP_DATA_DIR: ${{ runner.temp }}/ai-signal-engine-cloud-data
           APP_TIMEZONE: UTC
+          SOURCE_COMMIT: ${{ github.sha }}
           BALE_ENABLED: "false"
           TELEGRAM_ENABLED: "false"
           TRADE_EXECUTION_ENABLED: "false"
@@ -58,6 +59,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin development
           git add published/
           if git diff --cached --quiet; then
             echo "No publication changes to commit."
