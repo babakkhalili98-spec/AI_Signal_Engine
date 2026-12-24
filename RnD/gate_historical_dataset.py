@@ -80,7 +80,8 @@ def load_manifest(root: Path, start_day: str, end_day: str, start_ts: int, end_t
     path = root / "progress.json"
     if path.exists():
         manifest = json.loads(path.read_text(encoding="utf-8"))
-        if (manifest.get("start_date") != start_day or manifest.get("end_date_inclusive") != end_day\n                or manifest.get("symbols") != symbols or manifest.get("batch_size_candles") != batch_candles):
+        if (manifest.get("start_date") != start_day or manifest.get("end_date_inclusive") != end_day
+                or manifest.get("symbols") != symbols or manifest.get("batch_size_candles") != batch_candles):
             raise RuntimeError("Existing Gate dataset has different date bounds; refusing to mix datasets.")
         return manifest
     return {
@@ -99,7 +100,7 @@ def load_manifest(root: Path, start_day: str, end_day: str, start_ts: int, end_t
         "symbols_progress": {
             symbol: {"cursor_to_utc": end_ts, "complete": False,
                      "batches": 0, "candles": 0, "error": None}
-            for symbol in SYMBOLS
+            for symbol in symbols
         },
         "updated_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -124,7 +125,7 @@ def collect_cycle(root: Path, start_day: str, end_day: str,
     end_ts = int(manifest["effective_end_utc"])
     session = make_session()
 
-    for symbol in SYMBOLS:
+    for symbol in symbols:
         state = manifest["symbols_progress"][symbol]
         if state["complete"] or state.get("error"):
             continue
@@ -184,7 +185,7 @@ def build_timeframes(root: Path, manifest: dict) -> None:
     quality = {}
     start_ts = int(manifest["requested_start_utc"])
     end_ts = int(manifest["effective_end_utc"])
-    for symbol in SYMBOLS:
+    for symbol in manifest["symbols"]:
         files = sorted((root / "chunks" / symbol).glob("*.csv.gz"))
         frames = [pd.read_csv(path, compression="gzip") for path in files]
         base = pd.concat(frames, ignore_index=True).drop_duplicates("timestamp").sort_values("timestamp")
@@ -225,7 +226,9 @@ def main() -> None:
     parser.add_argument("--end", default="2026-12-24")
     parser.add_argument("--output", default="data/historical/gate")
     parser.add_argument("--batches-per-symbol", type=int, default=4)
-    parser.add_argument("--pause", type=float, default=0.15)\n    parser.add_argument("--batch-candles", type=int, default=1000)\n    parser.add_argument("--symbols", default=",".join(SYMBOLS))
+    parser.add_argument("--pause", type=float, default=0.15)
+    parser.add_argument("--batch-candles", type=int, default=1000)
+    parser.add_argument("--symbols", default=",".join(SYMBOLS))
     args = parser.parse_args()
     if not 1 <= args.batches_per_symbol <= 20:
         raise ValueError("batches-per-symbol must be between 1 and 20")
