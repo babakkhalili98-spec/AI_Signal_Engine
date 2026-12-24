@@ -6,6 +6,8 @@ import config.settings as Settings
 
 from config.settings import (
     MIN_SIGNAL_SCORE as CONFIG_MIN_SIGNAL_SCORE,
+    MIN_DIRECTIONAL_CONFIRMATIONS as CONFIG_MIN_DIRECTIONAL_CONFIRMATIONS,
+    MIN_SIGNAL_CONFLUENCE as CONFIG_MIN_SIGNAL_CONFLUENCE,
     PROVISIONAL_SCORING_WEIGHTS,
 )
 
@@ -31,8 +33,8 @@ class SignalEngine:
     """Analysis only. Scores are provisional until historical/out-of-sample tests."""
 
     MIN_SIGNAL_SCORE = float(CONFIG_MIN_SIGNAL_SCORE)
-    MIN_DIRECTIONAL_CONFIRMATIONS = 2
-    MIN_CONFLUENCE = 60.0
+    MIN_DIRECTIONAL_CONFIRMATIONS = int(CONFIG_MIN_DIRECTIONAL_CONFIRMATIONS)
+    MIN_CONFLUENCE = float(CONFIG_MIN_SIGNAL_CONFLUENCE)
 
     # Loaded from config/settings.py; weights must remain a 100-point allocation.
     COMPONENT_WEIGHTS = dict(PROVISIONAL_SCORING_WEIGHTS)
