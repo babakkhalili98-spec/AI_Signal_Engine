@@ -1,0 +1,109 @@
+name: Dukascopy 48-instrument three-year historical collection
+
+on:
+  push:
+    branches:
+      - development
+    paths:
+      - 'RnD/dukascopy_historical_dataset.py'
+      - 'RnD/dukascopy_market_universe.json'
+      - '.github/workflows/dukascopy-historical-collection.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: "43 5 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dukascopy-historical-collection
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: development
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies and compile
+        run: |
+          python -m pip install pandas
+          python -m py_compile RnD/dukascopy_historical_dataset.py
+      - name: Restore Dukascopy request cache
+        uses: actions/cache@v4
+        with:
+          path: data/historical/dukascopy/.cache
+          key: dukascopy-cache-${{ github.run_id }}
+          restore-keys: |
+            dukascopy-cache-
+      - name: Download instruments in resumable batches
+        shell: bash
+        run: |
+          set -u
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p data/historical/dukascopy
+          for cycle in $(seq 1 24); do
+            echo "===== Dukascopy collection cycle $cycle/24 ====="
+            before=$(python -c "import json,os; p='data/historical/dukascopy/progress.json'; d=json.load(open(p)) if os.path.exists(p) else {}; print(d.get('tasks_done',0))")
+            python -m RnD.dukascopy_historical_dataset --start 2024-01-01 --end 2026-12-24 --output data/historical/dukascopy --max-instruments 4 --pause 0.25
+            after=$(python -c "import json; d=json.load(open('data/historical/dukascopy/progress.json')); print(d.get('tasks_done',0))")
+            total=$(python -c "import json; d=json.load(open('data/historical/dukascopy/progress.json')); print(d.get('tasks_total',0))")
+            status=$(python -c "import json; d=json.load(open('data/historical/dukascopy/progress.json')); print(d.get('status','UNKNOWN'))")
+            echo "Instrument progress: $after/$total; status=$status"
+            git add data/historical/dukascopy/raw data/historical/dukascopy/datasets data/historical/dukascopy/progress.json
+            if ! git diff --cached --quiet; then
+              git commit -m "Checkpoint Dukascopy historical data ($after/$total)"
+              pushed=false
+              for attempt in 1 2 3 4 5; do
+                git fetch origin development
+                git rebase origin/development || { git rebase --abort || true; exit 1; }
+                if git push origin HEAD:development; then
+                  pushed=true
+                  break
+                fi
+                echo "Push race; retry $attempt/5"
+                sleep $((attempt * 2))
+              done
+              if [ "$pushed" != "true" ]; then exit 1; fi
+            fi
+            if [ "$status" = "VALIDATION_REQUIRED" ]; then
+              echo "All Dukascopy instruments downloaded and derived timeframes built."
+              break
+            fi
+            if [ "$after" = "$before" ]; then
+              echo "No additional instrument completed; retry checkpoint retained for a later run."
+              break
+            fi
+          done
+      - name: Report collection status
+        if: always() && hashFiles('data/historical/dukascopy/progress.json') != ''
+        run: |
+          python - <<'PY'
+          import json
+          d=json.load(open('data/historical/dukascopy/progress.json'))
+          print("Status:",d.get("status"))
+          print("Quality:",d.get("quality_status"))
+          print("Instruments:",d.get("tasks_done"),"/",d.get("tasks_total"))
+          print("Errors:",len(d.get("errors",[])))
+          print("Raw and derived instrument records:",len(d.get("instrument_quality",{})))
+          PY
+      - name: Upload Dukascopy dataset snapshot
+        if: always() && hashFiles('data/historical/dukascopy/progress.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: dukascopy-48-instrument-historical-${{ github.run_id }}
+          path: |
+            data/historical/dukascopy/raw/
+            data/historical/dukascopy/datasets/
+            data/historical/dukascopy/progress.json
+          retention-days: 30
