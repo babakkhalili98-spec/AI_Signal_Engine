@@ -1,4 +1,4 @@
-name: Gate.io API batch-size and latency test
+name: Historical archive source accessibility test
 
 on:
   push:
@@ -19,34 +19,25 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - name: Check out development branch
         uses: actions/checkout@v4
         with:
           ref: development
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Install test dependencies
-        run: python -m pip install pandas requests
-      - name: Compile historical collector
-        run: python -m py_compile RnD/gate_historical_dataset.py
-      - name: Measure 1000-candle requests
-        run: >-
-          python -m RnD.gate_historical_dataset
-          --start 2026-12-01
-          --end 2026-12-24
-          --output artifacts/gate_api_test
-          --symbols BTC_USDT,ETH_USDT,SOL_USDT
-          --batch-candles 1000
-          --batches-per-symbol 2
-          --pause 0
-      - name: Upload test responses and timing manifest
-        if: always() && hashFiles('artifacts/gate_api_test/progress.json') != ''
+      - name: Probe Binance Vision historical archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/15m/BTCUSDT-15m-2024-01.zip"
+          code=$(curl -L -sS -o /tmp/btc-15m-2024-01.zip -w "%{http_code}" "$url")
+          echo "Binance Vision archive HTTP status: $code"
+          test "$code" = "200"
+          unzip -l /tmp/btc-15m-2024-01.zip | head -n 8
+      - name: Upload archive probe
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: gate-api-measurement-${{ github.run_id }}
-          path: artifacts/gate_api_test/
-          retention-days: 7
+          name: binance-vision-archive-probe
+          path: /tmp/btc-15m-2024-01.zip
+          if-no-files-found: ignore
