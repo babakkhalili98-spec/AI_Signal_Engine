@@ -18,7 +18,7 @@ from pathlib import Path
 
 import requests
 
-from config.settings import DATABASE_PATH
+from config.settings import DATABASE_PATH, TELEGRAM_ENABLED, BALE_ENABLED
 from core.macro_briefing import format_pre_event
 
 CALENDAR_URL = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
@@ -190,11 +190,17 @@ class EconomicCalendarMonitor:
                 if self._already_sent(event["id"], lead):
                     continue
                 report_id = f"ECON-{event['id']}-{lead}"
-                delivered = self.dispatcher.send_message({
+                message = {
                     "messenger": "telegram", "report_id": report_id,
                     "message_type": "text", "payload": self.format_alert(event, lead),
                     "retry": 0,
-                })
+                }
+                channel_results = []
+                if TELEGRAM_ENABLED:
+                    channel_results.append(self.dispatcher.send_telegram(message))
+                if BALE_ENABLED:
+                    channel_results.append(self.dispatcher.send_bale(message))
+                delivered = bool(channel_results) and all(channel_results)
                 if delivered and self._mark_sent(event["id"], lead, now):
                     sent.append(report_id)
         return sent
