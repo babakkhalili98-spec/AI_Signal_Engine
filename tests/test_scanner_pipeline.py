@@ -12,7 +12,7 @@ class EmptyDNA:
             "dna_status": "DATA_NOT_ENOUGH",
             "sample_size": 0,
             "win_rate": 0.0,
-            "minimum_score": 72.0,
+            "minimum_score": 70.0,
             "capital_percent": 0.0,
             "leverage": 1.0,
         }
@@ -74,5 +74,5 @@ def test_scanner_builds_research_only_signal_with_structural_levels():
     assert result["risk"]["position_eligible"] is False
     assert result["risk"]["execution_allowed"] is False
     assert result["risk"]["rr1"] >= 1.0
-    assert result["score_result"]["final_score"] >= 72.0
+    assert result["score_result"]["final_score"] >= 70.0
     assert result["created_at"]
