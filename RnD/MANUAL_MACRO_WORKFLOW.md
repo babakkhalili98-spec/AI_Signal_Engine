@@ -1,49 +1,29 @@
-# Manual macro research workflow (no API credentials)
+# Macro news briefing and market universe
 
-This workflow is intentionally research-only. It does not scrape websites automatically,
-place orders, or alter the technical signal score.
+Before each high-impact release, send a Persian pre-event briefing to the configured
+messengers at approximately 60 and 30 minutes. Include event time, currency, impact,
+consensus, previous value, source timestamp, conditional above/below/in-line scenarios,
+and the affected markets: all relevant pairs from the 19-pair FX universe, BTC/ETH,
+S&P 500/Nasdaq 100/Dow futures, Brent/WTI, gold and silver.
 
-## Before a high-impact release
+Consensus is not the same as market-implied pricing. Unless current rate futures,
+bond yields or options pricing are actually collected, say that the degree of pricing-in
+cannot be established from the calendar feed alone. Never invent consensus or a
+directional price target. Explain the policy, growth, risk-sentiment and commodity
+channels, including cases where the channels conflict.
 
-1. Check the official publisher's release calendar for the date, time, timezone and event definition:
-   - US: https://www.bls.gov/schedule/news_release/
-   - US GDP/PCE: https://www.bea.gov/news/schedule
-   - US rates/FOMC: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
-   - Euro area: https://www.ecb.europa.eu/press/calendars/html/index.en.html
-   - UK: https://www.ons.gov.uk/releasecalendar
-   - Canada: https://www.statcan.gc.ca/en/subjects-start/economic_accounts
-   - Japan: https://www.boj.or.jp/en/
-2. Check consensus and previous values on at least one public calendar, preferably cross-check:
-   - https://www.investing.com/economic-calendar/
-   - https://www.tradingview.com/economic-calendar/
-   - https://www.forexfactory.com/calendar
-   A calendar's consensus is an estimate, not the market's full priced-in probability. If sources disagree,
-   show the range and name both sources; do not silently select one.
-3. Publish a preparation note 60 minutes and again 30 minutes before high-impact releases when feasible.
-   Include local timezone, official release time, importance, consensus, previous value and source timestamps.
-4. Explain conditional scenarios, not unconditional price targets. For inflation, jobs and central-bank
-   events, interpret the surprise through the current policy path, revisions, wages/core components,
-   yields and risk sentiment. "Higher" is not automatically bullish or bearish for every asset.
-5. Map exposure explicitly: relevant FX currencies/pairs, gold, crude oil where relevant, BTC/ETH and
-   US equity indices. State when the link is indirect or uncertain.
-6. After release, compare actual with consensus and revised previous values; summarize the initial
-   cross-asset reaction only from observed price data. A later note must say whether the original thesis
-   remains valid, weakened or invalidated. Do not invent a remaining-impact percentage.
+## Research universe
+- FX (19): EURUSD, GBPUSD, USDJPY, USDCHF, USDCAD, AUDUSD, NZDUSD, EURGBP,
+  EURJPY, EURCHF, EURCAD, EURAUD, GBPJPY, GBPCHF, GBPCAD, GBPAUD, AUDJPY,
+  AUDCAD, NZDJPY.
+- US equity index futures: ES (S&P 500), NQ (Nasdaq 100), YM (Dow).
+- Energy: Brent crude (ICE Brent), WTI crude (NYMEX CL).
+- Precious metals: Gold (COMEX GC), Silver (COMEX SI).
 
-## Source and data rules
+These are research-universe labels and contract roots, not validated live provider
+symbols. Keep activation disabled until a market-data adapter confirms actual symbols,
+roll rules, trading sessions, timezone, candle history and data quality.
 
-- Prefer the official statistical agency or central bank for schedule and actual values.
-- Use public calendars for consensus only; preserve source, retrieval time, timezone and disagreement.
-- No API key is required to read many public calendar pages manually, but public page availability,
-  terms and access can change. No automatic ingestion is implemented by this document.
-- If consensus is unavailable, report "consensus unavailable"; do not substitute a model estimate.
-- Distinguish forecast, previous, actual, revision and market-implied pricing.
-- Do not claim that a release is fully priced in based only on one consensus number.
-- No live notification can be guaranteed unless a scheduler and reliable calendar source are connected.
-
-## Current implementation boundary
-
-The code accepts normalized event observations and creates conditional above/below/in-line scenarios.
-It does not fetch calendar pages, verify consensus, schedule alerts or measure post-news price impact.
-The event recency field is a time-decay proxy only, not a calibrated percentage of remaining market impact.
-Manual research reports are therefore required until a permitted, reliable ingestion path is implemented.
+No post-news remaining-impact percentage or time-decay estimate is produced. The
+backtest implementation may be developed, but execution remains disabled until
+the user explicitly requests it.
