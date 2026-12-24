@@ -461,8 +461,7 @@ class SignalLifecycleJournal:
             lines.append(f"- {event['occurred_at']} — {event['signal_id']} — "
                          f"{event['event_type']} @ {event['price']}: {event['details_json']}")
         Path(output_path).parent.mkdir(parents=True, exist_ok=True)
-        Path(output_path).write_text("
-".join(lines), encoding="utf-8")
+        Path(output_path).write_text("\n".join(lines), encoding="utf-8")
         return str(output_path)
 
     def export_print_ready_html(self, start_iso, end_iso, output_path):
