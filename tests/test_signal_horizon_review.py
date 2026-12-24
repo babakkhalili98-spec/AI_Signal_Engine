@@ -19,7 +19,7 @@ def _signal(events=None, observations=None):
 
 def test_one_week_review_uses_only_events_before_exact_horizon():
     signal = _signal(events=[
-        {"event_type": "TAKE_PROFIT", "occurred_at": "2026-01-08T00:00:00+00:00",
+        {"event_type": "TAKE_PROFIT", "occurred_at": "2026-01-08T00:01:00+00:00",
          "details": {"target_name": "tp1", "target_price": 110}},
     ])
     reviews = evaluate_signal_horizons(
