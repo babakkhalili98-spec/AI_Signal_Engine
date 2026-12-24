@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-24T15:20:59Z",
+  "engine": "AI_Signal_Engine",
+  "source_commit": "",
+  "mode": "signal_only",
+  "execution_allowed": false,
+  "scan_status": "no_candidates_returned",
+  "signal_count": 0,
+  "signals": []
+}
