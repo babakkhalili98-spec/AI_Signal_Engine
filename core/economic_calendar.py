@@ -177,13 +177,11 @@ class EconomicCalendarMonitor:
                 if self._already_sent(event["id"], lead):
                     continue
                 report_id = f"ECON-{event['id']}-{lead}"
-                queued = self.dispatcher.queue.add(
-                    messenger="telegram", report_id=report_id,
-                    message_type="text", payload=self.format_alert(event, lead),
-                    retry=0,
-                )
-                if queued is False:
-                    continue
-                if self._mark_sent(event["id"], lead, now):
+                delivered = self.dispatcher.send_message({
+                    "messenger": "telegram", "report_id": report_id,
+                    "message_type": "text", "payload": self.format_alert(event, lead),
+                    "retry": 0,
+                })
+                if delivered and self._mark_sent(event["id"], lead, now):
                     sent.append(report_id)
         return sent
