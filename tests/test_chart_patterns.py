@@ -26,8 +26,13 @@ def test_double_top_is_candidate_with_chart_points():
 def test_elliott_output_is_explicitly_provisional():
     rows = [
         {"high": h, "low": l, "close": (h+l)/2}
-        for h, l in [(10, 8), (13, 9), (11, 8.5), (16, 10),
-                     (13, 9), (18, 12), (15, 11), (20, 13)]
+        for h, l in [
+            (10, 9), (11, 8), (13, 10), (12, 11), (12, 10),
+            (17, 12), (16, 15), (16, 14), (22, 15), (20, 17), (19, 18),
+        ]
     ]
     candidates = elliott_wave_candidates(rows, left=1, right=1)
-    assert all(c["count_status"] == "provisional_not_unique" for c in candidates)
+    assert candidates
+    assert candidates[0]["bias"] == "bullish"
+    assert candidates[0]["count_status"] == "provisional_not_unique"
+    assert candidates[0]["confidence"] == "low"
