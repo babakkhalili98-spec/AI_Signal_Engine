@@ -115,6 +115,8 @@ def main() -> int:
     started_at = utc_now()
     try:
         engine = AISignalEngine()
+        if not engine.symbols:
+            raise RuntimeError("Cloud scan has no configured or exchange-listed symbols; refusing to publish an empty scan.")
         engine.dispatch_signal = lambda _signal: False
         signals = engine.run_cycle()
         write_publication(signals or [], utc_now())
