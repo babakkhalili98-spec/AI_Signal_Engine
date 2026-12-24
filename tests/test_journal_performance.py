@@ -1,17 +1,28 @@
 from core.journal_performance import assess_period_performance, capital_scenarios
 
 
-def test_fixed_and_compounded_capital_scenarios_are_separate():
-    closed = [
-        {"signal_id": "a", "realized_r_multiple": 2.0, "updated_at": "2026-01-01"},
-        {"signal_id": "b", "realized_r_multiple": -1.0, "updated_at": "2026-01-02"},
-        {"signal_id": "c", "realized_r_multiple": 1.0, "updated_at": "2026-01-03"},
+def test_capital_scenarios_do_not_assume_fixed_risk_percent():
+    signals = [
+        {"signal_id": "a", "realized_r_multiple": 2.0, "updated_at": "2026-01-01",
+         "risk_amount_usd": 25.0},
+        {"signal_id": "b", "realized_r_multiple": -1.0, "updated_at": "2026-01-02",
+         "risk_amount_usd": 40.0},
     ]
-    result = capital_scenarios(closed, initial_capital=1000, risk_percent=2)
-    assert result["fixed_risk"]["net_profit"] == 40
-    assert result["fixed_risk"]["final_capital"] == 1040
-    assert round(result["compounded_risk"]["final_capital"], 2) == 1039.58
-    assert result["hypothetical_only"] is True
+    result = capital_scenarios(signals, initial_capital=1000)
+    assert result["net_r"] == 1.0
+    assert result["dollar_pnl_available"] is True
+    assert result["fixed_position_sizing"]["net_profit"] == 10.0
+    assert result["fixed_position_sizing"]["final_capital"] == 1010.0
+
+
+def test_dollar_return_is_unavailable_without_recorded_position_size():
+    result = capital_scenarios([
+        {"signal_id": "a", "realized_r_multiple": 1.5, "updated_at": "2026-01-01"}
+    ], initial_capital=1000)
+    assert result["initial_capital"] == 1000
+    assert result["dollar_pnl_available"] is False
+    assert result["fixed_position_sizing"]["final_capital"] is None
+    assert result["missing_position_sizing_signal_ids"] == ["a"]
 
 
 def test_period_assessment_counts_winners_and_score_coverage():
@@ -31,4 +42,5 @@ def test_period_assessment_counts_winners_and_score_coverage():
     assert result["signal_quality"]["winners"] == 1
     assert result["signal_quality"]["high_score_signals"] == 2
     assert result["signal_quality"]["high_score_winners"] == 1
-    assert result["capital_scenarios"]["closed_signals_used"] == 2
+    assert result["capital_scenarios"]["signals_used"] == 2
+    assert result["capital_scenarios"]["dollar_pnl_available"] is False
