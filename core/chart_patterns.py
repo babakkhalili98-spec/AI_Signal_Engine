@@ -58,7 +58,7 @@ def detect_chart_patterns(rows, *, tolerance=0.015, left=2, right=2):
     lows = [p for p in pivots if p["kind"] == "low"]
 
     for first, second in zip(highs, highs[1:]):
-        if second["index"] - first["index"] < 4 or not _near(first["price"], second["price"], tolerance):
+        if second["index"] - first["index"] < 3 or not _near(first["price"], second["price"], tolerance):
             continue
         between = [p for p in lows if first["index"] < p["index"] < second["index"]]
         if between:
@@ -145,10 +145,15 @@ def elliott_wave_candidates(rows, *, left=2, right=2):
         bearish = kinds == ["high", "low", "high", "low", "high", "low"]
         if not (bullish or bearish):
             continue
-        signed = [prices[j+1] - prices[j] for j in range(5)]
-        if bearish:
-            signed = [-value for value in signed]
-        wave1, wave2, wave3, wave4, wave5 = signed
+        moves = [prices[j+1] - prices[j] for j in range(5)]
+        if bullish:
+            wave1, wave2, wave3, wave4, wave5 = (
+                moves[0], -moves[1], moves[2], -moves[3], moves[4]
+            )
+        else:
+            wave1, wave2, wave3, wave4, wave5 = (
+                -moves[0], moves[1], -moves[2], moves[3], -moves[4]
+            )
         if min(wave1, wave2, wave3, wave4, wave5) <= 0:
             continue
         # Wave 2 may not retrace beyond wave 1 origin; wave 3 cannot be shortest.
