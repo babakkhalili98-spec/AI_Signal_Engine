@@ -29,6 +29,14 @@ def _targets(raw):
         result.append({"name": name, "price": price,
                        "allocation_percent": allocation,
                        "hit": False, "hit_price": None, "hit_at": None})
+    supplied = [item.get("allocation_percent") is not None for item in (raw or []) if isinstance(item, dict)]
+    if result and not any(supplied):
+        defaults = {1: [100.0], 2: [50.0, 50.0], 3: [40.0, 35.0, 25.0]}
+        allocations = defaults.get(len(result), [100.0 / len(result)] * len(result))
+        for item, allocation in zip(result, allocations):
+            item["allocation_percent"] = allocation
+    elif any(supplied) and not all(supplied):
+        raise ValueError("Either provide allocations for every target or none")
     if sum(x["allocation_percent"] for x in result) > 100.000001:
         raise ValueError("Target allocations cannot exceed 100%")
     return result
@@ -249,10 +257,37 @@ class SignalLifecycleJournal:
                 "direction": row["direction"], "timeframe": row["timeframe"],
                 "status": row["status"], "realized_r_multiple": outcome.get("realized_r_multiple"),
                 "sources": json.loads(row["source_json"]), "evidence": json.loads(row["evidence_json"])}
+        closed = [item for item in outcomes.values() if item["realized_r_multiple"] is not None]
+        winners = [item for item in closed if item["realized_r_multiple"] > 0]
+        losers = [item for item in closed if item["realized_r_multiple"] < 0]
+        gains = sum(item["realized_r_multiple"] for item in winners)
+        losses = abs(sum(item["realized_r_multiple"] for item in losers))
+        equity, peak, max_drawdown = 0.0, 0.0, 0.0
+        for item in closed:
+            equity += item["realized_r_multiple"]
+            peak = max(peak, equity)
+            max_drawdown = max(max_drawdown, peak - equity)
+        def group_stats(key):
+            groups = {}
+            for item in outcomes.values():
+                name = item.get(key) or "UNKNOWN"
+                bucket = groups.setdefault(name, {"signals": 0, "closed": 0, "net_r": 0.0})
+                bucket["signals"] += 1
+                if item["realized_r_multiple"] is not None:
+                    bucket["closed"] += 1
+                    bucket["net_r"] += item["realized_r_multiple"]
+            return groups
         return {"period_start": start_iso, "period_end": end_iso,
                 "signals": outcomes, "events": [dict(row) for row in events],
-                "counts": {"issued": len(signals),
-                           "closed": sum(x["status"] != "OPEN" for x in outcomes.values()),
+                "metrics": {"winners": len(winners), "losers": len(losers),
+                            "breakeven": len(closed)-len(winners)-len(losers),
+                            "win_rate_percent": (100*len(winners)/len(closed)) if closed else None,
+                            "net_r": sum(item["realized_r_multiple"] for item in closed),
+                            "average_r": (sum(item["realized_r_multiple"] for item in closed)/len(closed)) if closed else None,
+                            "profit_factor": (gains/losses) if losses else (None if not gains else "infinite"),
+                            "max_drawdown_r": max_drawdown},
+                "by_symbol": group_stats("symbol"), "by_direction": group_stats("direction"),
+                "counts": {"issued": len(signals), "closed": len(closed),
                            "open": sum(x["status"] == "OPEN" for x in outcomes.values())}}
 
     def export_print_ready_markdown(self, start_iso, end_iso, output_path):
