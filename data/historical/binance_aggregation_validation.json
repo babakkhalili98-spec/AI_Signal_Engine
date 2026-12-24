@@ -21,219 +21,219 @@
     {
       "symbol": "BTCUSDT",
       "timeframe": "30m",
-      "local_rows": 0,
+      "local_rows": 1488,
       "official_rows": 1488,
-      "matched_rows": 0,
-      "mismatches": 1488,
-      "pass_test": false
+      "matched_rows": 1488,
+      "mismatches": 0,
+      "pass_test": true
     },
     {
       "symbol": "BTCUSDT",
       "timeframe": "1h",
-      "local_rows": 0,
+      "local_rows": 744,
       "official_rows": 744,
-      "matched_rows": 0,
-      "mismatches": 744,
-      "pass_test": false
+      "matched_rows": 744,
+      "mismatches": 0,
+      "pass_test": true
     },
     {
       "symbol": "BTCUSDT",
       "timeframe": "2h",
-      "local_rows": 0,
+      "local_rows": 372,
       "official_rows": 372,
-      "matched_rows": 0,
-      "mismatches": 372,
-      "pass_test": false
+      "matched_rows": 372,
+      "mismatches": 0,
+      "pass_test": true
     },
     {
       "symbol": "BTCUSDT",
       "timeframe": "4h",
-      "local_rows": 0,
+      "local_rows": 186,
       "official_rows": 186,
-      "matched_rows": 0,
-      "mismatches": 186,
-      "pass_test": false
+      "matched_rows": 186,
+      "mismatches": 0,
+      "pass_test": true
     },
     {
       "symbol": "BTCUSDT",
       "timeframe": "6h",
-      "local_rows": 0,
+      "local_rows": 124,
       "official_rows": 124,
-      "matched_rows": 0,
-      "mismatches": 124,
-      "pass_test": false
+      "matched_rows": 124,
+      "mismatches": 0,
+      "pass_test": true
     },
     {
       "symbol": "BTCUSDT",
       "timeframe": "8h",
-      "local_rows": 0,
+      "local_rows": 93,
       "official_rows": 93,
-      "matched_rows": 0,
-      "mismatches": 93,
-      "pass_test": false
+      "matched_rows": 93,
+      "mismatches": 0,
+      "pass_test": true
     },
     {
       "symbol": "BTCUSDT",
       "timeframe": "12h",
-      "local_rows": 0,
+      "local_rows": 62,
       "official_rows": 62,
-      "matched_rows": 0,
-      "mismatches": 62,
-      "pass_test": false
+      "matched_rows": 62,
+      "mismatches": 0,
+      "pass_test": true
     },
     {
       "symbol": "BTCUSDT",
       "timeframe": "1d",
-      "local_rows": 0,
+      "local_rows": 31,
       "official_rows": 31,
-      "matched_rows": 0,
-      "mismatches": 31,
-      "pass_test": false
+      "matched_rows": 31,
+      "mismatches": 0,
+      "pass_test": true
     },
     {
       "symbol": "ETHUSDT",
       "timeframe": "30m",
-      "local_rows": 0,
+      "local_rows": 1488,
       "official_rows": 1488,
-      "matched_rows": 0,
-      "mismatches": 1488,
-      "pass_test": false
+      "matched_rows": 1488,
+      "mismatches": 0,
+      "pass_test": true
     },
     {
       "symbol": "ETHUSDT",
       "timeframe": "1h",
-      "local_rows": 0,
+      "local_rows": 744,
       "official_rows": 744,
-      "matched_rows": 0,
-      "mismatches": 744,
-      "pass_test": false
+      "matched_rows": 744,
+      "mismatches": 0,
+      "pass_test": true
     },
     {
       "symbol": "ETHUSDT",
       "timeframe": "2h",
-      "local_rows": 0,
+      "local_rows": 372,
       "official_rows": 372,
-      "matched_rows": 0,
-      "mismatches": 372,
-      "pass_test": false
+      "matched_rows": 372,
+      "mismatches": 0,
+      "pass_test": true
     },
     {
       "symbol": "ETHUSDT",
       "timeframe": "4h",
-      "local_rows": 0,
+      "local_rows": 186,
       "official_rows": 186,
-      "matched_rows": 0,
-      "mismatches": 186,
-      "pass_test": false
+      "matched_rows": 186,
+      "mismatches": 0,
+      "pass_test": true
     },
     {
       "symbol": "ETHUSDT",
       "timeframe": "6h",
-      "local_rows": 0,
+      "local_rows": 124,
       "official_rows": 124,
-      "matched_rows": 0,
-      "mismatches": 124,
-      "pass_test": false
+      "matched_rows": 124,
+      "mismatches": 0,
+      "pass_test": true
     },
     {
       "symbol": "ETHUSDT",
       "timeframe": "8h",
-      "local_rows": 0,
+      "local_rows": 93,
       "official_rows": 93,
-      "matched_rows": 0,
-      "mismatches": 93,
-      "pass_test": false
+      "matched_rows": 93,
+      "mismatches": 0,
+      "pass_test": true
     },
     {
       "symbol": "ETHUSDT",
       "timeframe": "12h",
-      "local_rows": 0,
+      "local_rows": 62,
       "official_rows": 62,
-      "matched_rows": 0,
-      "mismatches": 62,
-      "pass_test": false
+      "matched_rows": 62,
+      "mismatches": 0,
+      "pass_test": true
     },
     {
       "symbol": "ETHUSDT",
       "timeframe": "1d",
-      "local_rows": 0,
+      "local_rows": 31,
       "official_rows": 31,
-      "matched_rows": 0,
-      "mismatches": 31,
-      "pass_test": false
+      "matched_rows": 31,
+      "mismatches": 0,
+      "pass_test": true
     },
     {
       "symbol": "SOLUSDT",
       "timeframe": "30m",
-      "local_rows": 0,
+      "local_rows": 1488,
       "official_rows": 1488,
-      "matched_rows": 0,
-      "mismatches": 1488,
-      "pass_test": false
+      "matched_rows": 1488,
+      "mismatches": 0,
+      "pass_test": true
     },
     {
       "symbol": "SOLUSDT",
       "timeframe": "1h",
-      "local_rows": 0,
+      "local_rows": 744,
       "official_rows": 744,
-      "matched_rows": 0,
-      "mismatches": 744,
-      "pass_test": false
+      "matched_rows": 744,
+      "mismatches": 0,
+      "pass_test": true
     },
     {
       "symbol": "SOLUSDT",
       "timeframe": "2h",
-      "local_rows": 0,
+      "local_rows": 372,
       "official_rows": 372,
-      "matched_rows": 0,
-      "mismatches": 372,
-      "pass_test": false
+      "matched_rows": 372,
+      "mismatches": 0,
+      "pass_test": true
     },
     {
       "symbol": "SOLUSDT",
       "timeframe": "4h",
-      "local_rows": 0,
+      "local_rows": 186,
       "official_rows": 186,
-      "matched_rows": 0,
-      "mismatches": 186,
-      "pass_test": false
+      "matched_rows": 186,
+      "mismatches": 0,
+      "pass_test": true
     },
     {
       "symbol": "SOLUSDT",
       "timeframe": "6h",
-      "local_rows": 0,
+      "local_rows": 124,
       "official_rows": 124,
-      "matched_rows": 0,
-      "mismatches": 124,
-      "pass_test": false
+      "matched_rows": 124,
+      "mismatches": 0,
+      "pass_test": true
     },
     {
       "symbol": "SOLUSDT",
       "timeframe": "8h",
-      "local_rows": 0,
+      "local_rows": 93,
       "official_rows": 93,
-      "matched_rows": 0,
-      "mismatches": 93,
-      "pass_test": false
+      "matched_rows": 93,
+      "mismatches": 0,
+      "pass_test": true
     },
     {
       "symbol": "SOLUSDT",
       "timeframe": "12h",
-      "local_rows": 0,
+      "local_rows": 62,
       "official_rows": 62,
-      "matched_rows": 0,
-      "mismatches": 62,
-      "pass_test": false
+      "matched_rows": 62,
+      "mismatches": 0,
+      "pass_test": true
     },
     {
       "symbol": "SOLUSDT",
       "timeframe": "1d",
-      "local_rows": 0,
+      "local_rows": 31,
       "official_rows": 31,
-      "matched_rows": 0,
-      "mismatches": 31,
-      "pass_test": false
+      "matched_rows": 31,
+      "mismatches": 0,
+      "pass_test": true
     }
   ],
-  "passed": false
+  "passed": true
 }
