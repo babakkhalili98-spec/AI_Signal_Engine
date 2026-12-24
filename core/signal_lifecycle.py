@@ -100,11 +100,15 @@ class SignalLifecycleJournal:
         targets = _targets(signal.get("targets"))
         if not targets:
             raise ValueError("At least one structural target is required")
-        for target in targets:
-            if direction == "BUY" and target["price"] <= entry:
-                raise ValueError("BUY targets must be above entry")
-            if direction == "SELL" and target["price"] >= entry:
-                raise ValueError("SELL targets must be below entry")
+        names = [target["name"] for target in targets]
+        if len(names) != len(set(names)):
+            raise ValueError("Target names must be unique")
+        prices = [target["price"] for target in targets]
+        if direction == "BUY":
+            if any(price <= entry for price in prices) or prices != sorted(prices):
+                raise ValueError("BUY targets must be above entry and ascending")
+        elif any(price >= entry for price in prices) or prices != sorted(prices, reverse=True):
+            raise ValueError("SELL targets must be below entry and descending")
         now = _now()
         payload = (
             signal_id, now, now, str(signal["symbol"]), signal.get("market"),
@@ -300,7 +304,9 @@ class SignalLifecycleJournal:
                     bucket["closed"] += 1
                     bucket["net_r"] += item["realized_r_multiple"]
             evidence = item.get("evidence") or {}
-            evidence_items = evidence.get("supporting_evidence", []) + evidence.get("opposing_evidence", [])
+            supporting = evidence.get("supporting_evidence") or []
+            opposing = evidence.get("opposing_evidence") or []
+            evidence_items = (supporting if isinstance(supporting, list) else []) + (opposing if isinstance(opposing, list) else [])
             for evidence_item in evidence_items:
                 if not isinstance(evidence_item, dict):
                     continue
