@@ -134,7 +134,9 @@
     "audnzd",
     "audusd",
     "ausidxaud",
+    "avgoususd",
     "brentcmdusd",
+    "brkbususd",
     "coppercmdusd",
     "deuidxeur",
     "dieselcmdusd",
@@ -156,9 +158,11 @@
     "jpnidxjpy",
     "lightcmdusd",
     "msftususd",
+    "nflxususd",
     "nvdaususd",
     "nzdjpy",
     "nzdusd",
+    "orclususd",
     "usa30idxusd",
     "usa500idxusd",
     "usatechidxusd",
@@ -2505,14 +2509,227 @@
       },
       "status": "STRUCTURAL_CHECKS_PASSED",
       "raw_file": "raw/equities/jpmususd_15m.csv.gz"
+    },
+    "brkbususd": {
+      "category": "equities",
+      "instrument": "brkbususd",
+      "raw_15m_rows": 19359,
+      "first_timestamp_utc": "2024-01-02T14:30:00+00:00",
+      "last_timestamp_utc": "2026-12-23T20:45:00+00:00",
+      "duplicate_rows_removed": 0,
+      "timestamp_alignment_ok": true,
+      "finite_values_ok": true,
+      "positive_prices_ok": true,
+      "nonnegative_volume_ok": true,
+      "ohlc_consistency_ok": true,
+      "no_future_timestamps": true,
+      "observed_15m_gaps": 748,
+      "gap_policy": "Session/weekend/holiday gaps are expected for non-24/7 markets; unexplained in-session gaps require review.",
+      "daily_basis": "UTC calendar day; market sessions are not assumed to contain 96 bars.",
+      "derived": {
+        "30m": {
+          "rows": 9679,
+          "file": "datasets/equities/brkbususd_30m.csv.gz"
+        },
+        "1h": {
+          "rows": 4466,
+          "file": "datasets/equities/brkbususd_1h.csv.gz"
+        },
+        "2h": {
+          "rows": 1981,
+          "file": "datasets/equities/brkbususd_2h.csv.gz"
+        },
+        "4h": {
+          "rows": 741,
+          "file": "datasets/equities/brkbususd_4h.csv.gz"
+        },
+        "6h": {
+          "rows": 0,
+          "file": "datasets/equities/brkbususd_6h.csv.gz"
+        },
+        "8h": {
+          "rows": 0,
+          "file": "datasets/equities/brkbususd_8h.csv.gz"
+        },
+        "12h": {
+          "rows": 0,
+          "file": "datasets/equities/brkbususd_12h.csv.gz"
+        },
+        "1d": {
+          "rows": 748,
+          "file": "datasets/equities/brkbususd_1d.csv.gz"
+        }
+      },
+      "status": "STRUCTURAL_CHECKS_PASSED",
+      "raw_file": "raw/equities/brkbususd_15m.csv.gz"
+    },
+    "avgoususd": {
+      "category": "equities",
+      "instrument": "avgoususd",
+      "raw_15m_rows": 19350,
+      "first_timestamp_utc": "2024-01-02T14:30:00+00:00",
+      "last_timestamp_utc": "2026-12-23T20:45:00+00:00",
+      "duplicate_rows_removed": 0,
+      "timestamp_alignment_ok": true,
+      "finite_values_ok": true,
+      "positive_prices_ok": true,
+      "nonnegative_volume_ok": true,
+      "ohlc_consistency_ok": true,
+      "no_future_timestamps": true,
+      "observed_15m_gaps": 750,
+      "gap_policy": "Session/weekend/holiday gaps are expected for non-24/7 markets; unexplained in-session gaps require review.",
+      "daily_basis": "UTC calendar day; market sessions are not assumed to contain 96 bars.",
+      "derived": {
+        "30m": {
+          "rows": 9671,
+          "file": "datasets/equities/avgoususd_30m.csv.gz"
+        },
+        "1h": {
+          "rows": 4463,
+          "file": "datasets/equities/avgoususd_1h.csv.gz"
+        },
+        "2h": {
+          "rows": 1978,
+          "file": "datasets/equities/avgoususd_2h.csv.gz"
+        },
+        "4h": {
+          "rows": 739,
+          "file": "datasets/equities/avgoususd_4h.csv.gz"
+        },
+        "6h": {
+          "rows": 0,
+          "file": "datasets/equities/avgoususd_6h.csv.gz"
+        },
+        "8h": {
+          "rows": 0,
+          "file": "datasets/equities/avgoususd_8h.csv.gz"
+        },
+        "12h": {
+          "rows": 0,
+          "file": "datasets/equities/avgoususd_12h.csv.gz"
+        },
+        "1d": {
+          "rows": 748,
+          "file": "datasets/equities/avgoususd_1d.csv.gz"
+        }
+      },
+      "status": "STRUCTURAL_CHECKS_PASSED",
+      "raw_file": "raw/equities/avgoususd_15m.csv.gz"
+    },
+    "nflxususd": {
+      "category": "equities",
+      "instrument": "nflxususd",
+      "raw_15m_rows": 19358,
+      "first_timestamp_utc": "2024-01-02T14:30:00+00:00",
+      "last_timestamp_utc": "2026-12-23T20:45:00+00:00",
+      "duplicate_rows_removed": 0,
+      "timestamp_alignment_ok": true,
+      "finite_values_ok": true,
+      "positive_prices_ok": true,
+      "nonnegative_volume_ok": true,
+      "ohlc_consistency_ok": true,
+      "no_future_timestamps": true,
+      "observed_15m_gaps": 749,
+      "gap_policy": "Session/weekend/holiday gaps are expected for non-24/7 markets; unexplained in-session gaps require review.",
+      "daily_basis": "UTC calendar day; market sessions are not assumed to contain 96 bars.",
+      "derived": {
+        "30m": {
+          "rows": 9678,
+          "file": "datasets/equities/nflxususd_30m.csv.gz"
+        },
+        "1h": {
+          "rows": 4465,
+          "file": "datasets/equities/nflxususd_1h.csv.gz"
+        },
+        "2h": {
+          "rows": 1980,
+          "file": "datasets/equities/nflxususd_2h.csv.gz"
+        },
+        "4h": {
+          "rows": 740,
+          "file": "datasets/equities/nflxususd_4h.csv.gz"
+        },
+        "6h": {
+          "rows": 0,
+          "file": "datasets/equities/nflxususd_6h.csv.gz"
+        },
+        "8h": {
+          "rows": 0,
+          "file": "datasets/equities/nflxususd_8h.csv.gz"
+        },
+        "12h": {
+          "rows": 0,
+          "file": "datasets/equities/nflxususd_12h.csv.gz"
+        },
+        "1d": {
+          "rows": 748,
+          "file": "datasets/equities/nflxususd_1d.csv.gz"
+        }
+      },
+      "status": "STRUCTURAL_CHECKS_PASSED",
+      "raw_file": "raw/equities/nflxususd_15m.csv.gz"
+    },
+    "orclususd": {
+      "category": "equities",
+      "instrument": "orclususd",
+      "raw_15m_rows": 19359,
+      "first_timestamp_utc": "2024-01-02T14:30:00+00:00",
+      "last_timestamp_utc": "2026-12-23T20:45:00+00:00",
+      "duplicate_rows_removed": 0,
+      "timestamp_alignment_ok": true,
+      "finite_values_ok": true,
+      "positive_prices_ok": true,
+      "nonnegative_volume_ok": true,
+      "ohlc_consistency_ok": true,
+      "no_future_timestamps": true,
+      "observed_15m_gaps": 748,
+      "gap_policy": "Session/weekend/holiday gaps are expected for non-24/7 markets; unexplained in-session gaps require review.",
+      "daily_basis": "UTC calendar day; market sessions are not assumed to contain 96 bars.",
+      "derived": {
+        "30m": {
+          "rows": 9679,
+          "file": "datasets/equities/orclususd_30m.csv.gz"
+        },
+        "1h": {
+          "rows": 4466,
+          "file": "datasets/equities/orclususd_1h.csv.gz"
+        },
+        "2h": {
+          "rows": 1981,
+          "file": "datasets/equities/orclususd_2h.csv.gz"
+        },
+        "4h": {
+          "rows": 741,
+          "file": "datasets/equities/orclususd_4h.csv.gz"
+        },
+        "6h": {
+          "rows": 0,
+          "file": "datasets/equities/orclususd_6h.csv.gz"
+        },
+        "8h": {
+          "rows": 0,
+          "file": "datasets/equities/orclususd_8h.csv.gz"
+        },
+        "12h": {
+          "rows": 0,
+          "file": "datasets/equities/orclususd_12h.csv.gz"
+        },
+        "1d": {
+          "rows": 748,
+          "file": "datasets/equities/orclususd_1d.csv.gz"
+        }
+      },
+      "status": "STRUCTURAL_CHECKS_PASSED",
+      "raw_file": "raw/equities/orclususd_15m.csv.gz"
     }
   },
-  "status": "COLLECTING",
+  "status": "VALIDATION_REQUIRED",
   "data_only_no_orders": true,
-  "last_completed_instrument": "jpmususd",
-  "updated_at": "2026-12-24T18:16:10.745430+00:00",
+  "last_completed_instrument": "orclususd",
+  "updated_at": "2026-12-24T18:21:46.440388+00:00",
   "tasks_total": 48,
-  "tasks_done": 44,
+  "tasks_done": 48,
   "effective_end_exclusive_utc": 1798070400,
-  "effective_end_inclusive_date": "2026-12-23"
+  "effective_end_inclusive_date": "2026-12-23",
+  "quality_status": "STRUCTURAL_CHECKS_PASSED"
 }
