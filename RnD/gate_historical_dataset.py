@@ -70,8 +70,10 @@ def load_manifest(root, start_day, end_day, start_ts, end_ts, symbols, batch_can
     path = root / "progress.json"
     if path.exists():
         manifest = json.loads(path.read_text(encoding="utf-8"))
+        if manifest.get("provider") != "Bybit V5 public Spot API":
+            raise RuntimeError("Existing dataset belongs to a different exchange; refusing to mix candles. Use a clean provider-specific output directory.")
         if (manifest.get("start_date") != start_day or manifest.get("end_date_inclusive") != end_day or manifest.get("symbols") != symbols or manifest.get("batch_size_candles") != batch_candles):
-            raise RuntimeError("Existing Gate dataset has different date bounds; refusing to mix datasets.")
+            raise RuntimeError("Existing Bybit dataset has different date bounds; refusing to mix datasets.")
         return manifest
     return {"provider":"Bybit V5 public Spot API","market":"spot","source_interval":SOURCE_INTERVAL,"batch_size_candles":batch_candles,"start_date":start_day,"end_date_inclusive":end_day,"requested_start_utc":start_ts,"effective_end_utc":end_ts,"symbols":symbols,"timeframes":list(TARGET_INTERVALS),"data_only_no_orders":True,"status":"COLLECTING","symbols_progress":{s:{"cursor_to_utc":end_ts,"complete":False,"batches":0,"candles":0,"error":None,"timeframes_built":[]} for s in symbols},"updated_at":datetime.now(timezone.utc).isoformat()}
 
