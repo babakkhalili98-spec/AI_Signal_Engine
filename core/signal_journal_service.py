@@ -30,7 +30,7 @@ class SignalJournalService:
                 for target in targets
             ]
         payload = {
-            "signal_id": str(signal.get("signal_id") or uuid4()),
+            "signal_id": str(signal.get("signal_id") or signal.get("report_id") or uuid4()),
             "symbol": signal.get("symbol"),
             "market": market,
             "direction": direction,
@@ -52,7 +52,7 @@ class SignalJournalService:
                 "risk_snapshot": risk,
                 "signal_snapshot": {
                     key: signal.get(key) for key in (
-                        "symbol", "signal", "direction", "timeframe",
+                        "signal_id", "report_id", "symbol", "signal", "direction", "timeframe",
                         "market_timestamp", "created_at", "data_source",
                     ) if signal.get(key) is not None
                 },
