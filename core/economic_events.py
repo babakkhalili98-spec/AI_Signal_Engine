@@ -48,3 +48,20 @@ def evaluate_event(event, now=None):
         "surprise": surprise,
         "warning": "Event risk: market reaction is uncertain; compare with consensus and revisions.",
     }
+
+
+def event_scenarios(event, now=None):
+    """Conditional macro scenarios; no price forecast or directional score."""
+    evaluated = evaluate_event(event, now)
+    if evaluated is None:
+        return None
+    return {
+        "event": evaluated,
+        "scenarios": [
+            {"condition": "above", "description": "Above consensus; reaction depends on policy expectations and revisions."},
+            {"condition": "below", "description": "Below consensus; reaction depends on policy expectations and revisions."},
+            {"condition": "in_line", "description": "In line with consensus; details and revisions may dominate."},
+        ],
+        "score_adjustment": 0,
+        "execution_allowed": False,
+    }
