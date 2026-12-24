@@ -687,6 +687,13 @@ class AISignalEngine:
     def shutdown(self):
 
         try:
+            monitor = getattr(self, "economic_calendar", None)
+            if monitor is not None:
+                monitor.stop()
+        except Exception:
+            self.logger.exception("Economic calendar monitor shutdown failed")
+
+        try:
             provider = getattr(self, "market_cap_provider", None)
             if provider is not None:
                 provider.close()
@@ -773,6 +780,8 @@ class AISignalEngine:
     # =====================================================
 
     def start(self):
+
+        self.economic_calendar.start()
 
         self.logger.info(
             "=" * 70
