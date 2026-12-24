@@ -1,6 +1,7 @@
 from datetime import date
 
-from core.reporting_plan import (\n    MARKET_MICROSTRUCTURE_FIELDS, REPORT_CADENCES, report_id, report_period\n)
+from core.reporting_plan import (\n    MARKET_MICROSTRUCTURE_FIELDS, REPORT_CADENCES, SIGNAL_PERFORMANCE_REPORT_SECTIONS,
+    WHALE_MONITOR_SOURCES, NEWS_MONITOR_SOURCES, report_id, report_period\n)
 
 
 def test_all_six_independent_reporting_cadences_exist():
@@ -41,3 +42,11 @@ def test_market_microstructure_checklist_uses_correct_names():
         "order_book", "open_interest", "funding_rate", "volume_profile",
         "on_chain_data", "market_activity", "scan_timestamp", "scan_frequency"
     }
+
+
+
+def test_reports_include_signal_quality_capital_scenarios_and_sources():
+    assert "fixed_initial_capital_scenario" in SIGNAL_PERFORMANCE_REPORT_SECTIONS
+    assert "compounded_capital_scenario" in SIGNAL_PERFORMANCE_REPORT_SECTIONS
+    assert {"arkham", "whale_alert", "dune", "geckoterminal"} <= set(WHALE_MONITOR_SOURCES)
+    assert {"forex_factory", "federal_reserve", "ecb", "bank_of_england"} <= set(NEWS_MONITOR_SOURCES)
