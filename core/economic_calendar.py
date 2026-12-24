@@ -26,7 +26,7 @@ HIGH_IMPACT = {"high", "red"}
 IMPORTANT_TERMS = (
     "interest rate", "fomc", "federal funds", "cpi", "core cpi", "pce",
     "non-farm", "nonfarm", "payroll", "unemployment", "gdp", "central bank",
-    "rate decision", "monetary policy", "ecb", "boe", "boj", "rba", "boc",
+    "rate decision", "monetary policy", "ecb", "boe", "boj", "rba", "boc",\n    "speech", "speaks", "remarks", "testimony", "press conference",\n    "chair", "governor", "president", "prime minister",
 )
 
 
