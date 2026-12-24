@@ -11,7 +11,7 @@ def _signal(events=None, observations=None):
         "entry": 100, "stop_loss": 90,
         "targets": [{"name": "tp1", "price": 110, "allocation_percent": 100}],
         "events": events or [], "observations": observations or [],
-        "evidence": {"score_snapshot": {"total": 82}},
+        "evidence": {"score_snapshot": {"total": 82},\n                     "position_sizing": {"risk_amount_usd": 20}},
     }
 
 
@@ -43,7 +43,7 @@ def test_target_hit_and_capital_result_are_based_on_published_signal():
     assert reviews[0]["realized_r_multiple"] == 1.0
     summary = summarize_horizon_performance(reviews)
     assert summary["one_week"]["closed_winners"] == 1
-    assert summary["one_week"]["capital_scenarios"]["fixed_risk"]["final_capital"] == 1020
+    assert summary["one_week"]["capital_scenarios"]["fixed_position_sizing"]["final_capital"] == 1020
 
 
 def test_open_signal_is_marked_to_last_price_before_horizon():
