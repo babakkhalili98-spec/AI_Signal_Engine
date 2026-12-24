@@ -1,0 +1,49 @@
+name: Dukascopy multi-market historical probe
+
+on:
+  push:
+    branches:
+      - development
+    paths:
+      - '.github/workflows/dukascopy-market-data-probe.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dukascopy-market-data-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Probe 15-minute history across markets
+        shell: bash
+        run: |
+          set +e
+          mkdir -p /tmp/dukascopy-probe
+          instruments=(eurusd xauusd xagusd brentcmdusd lightcmdusd gascmdusd coppercmdusd usa30idxusd usa500idxusd aaplususd)
+          for instrument in "\${instruments[@]}"; do
+            echo "===== $instrument ====="
+            npx --yes dukascopy-node@1.52.0 -i "$instrument" -from 2024-01-08 -to 2024-01-15 -t m15 -f csv -v -o "/tmp/dukascopy-probe"
+            rc=$?
+            echo "$instrument exit_code=$rc"
+            find /tmp/dukascopy-probe -maxdepth 1 -type f -iname "*$instrument*" -printf '%f %s bytes\n'
+          done
+          echo "===== Files ====="
+          ls -lah /tmp/dukascopy-probe
+      - name: Upload probe data
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dukascopy-multimarket-probe-${{ github.run_id }}
+          path: /tmp/dukascopy-probe/
+          if-no-files-found: ignore
+          retention-days: 7
