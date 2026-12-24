@@ -6,6 +6,7 @@ It never submits, simulates, or queues broker orders.
 from __future__ import annotations
 
 import csv
+import html
 import json
 import sqlite3
 from datetime import datetime, timezone
@@ -350,4 +351,66 @@ class SignalLifecycleJournal:
                          f"{event['event_type']} @ {event['price']}: {event['details_json']}")
         Path(output_path).parent.mkdir(parents=True, exist_ok=True)
         Path(output_path).write_text("\n".join(lines), encoding="utf-8")
+        return str(output_path)
+
+    def export_print_ready_html(self, start_iso, end_iso, output_path):
+        """Create a self-contained HTML report with browser print styling."""
+        report = self.weekly_summary(start_iso, end_iso)
+        metrics = report["metrics"]
+        rows = []
+        for signal_id, item in report["signals"].items():
+            rows.append(
+                "<tr>" + "".join(f"<td>{html.escape(str(value))}</td>" for value in (
+                    signal_id, f"{item['market'] or ''}/{item['symbol']}",
+                    item["direction"], item["timeframe"] or "", item["status"],
+                    item["realized_r_multiple"] if item["realized_r_multiple"] is not None else "باز",
+                    json.dumps(item["sources"], ensure_ascii=False),
+                )) + "</tr>"
+            )
+        event_rows = []
+        for event in report["events"]:
+            detail = f"{event['event_type']} @ {event['price']} — {event['details_json']}"
+            event_rows.append(
+                "<tr>" + "".join(f"<td>{html.escape(str(value))}</td>" for value in (
+                    event["occurred_at"], event["signal_id"], detail,
+                )) + "</tr>"
+            )
+        document = f"""<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>گزارش ژورنال سیگنال‌ها</title>
+<style>
+body{{font-family:Tahoma,Arial,sans-serif;margin:28px;color:#17202a}}
+h1,h2{{margin:18px 0 10px}} .metrics{{line-height:2;margin:12px 0 20px}}
+table{{width:100%;border-collapse:collapse;margin:12px 0 24px;font-size:12px}}
+th,td{{border:1px solid #aab7b8;padding:7px;text-align:right;vertical-align:top;overflow-wrap:anywhere}}
+th{{background:#edf2f4}} tr{{break-inside:avoid}}
+@media print{{body{{margin:12mm}} h1,h2{{break-after:avoid}} table{{font-size:9pt}}}}
+</style>
+</head>
+<body>
+<h1>گزارش ژورنال سیگنال‌ها</h1>
+<p>دوره: {html.escape(start_iso)} تا {html.escape(end_iso)}</p>
+<div class="metrics">
+سیگنال صادرشده: {report['counts']['issued']} |
+بسته‌شده: {report['counts']['closed']} |
+باز: {report['counts']['open']}<br>
+برد: {metrics['winners']} | باخت: {metrics['losers']} |
+نرخ برد: {metrics['win_rate_percent']}٪ |
+بازده خالص: {metrics['net_r']}R |
+میانگین: {metrics['average_r']}R |
+Profit Factor: {metrics['profit_factor']} |
+بیشترین افت: {metrics['max_drawdown_r']}R
+</div>
+<h2>سیگنال‌ها</h2>
+<table><thead><tr><th>شناسه</th><th>بازار/نماد</th><th>جهت</th><th>تایم‌فریم</th><th>وضعیت</th><th>R نهایی</th><th>منابع</th></tr></thead>
+<tbody>{''.join(rows)}</tbody></table>
+<h2>رویدادها و دلایل ثبت‌شده</h2>
+<table><thead><tr><th>زمان</th><th>شناسه</th><th>رویداد و شواهد</th></tr></thead>
+<tbody>{''.join(event_rows)}</tbody></table>
+<p>این گزارش بر مبنای قیمت‌های مشاهده‌شده و سطوح سیگنال است؛ معادل صورت‌حساب معاملات واقعی نیست.</p>
+</body></html>"""
+        Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+        Path(output_path).write_text(document, encoding="utf-8")
         return str(output_path)
