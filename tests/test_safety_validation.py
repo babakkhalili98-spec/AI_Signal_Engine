@@ -36,8 +36,8 @@ def make_signal(direction, stop_loss, tp1, tp2=None, tp3=None):
 
 def test_risk_accepts_valid_buy_and_sell_geometry():
     engine = make_risk_engine()
-    buy = engine.calculate("BTCUSDT", make_signal("BUY", 95, 105, 110, 115))
-    sell = engine.calculate("BTCUSDT", make_signal("SELL", 105, 95, 90, 85))
+    buy = engine.calculate("BTCUSDT", make_signal("BUY", 99, 101, 102, 103))
+    sell = engine.calculate("BTCUSDT", make_signal("SELL", 101, 99, 98, 97))
     assert buy is not None and buy["rr1"] >= 1.0
     assert sell is not None and sell["rr1"] >= 1.0
 
