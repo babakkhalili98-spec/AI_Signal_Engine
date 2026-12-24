@@ -141,7 +141,7 @@ class SignalEngine:
         if not candles:
             return [], False, "No candles supplied"
         latest = candles[-1]
-        timestamp = latest.get("timestamp", latest.get("time"))
+        timestamp = latest.get("timestamp") or latest.get("time")
         opened_at = cls._parse_candle_timestamp(timestamp)
         interval = cls._timeframe_seconds(timeframe)
         if opened_at is None or interval is None:
@@ -179,7 +179,7 @@ class SignalEngine:
             if values["low"] > min(values["open"], values["close"], values["high"]):
                 return False, f"Candle {index} has inconsistent low"
 
-            timestamp = candle.get("timestamp", candle.get("time"))
+            timestamp = candle.get("timestamp") or candle.get("time")
             if timestamp is not None:
                 key = str(timestamp)
                 if key in seen_timestamps:
