@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
 
 
 RESOLVED_WINS = {"TP1_HIT", "TP2_HIT", "TP3_HIT"}
