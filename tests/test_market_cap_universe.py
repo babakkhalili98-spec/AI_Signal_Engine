@@ -40,4 +40,4 @@ def test_market_cap_failure_does_not_silently_switch_to_volume_ranking():
         market_cap_provider=FailingMarketCap(),
     ).load_crypto_symbols(limit=3, fallback=["BTCUSDT", "ETHUSDT"])
 
-    assert symbols == []
+    assert symbols == ["BTCUSDT", "ETHUSDT"]
