@@ -23,7 +23,7 @@ SYMBOLS = ["BTC_USDT", "ETH_USDT", "BNB_USDT", "XRP_USDT", "SOL_USDT",
            "DOGE_USDT", "ADA_USDT", "TRX_USDT", "LINK_USDT", "LTC_USDT"]
 SOURCE_INTERVAL = "15m"
 STEP_SECONDS = 900
-BATCH_CANDLES = 600
+BATCH_CANDLES = 1000
 TARGET_INTERVALS = {
     "15m": "15min", "30m": "30min", "1h": "1h", "2h": "2h",
     "4h": "4h", "6h": "6h", "8h": "8h", "12h": "12h", "1d": "1D",
@@ -55,7 +55,7 @@ def make_session() -> requests.Session:
 
 def fetch_batch(session: requests.Session, symbol: str, left: int, right: int) -> pd.DataFrame:
     params = {"currency_pair": symbol, "interval": SOURCE_INTERVAL,
-              "from": left, "to": right}
+              "from": left, "to": right, "limit": BATCH_CANDLES}
     response = session.get(BASE_URL, params=params, timeout=40)
     response.raise_for_status()
     payload = response.json()
@@ -76,23 +76,23 @@ def fetch_batch(session: requests.Session, symbol: str, left: int, right: int) -
     return frame
 
 
-def load_manifest(root: Path, start_day: str, end_day: str, start_ts: int, end_ts: int) -> dict:
+def load_manifest(root: Path, start_day: str, end_day: str, start_ts: int, end_ts: int, symbols: list[str], batch_candles: int) -> dict:
     path = root / "progress.json"
     if path.exists():
         manifest = json.loads(path.read_text(encoding="utf-8"))
-        if manifest.get("start_date") != start_day or manifest.get("end_date_inclusive") != end_day:
+        if (manifest.get("start_date") != start_day or manifest.get("end_date_inclusive") != end_day\n                or manifest.get("symbols") != symbols or manifest.get("batch_size_candles") != batch_candles):
             raise RuntimeError("Existing Gate dataset has different date bounds; refusing to mix datasets.")
         return manifest
     return {
         "provider": "Gate.io public Spot API v4",
         "market": "spot",
         "source_interval": SOURCE_INTERVAL,
-        "batch_size_candles": BATCH_CANDLES,
+        "batch_size_candles": batch_candles,
         "start_date": start_day,
         "end_date_inclusive": end_day,
         "requested_start_utc": start_ts,
         "effective_end_utc": end_ts,
-        "symbols": SYMBOLS,
+        "symbols": symbols,
         "timeframes": list(TARGET_INTERVALS),
         "data_only_no_orders": True,
         "status": "COLLECTING",
@@ -111,7 +111,7 @@ def save_manifest(root: Path, manifest: dict) -> None:
 
 
 def collect_cycle(root: Path, start_day: str, end_day: str,
-                  batches_per_symbol: int, pause: float) -> dict:
+                  batches_per_symbol: int, pause: float, symbols: list[str], batch_candles: int) -> dict:
     start_ts = utc_start(start_day)
     end_ts = effective_end(end_day)
     if end_ts <= start_ts:
@@ -119,7 +119,7 @@ def collect_cycle(root: Path, start_day: str, end_day: str,
     root.mkdir(parents=True, exist_ok=True)
     chunks_root = root / "chunks"
     chunks_root.mkdir(exist_ok=True)
-    manifest = load_manifest(root, start_day, end_day, start_ts, end_ts)
+    manifest = load_manifest(root, start_day, end_day, start_ts, end_ts, symbols, batch_candles)
     # Keep the original effective end stable across resumed runs.
     end_ts = int(manifest["effective_end_utc"])
     session = make_session()
@@ -135,7 +135,7 @@ def collect_cycle(root: Path, start_day: str, end_day: str,
             if cursor <= start_ts:
                 state["complete"] = True
                 break
-            left = max(start_ts, cursor - BATCH_CANDLES * STEP_SECONDS)
+            left = max(start_ts, cursor - batch_candles * STEP_SECONDS)
             right = cursor - 1
             try:
                 frame = fetch_batch(session, symbol, left, right)
@@ -225,7 +225,7 @@ def main() -> None:
     parser.add_argument("--end", default="2026-12-24")
     parser.add_argument("--output", default="data/historical/gate")
     parser.add_argument("--batches-per-symbol", type=int, default=4)
-    parser.add_argument("--pause", type=float, default=0.15)
+    parser.add_argument("--pause", type=float, default=0.15)\n    parser.add_argument("--batch-candles", type=int, default=1000)\n    parser.add_argument("--symbols", default=",".join(SYMBOLS))
     args = parser.parse_args()
     if not 1 <= args.batches_per_symbol <= 20:
         raise ValueError("batches-per-symbol must be between 1 and 20")
