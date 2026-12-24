@@ -23,6 +23,12 @@ class SignalJournalService:
                 {"name": f"tp{index}", "price": risk.get(f"tp{index}")}
                 for index in range(1, 4) if risk.get(f"tp{index}") is not None
             ]
+        else:
+            # Backward compatibility: normalize legacy TP0 to canonical TP1.
+            targets = [
+                {**target, "name": "tp1"} if str(target.get("name", "")).lower() == "tp0" else target
+                for target in targets
+            ]
         payload = {
             "signal_id": str(signal.get("signal_id") or uuid4()),
             "symbol": signal.get("symbol"),
