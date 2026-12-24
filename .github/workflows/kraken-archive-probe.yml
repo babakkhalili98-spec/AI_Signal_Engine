@@ -1,0 +1,50 @@
+name: Kraken official historical archive feasibility probe
+
+on:
+  push:
+    branches:
+      - development
+    paths:
+      - '.github/workflows/kraken-archive-probe.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kraken-archive-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Inspect official archive parts and quarterly update
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/kraken-probe
+          base=https://assets.kraken.com/marketing/institutions
+          for i in 00 01 02 03 04; do
+            echo "===== Full archive part $i ====="
+            curl -fsSI "$base/Kraken_OHLCVT_Full.zip.part$i" | tr -d '\r' | grep -Ei 'HTTP/|content-length|content-type|last-modified|accept-ranges' || true
+          done
+          echo "===== Published full archive checksums ====="
+          curl -fsSL "$base/OHLCVT_Full_PARTS_SHA256SUMS.txt" -o /tmp/kraken-probe/PARTS_SHA256SUMS.txt
+          cat /tmp/kraken-probe/PARTS_SHA256SUMS.txt
+          echo "===== Latest quarterly archive ====="
+          curl -fL --retry 3 --retry-delay 3 "$base/Kraken_OHLCVT_2026Q3.zip" -o /tmp/kraken-probe/Kraken_OHLCVT_2026Q3.zip
+          ls -lh /tmp/kraken-probe/Kraken_OHLCVT_2026Q3.zip
+          unzip -t /tmp/kraken-probe/Kraken_OHLCVT_2026Q3.zip | tail -n 3
+          echo "===== 15-minute archive members ====="
+          unzip -Z1 /tmp/kraken-probe/Kraken_OHLCVT_2026Q3.zip | grep -E '(^|/)(15|15m|15min)' | head -n 40 || true
+          echo "===== Disk ====="
+          df -h /
+      - name: Upload probe evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kraken-official-archive-probe-${{ github.run_id }}
+          path: /tmp/kraken-probe/
+          retention-days: 7
