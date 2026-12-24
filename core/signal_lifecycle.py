@@ -234,7 +234,7 @@ class SignalLifecycleJournal:
             db.commit()
         return {"status": "STOPPED" if stop_hit else status, "new_events": events}
 
-    def horizon_review(self, *, as_of=None):
+    def horizon_review(self, *, as_of=None, issued_from=None, issued_to=None):
         """Return per-signal 7/30/90/365-day reviews from recorded observations."""
         from core.signal_horizon_review import (
             evaluate_signal_horizons, summarize_horizon_performance,
@@ -258,6 +258,14 @@ class SignalLifecycleJournal:
                     ).fetchall()
                 ]
                 signals.append(item)
+        if issued_from or issued_to:
+            start_day = str(issued_from)[:10] if issued_from else None
+            end_day = str(issued_to)[:10] if issued_to else None
+            signals = [
+                item for item in signals
+                if (start_day is None or item["created_at"][:10] >= start_day)
+                and (end_day is None or item["created_at"][:10] <= end_day)
+            ]
         reviews = evaluate_signal_horizons(signals, as_of=as_of)
         return {
             "signal_reviews": reviews,
@@ -391,6 +399,9 @@ class SignalLifecycleJournal:
                 "performance_review": assess_period_performance(
                     outcomes, initial_capital=initial_capital,
                     risk_percent=risk_percent, minimum_score=minimum_score
+                ),
+                "signal_horizon_review": self.horizon_review(
+                    issued_from=start_iso, issued_to=end_iso
                 ),
                 "counts": {"issued": len(signals), "closed": len(closed),
                            "open": sum(x["status"] == "OPEN" for x in outcomes.values())}}
