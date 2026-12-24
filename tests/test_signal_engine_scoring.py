@@ -102,3 +102,35 @@ def test_engine_feature_flags_disable_category_without_fabricating_points(monkey
     assert macd["direction"] == "NONE"
     assert "Disabled" in macd["reason"]
     assert result["score_breakdown"]["MACD"] == 0.0
+
+ 
+def test_insufficient_candle_history_is_rejected_before_indicator_analysis():
+    result = SignalEngine().analyze("BTCUSDT", "1h", sample_candles(149))
+    assert result["signal"] == "NO TRADE"
+    assert result["valid"] is False
+    assert result["data_quality"]["valid"] is False
+    assert "Insufficient history" in result["data_quality"]["reason"]
+    assert result["engines"] == []
+
+
+def test_analysis_narrative_explains_rsi_divergence_inside_rsi_category():
+    report = {
+        "direction": "BUY", "score": 82, "threshold": 70,
+        "confluence": 85, "confirmations": 4, "noise_level": "LOW",
+        "supporting_evidence": [{
+            "category": "RSI", "label": "RSI", "evidence_score": 90,
+            "points": 7.2, "maximum_points": 8, "reason": "RSI trend supports BUY",
+            "details": {
+                "current_rsi": 42.5,
+                "divergence": {"regular_bullish": True, "hidden_bullish": False,
+                               "regular_bearish": False, "hidden_bearish": False},
+            },
+        }],
+        "opposing_evidence": [{"label": "MACD", "reason": "bearish momentum"}],
+        "unconfirmed_evidence": [],
+    }
+    text = SignalEngine.render_analysis_text(report)
+    assert "مقدار RSI: 42.5" in text
+    assert "مثبت معمولی" in text
+    assert "شواهد مخالف" in text
+    assert "MACD" in text
