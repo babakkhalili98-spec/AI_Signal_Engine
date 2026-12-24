@@ -118,6 +118,7 @@ def test_telegram_sender_labels_research_only_and_handles_missing_confidence():
     assert "LIVE EXECUTION DISABLED" in captured["text"]
     assert "Confidence : N/A" in captured["text"]
     assert "Stop : 95.0" in captured["text"]
+    assert "Why this signal?" in captured["text"]
     assert "Pre-issuance analysis" in captured["text"]
     assert "RSI" in captured["text"]
 
@@ -171,6 +172,7 @@ def test_bale_signal_delivery_includes_analysis_and_optional_targets():
 
     assert result is True
     assert "RESEARCH ONLY" in captured["text"]
+    assert "WHY THIS SIGNAL?" in captured["text"]
     assert "PRE-ISSUANCE ANALYSIS" in captured["text"]
     assert "RSI" in captured["text"]
 
