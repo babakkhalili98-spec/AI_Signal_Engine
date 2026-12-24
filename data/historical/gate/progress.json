@@ -38,7 +38,7 @@
       "complete": false,
       "batches": 9,
       "candles": 9000,
-      "error": "HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=BTC_USDT&interval=15m&from=1789128000&to=1790027999&limit=1000",
+      "error": "RuntimeError: Gate API HTTP 400: {\"label\":\"INVALID_PARAM_VALUE\",\"message\":\"Candlestick too long ago. Maximum 10000 points ago are allowed\"}",
       "timeframes_built": []
     },
     "ETH_USDT": {
@@ -46,7 +46,7 @@
       "complete": false,
       "batches": 9,
       "candles": 9000,
-      "error": "HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=ETH_USDT&interval=15m&from=1789128000&to=1790027999&limit=1000",
+      "error": "RuntimeError: Gate API HTTP 400: {\"label\":\"INVALID_PARAM_VALUE\",\"message\":\"Candlestick too long ago. Maximum 10000 points ago are allowed\"}",
       "timeframes_built": []
     },
     "BNB_USDT": {
@@ -54,7 +54,7 @@
       "complete": false,
       "batches": 9,
       "candles": 9000,
-      "error": "HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=BNB_USDT&interval=15m&from=1789128000&to=1790027999&limit=1000",
+      "error": "RuntimeError: Gate API HTTP 400: {\"label\":\"INVALID_PARAM_VALUE\",\"message\":\"Candlestick too long ago. Maximum 10000 points ago are allowed\"}",
       "timeframes_built": []
     },
     "XRP_USDT": {
@@ -62,7 +62,7 @@
       "complete": false,
       "batches": 9,
       "candles": 9000,
-      "error": "HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=XRP_USDT&interval=15m&from=1789128000&to=1790027999&limit=1000",
+      "error": "RuntimeError: Gate API HTTP 400: {\"label\":\"INVALID_PARAM_VALUE\",\"message\":\"Candlestick too long ago. Maximum 10000 points ago are allowed\"}",
       "timeframes_built": []
     },
     "SOL_USDT": {
@@ -70,7 +70,7 @@
       "complete": false,
       "batches": 9,
       "candles": 9000,
-      "error": "HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=SOL_USDT&interval=15m&from=1789128000&to=1790027999&limit=1000",
+      "error": "RuntimeError: Gate API HTTP 400: {\"label\":\"INVALID_PARAM_VALUE\",\"message\":\"Candlestick too long ago. Maximum 10000 points ago are allowed\"}",
       "timeframes_built": []
     },
     "DOGE_USDT": {
@@ -78,7 +78,7 @@
       "complete": false,
       "batches": 9,
       "candles": 9000,
-      "error": "HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=DOGE_USDT&interval=15m&from=1789128000&to=1790027999&limit=1000",
+      "error": "RuntimeError: Gate API HTTP 400: {\"label\":\"INVALID_PARAM_VALUE\",\"message\":\"Candlestick too long ago. Maximum 10000 points ago are allowed\"}",
       "timeframes_built": []
     },
     "ADA_USDT": {
@@ -86,7 +86,7 @@
       "complete": false,
       "batches": 9,
       "candles": 9000,
-      "error": "HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=ADA_USDT&interval=15m&from=1789128000&to=1790027999&limit=1000",
+      "error": "RuntimeError: Gate API HTTP 400: {\"label\":\"INVALID_PARAM_VALUE\",\"message\":\"Candlestick too long ago. Maximum 10000 points ago are allowed\"}",
       "timeframes_built": []
     },
     "TRX_USDT": {
@@ -94,7 +94,7 @@
       "complete": false,
       "batches": 9,
       "candles": 9000,
-      "error": "HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=TRX_USDT&interval=15m&from=1789128000&to=1790027999&limit=1000",
+      "error": "RuntimeError: Gate API HTTP 400: {\"label\":\"INVALID_PARAM_VALUE\",\"message\":\"Candlestick too long ago. Maximum 10000 points ago are allowed\"}",
       "timeframes_built": []
     },
     "LINK_USDT": {
@@ -102,7 +102,7 @@
       "complete": false,
       "batches": 9,
       "candles": 9000,
-      "error": "HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=LINK_USDT&interval=15m&from=1789128000&to=1790027999&limit=1000",
+      "error": "RuntimeError: Gate API HTTP 400: {\"label\":\"INVALID_PARAM_VALUE\",\"message\":\"Candlestick too long ago. Maximum 10000 points ago are allowed\"}",
       "timeframes_built": []
     },
     "LTC_USDT": {
@@ -110,9 +110,9 @@
       "complete": false,
       "batches": 9,
       "candles": 9000,
-      "error": "HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=LTC_USDT&interval=15m&from=1789128000&to=1790027999&limit=1000",
+      "error": "RuntimeError: Gate API HTTP 400: {\"label\":\"INVALID_PARAM_VALUE\",\"message\":\"Candlestick too long ago. Maximum 10000 points ago are allowed\"}",
       "timeframes_built": []
     }
   },
-  "updated_at": "2026-12-24T16:09:59.954699+00:00"
+  "updated_at": "2026-12-24T16:25:43.348318+00:00"
 }
