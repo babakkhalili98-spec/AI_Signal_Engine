@@ -39,8 +39,9 @@ Scoring rules
    score. The final score is the sum of points supporting the selected direction.
 5. The signal threshold is currently 70/100, with minimum directional confirmation
    and confluence checks. At least one primary category (market structure, pivot, Ichimoku, RSI, AO or MACD) must also confirm the selected direction. These filters are also provisional.
-6. At least 150 valid OHLCV candles are required. Duplicate timestamps, malformed price ranges,
-   non-finite values and invalid volume reject analysis before signal generation.
+6. At least 150 completed, valid OHLCV candles are required. The in-progress latest candle
+   is excluded. Duplicate timestamps, malformed price ranges, non-finite values and invalid
+   volume reject analysis before signal generation.
 7. Missing, invalid or unavailable evidence earns zero points; no score is
    fabricated to fill an unimplemented category.
 8. Risk/reward is a separate signal-quality gate. It does not add technical
