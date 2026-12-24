@@ -124,11 +124,11 @@ def build(root,m,symbols,start_ts,end_ts):
         raw=raw.drop_duplicates("timestamp",keep="last").sort_values("timestamp")
         total_raw_rows+=len(raw)
         raw=raw[(raw.timestamp>=start_ts)&(raw.timestamp<end_ts)]
+        timestamp_alignment_ok=bool((raw.timestamp.mod(STEP)==0).all())
         idx=pd.to_datetime(raw.pop("timestamp"),unit="s",utc=True)
         base=raw.set_axis(idx).sort_index()
         delta=base.index.to_series().diff().dropna()
         gaps=int((delta!=pd.Timedelta(minutes=15)).sum())
-        timestamp_alignment_ok=bool((raw.timestamp.mod(STEP)==0).all()) if "timestamp" in raw.columns else True
         expected=(end_ts-start_ts)//STEP
         first=int(base.index[0].timestamp()) if len(base) else None
         last=int(base.index[-1].timestamp()) if len(base) else None
@@ -147,6 +147,7 @@ def build(root,m,symbols,start_ts,end_ts):
             quality[f"{sym}_{tf}"]={"rows":int(len(out)),"source_15m_gaps":gaps,"source_coverage_ok":bool(coverage),"timestamp_alignment_ok":timestamp_alignment_ok,"duplicate_source_rows_removed":duplicate_rows,"invalid_ohlcv":invalid,"file":f"datasets/{sym}_{tf}.csv.gz"}
         old_15m=ds/f"{sym}_15m.csv.gz"
         if old_15m.exists(): old_15m.unlink()
+        quality.pop(f"{sym}_15m",None)
     m["datasets"]=quality
     m["timeframes"]=list(TF)
     m["total_raw_15m_rows"]=total_raw_rows
