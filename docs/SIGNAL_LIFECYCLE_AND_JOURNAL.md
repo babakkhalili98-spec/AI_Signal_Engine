@@ -50,14 +50,16 @@ earlier horizon. The review records TP1/TP2/TP3 hits, SL status, open-at-horizon
 status, realized R, unrealized mark-to-market R, total R where measurable, and
 the observation timestamp. Missing observations remain unknown, not zero.
 
-The USD 1,000 starting portfolio is applied to these actual published-signal
-outcomes. The report shows fixed 2% initial-equity risk and sequential 2%
-compounding, with net P&L and ending equity. These are analytical portfolio
-reconstructions, not broker fills. Until concurrency, position overlap,
-spread, commissions, slippage and funding are fully modelled, the report must
-label the portfolio path as a standardized signal-based scenario, not an
-actual account return. No synthetic signals or arbitrary entry/exit prices are
-permitted.
+The USD 1,000 starting portfolio is applied to actual published-signal
+outcomes. Reports show gross profit and compounded gross profit separately.
+Gross profit uses each signal's recorded USD stop-risk multiplied by realized R.
+The illustrative compounded-gross scenario scales each recorded stop-risk
+proportionally by current equity relative to starting equity. Commission,
+spread, slippage, funding, conversion and taxes are not deducted; the report
+must state that costs were not calculated. These are analytical reconstructions,
+not broker fills or actual account returns. Missing recorded position sizing
+means dollar results remain unavailable. No fixed 2% account-risk assumption,
+synthetic signals or arbitrary entry/exit prices are permitted.
 
 ## Public no-key market microstructure references
 
