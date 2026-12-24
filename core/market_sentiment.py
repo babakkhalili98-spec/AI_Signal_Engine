@@ -9,6 +9,32 @@ from datetime import datetime, timezone
 from statistics import mean
 
 
+# Publicly named benchmarks/proxies; none is a universal fear-greed index.
+MARKET_SENTIMENT_REFERENCES = {
+    "crypto": {"name": "Alternative.me Crypto Fear & Greed",
+               "kind": "published_sentiment_index",
+               "url": "https://alternative.me/crypto/fear-and-greed-index/"},
+    "stocks": {"name": "CNN Business Fear & Greed",
+               "kind": "published_equity_sentiment_index",
+               "url": "https://www.cnn.com/markets/fear-and-greed"},
+    "sp500": {"name": "Cboe VIX", "kind": "implied_volatility_proxy",
+              "url": "https://www.cboe.com/tradable-products/vix"},
+    "nasdaq100": {"name": "Cboe VXN", "kind": "implied_volatility_proxy",
+                  "url": "https://www.cboe.com/us/indices/"},
+    "dow": {"name": "Cboe VXD", "kind": "implied_volatility_proxy",
+            "url": "https://www.cboe.com/us/indices/"},
+    "gold": {"name": "Cboe GVZ", "kind": "implied_volatility_proxy",
+             "url": "https://www.cboe.com/us/indices/benchmark_indices/"},
+    "oil": {"name": "Cboe OVX", "kind": "implied_volatility_proxy",
+            "url": "https://www.cboe.com/us/indices/benchmark_indices/"},
+    "fx_eur": {"name": "Cboe EVZ EuroCurrency Volatility",
+               "kind": "implied_volatility_proxy",
+               "url": "https://www.cboe.com/us/indices/benchmark_indices/"},
+    "silver": {"name": "Cboe VXSLV", "kind": "implied_volatility_proxy",
+               "url": "https://www.cboe.com/us/indices/benchmark_indices/"},
+}
+
+
 def classify_fear_greed(value):
     value = max(0, min(100, float(value)))
     if value <= 24:
