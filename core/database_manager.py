@@ -9,6 +9,7 @@ Version : 4.1
 from __future__ import annotations
 
 import sqlite3
+import math
 import json
 import threading
 import logging
@@ -1230,6 +1231,13 @@ class DatabaseManager:
         except Exception:
             local = opened
 
+        try:
+            fees = float(trade.get("fees", 0) or 0)
+        except (TypeError, ValueError, OverflowError):
+            raise ValueError("Trade journal fees must be numeric")
+        if not math.isfinite(fees) or fees < 0:
+            raise ValueError("Trade journal fees must be finite and non-negative")
+
         self.ensure_connection()
         self.execute(
             """
@@ -1248,7 +1256,7 @@ class DatabaseManager:
                 ("دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه", "یکشنبه")[local.weekday()],
                 numeric["entry_price"], numeric["quantity"], numeric["stop_loss"],
                 json.dumps(trade.get("take_profits", []), ensure_ascii=False, default=str),
-                float(trade.get("fees", 0) or 0), "OPEN",
+                fees, "OPEN",
                 trade.get("execution_source", "MANUAL_OR_EXTERNAL"),
                 json.dumps(trade, ensure_ascii=False, default=str),
             ),
