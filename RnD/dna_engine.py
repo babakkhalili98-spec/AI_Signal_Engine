@@ -334,10 +334,17 @@ class MarketDNA:
         
         return reaction.confidence.value
     
-    def get_pattern_confidence(self, pattern_name: str, pattern_type: str) -> str:
-        """Get confidence level for a pattern"""
-        key = f"{pattern_name}_{pattern_type}"
+    def get_pattern_confidence(
+        self, pattern_name: str, pattern_type: str,
+        context: Optional[Dict[str, Any]] = None,
+    ) -> str:
+        """Get confidence for a pattern in the same optional context used to record it."""
+        context = dict(context or {})
+        key = f"{pattern_name}_{pattern_type}_{str(sorted(context.items()))}"
         reaction = self.pattern_reactions.get(key)
+        if reaction is None and not context:
+            # Read legacy context-free records written before contextual DNA.
+            reaction = self.pattern_reactions.get(f"{pattern_name}_{pattern_type}")
         
         if not reaction:
             return "no_data"
