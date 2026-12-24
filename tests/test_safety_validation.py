@@ -143,52 +143,30 @@ def test_structural_levels_do_not_use_latest_candle_extreme():
     assert levels == {}
 
 
-def test_score_engine_does_not_reward_unvalidated_dna():
-    score = ScoreEngine().calculate_dna_score(
-        {
-            "dna_status": "UNVALIDATED",
-            "sample_size": 5000,
-            "win_rate": 0.95,
-            "best_timeframe": "H1",
-        },
-        timeframe="1h",
-    )
-    assert score == 0.0
+def test_score_engine_does_not_add_dna_points_to_table_score():
+    result = ScoreEngine().calculate({
+        "signal": "BUY", "symbol": "BTCUSDT", "timeframe": "1h",
+        "score": 18.0, "confidence": 100.0, "confluence": 100.0,
+        "risk": {"rr1": 1.5},
+    })
+    assert result["final_score"] == 18.0
+    assert result["dna_score"] == 0.0
 
 
-def test_score_engine_normalizes_validated_dna_timeframes():
-    score = ScoreEngine().calculate_dna_score(
-        {
-            "dna_status": "VALIDATED",
-            "sample_size": 500,
-            "win_rate": 0.65,
-            "best_timeframe": "H1",
-        },
-        timeframe="1h",
-    )
-    assert score == 22.0
-
-
-def test_score_engine_scales_percentage_and_ratio_confluence_consistently():
+def test_score_engine_uses_signal_table_score_not_confluence():
     engine = ScoreEngine()
     percentage_result = engine.calculate({
-        "signal": "BUY",
-        "symbol": "BTCUSDT",
-        "timeframe": "1h",
-        "confluence": 25,
+        "signal": "BUY", "symbol": "BTCUSDT", "timeframe": "1h",
+        "score": 25.0, "confluence": 25,
         "risk": {"rr1": 1.0},
     })
     ratio_result = engine.calculate({
-        "signal": "BUY",
-        "symbol": "BTCUSDT",
-        "timeframe": "1h",
-        "confluence": 0.25,
+        "signal": "BUY", "symbol": "BTCUSDT", "timeframe": "1h",
+        "score": 25.0, "confluence": 0.25,
         "risk": {"rr1": 1.0},
     })
-
-    assert percentage_result["confluence_score"] == 10.0
-    assert ratio_result["confluence_score"] == 10.0
-    assert percentage_result["final_score"] == ratio_result["final_score"]
+    assert percentage_result["final_score"] == 25.0
+    assert ratio_result["final_score"] == 25.0
 
 
 @pytest.mark.parametrize("field,value", [
@@ -202,40 +180,20 @@ def test_risk_rejects_non_finite_price_levels(field, value):
     assert make_risk_engine().calculate("BTCUSDT", signal) is None
 
 
-def test_score_engine_rejects_non_finite_inputs_and_clamps_confluence():
+def test_score_engine_rejects_non_finite_inputs_and_does_not_score_them():
     engine = ScoreEngine()
     assert engine._number(float("nan"), 7.0) == 7.0
     assert engine._number(float("inf"), 7.0) == 7.0
-
     result = engine.calculate({
-        "signal": "BUY",
-        "symbol": "BTCUSDT",
-        "timeframe": "1h",
-        "confluence": 150.0,
-        "risk": {"rr1": 1.0},
+        "signal": "BUY", "symbol": "BTCUSDT", "timeframe": "1h",
+        "score": float("nan"), "risk": {"rr1": float("nan")},
     })
-    assert result["confluence_score"] == 40.0
-
-    rejected = engine.calculate({
-        "signal": "BUY",
-        "symbol": "BTCUSDT",
-        "timeframe": "1h",
-        "confluence": float("nan"),
-        "risk": {"rr1": float("nan")},
-    })
-    assert rejected == 0
-
-
-def test_score_engine_requires_explicit_validated_dna_status():
-    score = ScoreEngine().calculate_dna_score(
-        {
-            "sample_size": 5000,
-            "win_rate": 0.95,
-            "best_timeframe": "H1",
-        },
-        timeframe="1h",
-    )
-    assert score == 0.0
+    assert result["final_score"] == 0.0
+    assert result["rr"] == 0.0
+    assert engine.validate({
+        "signal": "BUY", "symbol": "BTCUSDT", "timeframe": "1h",
+        "score": float("nan"), "risk": {"rr1": float("nan")},
+    }) is False
 
 
 def test_scanner_uses_market_timestamp_not_new_created_at():
