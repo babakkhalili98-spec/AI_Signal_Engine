@@ -1,0 +1,1912 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-24T18:04:19.906386+00:00",
+  "source": "Binance public Spot exchangeInfo + 24h ticker; archive checks via data.binance.vision",
+  "selection": "Top 100 by 24h USDT quote volume after active Spot and basic stablecoin/leveraged/wrapped filters. Candidate list only; manual quality review required.",
+  "production_universe_changed": false,
+  "candidate_count": 100,
+  "full_start_candidates": 42,
+  "recent_archive_candidates": 99,
+  "candidates": [
+    {
+      "symbol": "BTCUSDT",
+      "base_asset": "BTC",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 1263805989.2297394,
+      "trade_count_24h": 4356121,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 164409
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 159212
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "ETHUSDT",
+      "base_asset": "ETH",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 614109530.9963,
+      "trade_count_24h": 2220705,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 155311
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 150280
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "SOLUSDT",
+      "base_asset": "SOL",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 223511126.99519,
+      "trade_count_24h": 458341,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 137122
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 135888
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "XRPUSDT",
+      "base_asset": "XRP",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 143157549.63724,
+      "trade_count_24h": 372015,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 128751
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 133301
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "ZECUSDT",
+      "base_asset": "ZEC",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 141407395.292,
+      "trade_count_24h": 334392,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 123514
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 141427
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "USD1USDT",
+      "base_asset": "USD1",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 85057271.3444,
+      "trade_count_24h": 130258,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 123895
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "UUSDT",
+      "base_asset": "U",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 82786417.76939,
+      "trade_count_24h": 100873,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 99886
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "BNBUSDT",
+      "base_asset": "BNB",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 50714512.5456,
+      "trade_count_24h": 190860,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 130966
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 134780
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "HYPEUSDT",
+      "base_asset": "HYPE",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 44695254.5504,
+      "trade_count_24h": 97634,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 131168
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "ENAUSDT",
+      "base_asset": "ENA",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 39683788.344588,
+      "trade_count_24h": 116328,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 132279
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "STRKUSDT",
+      "base_asset": "STRK",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 34826100.5042451,
+      "trade_count_24h": 420898,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 133283
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "base_asset": "DOGE",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 33027729.33303,
+      "trade_count_24h": 236546,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 134578
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 127507
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "SOXLBUSDT",
+      "base_asset": "SOXLB",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 32622971.99934,
+      "trade_count_24h": 58230,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 131650
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "NEARUSDT",
+      "base_asset": "NEAR",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 30980997.318,
+      "trade_count_24h": 147158,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 125813
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 124832
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "NVDABUSDT",
+      "base_asset": "NVDAB",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 28964655.88015,
+      "trade_count_24h": 96001,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 130357
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "RLUSDUSDT",
+      "base_asset": "RLUSD",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 23953325.9263,
+      "trade_count_24h": 4685,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 93215
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "PUMPUSDT",
+      "base_asset": "PUMP",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 20690078.829056,
+      "trade_count_24h": 214097,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 129103
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "TRXUSDT",
+      "base_asset": "TRX",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 19711547.45955,
+      "trade_count_24h": 62424,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 137633
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 118962
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "WLDUSDT",
+      "base_asset": "WLD",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 17661508.73883,
+      "trade_count_24h": 168223,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 122190
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 124651
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "UNIUSDT",
+      "base_asset": "UNI",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 15332298.4281,
+      "trade_count_24h": 81433,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 127584
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 130120
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "PEPEUSDT",
+      "base_asset": "PEPE",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 14764126.2300537,
+      "trade_count_24h": 52401,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 133809
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 137223
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "ANTBUSDT",
+      "base_asset": "ANTB",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 13980142.87482,
+      "trade_count_24h": 31219,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 46578
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "XUSDUSDT",
+      "base_asset": "XUSD",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 13956779.4953,
+      "trade_count_24h": 1478,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 54606
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "ADAUSDT",
+      "base_asset": "ADA",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 13270155.80196,
+      "trade_count_24h": 61511,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 134497
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 122473
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "SNDKBUSDT",
+      "base_asset": "SNDKB",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 12728165.4159,
+      "trade_count_24h": 38754,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 128891
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "LTCUSDT",
+      "base_asset": "LTC",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 12407579.7525,
+      "trade_count_24h": 125959,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 132565
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 126223
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "SUIUSDT",
+      "base_asset": "SUI",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 12359927.61085,
+      "trade_count_24h": 116133,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 140166
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 128234
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "HOMEUSDT",
+      "base_asset": "HOME",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 11370974.98807,
+      "trade_count_24h": 78786,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 101577
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "LINKUSDT",
+      "base_asset": "LINK",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 10847248.83137,
+      "trade_count_24h": 95221,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 136375
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 127989
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "ARBUSDT",
+      "base_asset": "ARB",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 10475026.8331,
+      "trade_count_24h": 63011,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 141584
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 120472
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "ZILUSDT",
+      "base_asset": "ZIL",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 9756281.8380935,
+      "trade_count_24h": 160180,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 129595
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 123196
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "DIAUSDT",
+      "base_asset": "DIA",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 9308320.68618,
+      "trade_count_24h": 172173,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 120157
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 93782
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "XAUTUSDT",
+      "base_asset": "XAUT",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 9275212.529751,
+      "trade_count_24h": 27788,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 135364
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "TAOUSDT",
+      "base_asset": "TAO",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 9204169.69923,
+      "trade_count_24h": 62281,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 124610
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "ONDOUSDT",
+      "base_asset": "ONDO",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 8586547.64259,
+      "trade_count_24h": 56164,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 122201
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "BMTUSDT",
+      "base_asset": "BMT",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 8345558.700922,
+      "trade_count_24h": 115498,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 125544
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "MSTRBUSDT",
+      "base_asset": "MSTRB",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 8229782.79258,
+      "trade_count_24h": 21601,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 125896
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "INJUSDT",
+      "base_asset": "INJ",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 7681179.16685,
+      "trade_count_24h": 93538,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 127049
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 127323
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "RWUSDUSDT",
+      "base_asset": "RWUSD",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 7347582.7421,
+      "trade_count_24h": 3156,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 89161
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "AVAXUSDT",
+      "base_asset": "AVAX",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 7248273.45228,
+      "trade_count_24h": 82806,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 128853
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 126664
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "KORUBUSDT",
+      "base_asset": "KORUB",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 6997183.7594,
+      "trade_count_24h": 24485,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 112551
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "AAVEUSDT",
+      "base_asset": "AAVE",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 6442424.55706,
+      "trade_count_24h": 68956,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 130264
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 127949
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "SOXSBUSDT",
+      "base_asset": "SOXSB",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 6338337.7987,
+      "trade_count_24h": 14559,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 114198
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "CRCLBUSDT",
+      "base_asset": "CRCLB",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 6069691.2048,
+      "trade_count_24h": 19132,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 116441
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "MMTUSDT",
+      "base_asset": "MMT",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 5937185.09244,
+      "trade_count_24h": 33351,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 115956
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "SPCXBUSDT",
+      "base_asset": "SPCXB",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 5350164.12035,
+      "trade_count_24h": 26174,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 126122
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "BABYUSDT",
+      "base_asset": "BABY",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 5168579.52951,
+      "trade_count_24h": 68046,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 109097
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "XLMUSDT",
+      "base_asset": "XLM",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 4931886.137,
+      "trade_count_24h": 43692,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 112280
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 111702
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "BCHUSDT",
+      "base_asset": "BCH",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 4837833.5957,
+      "trade_count_24h": 34183,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 121495
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 114803
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "HBARUSDT",
+      "base_asset": "HBAR",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 4803773.82683,
+      "trade_count_24h": 30713,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 116108
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 121498
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "GOOGLBUSDT",
+      "base_asset": "GOOGLB",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 4584450.60383,
+      "trade_count_24h": 15256,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 122449
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "XPLUSDT",
+      "base_asset": "XPL",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 4569811.921948,
+      "trade_count_24h": 78770,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 128653
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "ALLOUSDT",
+      "base_asset": "ALLO",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 4412310.4116,
+      "trade_count_24h": 61617,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 108579
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "ARPAUSDT",
+      "base_asset": "ARPA",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 4399087.652661,
+      "trade_count_24h": 74641,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 133208
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 100601
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "SKYUSDT",
+      "base_asset": "SKY",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 4390450.57325,
+      "trade_count_24h": 50124,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 118162
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "MUBUSDT",
+      "base_asset": "MUB",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 4154761.86777,
+      "trade_count_24h": 16002,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 129191
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "ALGOUSDT",
+      "base_asset": "ALGO",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 3986889.1327,
+      "trade_count_24h": 25294,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 117530
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 103412
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "QQQBUSDT",
+      "base_asset": "QQQB",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 3813692.16552,
+      "trade_count_24h": 11962,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 121204
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "PAXGUSDT",
+      "base_asset": "PAXG",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 3811367.146393,
+      "trade_count_24h": 17630,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 100566
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 133336
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "NOTUSDT",
+      "base_asset": "NOT",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 3734140.089988,
+      "trade_count_24h": 25960,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 104500
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "FETUSDT",
+      "base_asset": "FET",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 3718792.46022,
+      "trade_count_24h": 24467,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 124005
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 120415
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "RVNUSDT",
+      "base_asset": "RVN",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 3405418.4462399,
+      "trade_count_24h": 36303,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 125123
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 117599
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "OPGUSDT",
+      "base_asset": "OPG",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 3349873.44963,
+      "trade_count_24h": 96471,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 112146
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "\u5e01\u5b89\u4eba\u751fUSDT",
+      "base_asset": "\u5e01\u5b89\u4eba\u751f",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 3270285.68936,
+      "trade_count_24h": 110981,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 116048
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "QNTUSDT",
+      "base_asset": "QNT",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 3189105.39625,
+      "trade_count_24h": 33857,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 114612
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 126821
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "MONUSDT",
+      "base_asset": "MON",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 3150038.87059,
+      "trade_count_24h": 26339,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 404,
+          "content_length": 0
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": false
+    },
+    {
+      "symbol": "SNXXBUSDT",
+      "base_asset": "SNXXB",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 3036683.6368,
+      "trade_count_24h": 9505,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 109366
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "GRAMUSDT",
+      "base_asset": "GRAM",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 3028124.55941,
+      "trade_count_24h": 18712,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 119886
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "INITUSDT",
+      "base_asset": "INIT",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2915259.752497,
+      "trade_count_24h": 84274,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 134139
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "SOMIUSDT",
+      "base_asset": "SOMI",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2889610.547,
+      "trade_count_24h": 54692,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 102857
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "PLUMEUSDT",
+      "base_asset": "PLUME",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2865321.1476,
+      "trade_count_24h": 32302,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 113687
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "TRUMPUSDT",
+      "base_asset": "TRUMP",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2837971.299748,
+      "trade_count_24h": 29580,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 128400
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "DASHUSDT",
+      "base_asset": "DASH",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2743167.45034,
+      "trade_count_24h": 13489,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 121965
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 120321
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "FRAXUSDT",
+      "base_asset": "FRAX",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2675559.7792,
+      "trade_count_24h": 37449,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 91585
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "TLMUSDT",
+      "base_asset": "TLM",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2675282.279532,
+      "trade_count_24h": 40264,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 119874
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 109582
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "AEROUSDT",
+      "base_asset": "AERO",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2646572.30326,
+      "trade_count_24h": 15695,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 117925
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "ASTERUSDT",
+      "base_asset": "ASTER",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2560864.32695,
+      "trade_count_24h": 29471,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 130186
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "BLURUSDT",
+      "base_asset": "BLUR",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2542238.202355,
+      "trade_count_24h": 18309,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 135518
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 116109
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "CYBERUSDT",
+      "base_asset": "CYBER",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2514326.3944,
+      "trade_count_24h": 19575,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 130034
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 107432
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "\u725b\u6765USDT",
+      "base_asset": "\u725b\u6765",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2448282.23117,
+      "trade_count_24h": 107439,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 122818
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "ZROUSDT",
+      "base_asset": "ZRO",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2399101.33439,
+      "trade_count_24h": 10924,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 122212
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "ICPUSDT",
+      "base_asset": "ICP",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2398959.90685,
+      "trade_count_24h": 15798,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 136285
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 120161
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "ETHFIUSDT",
+      "base_asset": "ETHFI",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2381456.28984,
+      "trade_count_24h": 34317,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 120833
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "MARSCOINUSDT",
+      "base_asset": "MARSCOIN",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2367634.11212,
+      "trade_count_24h": 14327,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 114083
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "FILUSDT",
+      "base_asset": "FIL",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2330050.970715,
+      "trade_count_24h": 24031,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 133895
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 129635
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "VIRTUALUSDT",
+      "base_asset": "VIRTUAL",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2287229.30573,
+      "trade_count_24h": 14219,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 117308
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "EDENUSDT",
+      "base_asset": "EDEN",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2284900.593322,
+      "trade_count_24h": 30226,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 110436
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "PROMUSDT",
+      "base_asset": "PROM",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2208807.24289,
+      "trade_count_24h": 60162,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 117342
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 120103
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "RENDERUSDT",
+      "base_asset": "RENDER",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2118316.54975,
+      "trade_count_24h": 12213,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 117149
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "CHIPUSDT",
+      "base_asset": "CHIP",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2069328.4928,
+      "trade_count_24h": 38138,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 117695
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "INTCBUSDT",
+      "base_asset": "INTCB",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2063145.32838,
+      "trade_count_24h": 6343,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 122231
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "DOTUSDT",
+      "base_asset": "DOT",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2039873.68148,
+      "trade_count_24h": 17870,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 132867
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 115601
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "FFUSDT",
+      "base_asset": "FF",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2020315.156342,
+      "trade_count_24h": 18169,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 121645
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "BFUSDUSDT",
+      "base_asset": "BFUSD",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2010791.4633,
+      "trade_count_24h": 452,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 73815
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "GALAUSDT",
+      "base_asset": "GALA",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 2003440.44852,
+      "trade_count_24h": 27893,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 129408
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 117012
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "MEGAUSDT",
+      "base_asset": "MEGA",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 1925778.75218,
+      "trade_count_24h": 58937,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 125180
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "WBETHUSDT",
+      "base_asset": "WBETH",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 1894377.566931,
+      "trade_count_24h": 10894,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 124732
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 124717
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "OPUSDT",
+      "base_asset": "OP",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 1884204.493978,
+      "trade_count_24h": 10470,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 200,
+          "content_length": 135565
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 121977
+        }
+      },
+      "full_start_candidate": true,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "PENGUUSDT",
+      "base_asset": "PENGU",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 1851886.319775,
+      "trade_count_24h": 36421,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 126964
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    },
+    {
+      "symbol": "WLFIUSDT",
+      "base_asset": "WLFI",
+      "quote_asset": "USDT",
+      "quote_volume_24h_usdt": 1804798.22891,
+      "trade_count_24h": 17411,
+      "archive_probe": {
+        "2024-01": {
+          "http_status": 404,
+          "content_length": 0
+        },
+        "2026-11": {
+          "http_status": 200,
+          "content_length": 113009
+        }
+      },
+      "full_start_candidate": false,
+      "recent_archive_available": true
+    }
+  ]
+}
