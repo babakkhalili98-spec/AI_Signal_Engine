@@ -43,3 +43,17 @@ def test_smart_money_does_not_create_signal_without_break_or_sweep():
     result = SmartMoneyEngine().analyze("BTCUSDT", "1h", rows)
     assert result["direction"] == "NONE"
     assert result["valid"] is False
+
+
+def test_smart_money_does_not_duplicate_a_plain_market_structure_breakout():
+    rows = [
+        {"open": 100.0, "high": 101.0, "low": 99.0, "close": 100.0, "volume": 1000.0}
+        for _ in range(60)
+    ]
+    rows[-1] = {
+        "open": 102.0, "high": 104.0, "low": 101.0,
+        "close": 103.0, "volume": 1500.0,
+    }
+    result = SmartMoneyEngine().analyze("BTCUSDT", "1h", rows)
+    assert result["direction"] == "NONE"
+    assert result["valid"] is False
