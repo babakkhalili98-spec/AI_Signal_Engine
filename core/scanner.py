@@ -550,6 +550,10 @@ class Scanner:
                 "stop_loss": risk.get("stop_loss", risk.get("sl")),
                 "targets": [value for value in (risk.get("tp1"), risk.get("tp2"), risk.get("tp3")) if value is not None],
                 "rr": rr,
+                "risk_per_trade": getattr(self.risk_manager, "risk_per_trade", None),
+                "capital_percent": risk.get("capital_percent", 0.0),
+                "leverage": risk.get("leverage", 1.0),
+                "position_eligible": risk.get("position_eligible", False),
                 "status": risk.get("status", "RESEARCH_ONLY"),
                 "execution_allowed": False,
             }
