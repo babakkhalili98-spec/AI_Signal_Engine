@@ -10,21 +10,16 @@ interfaces; it does not contain the bot user interface or credentials.
 No broker execution is permitted. Lifecycle events are analytical observations
 of published signal levels, not real fills.
 
-## Dynamic targets
+## Structural targets
 
-Targets are a variable-length ordered list of structural support/resistance
-levels. A signal may contain one, two, three or more targets (including labels
-such as TP0 when explicitly supplied). Do not manufacture targets at fixed
-multiples of risk when meaningful structure is absent. Each target has a price
-and an optional close-allocation percentage. Allocations must sum to at most
-100%; any unallocated remainder stays open until a later target, stop, or
-manually recorded invalidation. The former 40/35/25 split is only a provisional
-three-target allocation, not a mandatory rule and not a universal optimum.
-
-For long/BUY and short/SELL, target and stop crossings are evaluated in opposite
-directions. If a single sampled price update implies both a stop and target
-crossing, stop takes precedence as a conservative ambiguity rule. Candle-level
-backfill should use OHLC ordering or conservative stop-first handling.
+A signal may have TP1, TP2 and TP3 only; fewer targets are valid. Targets
+must be drawn from confirmed, relevant support/resistance structure in the
+trade direction, ordered from nearest to farthest. Never invent fixed-distance
+or percentage targets to fill missing levels. If fewer than three valid
+structural levels exist, publish only those available. If no valid target
+exists, reject the candidate. The provisional allocation for three targets
+is 40/35/25; one target receives 100%, two receive 50/50. These weights are
+configurable and require empirical validation.
 
 ## Journal requirements
 
