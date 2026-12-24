@@ -24,3 +24,14 @@ def test_invalid_and_missing_data():
                              "forecast": "NaN", "actual": 1}, now)
     assert result["surprise"] is None
     assert result["alert_due"] is False
+
+def test_conditional_scenarios_do_not_change_score():
+    from core.economic_events import event_scenarios
+    now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    event = {"id": "cpi", "source": "calendar", "impact": "high",
+             "release_at": (now + timedelta(minutes=10)).isoformat(), "forecast": 2.5}
+    result = event_scenarios(event, now)
+    assert [s["condition"] for s in result["scenarios"]] == ["above", "below", "in_line"]
+    assert result["score_adjustment"] == 0
+    assert result["execution_allowed"] is False
+    assert event_scenarios({}, now) is None
