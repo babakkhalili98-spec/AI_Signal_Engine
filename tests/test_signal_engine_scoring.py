@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta, timezone
+
 from signal_engine.signal_engine import SignalEngine
 
 
@@ -134,3 +136,32 @@ def test_analysis_narrative_explains_rsi_divergence_inside_rsi_category():
     assert "مثبت معمولی" in text
     assert "شواهد مخالف" in text
     assert "MACD" in text
+
+ 
+def test_in_progress_latest_candle_is_excluded_before_scoring():
+    now = datetime.now(timezone.utc)
+    candles = []
+    for index in range(150):
+        opened = now - timedelta(hours=150 - index)
+        close = 100.0 + index * 0.1
+        candles.append({
+            "timestamp": opened.isoformat(), "open": close - 0.1,
+            "high": close + 0.5, "low": close - 0.5,
+            "close": close, "volume": 1000.0 + index,
+        })
+    forming_open = now - timedelta(minutes=10)
+    candles.append({
+        "timestamp": forming_open.isoformat(), "open": 500.0,
+        "high": 600.0, "low": 400.0, "close": 550.0, "volume": 999999.0,
+    })
+
+    engine = make_engine(**{
+        name: {"direction": "BUY", "score": 100.0}
+        for name in ENGINE_ATTRS
+    })
+    result = engine.analyze("BTCUSDT", "1h", candles)
+
+    assert result["signal"] == "BUY"
+    assert result["data_quality"]["source_candle_count"] == 151
+    assert result["data_quality"]["candle_count"] == 150
+    assert result["data_quality"]["forming_candle_excluded"] is True
