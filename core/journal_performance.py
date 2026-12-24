@@ -200,8 +200,12 @@ def calendar_period_reports(signals, *, as_of=None, initial_capital=1000.0, mini
     for period, cohorts in result.items():
         reports[period] = {}
         for label, rows in sorted(cohorts.items()):
+            keyed_rows = {
+                str(item.get("signal_id") or f"row-{index}"): item
+                for index, item in enumerate(rows)
+            }
             performance = assess_period_performance(
-                rows, initial_capital=initial_capital, minimum_score=minimum_score
+                keyed_rows, initial_capital=initial_capital, minimum_score=minimum_score
             )
             reports[period][label] = {
                 "cohort_basis": "signal_issue_timestamp_utc",
