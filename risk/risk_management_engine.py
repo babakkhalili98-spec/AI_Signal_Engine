@@ -904,26 +904,45 @@ class RiskManagementEngine:
     # =====================================================
 
     def partial_close_plan(self, trade=None):
-        """Return a close allocation matching only targets that exist.
+        """Plan allocations for a variable number of structural targets.
 
-        Allocations are TP1=40%, TP2=35%, TP3=25%.
-        For a one-target setup it allocates 100%; for two targets 50/50.
-        This is a planning helper only; execution remains disabled.
+        Three-target 40/35/25 is a provisional default only. Explicit target
+        allocations override it; one target gets 100%, two get 50/50, and
+        four or more split equally unless explicit weights are supplied.
+        This function never executes a close.
         """
         if not isinstance(trade, dict):
             available = ["tp1", "tp2", "tp3"]
+            explicit = {}
+        elif isinstance(trade.get("targets"), (list, tuple)):
+            available = []
+            explicit = {}
+            for index, item in enumerate(trade["targets"], start=1):
+                if not isinstance(item, dict) or item.get("price") is None:
+                    continue
+                name = str(item.get("name") or f"tp{index}").lower()
+                available.append(name)
+                if item.get("allocation_percent") is not None:
+                    explicit[name] = float(item["allocation_percent"])
         else:
-            available = [
-                name for name in ("tp1", "tp2", "tp3")
-                if trade.get(name) is not None
-            ]
-        allocations = {
-            1: [100],
-            2: [50, 50],
-            3: [40, 35, 25],
-        }.get(len(available), [])
+            available = sorted(
+                (name for name, value in trade.items()
+                 if name.lower().startswith("tp") and value is not None),
+                key=lambda name: int(name[2:]) if name[2:].isdigit() else 9999,
+            )
+            explicit = {}
+        if not available:
+            return []
+        if explicit and len(explicit) == len(available):
+            allocations = [explicit[name] for name in available]
+        else:
+            allocations = {
+                1: [100], 2: [50, 50], 3: [40, 35, 25],
+            }.get(len(available), [100 / len(available)] * len(available))
+        if any(value < 0 for value in allocations) or sum(allocations) > 100.000001:
+            return []
         return [
-            {"target": target, "close_percent": percent}
+            {"target": target, "close_percent": round(percent, 6)}
             for target, percent in zip(available, allocations)
         ]
 
@@ -1004,6 +1023,13 @@ class RiskManagementEngine:
                 continue
 
             price = trade.get(target)
+            if price is None and isinstance(trade.get("targets"), (list, tuple)):
+                price = next(
+                    (item.get("price") for item in trade["targets"]
+                     if isinstance(item, dict)
+                     and str(item.get("name", "")).lower() == target),
+                    None,
+                )
 
             if price is None:
                 continue
