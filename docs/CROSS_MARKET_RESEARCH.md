@@ -227,3 +227,40 @@ The following sources are now seeded into `RnD.dna_reference` as literature prio
 - *Review of Financial Studies* (10 Dec 2026), “U.S. Interest Rate Surprises and Currency Returns”: currency exposure to U.S. policy and information shocks varies across currencies and time.
 
 This evidence supports a conditional reference mechanism, not the shortcut “Fed raises rates, USD always rises, gold always falls.” The gold leg must be separately tested against real yields, USD, inflation compensation, risk stress and the market's pre-event pricing. The literature records above are stored with their scope and limitations and contribute zero to instrument sample counts.
+
+
+
+## Historical recurrence, calendar analogues and crisis similarity
+
+Historical analogue retrieval is a research and confirmation layer, not a standalone directional signal. For each instrument and synchronized cross-market group, compare the current feature window with prior observations at multiple horizons:
+- same calendar month and adjacent weeks in prior years;
+- same weekday/session and comparable trading-day position;
+- rolling 1-day, 1-week and 1-month windows, matched by realized-volatility and liquidity regime;
+- historically documented stress, crash, recovery and policy-transition episodes;
+- cross-asset analogues only after normalizing returns, volatility, trading hours, currency denomination and instrument structure.
+
+Do not assume that the same date or month implies the same market state. Calendar effects are conditional on volatility regime, exchange calendar, holidays, daylight-saving rules and market structure. Use calendar matches as candidate retrieval filters, then rank analogues by normalized multivariate distance and regime compatibility. Include price returns, realized volatility, jump intensity, range, spread/liquidity, trend state, correlation network and relevant event context. Compare both same-scale and time-warped/time-scale analogues; preserve the original timestamps and scale transformation.
+
+For every retrieved analogue, record the subsequent forward path over predefined horizons, including favorable/adverse excursion, direction, volatility and cross-asset response. Report the full analogue set, number of matches, dispersion, failed analogues and confidence interval; never show only the best historical match. Require chronological walk-forward evaluation, untouched out-of-sample periods, multiple-testing correction and point-in-time data. Crisis similarity is not a forecast that a crisis will recur.
+
+### Recovery after an outage: strict one-hour publication window
+
+Persist durable UTC watermarks for last successfully processed market timestamp, last successful scan, and last publication/journal commit. After connectivity or process recovery:
+1. Reconcile the latest provider timestamp and detect gaps; do not assume the local clock proves data completeness.
+2. Fetch/replay missing bars or events only when the provider supports it, validate ordering, duplicates, revisions and completeness, then process in chronological order.
+3. Consider catch-up publication only for candidate events whose market-event timestamp is no older than 60 minutes at recovery time. Older candidates may be archived for research but must never be sent as late signals.
+4. Re-run current validity checks before publication: the setup must still be actionable, entry must not be stale or already crossed, the structural stop/targets must remain valid, and market/session/event risk gates must pass.
+5. Enforce idempotency with a deterministic signal identity derived from instrument, timeframe, setup/event identity and source-bar timestamps, backed by a durable unique constraint and a transactional outbox/delivery record. Retries reuse the same identity; an acknowledged or previously published identity is never published again.
+6. If data are incomplete, timestamps disagree, or publication status is uncertain, fail closed: do not publish; record the reason and continue research-only reconciliation.
+
+The 60-minute limit is a maximum age for recovery publication, not permission to publish every signal found in that interval. A signal already invalidated by price movement or lifecycle state must be suppressed. The system must not execute trades or submit orders during recovery.
+
+### Historical recurrence references
+
+- Bruni et al. (2026), wavelet/time-scale similarity and Earth Mover's Distance for comparing crisis segments across different durations, tested on S&P 500, gold and crude oil: https://doi.org/10.1016/j.matcom.2025.08.022
+- Recurrence measures and transitions in stock-market dynamics (2022), sliding-window recurrence analysis around the Global Financial Crisis and COVID-era transition: https://www.sciencedirect.com/science/article/pii/S0378437122007981
+- Ang and Timmermann (2012), regime changes in financial markets and time-varying means, volatilities, autocorrelations and cross-covariances: https://doi.org/10.1146/annurev-financial-110311-101808
+- Floros and Salvador (2014), calendar anomalies in cash and index futures vary by market state and volatility regime: https://doi.org/10.1016/j.econmod.2013.10.036
+- Gresnigt, Kole and Franses (2016), cross-excitation/spillovers can improve out-of-sample crash-risk forecasts: https://doi.org/10.1002/for.2434
+
+These references are literature priors only. They do not prove that a particular asset, calendar date or crisis analogue has predictive value in this project. They must be recorded with scope, limitations and evidence class in external reference DNA; instrument DNA requires independent project data and validation.
