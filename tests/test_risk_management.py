@@ -58,8 +58,8 @@ def test_risk_engine_rejects_missing_or_insufficient_structure():
     )
     assert result is None
 
-def test_position_size_respects_stop_loss_risk_budget_and_margin_cap():
-    engine = RiskManagementEngine(risk_per_trade=0.02)
+def test_position_size_uses_actual_stop_loss_and_margin_cap():
+    engine = RiskManagementEngine()
 
     summary = engine.build_trade_summary(
         capital=1000.0,
@@ -75,16 +75,16 @@ def test_position_size_respects_stop_loss_risk_budget_and_margin_cap():
         },
     )
 
-    assert summary["risk_budget"] == 20.0
-    assert summary["risk_per_trade"] == 0.02
     assert summary["quantity"] == 4.0
     assert summary["estimated_stop_loss_loss"] == 20.0
+    assert summary["risk_amount_usd"] == 20.0
+    assert summary["risk_amount_percent_of_capital"] == 2.0
     assert summary["notional"] == 400.0
     assert summary["margin"] == 50.0
 
 
-def test_position_size_is_capped_by_dna_margin_allocation():
-    engine = RiskManagementEngine(risk_per_trade=0.02)
+def test_stop_distance_changes_cash_risk_without_changing_margin_allocation():
+    engine = RiskManagementEngine()
 
     summary = engine.build_trade_summary(
         capital=1000.0,
@@ -101,11 +101,19 @@ def test_position_size_is_capped_by_dna_margin_allocation():
     assert summary["quantity"] == 4.0
     assert summary["notional"] == 400.0
     assert summary["margin"] == 50.0
-    assert summary["estimated_stop_loss_loss"] <= summary["risk_budget"]
+    assert summary["estimated_stop_loss_loss"] == 4.0
+    assert summary["risk_amount_usd"] == 4.0
+    wider_stop = engine.build_trade_summary(
+        capital=1000.0, leverage=8.0,
+        risk={"entry": 100.0, "sl": 98.0, "capital_percent": 5.0,
+              "leverage": 8.0, "rr1": 2.0},
+    )
+    assert wider_stop["quantity"] == summary["quantity"]
+    assert wider_stop["estimated_stop_loss_loss"] == 8.0
 
 
 def test_position_size_rejects_zero_stop_distance():
-    engine = RiskManagementEngine(risk_per_trade=0.02)
+    engine = RiskManagementEngine()
 
     assert engine.calculate_position_size(
         capital=1000.0,
@@ -117,7 +125,6 @@ def test_position_size_rejects_zero_stop_distance():
 
 def test_dna_exposure_is_clamped_by_configured_caps():
     engine = RiskManagementEngine(
-        risk_per_trade=0.02,
         max_capital_percent=5.0,
         max_leverage=8.0,
     )
