@@ -87,3 +87,17 @@ def test_high_noise_rejects_otherwise_valid_consensus():
     ])
     assert result["signal"] == "NO TRADE"
     assert result["valid"] is False
+
+
+def test_engine_feature_flags_disable_category_without_fabricating_points(monkeypatch):
+    import config.settings as settings
+
+    monkeypatch.setattr(settings, "USE_MACD", False)
+    engine = make_engine(macd={"direction": "BUY", "score": 100.0})
+    result = engine.analyze("BTCUSDT", "1h", [
+        {"open": 100, "high": 101, "low": 99, "close": 100, "volume": 10}
+    ])
+    macd = next(item for item in result["engines"] if item["engine"] == "MACD")
+    assert macd["direction"] == "NONE"
+    assert "Disabled" in macd["reason"]
+    assert result["score_breakdown"]["MACD"] == 0.0
