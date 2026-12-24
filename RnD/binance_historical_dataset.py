@@ -46,7 +46,7 @@ def fetch_klines(session: requests.Session, symbol: str, interval: str, start_ms
         raise ValueError(f"Unsupported interval: {interval}")
     step = INTERVAL_MS[interval]
     now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
-    end_ms = min(end_ms, now_ms // step * step)
+    end_ms = min(end_ms, now_ms // 86400000 * 86400000)
     cursor = start_ms
     rows = []
     while cursor < end_ms:
@@ -130,6 +130,12 @@ def collect(output: Path, start_date: str, end_date: str, symbols: list[str] | N
             try:
                 frame = fetch_klines(session, symbol, interval, start_ms, end_ms)
                 quality = validate_frame(frame, interval)
+                expected_end = min(end_ms, int(datetime.now(timezone.utc).timestamp() * 1000) // 86400000 * 86400000)
+                if not frame.empty:
+                    first = int(frame["timestamp"].iloc[0].timestamp() * 1000)
+                    last = int(frame["timestamp"].iloc[-1].timestamp() * 1000)
+                    if first != start_ms or last + INTERVAL_MS[interval] != expected_end:
+                        quality.update(status="FAILED", reason="INCOMPLETE_BOUNDARIES")
             except Exception as exc:
                 frame = pd.DataFrame()
                 quality = {"status": "FAILED", "reason": str(exc), "rows": 0, "gaps": 0}
