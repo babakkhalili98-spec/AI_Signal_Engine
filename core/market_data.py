@@ -63,7 +63,7 @@ class MarketData:
     # -----------------------------------------------------
 
     def initialize(self):
-        """Connect available read-only research sources and the execution client."""
+        """Connect available read-only market-data sources."""
         if self.initialized:
             return
 
@@ -376,7 +376,7 @@ class MarketData:
                 candles = method(symbol, timeframe, limit)
                 if self.validate_data(candles):
                     self._set_cache(key, candles)
-                    self.source_cache[key] = type(source).__name__
+                    self.source_cache[key] = self._source_label(source)
                     return candles
                 if candles:
                     self.logger.warning(
