@@ -54,7 +54,7 @@ class FakeSignalEngine:
             "confluence": 100.0,
             "reasons": ["Test confirmation"],
             "engines": [],
-            "analysis_report": {"decision": "ISSUE_SIGNAL", "direction": "BUY", "supporting_evidence": [], "opposing_evidence": [], "unconfirmed_evidence": []},
+            "analysis_report": {"decision": "ISSUE_SIGNAL", "direction": "BUY", "data_quality": {"valid": True}, "supporting_evidence": [], "opposing_evidence": [], "unconfirmed_evidence": []},
             "analysis_text": "تحلیل آزمایشی: شواهد فنی همسو تأیید شد.",
             "data_quality": {"valid": True, "reason": "test", "candle_count": 160},
         }
