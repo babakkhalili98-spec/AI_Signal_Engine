@@ -354,6 +354,15 @@ class SignalLifecycleJournal:
                  f"میانگین: {report['metrics']['average_r']}R | "
                  f"Profit Factor: {report['metrics']['profit_factor']} | "
                  f"بیشترین افت: {report['metrics']['max_drawdown_r']}R", "",
+                 f"سیگنال‌های امتیازبالا: {report['performance_review']['signal_quality']['high_score_signals']}؛ "
+                 f"برندگان امتیازبالا: {report['performance_review']['signal_quality']['high_score_winners']}.", "",
+                 f"سرمایه فرضی ثابت: سود {report['performance_review']['capital_scenarios']['fixed_risk']['net_profit']:.2f} دلار؛ "
+                 f"موجودی نهایی {report['performance_review']['capital_scenarios']['fixed_risk']['final_capital']:.2f} دلار.", "",
+                 f"سرمایه فرضی مرکب: سود {report['performance_review']['capital_scenarios']['compounded_risk']['net_profit']:.2f} دلار؛ "
+                 f"موجودی نهایی {report['performance_review']['capital_scenarios']['compounded_risk']['final_capital']:.2f} دلار.", "",
+                 "## نقاط قوت و ضعف (حداقل سه سیگنال بسته در هر گروه)", "",
+                 "نقاط قوت: " + (", ".join(f"{x['dimension']}={x['group']} ({x['net_r']:.2f}R)" for x in report['performance_review']['strengths']) or "داده کافی نیست."),
+                 "نقاط ضعف: " + (", ".join(f"{x['dimension']}={x['group']} ({x['net_r']:.2f}R)" for x in report['performance_review']['weaknesses']) or "داده کافی نیست."), "",
                  "| شناسه | بازار/ارز | جهت | تایم‌فریم | وضعیت | R نهایی | منابع |",
                  "|---|---|---|---|---|---:|---|"]
         for signal_id, item in report["signals"].items():
@@ -418,7 +427,19 @@ th{{background:#edf2f4}} tr{{break-inside:avoid}}
 میانگین: {metrics['average_r']}R |
 Profit Factor: {metrics['profit_factor']} |
 بیشترین افت: {metrics['max_drawdown_r']}R
+<br>
+سیگنال‌های امتیازبالا: {report['performance_review']['signal_quality']['high_score_signals']} |
+برندگان امتیازبالا: {report['performance_review']['signal_quality']['high_score_winners']}
+<br>
+سرمایه فرضی ثابت: سود {report['performance_review']['capital_scenarios']['fixed_risk']['net_profit']:.2f} دلار؛
+موجودی نهایی {report['performance_review']['capital_scenarios']['fixed_risk']['final_capital']:.2f} دلار
+<br>
+سرمایه فرضی مرکب: سود {report['performance_review']['capital_scenarios']['compounded_risk']['net_profit']:.2f} دلار؛
+موجودی نهایی {report['performance_review']['capital_scenarios']['compounded_risk']['final_capital']:.2f} دلار
 </div>
+<h2>نقاط قوت و ضعف</h2>
+<p>قوت: {html.escape(', '.join(f"{x['dimension']}={x['group']} ({x['net_r']:.2f}R)" for x in report['performance_review']['strengths']) or 'داده کافی نیست.')}</p>
+<p>ضعف: {html.escape(', '.join(f"{x['dimension']}={x['group']} ({x['net_r']:.2f}R)" for x in report['performance_review']['weaknesses']) or 'داده کافی نیست.')}</p>
 <h2>سیگنال‌ها</h2>
 <table><thead><tr><th>شناسه</th><th>بازار/نماد</th><th>جهت</th><th>تایم‌فریم</th><th>وضعیت</th><th>R نهایی</th><th>منابع</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table>
