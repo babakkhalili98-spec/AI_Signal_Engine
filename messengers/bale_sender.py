@@ -366,51 +366,43 @@ class BaleSender:
     # Send Trading Signal
     # -------------------------------------------------
 
-    def send_signal(
-
-        self,
-
-        report_id,
-
-        signal
-
-    ):
-
-        """
-        ارسال سیگنال معامله
-        """
-
-        meta = signal["metadata"]
+    def send_signal(self, report_id, signal):
+        """Deliver the same evidence-backed, research-only signal as Telegram."""
+        metadata = signal.get("metadata") or {}
+        risk = signal.get("risk") or {}
+        entry = signal.get("entry", risk.get("entry", metadata.get("entry", "N/A")))
+        stop_loss = signal.get(
+            "stop_loss",
+            signal.get("sl", risk.get("stop_loss", risk.get("sl", metadata.get("stop_loss", "N/A")))),
+        )
+        tp1 = signal.get("tp1", risk.get("tp1", metadata.get("tp1", "N/A")))
+        tp2 = signal.get("tp2", risk.get("tp2", metadata.get("tp2", "N/A")))
+        tp3 = signal.get("tp3", risk.get("tp3", metadata.get("tp3", "N/A")))
+        analysis_text = str(signal.get("analysis_text") or "").strip()
+        if len(analysis_text) > 2500:
+            analysis_text = analysis_text[:2500] + "\\n[Full analysis is saved in the signal journal]"
 
         text = f"""
-    📊 AI Signal Engine
+AI Signal Engine — RESEARCH ONLY (NO ORDER EXECUTION)
 
-    🪙 Symbol : {signal['symbol']}
-    📈 Signal : {signal['signal']}
-    ⏰ TF : {signal['timeframe']}
+Symbol : {signal.get('symbol', 'N/A')}
+Signal : {signal.get('signal', 'N/A')}
+Timeframe : {signal.get('timeframe', 'N/A')}
 
-    💰 Entry : {meta['entry']}
+Entry : {entry}
+Stop : {stop_loss}
+TP1 : {tp1}
+TP2 : {tp2}
+TP3 : {tp3}
 
-    🛑 Stop : {meta['stop_loss']}
+Score : {signal.get('final_score', signal.get('score', 'N/A'))}
+Confluence : {signal.get('confluence', 0)}%
+Created : {signal.get('created_at', 'N/A')}
 
-    🎯 TP1 : {meta['tp1']}
-    🎯 TP2 : {meta['tp2']}
-    🎯 TP3 : {meta['tp3']}
-
-    ⭐ Score : {signal['final_score']}
-
-    🔗 Confluence : {signal.get('confluence',0)}%
-
-    📅 {signal['created_at']}
-    """
-
-        return self.send_message(
-
-            report_id,
-
-            text
-
-        )
+PRE-ISSUANCE ANALYSIS
+{analysis_text}
+"""
+        return self.send_message(report_id, text)
 
     # -------------------------------------------------
     # Send Error
