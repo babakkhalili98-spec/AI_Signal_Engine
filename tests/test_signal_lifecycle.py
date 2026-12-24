@@ -102,3 +102,27 @@ def test_weekly_summary_and_printable_html_include_outcome_reasons(tmp_path):
                                     "2026-12-25T00:00:00+00:00", output)
     assert "گزارش ژورنال سیگنال‌ها" in output.read_text(encoding="utf-8")
     assert "TAKE_PROFIT" in output.read_text(encoding="utf-8")
+
+
+
+def test_persists_price_observations_and_reports_signal_at_fixed_age(tmp_path):
+    journal = make_journal(tmp_path)
+    journal.record_signal({
+        "signal_id": "horizon-1", "symbol": "BTCUSDT", "market": "crypto",
+        "direction": "BUY", "timeframe": "1h", "entry": 100, "stop_loss": 90,
+        "targets": [{"name": "tp1", "price": 110, "allocation_percent": 100}],
+        "evidence": {"score_snapshot": {"total": 84}},
+    })
+    import sqlite3
+    with sqlite3.connect(journal.database_path) as db:
+        db.execute(
+            "UPDATE signal_journal SET created_at=? WHERE signal_id=?",
+            ("2026-12-01T00:00:00+00:00", "horizon-1"),
+        )
+    journal.process_price("horizon-1", 105, timestamp="2026-12-07T23:59:00+00:00")
+    review = journal.horizon_review(as_of="2026-12-08T00:00:00+00:00")
+    one_week = [x for x in review["signal_reviews"] if x["horizon"] == "one_week"]
+    assert len(one_week) == 1
+    assert one_week[0]["status_at_horizon"] == "OPEN_AT_HORIZON"
+    assert one_week[0]["mark_price"] == 105
+    assert one_week[0]["total_r_multiple"] == 0.5
