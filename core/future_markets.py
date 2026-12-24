@@ -1,4 +1,4 @@
-"""Research universes for FX, US index futures, energy and precious metals.
+"""Research universes for FX, stocks, indices, energy and precious metals.
 
 Provider-neutral identifiers only. No market is enabled until a provider adapter
 validates symbol, contract, session, timezone and historical coverage.
@@ -21,7 +21,11 @@ PRECIOUS_METALS = {
     "GOLD": {"name": "Gold", "benchmark": "COMEX Gold", "root": "GC"},
     "SILVER": {"name": "Silver", "benchmark": "COMEX Silver", "root": "SI"},
 }
+# Stock tickers remain empty until exchange-specific coverage is validated.
+STOCKS_UNIVERSE = ()
+
 FUTURE_MARKETS = {
+    "stocks": STOCKS_UNIVERSE,
     "forex": FOREX_PAIRS,
     "us_indices": tuple(US_INDEX_FUTURES),
     "energy": tuple(ENERGY_FUTURES),
