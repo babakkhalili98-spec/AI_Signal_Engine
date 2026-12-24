@@ -160,6 +160,7 @@ class SignalEngine:
             return False, f"Insufficient history: {len(candles)}/{minimum} candles"
 
         seen_timestamps = set()
+        previous_timestamp = None
         for index, candle in enumerate(candles):
             values = {}
             for key in ("open", "high", "low", "close", "volume"):
@@ -180,11 +181,15 @@ class SignalEngine:
                 return False, f"Candle {index} has inconsistent low"
 
             timestamp = candle.get("timestamp") or candle.get("time")
-            if timestamp is not None:
-                key = str(timestamp)
-                if key in seen_timestamps:
-                    return False, f"Duplicate candle timestamp: {key}"
-                seen_timestamps.add(key)
+            parsed_timestamp = SignalEngine._parse_candle_timestamp(timestamp)
+            if parsed_timestamp is None:
+                return False, f"Candle {index} has a missing or invalid timestamp"
+            if parsed_timestamp in seen_timestamps:
+                return False, f"Duplicate candle timestamp: {timestamp}"
+            if previous_timestamp is not None and parsed_timestamp <= previous_timestamp:
+                return False, f"Candle timestamps are not strictly increasing at index {index}"
+            seen_timestamps.add(parsed_timestamp)
+            previous_timestamp = parsed_timestamp
 
         return True, "OHLCV history validated"
 
