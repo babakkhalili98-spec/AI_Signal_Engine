@@ -67,6 +67,7 @@ def test_position_size_uses_actual_stop_loss_and_margin_cap():
         risk={
             "entry": 100.0,
             "sl": 95.0,
+            "quote_currency": "USD",
             "tp1": 110.0,
             "capital_percent": 5.0,
             "leverage": 8.0,
@@ -92,6 +93,7 @@ def test_stop_distance_changes_cash_risk_without_changing_margin_allocation():
         risk={
             "entry": 100.0,
             "sl": 99.0,
+            "quote_currency": "USD",
             "capital_percent": 5.0,
             "leverage": 8.0,
             "rr1": 2.0,
@@ -105,7 +107,7 @@ def test_stop_distance_changes_cash_risk_without_changing_margin_allocation():
     assert summary["risk_amount_usd"] == 4.0
     wider_stop = engine.build_trade_summary(
         capital=1000.0, leverage=8.0,
-        risk={"entry": 100.0, "sl": 98.0, "capital_percent": 5.0,
+        risk={"entry": 100.0, "sl": 98.0, "quote_currency": "USD", "capital_percent": 5.0,
               "leverage": 8.0, "rr1": 2.0},
     )
     assert wider_stop["quantity"] == summary["quantity"]
