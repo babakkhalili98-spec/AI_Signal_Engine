@@ -46,6 +46,21 @@ def test_save_signal_v2_accepts_missing_confidence_and_optional_targets(tmp_path
         payload = json.loads(row["payload_json"])
         assert payload["risk"]["status"] == "RESEARCH_ONLY"
         assert payload["risk"]["execution_allowed"] is False
+        journal = database.fetchone(
+            "SELECT * FROM signal_journal WHERE report_id=?",
+            ("SIG-TEST-001",),
+        )
+        assert journal is not None
+        assert journal["symbol"] == "BTCUSDT"
+        assert journal["direction"] == "BUY"
+        assert journal["local_date"]
+        assert journal["local_time"]
+        assert journal["weekday"]
+        assert journal["weekday_fa"]
+        assert journal["entry"] == 100.0
+        assert journal["stop_loss"] == 95.0
+        assert journal["tracking_status"] == "PENDING"
+        assert journal["outcome"] == "PENDING"
     finally:
         database.close()
 
@@ -110,5 +125,31 @@ def test_existing_database_migrates_signal_payload_column(tmp_path):
             for row in database.fetchall("PRAGMA table_info(signals)")
         }
         assert "payload_json" in columns
+    finally:
+        database.close()
+
+
+def test_signal_journal_outcome_tracking_does_not_create_trade(tmp_path):
+    database = DatabaseManager()
+    database.db_path = tmp_path / "signals.sqlite"
+    database.initialize()
+    signal = {
+        "report_id": "SIG-TEST-OUTCOME", "symbol": "ETHUSDT",
+        "timeframe": "4h", "signal": "SELL", "final_score": 75.0,
+        "created_at": "2026-12-24T00:00:00+00:00",
+        "risk": {"entry": 3000.0, "sl": 3100.0, "tp1": 2800.0},
+    }
+    try:
+        database.save_signal_v2(signal)
+        database.update_signal_journal_outcome(
+            "SIG-TEST-OUTCOME", "TP1_HIT", price=2800.0,
+            at="2026-12-24T02:00:00+00:00",
+        )
+        row = database.fetchone(
+            "SELECT outcome, outcome_price, tracking_status FROM signal_journal WHERE report_id=?",
+            ("SIG-TEST-OUTCOME",),
+        )
+        assert tuple(row) == ("TP1_HIT", 2800.0, "CLOSED")
+        assert database.scalar("SELECT COUNT(*) FROM trades") == 0
     finally:
         database.close()
