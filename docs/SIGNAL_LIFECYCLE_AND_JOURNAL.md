@@ -34,6 +34,66 @@ loss rate, expectancy, profit factor, max drawdown, target distribution, asset,
 direction, timeframe, source and indicator/parameter cohorts. Monetary P&L must
 not be claimed unless actual account size, quantity, fees and fills are known.
 
+## Fixed-age follow-up of every published signal
+
+This is separate from the calendar-based weekly/monthly project reports. Every
+confirmed-published signal is evaluated at four ages measured from its own
+publication timestamp: 7 days, 30 days, 90 days and 365 days. The report cohort
+is defined by signal issue time, not by the date on which a signal happened to
+close.
+
+For each horizon, only TP/SL/reversal events timestamped at or before the exact
+deadline count. The journal stores price observations so a signal still open
+at the deadline can be marked to the last observed price at or before that
+deadline. A later quote or later TP/SL touch must never be backdated into an
+earlier horizon. The review records TP1/TP2/TP3 hits, SL status, open-at-horizon
+status, realized R, unrealized mark-to-market R, total R where measurable, and
+the observation timestamp. Missing observations remain unknown, not zero.
+
+The USD 1,000 starting portfolio is applied to these actual published-signal
+outcomes. The report shows fixed 2% initial-equity risk and sequential 2%
+compounding, with net P&L and ending equity. These are analytical portfolio
+reconstructions, not broker fills. Until concurrency, position overlap,
+spread, commissions, slippage and funding are fully modelled, the report must
+label the portfolio path as a standardized signal-based scenario, not an
+actual account return. No synthetic signals or arbitrary entry/exit prices are
+permitted.
+
+## Public no-key market microstructure references
+
+The initial browser-first source shortlist is:
+
+- Swiftedge: free order-book heatmaps, trades and footprint views without an
+  account or API key. Its books are public perpetual-futures books from
+  Hyperliquid and Lighter, not the native order books of the underlying stocks,
+  spot FX, CME futures or physical commodities.
+- Swolecharts: no-login crypto derivatives dashboards for open interest,
+  funding, liquidations, volume and liquidity heatmaps.
+- Marketlight: public crypto derivatives charts and keyless JSON for documented
+  open-interest, funding, liquidation and sentiment endpoints. Its site lists
+  order-book depth as a dataset, but the currently documented public JSON
+  endpoints do not establish an order-book-depth endpoint; do not assume one.
+- Xoomar: public cross-market dashboards including COT, whale positioning,
+  macro data and crypto derivatives; its JSON access is also described as
+  keyless.
+- CME Group: official public daily/weekly/monthly futures volume and open
+  interest reports. These are end-of-day/preliminary or delayed reports, not a
+  live order book.
+- CFTC COT: official weekly large-trader positioning for reportable futures
+  markets. It is not intraday order-book data.
+- Basis: free crypto session volume profile with POC/VAH/VAL and no account.
+  Bar-volume approximations must be distinguished from trade-at-price profiles.
+- Quant View: browser volume profiles; exact trade-level profiles are available
+  for crypto in its order-flow area, while spot FX has no centralized exchange
+  volume profile.
+
+There is no single free no-key source that supplies genuine order-book depth,
+open interest, funding and volume-at-price across all 19 FX pairs, equities,
+indices, metals and energy. Spot FX is decentralized; a futures/perpetual book
+that tracks EURUSD or gold is a venue-specific proxy, not the entire market.
+Use exchange-native data where possible, label each venue and timestamp, and
+report unavailable fields rather than fabricating them.
+
 ## Market sentiment
 
 Alternative.me supplies a public crypto Fear & Greed index. It is not a general
