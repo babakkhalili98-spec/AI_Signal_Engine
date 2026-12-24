@@ -19,25 +19,46 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Check out development branch
         uses: actions/checkout@v4
         with:
           ref: development
-      - name: Probe Binance Vision historical archive
+      - name: Probe Binance Vision symbols, monthly and daily archives
         shell: bash
         run: |
           set -euo pipefail
-          url="https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/15m/BTCUSDT-15m-2024-01.zip"
-          code=$(curl -L -sS -o /tmp/btc-15m-2024-01.zip -w "%{http_code}" "$url")
-          echo "Binance Vision archive HTTP status: $code"
-          test "$code" = "200"
-          unzip -l /tmp/btc-15m-2024-01.zip | head -n 8
-      - name: Upload archive probe
+          mkdir -p /tmp/binance-probe
+          symbols=(BTCUSDT ETHUSDT BNBUSDT XRPUSDT SOLUSDT DOGEUSDT ADAUSDT TRXUSDT LINKUSDT LTCUSDT)
+          for symbol in "${symbols[@]}"; do
+            file="${symbol}-15m-2024-01.zip"
+            url="https://data.binance.vision/data/spot/monthly/klines/${symbol}/15m/${file}"
+            code=$(curl --retry 4 --retry-all-errors --retry-delay 2 -L -sS -o "/tmp/binance-probe/${file}" -w "%{http_code}" "$url")
+            echo "$symbol monthly Jan-2024 HTTP=$code bytes=$(stat -c%s "/tmp/binance-probe/${file}" 2>/dev/null || echo 0)"
+            if [ "$code" = "200" ]; then
+              unzip -t "/tmp/binance-probe/${file}" >/dev/null
+              sum_url="${url}.CHECKSUM"
+              sum_code=$(curl -L -sS -o "/tmp/binance-probe/${file}.CHECKSUM" -w "%{http_code}" "$sum_url")
+              if [ "$sum_code" = "200" ]; then
+                (cd /tmp/binance-probe && sha256sum -c "${file}.CHECKSUM")
+              else
+                echo "Checksum companion unavailable for $file: HTTP $sum_code"
+              fi
+            else
+              rm -f "/tmp/binance-probe/${file}"
+            fi
+          done
+          daily="BTCUSDT-15m-2026-12-23.zip"
+          daily_url="https://data.binance.vision/data/spot/daily/klines/BTCUSDT/15m/${daily}"
+          daily_code=$(curl --retry 4 --retry-all-errors --retry-delay 2 -L -sS -o "/tmp/binance-probe/${daily}" -w "%{http_code}" "$daily_url")
+          echo "BTCUSDT daily Dec-23-2026 HTTP=$daily_code"
+          if [ "$daily_code" = "200" ]; then unzip -t "/tmp/binance-probe/${daily}" >/dev/null; fi
+          test -f /tmp/binance-probe/BTCUSDT-15m-2024-01.zip
+      - name: Upload archive probes
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: binance-vision-archive-probe
-          path: /tmp/btc-15m-2024-01.zip
+          name: binance-vision-multi-symbol-probe
+          path: /tmp/binance-probe/
           if-no-files-found: ignore
