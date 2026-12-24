@@ -59,3 +59,26 @@ def test_duplicate_signal_id_cannot_overwrite_different_signal(tmp_path):
         pass
     else:
         raise AssertionError("different payload with same id must be rejected")
+
+def test_weekly_summary_and_printable_html_include_outcome_reasons(tmp_path):
+    journal = make_journal(tmp_path)
+    journal.record_signal({
+        "signal_id": "print-1", "symbol": "XAUUSD", "market": "precious_metals",
+        "direction": "BUY", "entry": 100, "stop_loss": 99,
+        "targets": [{"name": "tp1", "price": 102, "allocation_percent": 100}],
+        "sources": {"price": "TradingView"},
+        "evidence": {"supporting_evidence": [{"category": "MARKET_STRUCTURE"}]},
+    })
+    journal.process_price("print-1", 102,
+                          timestamp="2026-12-24T10:00:00+00:00",
+                          market_evidence={"trend": "bullish", "volume": "expanding"})
+    summary = journal.weekly_summary("2026-12-24T00:00:00+00:00",
+                                     "2026-12-25T00:00:00+00:00")
+    assert summary["metrics"]["winners"] == 1
+    assert summary["by_source"]["price:TradingView"]["closed"] == 1
+    assert summary["by_indicator"]["MARKET_STRUCTURE"]["closed"] == 1
+    output = tmp_path / "weekly.html"
+    journal.export_print_ready_html("2026-12-24T00:00:00+00:00",
+                                    "2026-12-25T00:00:00+00:00", output)
+    assert "گزارش ژورنال سیگنال‌ها" in output.read_text(encoding="utf-8")
+    assert "TAKE_PROFIT" in output.read_text(encoding="utf-8")
