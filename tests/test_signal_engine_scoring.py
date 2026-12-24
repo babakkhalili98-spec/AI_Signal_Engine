@@ -54,9 +54,7 @@ def test_provisional_table_weights_sum_to_one_hundred_and_are_capped():
         name: {"direction": "BUY", "score": 100.0}
         for name in ENGINE_ATTRS
     })
-    result = engine.analyze("BTCUSDT", "1h", [
-        {"open": 100, "high": 101, "low": 99, "close": 100, "volume": 10}
-    ])
+    result = engine.analyze("BTCUSDT", "1h", sample_candles())
     assert result["score"] == 100.0
     assert result["score_breakdown"]["RSI"] == 8.0
     assert result["score_breakdown"]["CANDLESTICK"] == 3.0
@@ -78,9 +76,7 @@ def test_auxiliary_evidence_cannot_reach_threshold_by_itself():
         fibonacci={"direction": "BUY", "score": 100.0},
         smart_money={"direction": "BUY", "score": 100.0},
     )
-    result = engine.analyze("BTCUSDT", "1h", [
-        {"open": 100, "high": 101, "low": 99, "close": 100, "volume": 10}
-    ])
+    result = engine.analyze("BTCUSDT", "1h", sample_candles())
     assert result["signal"] == "NO TRADE"
     assert result["score"] == 18.0
 
@@ -91,9 +87,7 @@ def test_high_noise_rejects_otherwise_valid_consensus():
         for name in ENGINE_ATTRS
     })
     engine.noise = FakeNoise("HIGH")
-    result = engine.analyze("BTCUSDT", "1h", [
-        {"open": 100, "high": 101, "low": 99, "close": 100, "volume": 10}
-    ])
+    result = engine.analyze("BTCUSDT", "1h", sample_candles())
     assert result["signal"] == "NO TRADE"
     assert result["valid"] is False
 
@@ -103,9 +97,7 @@ def test_engine_feature_flags_disable_category_without_fabricating_points(monkey
 
     monkeypatch.setattr(settings, "USE_MACD", False)
     engine = make_engine(macd={"direction": "BUY", "score": 100.0})
-    result = engine.analyze("BTCUSDT", "1h", [
-        {"open": 100, "high": 101, "low": 99, "close": 100, "volume": 10}
-    ])
+    result = engine.analyze("BTCUSDT", "1h", sample_candles())
     macd = next(item for item in result["engines"] if item["engine"] == "MACD")
     assert macd["direction"] == "NONE"
     assert "Disabled" in macd["reason"]
