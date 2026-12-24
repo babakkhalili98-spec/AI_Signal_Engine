@@ -381,6 +381,8 @@ class Scanner:
             if (
                 not isinstance(analysis_report, dict)
                 or analysis_report.get("decision") != "ISSUE_SIGNAL"
+                or not isinstance(analysis_report.get("data_quality"), dict)
+                or analysis_report["data_quality"].get("valid") is not True
                 or not isinstance(signal.get("analysis_text"), str)
                 or not signal.get("analysis_text", "").strip()
                 or not isinstance(signal.get("data_quality"), dict)
