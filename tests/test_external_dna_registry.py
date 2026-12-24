@@ -44,3 +44,15 @@ def test_external_evidence_class_must_be_declared(tmp_path):
     }
     with pytest.raises(ValueError):
         record_external_dna_reference(finding, database)
+
+
+def test_core_monetary_policy_references_seed_reference_dna_only(tmp_path):
+    from RnD.external_dna_registry import seed_core_external_dna_references
+    database = ResearchDatabase(str(tmp_path))
+    results = seed_core_external_dna_references(database)
+    assert len(results) >= 3
+    assert all(item["status"] == "REFERENCE_ONLY" for item in results)
+    saved = database.get_all_research_findings("dna_reference")
+    assert len(saved) >= 3
+    assert all(item["instrument_sample_contribution"] == 0 for item in saved)
+    assert all(item["production_scoring_effect"] is False for item in saved)
