@@ -39,4 +39,4 @@ def test_journal_reconstructs_usd_pnl_from_recorded_stop_risk(tmp_path):
     assert capital["dollar_pnl_available"] is True
     assert capital["fixed_position_sizing"]["net_profit"] == 8.0
     assert capital["fixed_position_sizing"]["final_capital"] == 1008.0
-    assert capital["compounded_capital"]["final_capital"] is None
+    assert capital["compounded_capital"]["final_capital"] == 1008.0
