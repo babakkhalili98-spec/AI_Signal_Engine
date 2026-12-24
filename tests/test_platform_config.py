@@ -22,7 +22,7 @@ def test_windows_mode_uses_localappdata_override():
         "APP_ENV": "windows",
         "LOCALAPPDATA": "C:/Users/Test/AppData/Local",
     })
-    assert str(settings.data_dir).startswith("C:/Users/Test")
+    assert settings.data_dir.as_posix().startswith("C:/Users/Test")
 
 
 def test_deployment_is_analysis_only_and_api_optional():
