@@ -386,7 +386,8 @@ class Scanner:
                 or analysis_report.get("decision") != "ISSUE_SIGNAL"
                 or not isinstance(signal.get("analysis_text"), str)
                 or not signal.get("analysis_text", "").strip()
-                or signal.get("data_quality", {}).get("valid") is not True
+                or not isinstance(signal.get("data_quality"), dict)
+                or signal["data_quality"].get("valid") is not True
             ):
                 self.logger.warning(
                     "Rejecting %s %s: missing or failed pre-signal analysis report",
