@@ -612,6 +612,11 @@ class TabdealProvider(BaseProvider):
         order_id: Any,
         symbol: Optional[str] = None,
     ):
+        if not (
+            getattr(Settings, "TRADE_EXECUTION_ENABLED", False)
+            and getattr(Settings, "LIVE_TRADING_ENABLED", False)
+        ):
+            raise PermissionError("Order cancellation is disabled in signal-only mode")
 
         params = {
             "orderId": order_id,
@@ -644,6 +649,11 @@ class TabdealProvider(BaseProvider):
         client_order_id: Optional[str] = None,
         **kwargs,
     ):
+        if not (
+            getattr(Settings, "TRADE_EXECUTION_ENABLED", False)
+            and getattr(Settings, "LIVE_TRADING_ENABLED", False)
+        ):
+            raise PermissionError("Order placement is disabled in signal-only mode")
 
         params = {
             "symbol": self._normalize_symbol(
