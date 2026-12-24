@@ -1,0 +1,118 @@
+{
+  "provider": "Bybit V5 public Spot API",
+  "market": "spot",
+  "source_interval": "15m",
+  "batch_size_candles": 1000,
+  "start_date": "2024-01-01",
+  "end_date_inclusive": "2026-12-24",
+  "requested_start_utc": 1704067200,
+  "effective_end_utc": 1798129800,
+  "symbols": [
+    "BTC_USDT",
+    "ETH_USDT",
+    "BNB_USDT",
+    "XRP_USDT",
+    "SOL_USDT",
+    "DOGE_USDT",
+    "ADA_USDT",
+    "TRX_USDT",
+    "LINK_USDT",
+    "LTC_USDT"
+  ],
+  "timeframes": [
+    "15m",
+    "30m",
+    "1h",
+    "2h",
+    "4h",
+    "6h",
+    "8h",
+    "12h",
+    "1d"
+  ],
+  "data_only_no_orders": true,
+  "status": "BLOCKED_REVIEW_REQUIRED",
+  "symbols_progress": {
+    "BTC_USDT": {
+      "cursor_to_utc": 1798129800,
+      "complete": false,
+      "batches": 0,
+      "candles": 0,
+      "error": "RuntimeError: Bybit API HTTP 403: {\n    error:The Amazon CloudFront distribution is configured to block access from your country\n}",
+      "timeframes_built": []
+    },
+    "ETH_USDT": {
+      "cursor_to_utc": 1798129800,
+      "complete": false,
+      "batches": 0,
+      "candles": 0,
+      "error": "RuntimeError: Bybit API HTTP 403: {\n    error:The Amazon CloudFront distribution is configured to block access from your country\n}",
+      "timeframes_built": []
+    },
+    "BNB_USDT": {
+      "cursor_to_utc": 1798129800,
+      "complete": false,
+      "batches": 0,
+      "candles": 0,
+      "error": "RuntimeError: Bybit API HTTP 403: {\n    error:The Amazon CloudFront distribution is configured to block access from your country\n}",
+      "timeframes_built": []
+    },
+    "XRP_USDT": {
+      "cursor_to_utc": 1798129800,
+      "complete": false,
+      "batches": 0,
+      "candles": 0,
+      "error": "RuntimeError: Bybit API HTTP 403: {\n    error:The Amazon CloudFront distribution is configured to block access from your country\n}",
+      "timeframes_built": []
+    },
+    "SOL_USDT": {
+      "cursor_to_utc": 1798129800,
+      "complete": false,
+      "batches": 0,
+      "candles": 0,
+      "error": "RuntimeError: Bybit API HTTP 403: {\n    error:The Amazon CloudFront distribution is configured to block access from your country\n}",
+      "timeframes_built": []
+    },
+    "DOGE_USDT": {
+      "cursor_to_utc": 1798129800,
+      "complete": false,
+      "batches": 0,
+      "candles": 0,
+      "error": "RuntimeError: Bybit API HTTP 403: {\n    error:The Amazon CloudFront distribution is configured to block access from your country\n}",
+      "timeframes_built": []
+    },
+    "ADA_USDT": {
+      "cursor_to_utc": 1798129800,
+      "complete": false,
+      "batches": 0,
+      "candles": 0,
+      "error": "RuntimeError: Bybit API HTTP 403: {\n    error:The Amazon CloudFront distribution is configured to block access from your country\n}",
+      "timeframes_built": []
+    },
+    "TRX_USDT": {
+      "cursor_to_utc": 1798129800,
+      "complete": false,
+      "batches": 0,
+      "candles": 0,
+      "error": "RuntimeError: Bybit API HTTP 403: {\n    error:The Amazon CloudFront distribution is configured to block access from your country\n}",
+      "timeframes_built": []
+    },
+    "LINK_USDT": {
+      "cursor_to_utc": 1798129800,
+      "complete": false,
+      "batches": 0,
+      "candles": 0,
+      "error": "RuntimeError: Bybit API HTTP 403: {\n    error:The Amazon CloudFront distribution is configured to block access from your country\n}",
+      "timeframes_built": []
+    },
+    "LTC_USDT": {
+      "cursor_to_utc": 1798129800,
+      "complete": false,
+      "batches": 0,
+      "candles": 0,
+      "error": "RuntimeError: Bybit API HTTP 403: {\n    error:The Amazon CloudFront distribution is configured to block access from your country\n}",
+      "timeframes_built": []
+    }
+  },
+  "updated_at": "2026-12-24T16:37:51.163132+00:00"
+}
