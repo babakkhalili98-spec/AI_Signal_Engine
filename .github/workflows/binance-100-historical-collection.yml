@@ -39,9 +39,15 @@ jobs:
           set -u
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          symbols=$(python -c "import json; d=json.load(open('data/historical/binance_vision_100/universe_probe.json')); print(','.join(x['symbol'] for x in d['candidates']))")
+          symbols=$(python -c "import json; d=json.load(open('data/historical/binance_vision_100/universe_probe.json')); print(','.join(x['symbol'] for x in d['results']))")
           echo "Collecting symbols: $(echo "$symbols" | tr ',' '\n' | wc -l)"
           mkdir -p data/historical/binance_vision_100_all
+          # Seed the new checkpoint with the already verified 94-symbol dataset.
+          if [ ! -f data/historical/binance_vision_100_all/progress.json ]; then
+            cp -a data/historical/binance_vision_100/raw data/historical/binance_vision_100_all/
+            cp -a data/historical/binance_vision_100/datasets data/historical/binance_vision_100_all/
+            cp data/historical/binance_vision_100/progress.json data/historical/binance_vision_100_all/
+          fi
           for cycle in $(seq 1 24); do
             echo "===== 100-symbol collection cycle $cycle/24 ====="
             before=$(python -c "import json,os; p='data/historical/binance_vision_100_all/progress.json'; d=json.load(open(p)) if os.path.exists(p) else {}; print(d.get('archive_tasks_done',0))")
