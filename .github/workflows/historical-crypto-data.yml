@@ -1,6 +1,12 @@
 name: Historical crypto data collection
 
 on:
+  push:
+    branches:
+      - development
+    paths:
+      - 'RnD/binance_historical_dataset.py'
+      - '.github/workflows/historical-crypto-data.yml'
   workflow_dispatch:
     inputs:
       start_date:
