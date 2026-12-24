@@ -132,7 +132,11 @@ class TradeExecutor:
         return True
 
     def _execution_enabled(self):
-        return bool(getattr(self, "live_trading_enabled", False))
+        return bool(
+            getattr(self, "live_trading_enabled", False)
+            and getattr(Settings, "TRADE_EXECUTION_ENABLED", False)
+            and getattr(Settings, "LIVE_TRADING_ENABLED", False)
+        )
 
     @staticmethod
     def _normalize_symbol(symbol):
@@ -540,6 +544,10 @@ class TradeExecutor:
         self,
         order_id
     ):
+
+        if not self._execution_enabled():
+            self.logger.warning("Order cancellation is disabled with trade execution")
+            return False
 
         try:
 
