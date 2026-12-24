@@ -189,6 +189,7 @@ def main():
             if frame.empty: raise RuntimeError("No candles inside expected archive period")
             save_frame(frame,root/"raw"/sym/f"{period}.csv.gz")
             done.add(key); m["files_done"]=sorted(done); m["missing_archives"]=sorted(missing)
+            m["errors"]=[e for e in m.get("errors",[]) if e.get("file")!=key]
             save_manifest(root,m); print(f"{key}: saved {len(frame)} candles",flush=True)
         except Exception as e:
             m.setdefault("errors",[]).append({"file":key,"error":f"{type(e).__name__}: {e}","at":datetime.now(timezone.utc).isoformat()})
@@ -208,11 +209,11 @@ def main():
                 m.setdefault("errors",[]).append({"file":f"{sym}|{current_key}","error":str(e)})
         done.add(current_key); m["files_done"]=sorted(done); save_manifest(root,m)
     expected_tasks=len(todo)
-    finished=len(done.intersection({f"{x[0]}|{x[1]}|{x[2]}" for x in todo}))
+    finished=len((done|missing).intersection({f"{x[0]}|{x[1]}|{x[2]}" for x in todo}))
     if finished==expected_tasks:
         build(root,m,symbols,start_ts,end_ts)
         m["status"]="VALIDATION_REQUIRED"
-    else: m["status"]="COLLECTING" if not m.get("errors") else "RETRY_REQUIRED"
+    else: m["status"]="SOURCE_BLOCKED" if any("403" in str(e.get("error","")) for e in m.get("errors",[])) else ("COLLECTING" if not m.get("errors") else "RETRY_REQUIRED")
     m["archive_tasks_total"]=expected_tasks; m["archive_tasks_done"]=finished
     save_manifest(root,m)
     print(f"Binance Vision status={m['status']} archives={finished}/{expected_tasks} quality={m.get('quality_status')}",flush=True)
