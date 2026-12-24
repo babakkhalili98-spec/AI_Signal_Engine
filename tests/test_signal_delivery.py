@@ -137,6 +137,9 @@ def test_dispatcher_uses_the_signal_report_id_for_deduplication():
         "symbol": "BTCUSDT",
         "timeframe": "1h",
         "signal": "BUY",
+        "risk": {"execution_allowed": False},
+        "analysis_report": {"decision": "ISSUE_SIGNAL", "data_quality": {"valid": True}, "risk": {"entry": 100.0, "stop_loss": 95.0, "targets": [105.0], "rr": 1.0}},
+        "analysis_text": "تحلیل: RSI و ساختار بازار همسو هستند.",
     })
 
     assert result is True
