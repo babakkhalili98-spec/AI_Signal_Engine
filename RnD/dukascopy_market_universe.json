@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "source": "Dukascopy public data via dukascopy-node v1.52.0 (MIT-licensed downloader; not endorsed by Dukascopy Bank)",
+  "start_date": "2024-01-01",
+  "end_date_inclusive": "2026-12-24",
+  "source_interval": "15m",
+  "derived_timeframes": [
+    "30m",
+    "1h",
+    "2h",
+    "4h",
+    "6h",
+    "8h",
+    "12h",
+    "1d"
+  ],
+  "candle_side": "bid",
+  "volume_units": "units",
+  "volume_note": "For FX and CFD instruments, provider volume must be treated as tick/provider volume, not consolidated exchange-traded volume. Keep volume semantics in metadata.",
+  "instruments": {
+    "forex": [
+      "audusd",
+      "eurusd",
+      "gbpusd",
+      "nzdusd",
+      "usdcad",
+      "usdchf",
+      "usdjpy",
+      "audcad",
+      "audjpy",
+      "audnzd",
+      "euraud",
+      "eurcad",
+      "eurchf",
+      "eurgbp",
+      "eurjpy",
+      "eurnzd",
+      "gbpchf",
+      "gbpjpy",
+      "nzdjpy"
+    ],
+    "metals": [
+      "xauusd",
+      "xagusd",
+      "xptcmdusd",
+      "xpdcmdusd",
+      "coppercmdusd"
+    ],
+    "energy": [
+      "brentcmdusd",
+      "lightcmdusd",
+      "gascmdusd",
+      "dieselcmdusd"
+    ],
+    "indices": [
+      "dollaridxusd",
+      "usa30idxusd",
+      "usa500idxusd",
+      "usatechidxusd",
+      "ussc2000idxusd",
+      "volidxusd",
+      "deuidxeur",
+      "gbridxgbp",
+      "jpnidxjpy",
+      "ausidxaud"
+    ],
+    "equities": [
+      "aaplususd",
+      "msftususd",
+      "nvdaususd",
+      "amznususd",
+      "googususd",
+      "jpmususd",
+      "brkbususd",
+      "avgoususd",
+      "nflxususd",
+      "orclususd"
+    ]
+  },
+  "status": "PROBE_REQUIRED"
+}
