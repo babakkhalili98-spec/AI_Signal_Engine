@@ -173,3 +173,28 @@ def test_bale_signal_delivery_includes_analysis_and_optional_targets():
     assert "RESEARCH ONLY" in captured["text"]
     assert "PRE-ISSUANCE ANALYSIS" in captured["text"]
     assert "RSI" in captured["text"]
+
+ 
+def test_scanner_rejects_direction_only_output_without_analysis_report():
+    class DirectionOnlyEngine:
+        def analyze(self, **kwargs):
+            return {
+                "symbol": kwargs["symbol"],
+                "timeframe": kwargs["timeframe"],
+                "signal": "BUY",
+                "score": 99.0,
+                "valid": True,
+            }
+
+    scanner = Scanner(
+        logger=logging.getLogger("test.scanner.no_analysis"),
+        exchange=None,
+        database=None,
+        score_engine=None,
+        risk_manager=None,
+        market=FakeMarket(),
+        signal_engine=DirectionOnlyEngine(),
+        max_workers=1,
+    )
+
+    assert scanner.scan_symbol("BTCUSDT", "1h") is None
