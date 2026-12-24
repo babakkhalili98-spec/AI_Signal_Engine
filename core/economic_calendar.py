@@ -13,6 +13,7 @@ import logging
 import re
 import sqlite3
 import time
+import threading
 from pathlib import Path
 
 import requests
@@ -97,6 +98,9 @@ class EconomicCalendarMonitor:
         self.cache = []
         self.timeout = 12
         self.refresh_seconds = 300
+        self.poll_interval = 20
+        self._stop_event = threading.Event()
+        self._thread = None
         self._init_db()
 
     def _connect(self):
@@ -157,6 +161,25 @@ class EconomicCalendarMonitor:
             "اجماع با انتظارات ضمنی بازار یکسان نیست؛ این پیام توصیه معاملاتی نیست.\n"
             f"منبع: {event['source_url']}"
         )
+
+    def start(self):
+        if self._thread and self._thread.is_alive():
+            return
+        self._stop_event.clear()
+        self._thread = threading.Thread(
+            target=self._run, name="EconomicCalendarMonitor", daemon=True
+        )
+        self._thread.start()
+
+    def stop(self):
+        self._stop_event.set()
+        if self._thread and self._thread.is_alive():
+            self._thread.join(timeout=3)
+
+    def _run(self):
+        while not self._stop_event.is_set():
+            self.poll_and_alert()
+            self._stop_event.wait(self.poll_interval)
 
     def poll_and_alert(self, now=None):
         now = now or datetime.now(timezone.utc)
