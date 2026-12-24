@@ -43,5 +43,6 @@ def test_signal_threshold_uses_one_central_setting():
     from signal_engine.signal_engine import SignalEngine
 
     assert settings.MIN_SIGNAL_SCORE == 70
+    assert settings.SIGNAL_GRADE['C'] == settings.MIN_SIGNAL_SCORE
     assert SignalEngine.MIN_SIGNAL_SCORE == settings.MIN_SIGNAL_SCORE
     assert ScoreEngine.MINIMUM_SIGNAL_SCORE == settings.MIN_SIGNAL_SCORE
