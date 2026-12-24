@@ -164,10 +164,11 @@ def main():
     a=ap.parse_args(); symbols=[x.strip().upper() for x in a.symbols.split(",") if x.strip()]
     root=Path(a.output); root.mkdir(parents=True,exist_ok=True)
     start_ts=utc_ts(date.fromisoformat(a.start))
-    now=int(datetime.now(timezone.utc).timestamp()); end_ts=(now//STEP)*STEP
-    end_date=datetime.fromtimestamp(end_ts,timezone.utc).date()
-    if end_date.isoformat()<a.end: effective_day=end_date
-    else: effective_day=date.fromisoformat(a.end)
+    now=int(datetime.now(timezone.utc).timestamp())
+    requested_end=utc_ts(date.fromisoformat(a.end)+timedelta(days=1))
+    today_start=utc_ts(datetime.now(timezone.utc).date())
+    end_ts=min(requested_end,today_start)
+    effective_day=datetime.fromtimestamp(end_ts,timezone.utc).date()
     m=manifest_load(root,a.start,a.end,symbols); s=session()
     todo=tasks(symbols,a.start,effective_day.isoformat())
     done=set(m.get("files_done",[])); missing=set(m.get("missing_archives",[]))
@@ -198,28 +199,11 @@ def main():
         count+=1
         if count>=a.max_files: break
         time.sleep(a.pause)
-    # Fetch today's still-open date only after archive work for the current symbol set.
-    day_start=utc_ts(end_date)
-    current_keys={f"REST_CURRENT_DAY|{sym}" for sym in symbols}
-    if effective_day==end_date and now-day_start>0:
-        for sym in symbols:
-            current_key=f"REST_CURRENT_DAY|{sym}"
-            if current_key in done: continue
-            try:
-                f=fetch_current_day(s,sym,day_start*1000,(end_ts-1)*1000)
-                if f.empty: raise RuntimeError("Binance REST returned no current-day candles")
-                save_frame(f,root/"raw"/sym/f"{end_date.isoformat()}_rest.csv.gz")
-                done.add(current_key)
-                m["errors"]=[e for e in m.get("errors",[]) if e.get("file")!=current_key]
-                m["files_done"]=sorted(done); save_manifest(root,m)
-            except Exception as e:
-                m.setdefault("errors",[]).append({"file":current_key,"error":f"{type(e).__name__}: {e}"})
-                save_manifest(root,m)
     expected_tasks=len(todo)
     task_keys={f"{x[0]}|{x[1]}|{x[2]}" for x in todo}
     finished=len((done|missing).intersection(task_keys))
-    current_ready=(effective_day<end_date or current_keys.issubset(done))
-    if finished==expected_tasks and current_ready:
+    current_ready=True
+    if finished==expected_tasks:
         build(root,m,symbols,start_ts,end_ts)
         m["status"]="VALIDATION_REQUIRED"
     else: m["status"]="SOURCE_BLOCKED" if any("403" in str(e.get("error","")) for e in m.get("errors",[])) else ("COLLECTING" if not m.get("errors") else "RETRY_REQUIRED")
