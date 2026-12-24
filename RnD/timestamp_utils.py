@@ -27,4 +27,7 @@ def normalize_timestamp(series: pd.Series, label: str = "timestamp") -> pd.Serie
     if parsed.isna().any():
         invalid = series[parsed.isna()].head(3).tolist()
         raise ValueError(f"{label}: invalid timestamps {invalid}")
-    return parsed.astype("int64") // 1_000_000
+    # Pandas may store parsed datetimes at second, millisecond, or nanosecond
+    # resolution depending on input and version. Convert the dtype itself to
+    # milliseconds before reading the integer representation.
+    return parsed.dt.as_unit("ms").astype("int64")
