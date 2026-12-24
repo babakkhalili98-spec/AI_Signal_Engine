@@ -27,7 +27,7 @@ class FakeSignalEngine:
             "confluence": 90.0,
             "score": 80.0,
             "valid": True,
-            "analysis_report": {"decision": "ISSUE_SIGNAL", "direction": "BUY", "supporting_evidence": [], "opposing_evidence": [], "unconfirmed_evidence": []},
+            "analysis_report": {"decision": "ISSUE_SIGNAL", "direction": "BUY", "data_quality": {"valid": True}, "supporting_evidence": [], "opposing_evidence": [], "unconfirmed_evidence": []},
             "analysis_text": "تحلیل آزمایشی: دو تأیید مستقل همسو.",
             "data_quality": {"valid": True, "candle_count": 160},
         }
