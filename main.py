@@ -57,6 +57,7 @@ from risk.risk_management_engine import RiskManagementEngine
 from core.dna_selector import DNASelector
 
 from core.message_dispatcher import MessageDispatcher
+from core.economic_calendar import EconomicCalendarMonitor
 
 
 class AISignalEngine:
@@ -152,6 +153,10 @@ class AISignalEngine:
 
         self.dispatcher = (
             MessageDispatcher()
+        )
+
+        self.economic_calendar = EconomicCalendarMonitor(
+            dispatcher=self.dispatcher, logger=self.logger
         )
 
         # =================================================
@@ -415,6 +420,12 @@ class AISignalEngine:
     # =====================================================
 
     def run_cycle(self):
+
+        # Calendar alerts run even when the crypto scanner finds no candidates.
+        try:
+            self.economic_calendar.poll_and_alert()
+        except Exception:
+            self.logger.exception("Economic calendar monitor cycle failed")
 
         if not bool(getattr(Settings, "SIGNAL_GENERATION_ENABLED", True)):
             self.logger.info("Signal generation is disabled by configuration")
