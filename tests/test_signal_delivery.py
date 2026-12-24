@@ -107,6 +107,7 @@ def test_telegram_sender_labels_research_only_and_handles_missing_confidence():
             },
             "final_score": 80.0,
             "created_at": "2026-12-24T00:00:00+00:00",
+            "analysis_text": "شواهد موافق: RSI و ساختار بازار همسو هستند.",
         },
     )
 
@@ -115,6 +116,8 @@ def test_telegram_sender_labels_research_only_and_handles_missing_confidence():
     assert "LIVE EXECUTION DISABLED" in captured["text"]
     assert "Confidence : N/A" in captured["text"]
     assert "Stop : 95.0" in captured["text"]
+    assert "Pre-issuance analysis" in captured["text"]
+    assert "RSI" in captured["text"]
 
 
 def test_dispatcher_uses_the_signal_report_id_for_deduplication():
