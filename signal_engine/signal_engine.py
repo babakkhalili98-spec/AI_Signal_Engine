@@ -2,6 +2,8 @@
 from dataclasses import asdict, is_dataclass
 import math
 
+import config.settings as Settings
+
 from config.settings import (
     MIN_SIGNAL_SCORE as CONFIG_MIN_SIGNAL_SCORE,
     PROVISIONAL_SCORING_WEIGHTS,
@@ -133,24 +135,29 @@ class SignalEngine:
                     "noise": {"level": "UNKNOWN", "reason": "No candle data"}}
 
         calls = (
-            ("MARKET_STRUCTURE", self.market_structure, candles),
-            ("PIVOT", self.pivot, {"candles": candles}),
-            ("ICHIMOKU", self.ichimoku, candles),
-            ("RSI", self.rsi, candles),
-            ("HARMONIC", self.harmonic, candles),
-            ("CLASSIC_PATTERN", self.classic_pattern, candles),
-            ("FIBONACCI", self.fibonacci, candles),
-            ("ELLIOTT_WAVE", self.elliott_wave, candles),
-            ("AO", self.ao, candles),
-            ("MACD", self.macd, candles),
-            ("VOLUME_LIQUIDITY", self.volume_liquidity, candles),
-            ("SMART_MONEY", self.smart_money, candles),
-            ("ADX", self.adx, candles),
-            ("PULLBACK", self.pullback, candles),
-            ("CANDLESTICK", self.candlestick, candles),
+            ("MARKET_STRUCTURE", self.market_structure, candles, "USE_MARKET_STRUCTURE"),
+            ("PIVOT", self.pivot, {"candles": candles}, "USE_PIVOT"),
+            ("ICHIMOKU", self.ichimoku, candles, "USE_ICHIMOKU"),
+            ("RSI", self.rsi, candles, "USE_RSI"),
+            ("HARMONIC", self.harmonic, candles, "USE_HARMONIC"),
+            ("CLASSIC_PATTERN", self.classic_pattern, candles, "USE_CLASSIC_PATTERN"),
+            ("FIBONACCI", self.fibonacci, candles, "USE_FIBONACCI"),
+            ("ELLIOTT_WAVE", self.elliott_wave, candles, "USE_ELLIOTT_WAVE"),
+            ("AO", self.ao, candles, "USE_AO"),
+            ("MACD", self.macd, candles, "USE_MACD"),
+            ("VOLUME_LIQUIDITY", self.volume_liquidity, candles, "USE_VOLUME"),
+            ("SMART_MONEY", self.smart_money, candles, "USE_SMART_MONEY"),
+            ("ADX", self.adx, candles, "USE_ADX"),
+            ("PULLBACK", self.pullback, candles, "USE_PULLBACK"),
+            ("CANDLESTICK", self.candlestick, candles, "USE_CANDLE_PATTERN"),
         )
         results = []
-        for name, engine, engine_data in calls:
+        for name, engine, engine_data, setting_name in calls:
+            if not getattr(Settings, setting_name, True):
+                results.append(self._normalize_result(name, {
+                    "direction": "NONE", "score": 0, "valid": False,
+                    "reason": f"Disabled by {setting_name}"}))
+                continue
             try:
                 raw = engine.analyze(symbol, timeframe, engine_data)
                 results.append(self._normalize_result(name, raw))
