@@ -9,6 +9,7 @@ from config.settings import (
     MIN_DIRECTIONAL_CONFIRMATIONS as CONFIG_MIN_DIRECTIONAL_CONFIRMATIONS,
     MIN_SIGNAL_CONFLUENCE as CONFIG_MIN_SIGNAL_CONFLUENCE,
     PROVISIONAL_SCORING_WEIGHTS,
+    MIN_REQUIRED_CANDLES,
 )
 
 from signal_engine.pivot_engine import PivotEngine
@@ -96,6 +97,118 @@ class SignalEngine:
         return normalized
 
     @staticmethod
+    def _validate_candles(candles):
+        minimum = max(150, int(MIN_REQUIRED_CANDLES))
+        if len(candles) < minimum:
+            return False, f"Insufficient history: {len(candles)}/{minimum} candles"
+
+        seen_timestamps = set()
+        for index, candle in enumerate(candles):
+            values = {}
+            for key in ("open", "high", "low", "close", "volume"):
+                try:
+                    values[key] = float(candle[key])
+                except (KeyError, TypeError, ValueError, OverflowError):
+                    return False, f"Candle {index} has missing or non-numeric {key}"
+                if not math.isfinite(values[key]):
+                    return False, f"Candle {index} has non-finite {key}"
+
+            if min(values[key] for key in ("open", "high", "low", "close")) <= 0:
+                return False, f"Candle {index} has a non-positive price"
+            if values["volume"] < 0:
+                return False, f"Candle {index} has negative volume"
+            if values["high"] < max(values["open"], values["close"], values["low"]):
+                return False, f"Candle {index} has inconsistent high"
+            if values["low"] > min(values["open"], values["close"], values["high"]):
+                return False, f"Candle {index} has inconsistent low"
+
+            timestamp = candle.get("timestamp", candle.get("time"))
+            if timestamp is not None:
+                key = str(timestamp)
+                if key in seen_timestamps:
+                    return False, f"Duplicate candle timestamp: {key}"
+                seen_timestamps.add(key)
+
+        return True, "OHLCV history validated"
+
+    CATEGORY_LABELS_FA = {
+        "MARKET_STRUCTURE": "ساختار بازار",
+        "PIVOT": "پیوت، حمایت و مقاومت",
+        "ICHIMOKU": "ایچیموکو",
+        "RSI": "RSI (روند، مومنتوم و واگرایی معمولی/مخفی)",
+        "HARMONIC": "الگوهای هارمونیک",
+        "CLASSIC_PATTERN": "الگوهای کلاسیک",
+        "FIBONACCI": "فیبوناچی",
+        "ELLIOTT_WAVE": "امواج الیوت",
+        "AO": "Awesome Oscillator",
+        "MACD": "MACD",
+        "VOLUME_LIQUIDITY": "حجم، نقدینگی و اسمارت‌مانی",
+        "ADX": "قدرت روند (ADX)",
+        "PULLBACK": "پولبک",
+        "CANDLESTICK": "کندل‌شناسی",
+    }
+
+    @classmethod
+    def render_analysis_text(cls, report):
+        direction_fa = {"BUY": "خرید", "SELL": "فروش"}.get(
+            str(report.get("direction", "")).upper(), "بدون جهت"
+        )
+        lines = [
+            f"تحلیل پیش از صدور سیگنال: {direction_fa}",
+            f"امتیاز فنی: {report.get('score', 0)}/100؛ حد موقت: {report.get('threshold', 70)}",
+            f"همگرایی جهت‌دار: {report.get('confluence', 0)}٪؛ تأییدهای مستقل: {report.get('confirmations', 0)}",
+            f"وضعیت نویز بازار: {report.get('noise_level', 'نامشخص')}",
+            "",
+            "دلایل موافق:",
+        ]
+        for item in report.get("supporting_evidence", []):
+            lines.append(
+                f"- {item.get('label')}: امتیاز {item.get('evidence_score')}/100، "
+                f"سهم {item.get('points')}/{item.get('maximum_points')}؛ {item.get('reason')}"
+            )
+            details = item.get("details") or {}
+            if item.get("category") == "RSI":
+                value = details.get("current_rsi")
+                if value is not None:
+                    lines.append(f"  مقدار RSI: {value}")
+                divergence = details.get("divergence") or {}
+                active_divergences = [
+                    name for name, active in divergence.items()
+                    if name in {"regular_bullish", "regular_bearish", "hidden_bullish", "hidden_bearish"} and active
+                ]
+                if active_divergences:
+                    lines.append("  واگرایی‌های تشخیص‌داده‌شده در RSI: " + "، ".join(active_divergences))
+                else:
+                    lines.append("  واگرایی تأییدشده‌ای در RSI ثبت نشد.")
+        if not report.get("supporting_evidence"):
+            lines.append("- شواهد همسو برای صدور سیگنال وجود ندارد.")
+
+        lines.extend(["", "شواهد مخالف:"])
+        for item in report.get("opposing_evidence", []):
+            lines.append(f"- {item.get('label')}: {item.get('reason')}")
+        if not report.get("opposing_evidence"):
+            lines.append("- مخالفت جهت‌دار مؤثری ثبت نشد.")
+
+        lines.extend(["", "موارد بدون تأیید یا داده ناکافی:"])
+        for item in report.get("unconfirmed_evidence", []):
+            lines.append(f"- {item.get('label')}: {item.get('reason')}")
+        if not report.get("unconfirmed_evidence"):
+            lines.append("- همه دسته‌های بررسی‌شده دست‌کم یک خروجی معتبر داشتند.")
+
+        risk = report.get("risk") or {}
+        if risk:
+            lines.extend([
+                "",
+                "سطوح تحلیلی و مدیریت ریسک (بدون اجرای معامله):",
+                f"- ورود مرجع: {risk.get('entry', 'نامشخص')}",
+                f"- حدضرر: {risk.get('stop_loss', 'نامشخص')}",
+                f"- اهداف: {risk.get('targets', 'نامشخص')}",
+                f"- نسبت ریسک به بازده: {risk.get('rr', 'نامشخص')}",
+            ])
+        lines.extend(["", "این خروجی پژوهشی است؛ هیچ سفارشی ارسال نمی‌شود و وزن‌ها هنوز بک‌تست نشده‌اند."])
+        return "\\n".join(lines)
+
+    @staticmethod
     def _normalize_result(name, result):
         if result is None:
             raw = {}
@@ -135,6 +248,17 @@ class SignalEngine:
                     "score_breakdown": {}, "engines": [], "valid": False,
                     "reasons": ["No valid candle data supplied"],
                     "noise": {"level": "UNKNOWN", "reason": "No candle data"}}
+
+        candles_valid, candle_quality_reason = self._validate_candles(candles)
+        if not candles_valid:
+            return {
+                "symbol": symbol, "timeframe": timeframe, "signal": "NO TRADE",
+                "direction": "NONE", "score": 0.0, "final_score": 0.0,
+                "confluence": 0.0, "score_breakdown": {}, "engines": [],
+                "valid": False, "reasons": [candle_quality_reason],
+                "data_quality": {"valid": False, "reason": candle_quality_reason},
+                "noise": {"level": "UNKNOWN", "reason": "Rejected before indicator analysis"},
+            }
 
         calls = (
             ("MARKET_STRUCTURE", self.market_structure, candles, "USE_MARKET_STRUCTURE"),
@@ -229,6 +353,45 @@ class SignalEngine:
         elif noise_level not in {"LOW", "MEDIUM"}:
             reasons.append("Noise status unavailable: signal rejected")
 
+        supporting = []
+        opposing = []
+        unconfirmed = []
+        for name, maximum in self.COMPONENT_WEIGHTS.items():
+            item = by_name.get(name, {})
+            entry = {
+                "category": name,
+                "label": self.CATEGORY_LABELS_FA.get(name, name),
+                "direction": item.get("direction", "NONE"),
+                "evidence_score": round(float(item.get("score", 0) or 0), 2),
+                "points": breakdown.get(name, 0.0),
+                "maximum_points": maximum,
+                "reason": str(item.get("reason", "موتور داده یا تأیید معتبر ارائه نکرد.")),
+                "details": item.get("details", {}),
+            }
+            if entry["direction"] == direction and direction in {"BUY", "SELL"} and item.get("valid", True) is not False:
+                supporting.append(entry)
+            elif entry["direction"] in {"BUY", "SELL"} and entry["direction"] != direction and item.get("valid", True) is not False:
+                opposing.append(entry)
+            else:
+                unconfirmed.append(entry)
+
+        report = {
+            "decision": "ISSUE_SIGNAL" if valid else "REJECT_SIGNAL",
+            "direction": direction if valid else "NONE",
+            "score": score,
+            "threshold": self.MIN_SIGNAL_SCORE,
+            "confluence": confluence,
+            "confirmations": len(agreeing),
+            "noise_level": noise_level,
+            "supporting_evidence": supporting,
+            "opposing_evidence": opposing,
+            "unconfirmed_evidence": unconfirmed,
+            "rejection_reasons": list(reasons) if not valid else [],
+            "score_breakdown": breakdown,
+            "data_quality": {"valid": True, "reason": candle_quality_reason, "candle_count": len(candles)},
+        }
+        analysis_text = self.render_analysis_text(report)
+
         return {
             "symbol": symbol, "timeframe": timeframe,
             "signal": direction if valid else "NO TRADE",
@@ -240,6 +403,8 @@ class SignalEngine:
             "primary_confirmations": len(agreeing),
             "primary_weight": winning_weight,
             "noise": noise, "reasons": reasons, "engines": results,
+            "analysis_report": report, "analysis_text": analysis_text,
+            "data_quality": report["data_quality"],
             "valid": valid,
             "scoring_model": "PROVISIONAL_100_POINT_TABLE",
         }
