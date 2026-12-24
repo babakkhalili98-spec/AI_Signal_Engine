@@ -22,3 +22,9 @@ def test_target_check_skips_missing_levels_and_allocates_full_single_target():
     trade = {"tp1": 101, "tp2": None, "tp3": None}
     hit = engine.check_targets(trade, current_price=102, signal="BUY")
     assert hit == [{"target": "tp1", "percent": 100, "price": 101}]
+
+def test_three_target_close_allocation_is_40_35_25_everywhere():
+    engine = RiskManagementEngine()
+    assert [engine.close_percent(name) for name in ("tp1", "tp2", "tp3")] == [
+        40, 35, 25
+    ]
