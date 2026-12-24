@@ -125,3 +125,16 @@ def test_dna_exposure_is_clamped_by_configured_caps():
     assert engine.get_capital_percent({"capital_percent": 25.0}) == 5.0
     assert engine.get_leverage({"leverage": 20.0}) == 8.0
 
+
+
+def test_stop_loss_distance_may_be_tighter_but_never_exceed_two_percent():
+    engine = RiskManagementEngine()
+    base = {"signal": "BUY", "timeframe": "1h", "entry": 100.0, "tp1": 103.0}
+
+    tight = engine.calculate("BTCUSDT", {**base, "stop_loss": 99.0})
+    at_cap = engine.calculate("BTCUSDT", {**base, "stop_loss": 98.0})
+    too_wide = engine.calculate("BTCUSDT", {**base, "stop_loss": 97.99})
+
+    assert tight is not None and tight["stop_loss_percent"] == 1.0
+    assert at_cap is not None and at_cap["stop_loss_percent"] == 2.0
+    assert too_wide is None
