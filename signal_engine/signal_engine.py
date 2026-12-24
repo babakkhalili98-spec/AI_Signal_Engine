@@ -32,9 +32,15 @@ class SignalEngine:
     MIN_DIRECTIONAL_CONFIRMATIONS = 2
     MIN_CONFLUENCE = 60.0
 
-    # Provisional point allocation. The values deliberately sum to 100.
+    # Loaded from config/settings.py; weights must remain a 100-point allocation.
     COMPONENT_WEIGHTS = dict(PROVISIONAL_SCORING_WEIGHTS)
+
     def __init__(self):
+        weights = list(self.COMPONENT_WEIGHTS.values())
+        if any(not math.isfinite(float(value)) or float(value) < 0 for value in weights):
+            raise ValueError("Scoring weights must be finite and non-negative")
+        if not math.isclose(sum(float(value) for value in weights), 100.0, abs_tol=1e-9):
+            raise ValueError("Provisional scoring weights must sum to 100")
         self.market_structure = MarketStructureEngine()
         self.pivot = PivotEngine()
         self.ichimoku = IchimokuEngine()
