@@ -1,0 +1,82 @@
+name: Binance 100-symbol archive availability probe
+
+on:
+  push:
+    branches:
+      - development
+    paths:
+      - 'RnD/binance_vision_universe_100.json'
+      - '.github/workflows/binance-100-universe-probe.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: binance-100-universe-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: development
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Probe monthly and recent daily archives
+        run: |
+          python -m pip install requests
+          python - <<'PY'
+          import json, time, requests
+          from pathlib import Path
+          universe=json.loads(Path("RnD/binance_vision_universe_100.json").read_text())
+          symbols=universe["symbols"]
+          s=requests.Session()
+          s.headers["User-Agent"]="AI-Signal-Engine-Archive-Probe/1.0"
+          results=[]
+          for i,symbol in enumerate(symbols,1):
+              urls={
+                "jan_2024":f"https://data.binance.vision/data/spot/monthly/klines/{symbol}/15m/{symbol}-15m-2024-01.zip",
+                "dec_23_2026":f"https://data.binance.vision/data/spot/daily/klines/{symbol}/15m/{symbol}-15m-2026-12-23.zip"
+              }
+              row={"symbol":symbol}
+              for key,url in urls.items():
+                  try:
+                      r=s.head(url,timeout=25,allow_redirects=True)
+                      if r.status_code==405:
+                          r=s.get(url,headers={"Range":"bytes=0-0"},timeout=25,stream=True)
+                      row[key]={"http_status":r.status_code,"available":r.status_code==200}
+                      r.close()
+                  except Exception as e:
+                      row[key]={"http_status":None,"available":False,"error":f"{type(e).__name__}: {e}"}
+              results.append(row)
+              print(f"{i}/{len(symbols)} {symbol}: Jan2024={row['jan_2024']['http_status']} Dec23={row['dec_23_2026']['http_status']}",flush=True)
+              time.sleep(0.05)
+          full=[x["symbol"] for x in results if x["jan_2024"]["available"]]
+          recent=[x["symbol"] for x in results if x["dec_23_2026"]["available"]]
+          out={"source":"Binance Vision public Spot archives","checked_at_utc":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),"candidate_count":len(symbols),"full_history_archive_candidates":full,"recent_archive_candidates":recent,"partial_history_candidates":[x["symbol"] for x in results if x["symbol"] not in full],"results":results}
+          Path("data/historical/binance_vision_100").mkdir(parents=True,exist_ok=True)
+          Path("data/historical/binance_vision_100/universe_probe.json").write_text(json.dumps(out,indent=2))
+          print("FULL_HISTORY_CANDIDATES",len(full),"/",len(symbols))
+          print("RECENT_ARCHIVE_CANDIDATES",len(recent),"/",len(symbols))
+          PY
+      - name: Commit probe results to development
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/historical/binance_vision_100/universe_probe.json
+          git commit -m "Record Binance 100-symbol archive availability probe" || exit 0
+          git pull --rebase origin development
+          git push origin HEAD:development
+      - name: Upload probe report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: binance-100-universe-probe-${{ github.run_id }}
+          path: data/historical/binance_vision_100/universe_probe.json
+          retention-days: 30
