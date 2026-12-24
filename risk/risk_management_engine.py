@@ -742,12 +742,26 @@ class RiskManagementEngine:
             "notional": round(notional, 8),
         }
 
+        contract_multiplier = float(risk.get("contract_multiplier", 1.0))
         stop_loss_loss = (
             self.calculate_stop_loss_loss(
                 quantity=quantity,
                 entry=risk["entry"],
                 stop_loss=risk["sl"],
-            )
+            ) * contract_multiplier
+        )
+        quote_currency = str(risk.get("quote_currency") or "").upper()
+        quote_to_usd = risk.get("quote_to_usd_rate")
+        if quote_currency == "USD":
+            quote_to_usd = 1.0
+        try:
+            quote_to_usd = float(quote_to_usd) if quote_to_usd is not None else None
+        except (TypeError, ValueError):
+            quote_to_usd = None
+        risk_amount_usd = (
+            stop_loss_loss * quote_to_usd
+            if quote_to_usd is not None and math.isfinite(quote_to_usd) and quote_to_usd > 0
+            else None
         )
 
         return {
@@ -774,8 +788,13 @@ class RiskManagementEngine:
             "rr3": risk.get("rr3", 0),
 
             "estimated_stop_loss_loss": stop_loss_loss,
-            "risk_amount_usd": stop_loss_loss,
-            "risk_amount_percent_of_capital": round(stop_loss_loss / capital * 100.0, 8) if capital > 0 else None,
+            "risk_amount_native": stop_loss_loss,
+            "risk_amount_currency": quote_currency or "QUOTE_CURRENCY_UNKNOWN",
+            "risk_amount_usd": risk_amount_usd,
+            "risk_amount_percent_of_capital": (
+                round(risk_amount_usd / capital * 100.0, 8)
+                if capital > 0 and risk_amount_usd is not None else None
+            ),
 
             "dna_status": risk.get(
                 "dna_status",
