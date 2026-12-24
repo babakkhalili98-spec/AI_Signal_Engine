@@ -144,3 +144,90 @@ def _group(values, key):
             bucket["closed"] += 1
             bucket["net_r"] += float(item["realized_r_multiple"])
     return groups
+
+
+
+def calendar_period_reports(signals, *, as_of=None, initial_capital=1000.0, minimum_score=70.0):
+    """Build UTC calendar-period cohorts without changing signal outcomes.
+
+    A signal belongs to a cohort by its issue/creation timestamp, not its close
+    timestamp. Supported periods are day, ISO week, month, quarter, half-year,
+    and year. P&L remains gross-only and unavailable when recorded stop-risk is
+    missing. This is a reporting primitive, not a backtest runner.
+    """
+    from datetime import date, datetime, timezone
+
+    def parse_day(value):
+        if not value:
+            return None
+        try:
+            if isinstance(value, datetime):
+                stamp = value
+            else:
+                stamp = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+            if stamp.tzinfo is None:
+                stamp = stamp.replace(tzinfo=timezone.utc)
+            return stamp.astimezone(timezone.utc).date()
+        except (TypeError, ValueError, OverflowError):
+            return None
+
+    def keys(day):
+        iso_year, iso_week, _ = day.isocalendar()
+        quarter = (day.month - 1) // 3 + 1
+        half = 1 if day.month <= 6 else 2
+        return {
+            "daily": day.isoformat(),
+            "weekly": f"{iso_year}-W{iso_week:02d}",
+            "monthly": f"{day.year}-{day.month:02d}",
+            "quarterly": f"{day.year}-Q{quarter}",
+            "semiannual": f"{day.year}-H{half}",
+            "annual": str(day.year),
+        }
+
+    source = list(signals.values()) if isinstance(signals, dict) else list(signals or [])
+    result = {name: {} for name in
+              ("daily", "weekly", "monthly", "quarterly", "semiannual", "annual")}
+    invalid_timestamp = []
+    for item in source:
+        day = parse_day(item.get("created_at") or item.get("issued_at") or item.get("timestamp"))
+        if day is None:
+            invalid_timestamp.append(item.get("signal_id"))
+            continue
+        for period, label in keys(day).items():
+            result[period].setdefault(label, []).append(item)
+
+    reports = {}
+    for period, cohorts in result.items():
+        reports[period] = {}
+        for label, rows in sorted(cohorts.items()):
+            performance = assess_period_performance(
+                rows, initial_capital=initial_capital, minimum_score=minimum_score
+            )
+            reports[period][label] = {
+                "cohort_basis": "signal_issue_timestamp_utc",
+                "signal_count": len(rows),
+                "performance": performance,
+                "cost_scenarios": {
+                    "base_gross_no_costs": {
+                        "status": "AVAILABLE_IF_POSITION_SIZING_RECORDED",
+                        "costs_deducted": [],
+                    },
+                    "net_scenarios": {
+                        "status": "NOT_IMPLEMENTED",
+                        "reason": "No verified fee/spread/slippage/funding inputs were supplied to this reporting primitive.",
+                    },
+                },
+            }
+    return {
+        "timezone": "UTC",
+        "periods": reports,
+        "signals_excluded_for_invalid_timestamp": invalid_timestamp,
+        "initial_capital_usd": float(initial_capital),
+        "minimum_analytical_score": float(minimum_score),
+        "notes": [
+            "Cohorts use issue time, not close time.",
+            "Gross and compounded gross are separate; transaction costs are not deducted.",
+            "Net cost scenarios are not fabricated; implement them only with explicit source/venue assumptions.",
+            "Analytical score is not win probability.",
+        ],
+    }
