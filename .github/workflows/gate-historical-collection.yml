@@ -1,4 +1,5 @@
 name: Gate.io three-year historical collection
+# Historical bootstrap; resumable checkpoints are committed to development.
 
 on:
   push:
