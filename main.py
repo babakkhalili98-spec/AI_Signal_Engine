@@ -44,6 +44,7 @@ from core.database_manager import DatabaseManager
 from core.asset_universe import AssetUniverse
 from providers.binance_public_provider import BinancePublicProvider
 from providers.bybit_public_provider import BybitPublicProvider
+from providers.market_cap_provider import CoinGeckoMarketCapProvider
 from core.exchange_client import ExchangeClient
 from core.market_data import MarketData
 from core.scanner import Scanner
@@ -113,7 +114,9 @@ class AISignalEngine:
 
         self.market = MarketData(
             client=self.exchange,
-            sources=[self.binance, self.bybit, self.exchange],
+            # Tabdeal is the current primary source; Binance and Bybit are
+            # read-only fallback providers when a market/candle is unavailable.
+            sources=[self.exchange, self.binance, self.bybit],
         )
 
         try:
@@ -185,10 +188,12 @@ class AISignalEngine:
                 int(getattr(Settings, "MAX_CRYPTO_SYMBOLS", 100)),
                 int(getattr(Settings, "MAX_SYMBOLS_PER_SCAN", 160)),
             )
+            self.market_cap_provider = CoinGeckoMarketCapProvider()
             self.symbols = AssetUniverse(
-                self.binance,
+                self.exchange,
                 logger=self.logger,
-                additional_sources=[self.bybit, self.exchange],
+                additional_sources=[self.binance, self.bybit],
+                market_cap_provider=self.market_cap_provider,
             ).load_crypto_symbols(
                 limit=crypto_limit,
                 quote="USDT",
