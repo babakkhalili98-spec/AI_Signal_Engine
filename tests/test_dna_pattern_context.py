@@ -25,3 +25,11 @@ def test_pattern_dna_context_survives_serialization():
     restored = MarketDNA.from_dict(dna.to_dict())
     pattern = next(iter(restored.pattern_reactions.values()))
     assert pattern.context == {"direction": "BUY", "volatility_regime": "low"}
+
+
+def test_dna_confidence_is_explicitly_sample_volume_not_significance():
+    dna = MarketDNA(market="CRYPTO", symbol="BTCUSDT", timeframe="1h", asset_class="crypto")
+    dna.update_pattern_reaction("breakout", "structure", "success", 1.0, 0.8)
+    reaction = next(iter(dna.to_dict()["pattern_reactions"].values()))
+    assert reaction["confidence_basis"] == "sample_size_only_not_statistical_significance"
+    assert reaction["research_only_until_explicit_oos_approval"] is True
