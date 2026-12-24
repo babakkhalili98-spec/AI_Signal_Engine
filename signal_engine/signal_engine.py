@@ -286,11 +286,6 @@ class SignalEngine:
                 minutes = int((event.get("seconds_to_release", 0) + 59) // 60)
                 lines.append(f"هشدار اقتصادی: {event.get('name', '')}؛ حدود {minutes} دقیقه تا انتشار؛ منبع: {event.get('source')}")
                 lines.append("سناریوها: بالاتر، پایین‌تر یا مطابق انتظار؛ واکنش بازار قطعی نیست.")
-        for item in context.get("economic_events", []):
-            event = item.get("event") or {}
-            proxy = event.get("recency_proxy")
-            if proxy:
-                lines.append(f"رویداد {event.get('name', '')}: شاخص زمانی باقی‌مانده {proxy['remaining_percent']}٪ (مدل آزمایشی، نه اندازه‌گیری اثر واقعی).")
         for flow in context.get("whale_flows", []):
             lines.append(f"انتقال بزرگ: {flow.get('asset')}، مقدار {flow.get('amount')}، نوع {flow.get('kind')}؛ منبع: {flow.get('source')}؛ جهت معامله نامشخص.")
         quality = report.get("data_quality") or {}
