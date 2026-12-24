@@ -136,7 +136,7 @@ def build(root,m,symbols,start_ts,end_ts):
         coverage=(len(base)==expected and first==start_ts and last==end_ts-STEP and gaps==0)
         vals=base[["open","high","low","close","volume"]]
         numeric=vals.apply(pd.to_numeric,errors="coerce")
-        invalid=bool(numeric.isna().any().any() or not numeric.map(lambda c: c.map(lambda x: abs(float(x))!=float("inf")).all()).all() or (numeric[["open","high","low","close"]]<=0).any().any() or (numeric.volume<0).any() or (numeric.high<numeric[["open","close","low"]].max(axis=1)).any() or (numeric.low>numeric[["open","close","high"]].min(axis=1)).any())
+        invalid=bool(numeric.isna().any().any() or not numeric.map(lambda x: abs(float(x))!=float("inf")).all().all() or (numeric[["open","high","low","close"]]<=0).any().any() or (numeric.volume<0).any() or (numeric.high<numeric[["open","close","low"]].max(axis=1)).any() or (numeric.low>numeric[["open","close","high"]].min(axis=1)).any())
         for tf,rule in TF.items():
             if tf=="15m": out=base.copy()
             else:
@@ -199,18 +199,27 @@ def main():
         if count>=a.max_files: break
         time.sleep(a.pause)
     # Fetch today's still-open date only after archive work for the current symbol set.
-    day_start=utc_ts(end_date); current_key="REST_CURRENT_DAY"
-    if effective_day==end_date and now-day_start>0 and current_key not in done:
+    day_start=utc_ts(end_date)
+    current_keys={f"REST_CURRENT_DAY|{sym}" for sym in symbols}
+    if effective_day==end_date and now-day_start>0:
         for sym in symbols:
+            current_key=f"REST_CURRENT_DAY|{sym}"
+            if current_key in done: continue
             try:
                 f=fetch_current_day(s,sym,day_start*1000,(end_ts-1)*1000)
-                if not f.empty: save_frame(f,root/"raw"/sym/f"{end_date.isoformat()}_rest.csv.gz")
+                if f.empty: raise RuntimeError("Binance REST returned no current-day candles")
+                save_frame(f,root/"raw"/sym/f"{end_date.isoformat()}_rest.csv.gz")
+                done.add(current_key)
+                m["errors"]=[e for e in m.get("errors",[]) if e.get("file")!=current_key]
+                m["files_done"]=sorted(done); save_manifest(root,m)
             except Exception as e:
-                m.setdefault("errors",[]).append({"file":f"{sym}|{current_key}","error":str(e)})
-        done.add(current_key); m["files_done"]=sorted(done); save_manifest(root,m)
+                m.setdefault("errors",[]).append({"file":current_key,"error":f"{type(e).__name__}: {e}"})
+                save_manifest(root,m)
     expected_tasks=len(todo)
-    finished=len((done|missing).intersection({f"{x[0]}|{x[1]}|{x[2]}" for x in todo}))
-    if finished==expected_tasks:
+    task_keys={f"{x[0]}|{x[1]}|{x[2]}" for x in todo}
+    finished=len((done|missing).intersection(task_keys))
+    current_ready=(effective_day<end_date or current_keys.issubset(done))
+    if finished==expected_tasks and current_ready:
         build(root,m,symbols,start_ts,end_ts)
         m["status"]="VALIDATION_REQUIRED"
     else: m["status"]="SOURCE_BLOCKED" if any("403" in str(e.get("error","")) for e in m.get("errors",[])) else ("COLLECTING" if not m.get("errors") else "RETRY_REQUIRED")
