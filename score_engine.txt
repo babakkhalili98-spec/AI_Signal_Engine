@@ -38,13 +38,15 @@ Scoring rules
 4. Conflicting directions do not both earn points toward the final directional
    score. The final score is the sum of points supporting the selected direction.
 5. The signal threshold is currently 70/100, with minimum directional confirmation
-   and confluence checks. These filters are also provisional.
-6. Missing, invalid or unavailable evidence earns zero points; no score is
+   and confluence checks. At least one primary category (market structure, pivot, Ichimoku, RSI, AO or MACD) must also confirm the selected direction. These filters are also provisional.
+6. At least 150 valid OHLCV candles are required. Duplicate timestamps, malformed price ranges,
+   non-finite values and invalid volume reject analysis before signal generation.
+7. Missing, invalid or unavailable evidence earns zero points; no score is
    fabricated to fill an unimplemented category.
-7. Risk/reward is a separate signal-quality gate. It does not add technical
+8. Risk/reward is a separate signal-quality gate. It does not add technical
    analysis points.
-8. DNA, confidence and confluence do not add extra points to the 100-point table.
-9. This system produces analysis and signals only. It must not place orders.
+9. DNA, confidence and confluence do not add extra points to the 100-point table.
+10. This system produces analysis and signals only. It must not place orders.
 
 Backtesting requirements before finalizing
 ------------------------------------------
@@ -54,3 +56,13 @@ Backtesting requirements before finalizing
 - Measure expectancy, profit factor, drawdown, win rate, sample size and
   stability by asset class and timeframe.
 - Revisit weights and threshold only after out-of-sample results.
+
+Pre-issuance analysis and journal
+---------------------------------
+A directional score alone is not sufficient. Every issued signal must include a
+readable Persian analysis report with supporting evidence, opposing evidence,
+unconfirmed categories, per-category points, market-noise status, OHLCV quality,
+and technical entry/stop/target/RR levels. RSI remains one category; regular and
+hidden divergence are described within the RSI section, never as separate points.
+The report and its structured source data are stored with the timestamped signal
+journal record. Missing analysis or risk levels means no signal is stored or sent.
