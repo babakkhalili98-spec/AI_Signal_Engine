@@ -134,3 +134,85 @@ same-candle co-movement alone.
 
 These papers motivate tests; their sample-specific findings are not assumed
 to hold in this engine's instruments, data sources or current market regimes.
+
+
+## Expanded research modules requested for R&D
+
+### 1. News and macro catalyst transmission chains
+
+Do not model a headline as a direct BUY/SELL instruction. Represent each event as a timestamped chain of hypotheses and test every link independently:
+
+`release / decision -> surprise vs expectations -> policy-path repricing -> nominal and real yields -> FX / USD -> risk appetite and liquidity -> gold, equities, crypto and commodities`
+
+The chain is not fixed. Some links can be absent, delayed, reversed or dominated by another shock. Record:
+- event identity, publisher, scheduled and actual publication timestamps, timezone and revision history;
+- consensus, actual value, prior value and standardized surprise (where comparable);
+- whether the shock is a policy shock, central-bank information shock, growth shock, inflation shock, supply shock or risk shock;
+- changes in front-end rates, nominal yields, real yields, breakeven inflation and broad USD measures where reliable data exists;
+- asset-specific response windows (seconds/minutes as raw event evidence; 30m+ for signal research), direction, magnitude, realized volatility and liquidity;
+- direct response versus mediated response through rates, USD, yields or risk appetite;
+- pre-event drift, announcement jump, post-event continuation/reversal and second-round effects.
+
+**Example — Federal Reserve and gold/USD:** a more hawkish-than-expected Fed decision or rate-path repricing often supports the USD and can pressure USD-denominated gold, especially when real yields rise. This is a conditional macro mechanism, not a mechanical rule. The market may already have priced the decision; the statement may be less hawkish than feared; the Fed may reveal negative growth information; real yields may fall; or geopolitical/safe-haven demand may dominate. Therefore compare the actual policy surprise with expectations, inspect nominal and real yields separately, normalize FX quote direction (EURUSD down is USD strength; USDJPY up can also be USD strength), and test gold's response by event type and regime. Never encode "Fed rate up => gold down" as unconditional DNA.
+
+### 2. Correlation regime changes
+
+Store correlation as a state that can evolve, not a permanent pair property:
+- positive, negative, near-zero and unstable states;
+- magnitude changes without sign change;
+- sign flips and decoupling/re-coupling;
+- rolling and exponentially weighted estimates, robust rank correlation, conditional/partial correlation and quantile dependence;
+- break detection and persistence tests so one noisy window does not create a new regime;
+- transition timestamp, confidence interval, effective sample size, window length and affected timeframe/session.
+
+Condition on policy regime, inflation/growth regime, risk-on/risk-off state, volatility, liquidity, session and event proximity. Require a minimum persistence period and independent validation before a regime transition is stored as a stable DNA fact. A correlation change is descriptive; it does not by itself identify the cause.
+
+### 3. Cross-market divergence and failed confirmation
+
+Detect cases where a historically related market fails to confirm:
+- one instrument makes a new high/low while its peer, basket or driver does not;
+- a breakout in one market lacks breadth, volume, volatility or related-market confirmation;
+- relative strength widens beyond a volatility-normalized threshold;
+- one market reverses while the related market continues;
+- a historically negative pair moves together, or a positive pair moves in opposite directions.
+
+For each event store the prior relationship state, each instrument's normalized return and volatility, the extreme/breakout definition, time alignment, event context and subsequent continuation/reversal. Divergence may signal delayed adjustment, a changing regime, different market hours, a common third driver or simply noise. It is an alert/hypothesis, never an automatic contrarian trade.
+
+### 4. Volatility leadership — separate from price leadership
+
+Measure whether stress appears in one market before another, even when signed returns do not lead:
+- realized variance/volatility and range expansion;
+- jump arrival/intensity and upside/downside semivariance;
+- spread widening, depth deterioration and order-book imbalance;
+- volume/turnover shocks, funding and open-interest changes where the instrument supports them;
+- volatility-of-volatility and tail-risk measures.
+
+Test whether market A's volatility innovation predicts market B's later volatility or price discovery, and test the reverse direction. Use synchronized event time, several predeclared lags and frequency bands. A market can transmit volatility while receiving returns, or lead in volatility but not direction. Do not label it the price leader from volatility evidence alone.
+
+### 5. Shared event calendar and false relationships
+
+Build one canonical event calendar for all markets and map each event to affected instruments and their local trading sessions. Capture central-bank decisions/speeches, inflation and labor releases, GDP/PMI, auctions and yields, inventory/supply reports, index rebalances/earnings where relevant, holidays, market opens/closes and daylight-saving transitions.
+
+For each apparent pairwise relationship:
+1. test the normal baseline outside event windows;
+2. test both assets around the same event;
+3. include the event as a common-driver/control variable;
+4. compare the relationship before, during and after the event;
+5. remove or separately model overlapping announcements;
+6. test control assets and placebo event times.
+
+If two assets move together because both respond to the same Fed release, this is common-cause co-movement, not proof that one leads or causes the other. Avoid look-ahead: use the calendar version and consensus actually available before the release, not revised or later-known values.
+
+### 6. Required common event and relationship record
+
+Every cross-market study should preserve a single experiment ID and both instrument identities, plus:
+- source/provider and point-in-time data hashes;
+- UTC event timestamp, scheduled timestamp, actual publication timestamp and local session state;
+- event ID, event class, consensus/actual/prior and surprise calculation;
+- pair direction, base/quote normalization and instrument type;
+- return, realized-volatility, jump, spread and liquidity features separately;
+- correlation state before/during/after, lag direction, lag length and uncertainty;
+- candidate common causes, control assets, placebo windows and alternative explanations;
+- sample count, missingness, overlapping-event policy, validation folds and conclusion.
+
+No relationship becomes production DNA merely because it appears repeatedly in literature or in a few charts. External evidence can seed a prior; instrument-specific applicability still requires data and validation.
