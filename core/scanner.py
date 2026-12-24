@@ -378,6 +378,22 @@ class Scanner:
             if not isinstance(signal, dict):
                 return None
 
+            # Never promote a direction-only response. A signal must carry
+            # the full evidence report produced before issuance.
+            analysis_report = signal.get("analysis_report")
+            if (
+                not isinstance(analysis_report, dict)
+                or analysis_report.get("decision") != "ISSUE_SIGNAL"
+                or not isinstance(signal.get("analysis_text"), str)
+                or not signal.get("analysis_text", "").strip()
+                or signal.get("data_quality", {}).get("valid") is not True
+            ):
+                self.logger.warning(
+                    "Rejecting %s %s: missing or failed pre-signal analysis report",
+                    symbol, timeframe,
+                )
+                return None
+
             if str(
                 signal.get("signal", "")
             ).upper() in (
@@ -520,6 +536,28 @@ class Scanner:
                 if value is not None:
                     signal.setdefault(key, value)
                     metadata.setdefault(key, value)
+
+            # Attach the risk geometry and provenance to the same analysis
+            # report that justified the signal; this is still research only.
+            analysis_report["risk"] = {
+                "entry": risk.get("entry"),
+                "stop_loss": risk.get("stop_loss", risk.get("sl")),
+                "targets": [value for value in (risk.get("tp1"), risk.get("tp2"), risk.get("tp3")) if value is not None],
+                "rr": rr,
+                "status": risk.get("status", "RESEARCH_ONLY"),
+                "execution_allowed": False,
+            }
+            analysis_report["market_data"] = {
+                "source": data_source,
+                "market_timestamp": signal.get("market_timestamp"),
+            }
+            analysis_report["issued_at_utc"] = signal["created_at"]
+            renderer = getattr(self.signal_engine, "render_analysis_text", None)
+            if callable(renderer):
+                signal["analysis_text"] = renderer(analysis_report)
+            if not signal.get("analysis_text", "").strip():
+                self.logger.warning("Rejecting %s %s: empty analysis narrative", symbol, timeframe)
+                return None
 
             return signal
 
