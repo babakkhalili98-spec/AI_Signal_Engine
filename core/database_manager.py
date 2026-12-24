@@ -14,11 +14,12 @@ import threading
 import logging
 
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from contextlib import contextmanager
 
 from config.settings import DATABASE_PATH
-from config.settings import DATABASE_BACKUP
+from config.settings import DATABASE_BACKUP, TIMEZONE
 
 
 class DatabaseManager:
@@ -273,6 +274,37 @@ class DatabaseManager:
 
         """)
 
+        self.execute("""
+        CREATE TABLE IF NOT EXISTS signal_journal(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            report_id TEXT NOT NULL UNIQUE,
+            symbol TEXT NOT NULL,
+            timeframe TEXT NOT NULL,
+            direction TEXT NOT NULL,
+            score REAL NOT NULL,
+            confidence REAL,
+            created_at_utc TEXT NOT NULL,
+            created_at_local TEXT NOT NULL,
+            local_date TEXT NOT NULL,
+            local_time TEXT NOT NULL,
+            weekday TEXT NOT NULL,
+            weekday_fa TEXT NOT NULL,
+            market_timestamp TEXT,
+            data_source TEXT,
+            entry REAL NOT NULL,
+            stop_loss REAL NOT NULL,
+            tp1 REAL NOT NULL,
+            tp2 REAL,
+            tp3 REAL,
+            rr REAL,
+            tracking_status TEXT NOT NULL DEFAULT 'PENDING',
+            outcome TEXT NOT NULL DEFAULT 'PENDING',
+            outcome_price REAL,
+            outcome_at TEXT,
+            payload_json TEXT
+        )
+        """)
+
         # Migrate databases created before the signal payload column existed.
         signal_columns = {
             row[1]
@@ -433,6 +465,14 @@ class DatabaseManager:
             """
             CREATE INDEX IF NOT EXISTS idx_signal_symbol
             ON signals(symbol)
+            """,
+            """
+            CREATE INDEX IF NOT EXISTS idx_signal_journal_date
+            ON signal_journal(local_date, local_time)
+            """,
+            """
+            CREATE INDEX IF NOT EXISTS idx_signal_journal_symbol_tf
+            ON signal_journal(symbol, timeframe)
             """,
 
             """
@@ -972,84 +1012,110 @@ class DatabaseManager:
     # =====================================================
 
     def save_signal_v2(self, signal):
-        """
-        Persist the normalized scanner signal.
-
-        Entry, stop-loss and TP1 are required. Confidence and TP2/TP3
-        are optional because the signal engine may not calculate them.
-        """
-
+        """Persist a signal and its immutable issuance-journal record atomically."""
         metadata = signal.get("metadata") or {}
         risk = signal.get("risk") or {}
-
-        entry = signal.get(
-            "entry",
-            risk.get("entry", metadata.get("entry")),
-        )
+        entry = signal.get("entry", risk.get("entry", metadata.get("entry")))
         stop_loss = signal.get(
             "stop_loss",
-            signal.get(
-                "sl",
-                risk.get(
-                    "stop_loss",
-                    risk.get("sl", metadata.get("stop_loss")),
-                ),
-            ),
+            signal.get("sl", risk.get("stop_loss", risk.get("sl", metadata.get("stop_loss")))),
         )
         tp1 = signal.get("tp1", risk.get("tp1", metadata.get("tp1")))
         tp2 = signal.get("tp2", risk.get("tp2", metadata.get("tp2")))
         tp3 = signal.get("tp3", risk.get("tp3", metadata.get("tp3")))
+        final_score = signal.get("final_score", signal.get("score"))
 
         if entry is None or stop_loss is None or tp1 is None:
-            raise ValueError(
-                "Cannot save signal without entry, stop_loss and TP1"
+            raise ValueError("Cannot journal a signal without entry, stop_loss and TP1")
+        if final_score is None:
+            raise ValueError("Cannot journal a signal without a final score")
+        required = ("report_id", "symbol", "timeframe", "signal")
+        if any(not signal.get(key) for key in required):
+            raise ValueError("Signal journal requires report_id, symbol, timeframe and direction")
+
+        created_raw = signal.get("created_at")
+        try:
+            created_utc = datetime.fromisoformat(str(created_raw).replace("Z", "+00:00"))
+        except (TypeError, ValueError):
+            created_utc = datetime.now(timezone.utc)
+        if created_utc.tzinfo is None:
+            created_utc = created_utc.replace(tzinfo=timezone.utc)
+        created_utc = created_utc.astimezone(timezone.utc)
+        try:
+            local_dt = created_utc.astimezone(ZoneInfo(TIMEZONE))
+        except Exception:
+            local_dt = created_utc
+        weekday_fa = ("دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه", "یکشنبه")[local_dt.weekday()]
+        created_at_utc = created_utc.isoformat()
+        created_at_local = local_dt.isoformat()
+        confidence = signal.get("confidence")
+        rr = risk.get("rr", risk.get("rr1", risk.get("risk_reward")))
+        source = signal.get("data_source") or metadata.get("data_source")
+        market_timestamp = signal.get("market_timestamp")
+
+        self.ensure_connection()
+        with self.transaction():
+            self.cursor.execute(
+                """
+                INSERT INTO signals(
+                    report_id, symbol, timeframe, signal_type, score, confidence,
+                    entry, stop_loss, tp1, tp2, tp3, created_at, payload_json
+                ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
+                """,
+                (
+                    signal["report_id"], signal["symbol"], signal["timeframe"],
+                    signal["signal"], final_score, confidence, entry, stop_loss,
+                    tp1, tp2, tp3, created_at_utc,
+                    json.dumps(signal, ensure_ascii=False, default=str),
+                ),
+            )
+            self.cursor.execute(
+                """
+                INSERT INTO signal_journal(
+                    report_id, symbol, timeframe, direction, score, confidence,
+                    created_at_utc, created_at_local, local_date, local_time,
+                    weekday, weekday_fa, market_timestamp, data_source,
+                    entry, stop_loss, tp1, tp2, tp3, rr, tracking_status,
+                    outcome, payload_json
+                ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                """,
+                (
+                    signal["report_id"], signal["symbol"], signal["timeframe"],
+                    signal["signal"], final_score, confidence, created_at_utc,
+                    created_at_local, local_dt.date().isoformat(),
+                    local_dt.strftime("%H:%M:%S"), local_dt.strftime("%A"),
+                    weekday_fa, str(market_timestamp) if market_timestamp is not None else None,
+                    source, entry, stop_loss, tp1, tp2, tp3, rr, "PENDING",
+                    "PENDING", json.dumps(signal, ensure_ascii=False, default=str),
+                ),
             )
 
-        final_score = signal.get(
-            "final_score",
-            signal.get("score"),
+    def get_signal_journal(self, limit=500):
+        """Return newest issued signals; this is not an executed-trade ledger."""
+        try:
+            maximum = max(1, min(int(limit), 10000))
+        except (TypeError, ValueError):
+            maximum = 500
+        rows = self.fetchall(
+            "SELECT * FROM signal_journal ORDER BY created_at_utc DESC, id DESC LIMIT ?",
+            (maximum,),
         )
-        if final_score is None:
-            raise ValueError("Cannot save signal without a final score")
+        return [dict(row) for row in rows]
 
+    def update_signal_journal_outcome(self, report_id, outcome, price=None, at=None):
+        """Record later analytical outcome tracking without creating or executing a trade."""
+        allowed = {"PENDING", "TP1_HIT", "TP2_HIT", "TP3_HIT", "STOP_LOSS_HIT", "EXPIRED", "CANCELLED"}
+        normalized = str(outcome or "").upper()
+        if normalized not in allowed:
+            raise ValueError("Unsupported signal outcome")
         self.execute(
             """
-            INSERT INTO signals(
-                report_id,
-                symbol,
-                timeframe,
-                signal_type,
-                score,
-                confidence,
-                entry,
-                stop_loss,
-                tp1,
-                tp2,
-                tp3,
-                created_at,
-                payload_json
-            )
-            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
+            UPDATE signal_journal
+            SET outcome=?, outcome_price=?, outcome_at=?,
+                tracking_status=CASE WHEN ?='PENDING' THEN 'PENDING' ELSE 'CLOSED' END
+            WHERE report_id=?
             """,
-            (
-                signal["report_id"],
-                signal["symbol"],
-                signal["timeframe"],
-                signal["signal"],
-                final_score,
-                signal.get("confidence"),
-                entry,
-                stop_loss,
-                tp1,
-                tp2,
-                tp3,
-                signal.get("created_at") or datetime.utcnow().isoformat(),
-                json.dumps(
-                    signal,
-                    ensure_ascii=False,
-                    default=str,
-                ),
-            ),
+            (normalized, price, at or datetime.now(timezone.utc).isoformat(), normalized, report_id),
         )
 
     # =====================================================
