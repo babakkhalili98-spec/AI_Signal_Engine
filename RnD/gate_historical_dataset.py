@@ -72,7 +72,14 @@ def collect_cycle(root, start_day, end_day, batches_per_symbol, pause, symbols, 
     session=make_session()
     for symbol in symbols:
         state=manifest["symbols_progress"][symbol]
-        if state["complete"] or state.get("error"): continue
+        if state.get("error"):
+            continue
+        if state["complete"]:
+            if not set(TARGET_INTERVALS).issubset(set(state.get("timeframes_built",[]))):
+                build_timeframes(root,manifest,[symbol])
+                state["timeframes_built"]=list(TARGET_INTERVALS)
+                save_manifest(root,manifest)
+            continue
         symbol_dir=chunks_root/symbol; symbol_dir.mkdir(parents=True,exist_ok=True)
         for _ in range(batches_per_symbol):
             cursor=int(state["cursor_to_utc"])
