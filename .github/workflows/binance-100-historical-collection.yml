@@ -74,7 +74,7 @@ jobs:
               break
             fi
             if [ "$after" = "$before" ]; then
-              echo "No additional complete archive this cycle; missing/transient files remain checkpointed for the next run."
+              echo "No additional complete archive this cycle; no new archives were added in this cycle; checkpoints are retained."
               break
             fi
           done
@@ -96,5 +96,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: binance-100-symbol-available-history-${{ github.run_id }}
-          path: data/historical/binance_vision_100/
+          path: data/historical/binance_vision_100_all/
           retention-days: 30
