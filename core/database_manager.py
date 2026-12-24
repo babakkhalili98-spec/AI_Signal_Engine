@@ -1107,6 +1107,12 @@ class DatabaseManager:
         risk_report = analysis_report.get("risk")
         if not isinstance(risk_report, dict) or not risk_report.get("entry") or not risk_report.get("stop_loss") or not risk_report.get("targets") or risk_report.get("rr") is None:
             raise ValueError("Cannot journal a signal without risk levels and risk/reward analysis")
+        try:
+            analyzed_rr = float(risk_report["rr"])
+        except (TypeError, ValueError, OverflowError):
+            analyzed_rr = 0.0
+        if not math.isfinite(analyzed_rr) or analyzed_rr < 1.0 or risk_report.get("execution_allowed") is not False:
+            raise ValueError("Cannot journal a signal with invalid RR or enabled execution")
 
         created_raw = signal.get("created_at")
         try:
