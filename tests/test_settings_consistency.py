@@ -46,3 +46,20 @@ def test_signal_threshold_uses_one_central_setting():
     assert settings.SIGNAL_GRADE['C'] == settings.MIN_SIGNAL_SCORE
     assert SignalEngine.MIN_SIGNAL_SCORE == settings.MIN_SIGNAL_SCORE
     assert ScoreEngine.MINIMUM_SIGNAL_SCORE == settings.MIN_SIGNAL_SCORE
+
+
+def test_signal_only_policy_and_provisional_weights_are_centralized():
+    from config import settings
+    from signal_engine.signal_engine import SignalEngine
+
+    assert settings.SIGNAL_GENERATION_ENABLED is True
+    assert settings.TRADE_EXECUTION_ENABLED is False
+    assert settings.LIVE_TRADING_ENABLED is False
+    assert settings.TRADE_JOURNAL_ENABLED is False
+    assert settings.MARKET_DATA_PRIMARY == "TABDEAL"
+    assert settings.MARKET_DATA_FALLBACKS == ("BINANCE", "BYBIT")
+    assert sum(settings.PROVISIONAL_SCORING_WEIGHTS.values()) == 100.0
+    assert SignalEngine.COMPONENT_WEIGHTS == settings.PROVISIONAL_SCORING_WEIGHTS
+    assert "RSI" in settings.PROVISIONAL_SCORING_WEIGHTS
+    assert "DIVERGENCE" not in settings.PROVISIONAL_SCORING_WEIGHTS
+    assert not (Path(__file__).resolve().parents[1] / "providers" / "nobitex_provider.py").exists()
