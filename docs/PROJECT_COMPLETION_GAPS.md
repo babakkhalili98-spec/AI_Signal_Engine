@@ -109,3 +109,11 @@ Keep BUY and SELL profiles distinct. Keep each symbol and timeframe distinct. Do
 - FX coverage is a planned integration/verification task for TradingView and Alpari; catalogue entries or chart visibility do not prove an authorized automated feed is connected.
 - Metals and energy symbols may be available through more than one asset-class provider (including crypto-listed or FX/broker instruments). Treat each exact contract/ticker/provider as a separate instrument; do not infer coverage or equivalence from the asset label alone.
 - Equity and index coverage remains to be mapped and verified separately.
+
+### Validation-control implementation status (2026-12-24)
+
+- Added `RnD/validation_controls.py` with reusable point-in-time prefix-invariance checks, batch-vs-incremental indicator parity checks, and stable-ID historical-replay vs observed-signal reconciliation.
+- Added focused tests in `tests/test_validation_controls.py`, including adversarial future-shift detection, timestamp normalization to UTC, mismatched/missing signal IDs and duplicate-ID rejection.
+- These are implemented reusable controls, not yet wired into every production feature builder, provider stream, or live signal path. Their passing unit tests do not establish that the full engine is free of look-ahead bias or that live feeds are connected.
+- Before accepting historical performance claims, integrate the controls with the actual feature/indicator pipelines and persisted live-signal snapshots; run them against each supported symbol/provider/timeframe and closed-candle stream. Keep forming candles provisional and preserve source, availability timestamp, code/config version and signal ID.
+- Broad backtests remain gated until this integration, data-quality/session checks, and chronological/OOS controls are demonstrated. No order placement or simulated order execution is introduced.
