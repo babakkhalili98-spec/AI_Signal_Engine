@@ -1,7 +1,7 @@
 """Smart-money evidence: confirmed liquidity-sweep rejection only.
 
 The active candle is deliberately excluded from prior swing levels so a
-breakout/sweep can actually be detected without look-ahead contamination.
+liquidity sweep can actually be detected without look-ahead contamination.
 """
 import math
 
