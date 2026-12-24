@@ -69,7 +69,7 @@ def build_composite_sentiment(market, components, *, weights=None, source="inter
     total_weight = sum(item[1] for item in usable)
     score = sum(value * weight for value, weight, _ in usable) / total_weight
     return {"market": market, "available": True, "score": round(score, 2),
-            "label": classify_fear_greed(score), "source": source,
+            "source": source,
             "components": {key: value for value, _, key in usable},
             "as_of": datetime.now(timezone.utc).isoformat(),
             "is_official_index": False}
