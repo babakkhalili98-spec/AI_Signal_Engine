@@ -421,12 +421,6 @@ class AISignalEngine:
 
     def run_cycle(self):
 
-        # Calendar alerts run even when the crypto scanner finds no candidates.
-        try:
-            self.economic_calendar.poll_and_alert()
-        except Exception:
-            self.logger.exception("Economic calendar monitor cycle failed")
-
         if not bool(getattr(Settings, "SIGNAL_GENERATION_ENABLED", True)):
             self.logger.info("Signal generation is disabled by configuration")
             return []
