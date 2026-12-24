@@ -35,3 +35,13 @@ def test_live_trading_default_is_explicitly_disabled():
     ).read_text(encoding="utf-8")
 
     assert "LIVE_TRADING_ENABLED = False" in settings_text
+
+
+def test_signal_threshold_uses_one_central_setting():
+    from config import settings
+    from score.score_engine import ScoreEngine
+    from signal_engine.signal_engine import SignalEngine
+
+    assert settings.MIN_SIGNAL_SCORE == 70
+    assert SignalEngine.MIN_SIGNAL_SCORE == settings.MIN_SIGNAL_SCORE
+    assert ScoreEngine.MINIMUM_SIGNAL_SCORE == settings.MIN_SIGNAL_SCORE
