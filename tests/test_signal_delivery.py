@@ -1,4 +1,5 @@
 import logging
+from datetime import datetime, timedelta, timezone
 
 from core.scanner import Scanner
 from core.message_dispatcher import MessageDispatcher
@@ -7,7 +8,13 @@ from messengers.telegram_sender import TelegramSender
 
 class FakeMarket:
     def get_market_data(self, **kwargs):
-        return {"candles": [{"open": 100.0, "high": 101.0, "low": 99.0, "close": 100.0, "volume": 1000.0} for index in range(160)]}
+        start = datetime.now(timezone.utc) - timedelta(hours=160)
+        return {"candles": [
+            {"timestamp": (start + timedelta(hours=index)).isoformat(),
+             "open": 100.0, "high": 101.0, "low": 99.0,
+             "close": 100.0, "volume": 1000.0}
+            for index in range(160)
+        ]}
 
 
 class FakeSignalEngine:
