@@ -58,8 +58,15 @@ jobs:
             git add data/historical/binance_vision
             if ! git diff --cached --quiet; then
               git commit -m "Checkpoint Binance Vision historical archives ($after/$total)"
-              git pull --rebase origin development
-              git push origin HEAD:development
+              for attempt in 1 2 3 4 5; do
+              git fetch origin development
+              git rebase origin/development || { git rebase --abort || true; exit 1; }
+              if git push origin HEAD:development; then
+                break
+              fi
+              echo "Push race; retry $attempt/5"
+              sleep $((attempt * 2))
+            done
             fi
             if [ "$status" = "VALIDATION_REQUIRED" ]; then
               echo "Raw archive coverage acquired; derived timeframes built. Quality status:"
