@@ -147,3 +147,19 @@ def test_stop_loss_distance_may_be_tighter_but_never_exceed_two_percent():
     assert tight is not None and tight["stop_loss_percent"] == 1.0
     assert at_cap is not None and at_cap["stop_loss_percent"] == 2.0
     assert too_wide is None
+
+
+def test_contract_multiplier_is_applied_to_notional_and_stop_risk():
+    engine = RiskManagementEngine()
+    summary = engine.build_trade_summary(
+        capital=1000.0,
+        leverage=8.0,
+        risk={
+            "entry": 100.0, "sl": 98.0, "capital_percent": 5.0,
+            "leverage": 8.0, "contract_multiplier": 10.0,
+            "quote_currency": "USD",
+        },
+    )
+    assert summary["quantity"] == 0.4
+    assert summary["notional"] == 400.0
+    assert summary["risk_amount_usd"] == 8.0
