@@ -181,7 +181,7 @@ def main():
     todo=tasks(symbols,a.start,effective_day.isoformat())
     done=set(m.get("files_done",[])); missing=set(m.get("missing_archives",[]))
     # Remove obsolete live-REST errors from the earlier blocked endpoint attempt.
-    m["errors"]=[e for e in m.get("errors",[]) if not str(e.get("file","")).startswith("REST_CURRENT_DAY")]
+    m["errors"]=[e for e in m.get("errors",[]) if not str(e.get("file","")).endswith("|REST_CURRENT_DAY") and str(e.get("file",""))!="REST_CURRENT_DAY"]
     attempted_missing=set()
     count=0
     for sym,kind,period in todo:
