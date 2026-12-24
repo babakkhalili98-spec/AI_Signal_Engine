@@ -340,7 +340,8 @@ class SignalLifecycleJournal:
                 "direction": row["direction"], "timeframe": row["timeframe"],
                 "status": row["status"], "updated_at": row["updated_at"],
                 "realized_r_multiple": outcome.get("realized_r_multiple"),
-                "sources": json.loads(row["source_json"]), "evidence": json.loads(row["evidence_json"]),\n                "risk_amount_usd": (json.loads(row["evidence_json"]).get("position_sizing") or {}).get("risk_amount_usd")}
+                "sources": json.loads(row["source_json"]), "evidence": json.loads(row["evidence_json"]),
+                "risk_amount_usd": (json.loads(row["evidence_json"]).get("position_sizing") or {}).get("risk_amount_usd")}
         closed = [item for item in outcomes.values() if item["realized_r_multiple"] is not None]
         winners = [item for item in closed if item["realized_r_multiple"] > 0]
         losers = [item for item in closed if item["realized_r_multiple"] < 0]
@@ -397,8 +398,7 @@ class SignalLifecycleJournal:
                 "by_market": group_stats("market"), "by_timeframe": group_stats("timeframe"),
                 "by_source": by_source, "by_indicator": by_indicator,
                 "performance_review": assess_period_performance(
-                    outcomes, initial_capital=initial_capital,
-                    initial_capital=initial_capital, minimum_score=minimum_score
+                    outcomes, initial_capital=initial_capital, minimum_score=minimum_score
                 ),
                 "signal_horizon_review": self.horizon_review(
                     issued_from=start_iso, issued_to=end_iso
@@ -461,7 +461,8 @@ class SignalLifecycleJournal:
             lines.append(f"- {event['occurred_at']} — {event['signal_id']} — "
                          f"{event['event_type']} @ {event['price']}: {event['details_json']}")
         Path(output_path).parent.mkdir(parents=True, exist_ok=True)
-        Path(output_path).write_text("\n".join(lines), encoding="utf-8")
+        Path(output_path).write_text("
+".join(lines), encoding="utf-8")
         return str(output_path)
 
     def export_print_ready_html(self, start_iso, end_iso, output_path):
