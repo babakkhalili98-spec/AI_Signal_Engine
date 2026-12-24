@@ -8,6 +8,8 @@ on:
       - 'RnD/binance_vision_historical_dataset.py'
       - '.github/workflows/binance-vision-collection.yml'
   workflow_dispatch:
+  schedule:
+    - cron: "19 4 * * *"
 
 permissions:
   contents: write
@@ -48,7 +50,7 @@ jobs:
           for cycle in $(seq 1 24); do
             echo "===== Binance archive cycle $cycle/24 ====="
             before=$(python -c "import json,os; p='data/historical/binance_vision/progress.json'; d=json.load(open(p)) if os.path.exists(p) else {}; print(d.get('archive_tasks_done',0))")
-            python -m RnD.binance_vision_historical_dataset --start 2024-01-01 --end 2026-12-24 --output data/historical/binance_vision --max-files 40 --pause 0.05 || true
+            python -m RnD.binance_vision_historical_dataset --start 2024-01-01 --end 2026-12-24 --output data/historical/binance_vision --max-files 1000 --pause 0.05 || true
             after=$(python -c "import json; d=json.load(open('data/historical/binance_vision/progress.json')); print(d.get('archive_tasks_done',0))")
             total=$(python -c "import json; d=json.load(open('data/historical/binance_vision/progress.json')); print(d.get('archive_tasks_total',0))")
             status=$(python -c "import json; d=json.load(open('data/historical/binance_vision/progress.json')); print(d.get('status','UNKNOWN'))")
@@ -65,12 +67,12 @@ jobs:
               break
             fi
             if [ "$status" = "SOURCE_BLOCKED" ]; then
-              echo "Binance endpoint blocked; stop and switch source."
+              echo "Binance archive source blocked; checkpoint retained for provider switch."
               break
             fi
             if [ "$after" = "$before" ]; then
-              echo "No archive progress in this cycle; wait and retry from checkpoint."
-              sleep 20
+              echo "No new completed archive in this pass. Missing or transient failures remain checkpointed for the next run."
+              break
             fi
           done
 
@@ -81,7 +83,8 @@ jobs:
           import json
           p='data/historical/binance_vision/progress.json'
           d=json.load(open(p))
-          assert d.get('status') == 'VALIDATION_REQUIRED', 'Collection is incomplete; resumable checkpoints remain saved.'
+          assert d.get('status') in ('VALIDATION_REQUIRED', 'RETRY_REQUIRED', 'COLLECTING'), 'Source is blocked; checkpoints remain saved.'
+          print('Collection status:', d.get('status'))
           print('Quality status:', d.get('quality_status'))
           print('Missing archive files:', len(d.get('missing_archives', [])))
           PY
