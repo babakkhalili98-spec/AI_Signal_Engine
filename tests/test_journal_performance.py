@@ -57,8 +57,8 @@ def test_gross_and_compounded_gross_are_reported_without_commission():
     result = capital_scenarios(signals, initial_capital=1000)
     assert result["gross_profit"]["gross_profit_usd"] == 40.0
     assert result["gross_profit"]["final_capital_usd"] == 1040.0
-    assert result["compounded_gross_profit"]["gross_profit_usd"] == 40.4
-    assert result["compounded_gross_profit"]["final_capital_usd"] == 1040.4
+    assert abs(result["compounded_gross_profit"]["gross_profit_usd"] - 40.4) < 1e-9
+    assert abs(result["compounded_gross_profit"]["final_capital_usd"] - 1040.4) < 1e-9
     assert result["cost_status"] == "NOT_DEDUCTED"
     assert "commission" in result["cost_note"]
 
