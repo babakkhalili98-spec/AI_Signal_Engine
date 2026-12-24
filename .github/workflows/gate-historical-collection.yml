@@ -44,8 +44,8 @@ jobs:
         run: |
           set -u
           mkdir -p data/historical/bybit
-          for cycle in $(seq 1 8); do
-            echo "===== Collection cycle $cycle/8 ====="
+          for cycle in $(seq 1 40); do
+            echo "===== Collection cycle $cycle/40 ====="
             before=$(python -c "import json; p='data/historical/bybit/progress.json'; d=json.load(open(p)) if __import__('os').path.exists(p) else {}; print(sum(x.get('batches',0) for x in d.get('symbols_progress',{}).values()))")
             if python -m RnD.gate_historical_dataset --start 2024-01-01 --end 2026-12-24 --output data/historical/bybit --batches-per-symbol 20 --batch-candles 1000 --pause 0.10; then
               echo "Collector cycle completed."
