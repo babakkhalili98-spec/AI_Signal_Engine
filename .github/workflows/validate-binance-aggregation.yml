@@ -1,4 +1,4 @@
-name: Validate Binance aggregation sample
+name: Validate Binance aggregation sample # rerun after timestamp-unit fix
 on:
   push:
     branches: [development]
