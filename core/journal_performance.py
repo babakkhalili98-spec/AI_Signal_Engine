@@ -3,10 +3,12 @@ from __future__ import annotations
 
 
 def capital_scenarios(signals, initial_capital=1000.0):
-    """Use each signal's recorded USD risk amount; never assume a fixed risk percent.
+    """Report gross fixed-size and illustrative compounded outcomes.
 
-    Dollar reconstruction is unavailable until position sizing has supplied
-    risk_amount_usd for every included signal. R statistics remain available.
+    Commission, spread, slippage, funding, conversion and taxes are excluded.
+    Compounding scales each recorded stop-risk amount by current equity /
+    initial capital; this is an explicit proportional-sizing scenario, not
+    evidence of an actual account return.
     """
     initial = float(initial_capital)
     if initial <= 0:
@@ -15,47 +17,70 @@ def capital_scenarios(signals, initial_capital=1000.0):
         (item for item in signals if item.get("realized_r_multiple") is not None),
         key=lambda item: item.get("updated_at") or "",
     )
-    net_r = sum(float(item["realized_r_multiple"]) for item in ordered)
+    gross_r = sum(float(item["realized_r_multiple"]) for item in ordered)
     missing = [item.get("signal_id") for item in ordered
                if item.get("risk_amount_usd") is None]
     complete = not missing
-    fixed_profit = sum(
+    fixed_gross_profit = sum(
         float(item["realized_r_multiple"]) * float(item["risk_amount_usd"])
         for item in ordered
     ) if complete else None
+    fixed_equity = initial
+    compounded_equity = initial
     sequence = []
-    equity = initial
     for item in ordered:
         risk_cash = item.get("risk_amount_usd")
-        pnl = float(item["realized_r_multiple"]) * float(risk_cash) if risk_cash is not None else None
-        if pnl is not None:
-            equity += pnl
+        r_multiple = float(item["realized_r_multiple"])
+        gross_pnl = r_multiple * float(risk_cash) if risk_cash is not None else None
+        if gross_pnl is not None:
+            fixed_equity += gross_pnl
+            compounded_pnl = gross_pnl * (compounded_equity / initial)
+            compounded_equity += compounded_pnl
+        else:
+            compounded_pnl = None
         sequence.append({
             "signal_id": item.get("signal_id"),
-            "r_multiple": float(item["realized_r_multiple"]),
+            "r_multiple": r_multiple,
             "risk_amount_usd": risk_cash,
-            "net_pnl_usd": pnl,
-            "equity_after": round(equity, 8) if complete else None,
+            "gross_pnl_usd": gross_pnl,
+            "fixed_equity_after": round(fixed_equity, 8) if complete else None,
+            "compounded_gross_pnl_usd": compounded_pnl,
+            "compounded_equity_after": round(compounded_equity, 8) if complete else None,
         })
+    fixed_compounded_profit = compounded_equity - initial if complete else None
     return {
         "initial_capital": initial,
         "risk_model": "actual_signal_stop_and_recorded_position_size",
         "signals_used": len(ordered),
-        "net_r": net_r,
+        "gross_r": gross_r,
         "dollar_pnl_available": complete,
         "missing_position_sizing_signal_ids": missing,
+        "gross_profit": {
+            "gross_profit_usd": fixed_gross_profit,
+            "final_capital_usd": initial + fixed_gross_profit if complete else None,
+            "method": "sum of realized R multiplied by each signal's recorded USD stop-risk",
+        },
+        "compounded_gross_profit": {
+            "gross_profit_usd": fixed_compounded_profit,
+            "final_capital_usd": compounded_equity if complete else None,
+            "method": "each recorded stop-risk scales proportionally with current equity / initial capital",
+            "assumption": "illustrative proportional-sizing scenario; not actual account performance",
+        },
+        # Backward-compatible aliases; values are gross, not net of costs.
         "fixed_position_sizing": {
-            "net_profit": fixed_profit,
-            "final_capital": initial + fixed_profit if complete else None,
-            "method": "sum of each signal's R multiplied by its recorded USD risk amount",
+            "net_profit": fixed_gross_profit,
+            "final_capital": initial + fixed_gross_profit if complete else None,
+            "method": "gross P&L: sum of each signal's R multiplied by recorded USD risk",
         },
         "compounded_capital": {
-            "net_profit": None,
-            "final_capital": None,
-            "method": "not simulated until a capital-aware position-sizing rule is recorded",
+            "net_profit": fixed_compounded_profit,
+            "final_capital": compounded_equity if complete else None,
+            "method": "gross proportional compounding; transaction costs excluded",
         },
         "sequence": sequence,
-        "excludes": ["fees", "spread", "slippage", "funding", "conversion", "taxes"],
+        "cost_status": "NOT_DEDUCTED",
+        "cost_note": "Gross results only: commission and other transaction costs were not calculated or deducted.",
+        "excludes": ["commission", "spread", "slippage", "funding", "conversion", "taxes"],
         "hypothetical_only": True,
     }
 
