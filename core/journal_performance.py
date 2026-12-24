@@ -27,6 +27,10 @@ def capital_scenarios(signals, initial_capital=1000.0):
     ) if complete else None
     fixed_equity = initial
     compounded_equity = initial
+    fixed_peak = initial
+    compounded_peak = initial
+    fixed_max_drawdown_usd = compounded_max_drawdown_usd = 0.0
+    fixed_max_drawdown_pct = compounded_max_drawdown_pct = 0.0
     sequence = []
     for item in ordered:
         risk_cash = item.get("risk_amount_usd")
@@ -36,6 +40,14 @@ def capital_scenarios(signals, initial_capital=1000.0):
             fixed_equity += gross_pnl
             compounded_pnl = gross_pnl * (compounded_equity / initial)
             compounded_equity += compounded_pnl
+            fixed_peak = max(fixed_peak, fixed_equity)
+            compounded_peak = max(compounded_peak, compounded_equity)
+            fixed_dd = max(0.0, fixed_peak - fixed_equity)
+            compounded_dd = max(0.0, compounded_peak - compounded_equity)
+            fixed_max_drawdown_usd = max(fixed_max_drawdown_usd, fixed_dd)
+            compounded_max_drawdown_usd = max(compounded_max_drawdown_usd, compounded_dd)
+            fixed_max_drawdown_pct = max(fixed_max_drawdown_pct, fixed_dd / fixed_peak * 100.0 if fixed_peak else 0.0)
+            compounded_max_drawdown_pct = max(compounded_max_drawdown_pct, compounded_dd / compounded_peak * 100.0 if compounded_peak else 0.0)
         else:
             compounded_pnl = None
         sequence.append({
@@ -46,6 +58,8 @@ def capital_scenarios(signals, initial_capital=1000.0):
             "fixed_equity_after": round(fixed_equity, 8) if complete else None,
             "compounded_gross_pnl_usd": compounded_pnl,
             "compounded_equity_after": round(compounded_equity, 8) if complete else None,
+            "fixed_drawdown_usd": round(max(0.0, fixed_peak - fixed_equity), 8) if complete else None,
+            "compounded_drawdown_usd": round(max(0.0, compounded_peak - compounded_equity), 8) if complete else None,
         })
     fixed_compounded_profit = compounded_equity - initial if complete else None
     return {
@@ -77,6 +91,13 @@ def capital_scenarios(signals, initial_capital=1000.0):
             "final_capital": compounded_equity if complete else None,
             "method": "gross proportional compounding; transaction costs excluded",
         },
+        "drawdown": {
+            "fixed_gross_maximum_drawdown_usd": fixed_max_drawdown_usd if complete else None,
+            "fixed_gross_maximum_drawdown_percent": fixed_max_drawdown_pct if complete else None,
+            "compounded_gross_maximum_drawdown_usd": compounded_max_drawdown_usd if complete else None,
+            "compounded_gross_maximum_drawdown_percent": compounded_max_drawdown_pct if complete else None,
+            "method": "peak-to-trough equity drawdown; initial capital is the first equity peak; costs excluded",
+        },
         "sequence": sequence,
         "cost_status": "NOT_DEDUCTED",
         "cost_note": "Gross results only: commission and other transaction costs were not calculated or deducted.",
@@ -87,7 +108,13 @@ def capital_scenarios(signals, initial_capital=1000.0):
 
 def assess_period_performance(signals, *, initial_capital=1000.0, minimum_score=70.0):
     values = list((signals or {}).values())
-    closed = [item for item in values if item.get("realized_r_multiple") is not None]
+    invalid_states = {"INVALID", "INVALIDATED", "UNSUPPORTED", "DATA_INVALID", "REJECTED_AS_INVALID"}
+    expired_states = {"EXPIRED", "CANCELLED", "CANCELED"}
+    def state(item):
+        return str(item.get("outcome") or item.get("status") or "PENDING").upper()
+    invalid = [item for item in values if state(item) in invalid_states]
+    expired = [item for item in values if state(item) in expired_states]
+    closed = [item for item in values if item.get("realized_r_multiple") is not None and state(item) not in invalid_states and state(item) not in expired_states]
     winners = [item for item in closed if float(item["realized_r_multiple"]) > 0]
     losers = [item for item in closed if float(item["realized_r_multiple"]) < 0]
     scored = []
@@ -118,10 +145,15 @@ def assess_period_performance(signals, *, initial_capital=1000.0, minimum_score=
                 weaknesses.append(record)
     return {
         "signal_quality": {
-            "issued": len(values), "closed": len(closed), "open": len(values) - len(closed),
+            "issued": len(values), "closed": len(closed),
+            "open": len(values) - len(closed) - len(invalid) - len(expired),
+            "invalid": len(invalid), "expired_or_cancelled": len(expired),
             "winners": len(winners), "losers": len(losers),
             "breakeven": len(closed) - len(winners) - len(losers),
             "win_rate_percent": 100.0 * len(winners) / len(closed) if closed else None,
+            "loss_rate_percent": 100.0 * len(losers) / len(closed) if closed else None,
+            "breakeven_rate_percent": 100.0 * (len(closed)-len(winners)-len(losers)) / len(closed) if closed else None,
+            "invalid_rate_percent_of_issued": 100.0 * len(invalid) / len(values) if values else None,
             "high_score_signals": len(high_score), "high_score_winners": len(high_score_winners),
             "minimum_score_threshold": minimum_score, "score_coverage": len(scored),
         },
@@ -140,7 +172,7 @@ def _group(values, key):
         name = str(item.get(key) or "UNKNOWN")
         bucket = groups.setdefault(name, {"signals": 0, "closed": 0, "net_r": 0.0})
         bucket["signals"] += 1
-        if item.get("realized_r_multiple") is not None:
+        if item.get("realized_r_multiple") is not None and str(item.get("outcome") or item.get("status") or "").upper() not in {"INVALID", "INVALIDATED", "UNSUPPORTED", "DATA_INVALID", "REJECTED_AS_INVALID", "EXPIRED", "CANCELLED", "CANCELED"}:
             bucket["closed"] += 1
             bucket["net_r"] += float(item["realized_r_multiple"])
     return groups
