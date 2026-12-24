@@ -1,5 +1,6 @@
 from trading.trade_executor import TradeExecutor
 from core.exchange_client import ExchangeClient
+import config.settings as Settings
 
 
 class FakeLogger:
@@ -76,7 +77,9 @@ def test_all_order_submission_paths_are_blocked_by_default():
     assert instance.risk_manager.calls == 0
 
 
-def test_order_submission_requires_explicit_opt_in():
+def test_order_submission_requires_both_explicit_opt_ins(monkeypatch):
+    monkeypatch.setattr(Settings, "TRADE_EXECUTION_ENABLED", True)
+    monkeypatch.setattr(Settings, "LIVE_TRADING_ENABLED", True)
     instance = executor(enabled=True)
     package = {
         "symbol": "BTCUSDT",
@@ -90,7 +93,7 @@ def test_order_submission_requires_explicit_opt_in():
     assert len(instance.exchange.calls) == 1
 
 
-def test_exchange_gateway_blocks_direct_order_placement_by_default():
+def test_exchange_gateway_requires_both_explicit_opt_ins(monkeypatch):
     class FakeProvider:
         def __init__(self):
             self.calls = []
@@ -112,6 +115,8 @@ def test_exchange_gateway_blocks_direct_order_placement_by_default():
     assert provider.calls == []
 
     client.live_trading_enabled = True
+    monkeypatch.setattr(Settings, "TRADE_EXECUTION_ENABLED", True)
+    monkeypatch.setattr(Settings, "LIVE_TRADING_ENABLED", True)
     result = client.place_order(
         symbol="BTCUSDT",
         side="BUY",
