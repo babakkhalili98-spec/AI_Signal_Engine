@@ -256,8 +256,8 @@ class SignalLifecycleJournal:
     def weekly_summary(self, start_iso, end_iso):
         with self._connect() as db:
             signals = db.execute(
-                "SELECT * FROM signal_journal WHERE created_at>=? AND created_at<? ORDER BY created_at",
-                (start_iso, end_iso)).fetchall()
+                "SELECT * FROM signal_journal WHERE created_at<? AND (created_at>=? OR signal_id IN (SELECT DISTINCT signal_id FROM signal_events WHERE occurred_at>=? AND occurred_at<?)) ORDER BY created_at",
+                (end_iso, start_iso, start_iso, end_iso)).fetchall()
             events = db.execute(
                 "SELECT * FROM signal_events WHERE occurred_at>=? AND occurred_at<? ORDER BY occurred_at",
                 (start_iso, end_iso)).fetchall()
@@ -266,7 +266,8 @@ class SignalLifecycleJournal:
             outcome = json.loads(row["outcome_json"] or "{}")
             outcomes[row["signal_id"]] = {"symbol": row["symbol"], "market": row["market"],
                 "direction": row["direction"], "timeframe": row["timeframe"],
-                "status": row["status"], "realized_r_multiple": outcome.get("realized_r_multiple"),
+                "status": row["status"], "updated_at": row["updated_at"],
+                "realized_r_multiple": outcome.get("realized_r_multiple"),
                 "sources": json.loads(row["source_json"]), "evidence": json.loads(row["evidence_json"])}
         closed = [item for item in outcomes.values() if item["realized_r_multiple"] is not None]
         winners = [item for item in closed if item["realized_r_multiple"] > 0]
@@ -274,7 +275,7 @@ class SignalLifecycleJournal:
         gains = sum(item["realized_r_multiple"] for item in winners)
         losses = abs(sum(item["realized_r_multiple"] for item in losers))
         equity, peak, max_drawdown = 0.0, 0.0, 0.0
-        for item in closed:
+        for item in sorted(closed, key=lambda value: value.get("updated_at") or ""):
             equity += item["realized_r_multiple"]
             peak = max(peak, equity)
             max_drawdown = max(max_drawdown, peak - equity)
