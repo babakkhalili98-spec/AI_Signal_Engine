@@ -438,8 +438,8 @@ Profit Factor: {metrics['profit_factor']} |
 موجودی نهایی {report['performance_review']['capital_scenarios']['compounded_risk']['final_capital']:.2f} دلار
 </div>
 <h2>نقاط قوت و ضعف</h2>
-<p>قوت: {html.escape(', '.join(f"{x['dimension']}={x['group']} ({x['net_r']:.2f}R)" for x in report['performance_review']['strengths']) or 'داده کافی نیست.')}</p>
-<p>ضعف: {html.escape(', '.join(f"{x['dimension']}={x['group']} ({x['net_r']:.2f}R)" for x in report['performance_review']['weaknesses']) or 'داده کافی نیست.')}</p>
+<p>قوت: {html.escape(str(report['performance_review']['strengths']))}</p>
+<p>ضعف: {html.escape(str(report['performance_review']['weaknesses']))}</p>
 <h2>سیگنال‌ها</h2>
 <table><thead><tr><th>شناسه</th><th>بازار/نماد</th><th>جهت</th><th>تایم‌فریم</th><th>وضعیت</th><th>R نهایی</th><th>منابع</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table>
