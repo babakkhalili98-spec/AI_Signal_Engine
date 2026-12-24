@@ -132,7 +132,7 @@ def test_analysis_narrative_explains_rsi_divergence_inside_rsi_category():
         "unconfirmed_evidence": [],
     }
     text = SignalEngine.render_analysis_text(report)
-    assert "مقدار RSI: 42.5" in text
+    assert "مقدار RSI(14): 42.5" in text
     assert "مثبت معمولی" in text
     assert "شواهد مخالف" in text
     assert "MACD" in text
