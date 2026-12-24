@@ -206,7 +206,7 @@ class SignalEngine:
                 f"- نسبت ریسک به بازده: {risk.get('rr', 'نامشخص')}",
             ])
         lines.extend(["", "این خروجی پژوهشی است؛ هیچ سفارشی ارسال نمی‌شود و وزن‌ها هنوز بک‌تست نشده‌اند."])
-        return "\\n".join(lines)
+        return "\n".join(lines)
 
     @staticmethod
     def _normalize_result(name, result):
