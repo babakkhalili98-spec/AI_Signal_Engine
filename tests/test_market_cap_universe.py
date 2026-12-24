@@ -35,10 +35,9 @@ class FailingMarketCap:
 
 
 def test_market_cap_failure_does_not_silently_switch_to_volume_ranking():
-    fallback = ["BTCUSDT", "ETHUSDT"]
     symbols = AssetUniverse(
         FakeExchange(),
         market_cap_provider=FailingMarketCap(),
-    ).load_crypto_symbols(limit=3, fallback=fallback)
+    ).load_crypto_symbols(limit=3, fallback=["BTCUSDT", "ETHUSDT"])
 
-    assert symbols == fallback
+    assert symbols == []
