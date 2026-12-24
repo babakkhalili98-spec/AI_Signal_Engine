@@ -45,7 +45,9 @@ PATTERN_FAMILIES = {
         "relative_strength_rotation", "breadth_confirmation",
         "volatility_spillover", "jump_spillover", "tail_dependence",
         "macro_event_shock_transmission", "risk_on_risk_off_rotation",
-        "safe_haven_regime_shift", "cross_venue_liquidity_spillover",
+        "safe_haven_regime_shift", "cross_venue_liquidity_spillover", "news_catalyst_chain_transmission",
+        "correlation_regime_transition", "volatility_leadership",
+        "shared_calendar_false_correlation",
     ),
     "risk_and_market_regime": (
         "volatility_clustering", "jump_continuation_or_reversal",
