@@ -903,21 +903,28 @@ class RiskManagementEngine:
     # PARTIAL CLOSE
     # =====================================================
 
-    def partial_close_plan(self):
+    def partial_close_plan(self, trade=None):
+        """Return a close allocation matching only targets that exist.
 
+        The legacy 25/35/40 split is retained when called without a trade.
+        For a one-target setup it allocates 100%; for two targets 50/50.
+        This is a planning helper only; execution remains disabled.
+        """
+        if not isinstance(trade, dict):
+            available = ["tp1", "tp2", "tp3"]
+        else:
+            available = [
+                name for name in ("tp1", "tp2", "tp3")
+                if trade.get(name) is not None
+            ]
+        allocations = {
+            1: [100],
+            2: [50, 50],
+            3: [25, 35, 40],
+        }.get(len(available), [])
         return [
-            {
-                "target": "tp1",
-                "close_percent": 25,
-            },
-            {
-                "target": "tp2",
-                "close_percent": 35,
-            },
-            {
-                "target": "tp3",
-                "close_percent": 40,
-            },
+            {"target": target, "close_percent": percent}
+            for target, percent in zip(available, allocations)
         ]
 
     # =====================================================
@@ -986,7 +993,7 @@ class RiskManagementEngine:
 
         closed = []
 
-        for plan in self.partial_close_plan():
+        for plan in self.partial_close_plan(trade):
 
             target = plan["target"]
 
