@@ -60,6 +60,8 @@ def test_executor_rejects_symbols_not_listed_on_tabdeal(monkeypatch):
 
 
 def test_executor_accepts_supported_symbol_alias(monkeypatch):
+    monkeypatch.setattr(Settings, "TRADE_EXECUTION_ENABLED", True)
+    monkeypatch.setattr(Settings, "LIVE_TRADING_ENABLED", True)
     exchange = FakeExchange()
     executor = make_executor(exchange)
 
