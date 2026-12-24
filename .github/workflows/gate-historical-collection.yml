@@ -43,6 +43,8 @@ jobs:
         shell: bash
         run: |
           set -u
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           mkdir -p data/historical/bybit
           for cycle in $(seq 1 40); do
             echo "===== Collection cycle $cycle/40 ====="
@@ -60,6 +62,10 @@ jobs:
               git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Update Bybit historical data checkpoint (cycle $cycle)"
               git pull --rebase origin development
               git push origin HEAD:development
+            fi
+            if [ "$status" = "SOURCE_BLOCKED" ]; then
+              echo "Provider blocked the hosted runner; stop retrying and switch data source."
+              break
             fi
             if [ "$status" = "VALIDATION_REQUIRED" ]; then
               echo "All raw history and derived timeframes are built. Quality status:"
