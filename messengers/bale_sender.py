@@ -380,7 +380,7 @@ class BaleSender:
         tp3 = signal.get("tp3", risk.get("tp3", metadata.get("tp3", "N/A")))
         analysis_text = str(signal.get("analysis_text") or "").strip()
         if len(analysis_text) > 2500:
-            analysis_text = analysis_text[:2500] + "\\n[Full analysis is saved in the signal journal]"
+            analysis_text = analysis_text[:2500] + "\n[Full analysis is saved in the signal journal]"
 
         text = f"""
 AI Signal Engine — RESEARCH ONLY (NO ORDER EXECUTION)
