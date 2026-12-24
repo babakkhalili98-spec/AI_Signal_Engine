@@ -307,6 +307,12 @@ class SignalLifecycleJournal:
                  f"دوره: {start_iso} تا {end_iso}", "",
                  f"تعداد صادرشده: {report['counts']['issued']} | "
                  f"بسته‌شده: {report['counts']['closed']} | باز: {report['counts']['open']}", "",
+                 f"برد: {report['metrics']['winners']} | باخت: {report['metrics']['losers']} | "
+                 f"نرخ برد: {report['metrics']['win_rate_percent']}٪ | "
+                 f"بازده خالص: {report['metrics']['net_r']}R | "
+                 f"میانگین: {report['metrics']['average_r']}R | "
+                 f"Profit Factor: {report['metrics']['profit_factor']} | "
+                 f"بیشترین افت: {report['metrics']['max_drawdown_r']}R", "",
                  "| شناسه | بازار/ارز | جهت | تایم‌فریم | وضعیت | R نهایی | منابع |",
                  "|---|---|---|---|---|---:|---|"]
         for signal_id, item in report["signals"].items():
