@@ -101,7 +101,8 @@ class IndicatorReaction:
 class PatternReaction:
     """How an asset reacts to a specific pattern"""
     pattern_name: str
-    pattern_type: str  # candlestick, classic, harmonic, etc.
+    pattern_type: str  # candlestick, classic, harmonic, session, flow, etc.
+    context: Dict[str, Any] = field(default_factory=dict)
     sample_size: int = 0
     success_count: int = 0
     failure_count: int = 0
@@ -145,6 +146,7 @@ class PatternReaction:
         return {
             "pattern_name": self.pattern_name,
             "pattern_type": self.pattern_type,
+            "context": self.context,
             "sample_size": self.sample_size,
             "success_count": self.success_count,
             "failure_count": self.failure_count,
@@ -258,14 +260,17 @@ class MarketDNA:
         outcome: str,
         favorable_move: float,
         move_after: float,
+        context: Optional[Dict[str, Any]] = None,
     ):
-        """Update pattern reaction profile"""
-        key = f"{pattern_name}_{pattern_type}"
+        """Update a pattern observation within its direction/session/regime context."""
+        context = dict(context or {})
+        key = f"{pattern_name}_{pattern_type}_{str(sorted(context.items()))}"
         
         if key not in self.pattern_reactions:
             self.pattern_reactions[key] = PatternReaction(
                 pattern_name=pattern_name,
                 pattern_type=pattern_type,
+                context=context,
             )
         
         self.pattern_reactions[key].update(outcome, favorable_move, move_after)
@@ -401,6 +406,7 @@ class MarketDNA:
             dna.pattern_reactions[key] = PatternReaction(
                 pattern_name=pat_data["pattern_name"],
                 pattern_type=pat_data.get("pattern_type", ""),
+                context=pat_data.get("context", {}),
                 sample_size=pat_data.get("sample_size", 0),
                 success_count=pat_data.get("success_count", 0),
                 failure_count=pat_data.get("failure_count", 0),
