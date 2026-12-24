@@ -55,12 +55,17 @@ def load_local(symbol: str, timeframe: str) -> pd.DataFrame:
         raise ValueError(f"{path}: missing columns {sorted(missing)}")
     df = df[["timestamp", *VALUE_COLS]].copy()
     df["timestamp"] = normalize_timestamp(df["timestamp"], "local")
+    # Preserve the full-file range before selecting the validation month.
+    full_min_ms = int(df["timestamp"].min()) if len(df) else None
+    full_max_ms = int(df["timestamp"].max()) if len(df) else None
     for col in VALUE_COLS:
         df[col] = pd.to_numeric(df[col], errors="coerce")
     if df[VALUE_COLS].isna().any().any():
         raise ValueError(f"{path}: non-numeric OHLCV")
     start_ms, end_ms = int(START.timestamp() * 1000), int(END.timestamp() * 1000)
     df = df[(df.timestamp >= start_ms) & (df.timestamp < end_ms)]
+    df.attrs["full_min_timestamp_ms"] = full_min_ms
+    df.attrs["full_max_timestamp_ms"] = full_max_ms
     if df.timestamp.duplicated().any():
         raise ValueError(f"{path}: duplicate timestamps")
     return df
@@ -107,6 +112,11 @@ def compare(task):
     result = {"symbol": symbol, "timeframe": timeframe}
     try:
         local = load_local(symbol, timeframe)
+        local_min = local.attrs.get("full_min_timestamp_ms")
+        local_max = local.attrs.get("full_max_timestamp_ms")
+        if len(local) == 0:
+            result.update(local_full_min_timestamp_ms=local_min,
+                          local_full_max_timestamp_ms=local_max)
         official = load_official(symbol, timeframe)
         if official is None:
             if len(local) == 0:
@@ -127,6 +137,8 @@ def compare(task):
         passed = len(local) > 0 and len(official) > 0 and count == 0
         result.update(status="passed" if passed else "failed",
                       local_rows=len(local), official_rows=len(official),
+                      local_full_min_timestamp_ms=local_min,
+                      local_full_max_timestamp_ms=local_max,
                       matched_rows=int((merged["_merge"] == "both").sum()),
                       mismatches=count, pass_test=passed)
     except Exception as exc:
@@ -173,7 +185,7 @@ report = {
 }
 out = Path("data/historical/binance_aggregation_validation.json")
 out.parent.mkdir(parents=True, exist_ok=True)
-out.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 print(json.dumps({k: report[k] for k in (
     "symbols_count", "timeframes", "datasets_tested", "datasets_passed",
     "datasets_skipped_pre_listing", "datasets_failed", "passed"
