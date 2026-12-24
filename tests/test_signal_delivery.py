@@ -43,7 +43,7 @@ class FakeScoreEngine:
         return {
             "final_score": 80.0,
             "score": 80.0,
-            "minimum_score": 72.0,
+            "minimum_score": 70.0,
         }
 
 
