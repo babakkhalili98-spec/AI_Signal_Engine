@@ -34,6 +34,17 @@ def report_due(market, now=None):
     return local.time().replace(tzinfo=None) >= REPORT_TIME_LOCAL
 
 
+def daily_report_id(market, now=None):
+    """Stable id for one report per market group and London-local date."""
+    if market not in MARKET_GROUPS:
+        raise ValueError("Unknown market group")
+    now = now or datetime.now(LONDON_TZ)
+    if now.tzinfo is None:
+        raise ValueError("now must be timezone-aware")
+    local_date = now.astimezone(LONDON_TZ).date().isoformat()
+    return f"DOM-{market.upper()}-{local_date}"
+
+
 def build_dominance_report(market, snapshot):
     """Format a market-specific daily regime summary from provider observations."""
     if market not in MARKET_GROUPS:
