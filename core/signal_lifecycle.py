@@ -435,9 +435,9 @@ class SignalLifecycleJournal:
                 continue
             lines.append(
                 f"- {horizon_labels[horizon]}: {stats['signals_due']} سیگنال سررسیدشده؛ "
-                f"{stats['winners']} برنده، {stats['losers']} بازنده، "
+                f"{stats['closed_winners']} برنده بسته‌شده، {stats['closed_losers']} بازنده بسته‌شده، "
                 f"{stats['still_open_at_horizon']} باز در موعد؛ "
-                f"بازده کل {stats['net_r']:.2f}R؛ "
+                f"بازده کل {stats['net_r_including_open_mark_to_market']:.2f}R با احتساب ارزش شناور؛ "
                 f"سرمایه مرکب نهایی "
                 f"{stats['capital_scenarios']['compounded_risk']['final_capital']:.2f} دلار."
             )
@@ -506,7 +506,7 @@ class SignalLifecycleJournal:
             if stats["signals_due"]:
                 horizon_summary.append(
                     f"<li>{horizon_labels[horizon]}: {stats['signals_due']} سیگنال؛ "
-                    f"برد {stats['winners']}، باخت {stats['losers']}، "
+                    f"برد {stats['closed_winners']}، باخت {stats['closed_losers']}، "
                     f"باز در موعد {stats['still_open_at_horizon']}؛ "
                     f"سرمایه مرکب نهایی "
                     f"{stats['capital_scenarios']['compounded_risk']['final_capital']:.2f} دلار.</li>"
