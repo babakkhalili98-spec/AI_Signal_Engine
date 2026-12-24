@@ -74,8 +74,15 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/historical/dukascopy/probe-report.json
           git commit -m "Record Dukascopy multi-market probe results" || exit 0
-          git pull --rebase origin development
-          git push origin HEAD:development
+          for attempt in 1 2 3 4 5; do
+              git fetch origin development
+              git rebase origin/development || { git rebase --abort || true; exit 1; }
+              if git push origin HEAD:development; then
+                break
+              fi
+              echo "Push race; retry $attempt/5"
+              sleep $((attempt * 2))
+            done
       - name: Upload probe CSVs and report
         if: always()
         uses: actions/upload-artifact@v4
