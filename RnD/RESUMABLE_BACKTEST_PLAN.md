@@ -42,3 +42,14 @@ If connectivity fails, pause and retain the last committed checkpoint. On the ne
 
 ## Rollout
 Implement and test the persistence layer first, then scheduler and worker, then cost model and walk-forward/OOS reporting. Keep all backtests opt-in and disabled by default until the user explicitly starts one.
+
+## Parameter research and anti-overfitting protocol
+- Parameter sweeps are research experiments, not automatic production changes. Record every tested value set, including rejected candidates, objective function, data hash, code commit, costs, and validation folds.
+- Vary indicator periods, thresholds, score weights, signal thresholds, and risk/target parameters only within predeclared, economically plausible ranges. Include neighboring values around any apparent optimum and prefer broad stable regions over a single sharp peak.
+- Keep the final chronological out-of-sample segment sealed. Do not inspect it during parameter selection; if it is used to change a rule, it is no longer an untouched OOS set and a new holdout is required.
+- Use chronological nested validation: parameter selection inside training data, then frozen parameters on the next walk-forward block. Never shuffle time-series observations.
+- Where labels or holding periods overlap, apply purging and a justified embargo. Prevent look-ahead leakage, incomplete-candle leakage, survivorship bias, and data-source revisions.
+- Compare gross and net return, expectancy, profit factor, maximum drawdown, recovery factor, trade count, win/loss rates, exposure, and stability by symbol, timeframe, and market regime. A single headline metric cannot select a winner.
+- Stress test spread, commission, slippage, funding, delayed entries, missing candles, and volatile/news regimes. Report uncertainty and insufficient sample sizes.
+- A candidate parameter set remains research-only until it passes the predeclared walk-forward and untouched OOS acceptance rules. No optimizer may edit live settings or enable execution.
+- Cloud/remote execution may be used when an authorized compute runner and data access are available; the user's laptop must not be a prerequisite. Until such a runner and historical data source are configured, do not claim a backtest has been run.
