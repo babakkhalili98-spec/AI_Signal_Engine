@@ -56,7 +56,12 @@ jobs:
         run: python -m cloud.run_signal_cycle
 
       - name: Persist publication snapshot and signal history
+        if: always()
         run: |
+          if [ ! -d published ]; then
+            echo "No publication snapshot was produced."
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git pull --rebase origin development
