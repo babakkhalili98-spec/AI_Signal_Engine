@@ -190,12 +190,17 @@ def main():
         try:
             frame,miss=fetch_archive(s,sym,kind,period)
             if miss:
-                # A confirmed HTTP 404 is recorded as unavailable for this symbol/period.
-                # It is resolved for collection progress so later available history can be retained.
-                missing.add(key); done.add(key)
+                # Monthly 404 means this symbol had no published archive for that month
+                # (commonly because it was not listed yet); resolve it permanently.
+                # Daily 404 can mean the latest archive is not published yet, so retry
+                # on the next scheduled run instead of marking it complete.
+                missing.add(key)
+                if kind=="monthly":
+                    done.add(key)
                 m["files_done"]=sorted(done); m["missing_archives"]=sorted(missing)
                 save_manifest(root,m)
-                print(f"{key}: {miss}; recorded unavailable, continuing with other available periods",flush=True)
+                disposition="resolved as unavailable (pre-listing/no monthly archive)" if kind=="monthly" else "not yet published; will retry on next scheduled run"
+                print(f"{key}: {miss}; {disposition}",flush=True)
                 count+=1
                 if count>=a.max_files: break
                 continue
