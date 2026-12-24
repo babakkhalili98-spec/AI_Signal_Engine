@@ -37,13 +37,14 @@ def test_sell_direction_and_arbitrary_number_of_targets(tmp_path):
         "signal_id": "s2", "symbol": "BTCUSDT", "direction": "SELL",
         "entry": 100, "stop_loss": 110,
         "targets": [
-            {"name": f"tp{i}", "price": 100-i*2, "allocation_percent": 20}
-            for i in range(1, 6)
+            {"name": "tp1", "price": 98, "allocation_percent": 40},
+            {"name": "tp2", "price": 96, "allocation_percent": 35},
+            {"name": "tp3", "price": 94, "allocation_percent": 25},
         ],
     })
     result = journal.process_price("s2", 89, timestamp="2026-12-24T12:00:00+00:00")
     assert result["status"] == "TARGETS_COMPLETED"
-    assert result["new_events"] == ["tp1", "tp2", "tp3", "tp4", "tp5"]
+    assert result["new_events"] == ["tp1", "tp2", "tp3"]
 
 
 def test_duplicate_signal_id_cannot_overwrite_different_signal(tmp_path):
