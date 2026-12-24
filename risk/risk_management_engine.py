@@ -501,6 +501,7 @@ class RiskManagementEngine:
             "tp2": tp2,
             "tp3": tp3,
             "risk_distance": risk_distance,
+            "stop_loss_percent": round(risk_distance / entry * 100.0, 10),
 
             "rr": rr1,
             "rr1": rr1,
