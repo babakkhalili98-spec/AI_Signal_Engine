@@ -400,6 +400,24 @@ BUY_SCORE_LIMIT = 70
 
 SELL_SCORE_LIMIT = 70
 
+# Provisional 100-point analysis allocation; tune only after walk-forward tests.
+PROVISIONAL_SCORING_WEIGHTS = {
+    "MARKET_STRUCTURE": 15.0,
+    "PIVOT": 10.0,
+    "ICHIMOKU": 8.0,
+    "RSI": 8.0,
+    "HARMONIC": 10.0,
+    "CLASSIC_PATTERN": 7.0,
+    "FIBONACCI": 5.0,
+    "ELLIOTT_WAVE": 3.0,
+    "AO": 3.0,
+    "MACD": 3.0,
+    "VOLUME_LIQUIDITY": 10.0,
+    "ADX": 4.0,
+    "PULLBACK": 11.0,
+    "CANDLESTICK": 3.0,
+}
+
 STRONG_SIGNAL_SCORE = 90
 
 WEAK_SIGNAL_SCORE = 50
