@@ -114,7 +114,7 @@ class SignalLifecycleJournal:
             """)
 
     def record_signal(self, signal):
-        signal_id = str(signal["signal_id"])
+        signal_id = str(signal.get("signal_id") or generate_signal_id())
         direction = str(signal["direction"]).upper()
         if direction not in {"BUY", "SELL"}:
             raise ValueError("direction must be BUY or SELL")
