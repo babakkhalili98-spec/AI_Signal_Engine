@@ -25,7 +25,7 @@ def test_save_signal_v2_accepts_missing_confidence_and_optional_targets(tmp_path
             "execution_allowed": False,
         },
         "metadata": {},
-        "analysis_report": {"decision": "ISSUE_SIGNAL", "direction": "BUY", "data_quality": {"valid": True}, "risk": {"entry": 100.0, "stop_loss": 95.0, "targets": [105.0], "rr": 1.0}, "supporting_evidence": [{"label": "RSI", "reason": "test"}]},
+        "analysis_report": {"decision": "ISSUE_SIGNAL", "direction": "BUY", "data_quality": {"valid": True}, "risk": {"entry": 100.0, "stop_loss": 95.0, "targets": [105.0], "rr": 1.0, "execution_allowed": False}, "supporting_evidence": [{"label": "RSI", "reason": "test"}]},
         "analysis_text": "تحلیل: RSI و ساختار بازار همسو هستند.",
     }
 
@@ -146,7 +146,7 @@ def test_signal_journal_outcome_tracking_does_not_create_trade(tmp_path):
         "timeframe": "4h", "signal": "SELL", "final_score": 75.0,
         "created_at": "2026-12-24T00:00:00+00:00",
         "risk": {"entry": 3000.0, "sl": 3100.0, "tp1": 2800.0},
-        "analysis_report": {"decision": "ISSUE_SIGNAL", "direction": "SELL", "data_quality": {"valid": True}, "risk": {"entry": 3000.0, "stop_loss": 3100.0, "targets": [2800.0], "rr": 2.0}},
+        "analysis_report": {"decision": "ISSUE_SIGNAL", "direction": "SELL", "data_quality": {"valid": True}, "risk": {"entry": 3000.0, "stop_loss": 3100.0, "targets": [2800.0], "rr": 2.0, "execution_allowed": False}},
         "analysis_text": "تحلیل: ساختار نزولی و مومنتوم فروش همسو هستند.",
     }
     try:
