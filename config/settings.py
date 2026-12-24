@@ -424,7 +424,7 @@ WEAK_SIGNAL_SCORE = 50
 
 SIGNAL_GRADE = {
 
-    "C": 72,
+    "C": 70,
 
     "B": 80,
 
