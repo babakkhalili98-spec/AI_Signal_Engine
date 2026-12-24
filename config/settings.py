@@ -368,8 +368,16 @@ DEFAULT_SYMBOLS = [
 
 ]
 
+# Optional deployment override; absent in Windows/local runs.
+if os.getenv("DEFAULT_SYMBOLS"):
+    DEFAULT_SYMBOLS = [
+        item.strip().upper()
+        for item in os.getenv("DEFAULT_SYMBOLS", "").split(",")
+        if item.strip()
+    ]
+
 AUTO_LOAD_SYMBOLS = True
-MAX_CRYPTO_SYMBOLS = 100
+MAX_CRYPTO_SYMBOLS = int(os.getenv("MAX_CRYPTO_SYMBOLS", "100"))
 
 # =========================================================
 # Pivot TimeFrames
