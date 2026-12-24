@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: read
 jobs:
   compare:
     runs-on: ubuntu-latest
@@ -15,6 +16,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: development
+      - name: Download collected historical dataset
+        uses: actions/download-artifact@v4
+        with:
+          name: binance-100-symbol-available-history-516742899
+          path: data/historical/binance_vision_100_all
+          repository: ${{ github.repository }}
+          run-id: 516742899
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify dataset files are present
+        run: |
+          test -f data/historical/binance_vision_100_all/progress.json
+          test -f data/historical/binance_vision_100_all/datasets/BTCUSDT_1h.csv.gz
+          echo "Historical dataset artifact is available."
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
