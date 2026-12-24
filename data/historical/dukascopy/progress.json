@@ -131,6 +131,7 @@
     "audjpy",
     "audnzd",
     "audusd",
+    "coppercmdusd",
     "euraud",
     "eurcad",
     "eurchf",
@@ -146,7 +147,10 @@
     "usdcad",
     "usdchf",
     "usdjpy",
-    "xauusd"
+    "xagusd",
+    "xauusd",
+    "xpdcmdusd",
+    "xptcmdusd"
   ],
   "errors": [],
   "instrument_quality": {
@@ -1209,14 +1213,226 @@
       },
       "status": "STRUCTURAL_CHECKS_PASSED",
       "raw_file": "raw/metals/xauusd_15m.csv.gz"
+    },
+    "xagusd": {
+      "category": "metals",
+      "instrument": "xagusd",
+      "raw_15m_rows": 70557,
+      "first_timestamp_utc": "2024-01-01T23:00:00+00:00",
+      "last_timestamp_utc": "2026-12-23T23:45:00+00:00",
+      "duplicate_rows_removed": 0,
+      "timestamp_alignment_ok": true,
+      "finite_values_ok": true,
+      "positive_prices_ok": true,
+      "nonnegative_volume_ok": true,
+      "ohlc_consistency_ok": true,
+      "no_future_timestamps": true,
+      "observed_15m_gaps": 771,
+      "gap_policy": "Session/weekend/holiday gaps are expected for non-24/7 markets; unexplained in-session gaps require review.",
+      "daily_basis": "UTC calendar day; market sessions are not assumed to contain 96 bars.",
+      "derived": {
+        "30m": {
+          "rows": 35275,
+          "file": "datasets/metals/xagusd_30m.csv.gz"
+        },
+        "1h": {
+          "rows": 17625,
+          "file": "datasets/metals/xagusd_1h.csv.gz"
+        },
+        "2h": {
+          "rows": 8424,
+          "file": "datasets/metals/xagusd_2h.csv.gz"
+        },
+        "4h": {
+          "rows": 3824,
+          "file": "datasets/metals/xagusd_4h.csv.gz"
+        },
+        "6h": {
+          "rows": 2307,
+          "file": "datasets/metals/xagusd_6h.csv.gz"
+        },
+        "8h": {
+          "rows": 1540,
+          "file": "datasets/metals/xagusd_8h.csv.gz"
+        },
+        "12h": {
+          "rows": 770,
+          "file": "datasets/metals/xagusd_12h.csv.gz"
+        },
+        "1d": {
+          "rows": 930,
+          "file": "datasets/metals/xagusd_1d.csv.gz"
+        }
+      },
+      "status": "STRUCTURAL_CHECKS_PASSED",
+      "raw_file": "raw/metals/xagusd_15m.csv.gz"
+    },
+    "xptcmdusd": {
+      "category": "metals",
+      "instrument": "xptcmdusd",
+      "raw_15m_rows": 70378,
+      "first_timestamp_utc": "2024-01-01T23:00:00+00:00",
+      "last_timestamp_utc": "2026-12-23T23:45:00+00:00",
+      "duplicate_rows_removed": 0,
+      "timestamp_alignment_ok": true,
+      "finite_values_ok": true,
+      "positive_prices_ok": true,
+      "nonnegative_volume_ok": true,
+      "ohlc_consistency_ok": true,
+      "no_future_timestamps": true,
+      "observed_15m_gaps": 784,
+      "gap_policy": "Session/weekend/holiday gaps are expected for non-24/7 markets; unexplained in-session gaps require review.",
+      "daily_basis": "UTC calendar day; market sessions are not assumed to contain 96 bars.",
+      "derived": {
+        "30m": {
+          "rows": 35175,
+          "file": "datasets/metals/xptcmdusd_30m.csv.gz"
+        },
+        "1h": {
+          "rows": 17565,
+          "file": "datasets/metals/xptcmdusd_1h.csv.gz"
+        },
+        "2h": {
+          "rows": 8392,
+          "file": "datasets/metals/xptcmdusd_2h.csv.gz"
+        },
+        "4h": {
+          "rows": 3803,
+          "file": "datasets/metals/xptcmdusd_4h.csv.gz"
+        },
+        "6h": {
+          "rows": 2290,
+          "file": "datasets/metals/xptcmdusd_6h.csv.gz"
+        },
+        "8h": {
+          "rows": 1527,
+          "file": "datasets/metals/xptcmdusd_8h.csv.gz"
+        },
+        "12h": {
+          "rows": 761,
+          "file": "datasets/metals/xptcmdusd_12h.csv.gz"
+        },
+        "1d": {
+          "rows": 929,
+          "file": "datasets/metals/xptcmdusd_1d.csv.gz"
+        }
+      },
+      "status": "STRUCTURAL_CHECKS_PASSED",
+      "raw_file": "raw/metals/xptcmdusd_15m.csv.gz"
+    },
+    "xpdcmdusd": {
+      "category": "metals",
+      "instrument": "xpdcmdusd",
+      "raw_15m_rows": 70357,
+      "first_timestamp_utc": "2024-01-01T23:00:00+00:00",
+      "last_timestamp_utc": "2026-12-23T23:45:00+00:00",
+      "duplicate_rows_removed": 0,
+      "timestamp_alignment_ok": true,
+      "finite_values_ok": true,
+      "positive_prices_ok": true,
+      "nonnegative_volume_ok": true,
+      "ohlc_consistency_ok": true,
+      "no_future_timestamps": true,
+      "observed_15m_gaps": 817,
+      "gap_policy": "Session/weekend/holiday gaps are expected for non-24/7 markets; unexplained in-session gaps require review.",
+      "daily_basis": "UTC calendar day; market sessions are not assumed to contain 96 bars.",
+      "derived": {
+        "30m": {
+          "rows": 35148,
+          "file": "datasets/metals/xpdcmdusd_30m.csv.gz"
+        },
+        "1h": {
+          "rows": 17536,
+          "file": "datasets/metals/xpdcmdusd_1h.csv.gz"
+        },
+        "2h": {
+          "rows": 8362,
+          "file": "datasets/metals/xpdcmdusd_2h.csv.gz"
+        },
+        "4h": {
+          "rows": 3799,
+          "file": "datasets/metals/xpdcmdusd_4h.csv.gz"
+        },
+        "6h": {
+          "rows": 2286,
+          "file": "datasets/metals/xpdcmdusd_6h.csv.gz"
+        },
+        "8h": {
+          "rows": 1523,
+          "file": "datasets/metals/xpdcmdusd_8h.csv.gz"
+        },
+        "12h": {
+          "rows": 758,
+          "file": "datasets/metals/xpdcmdusd_12h.csv.gz"
+        },
+        "1d": {
+          "rows": 930,
+          "file": "datasets/metals/xpdcmdusd_1d.csv.gz"
+        }
+      },
+      "status": "STRUCTURAL_CHECKS_PASSED",
+      "raw_file": "raw/metals/xpdcmdusd_15m.csv.gz"
+    },
+    "coppercmdusd": {
+      "category": "metals",
+      "instrument": "coppercmdusd",
+      "raw_15m_rows": 70372,
+      "first_timestamp_utc": "2024-01-01T23:00:00+00:00",
+      "last_timestamp_utc": "2026-12-23T23:45:00+00:00",
+      "duplicate_rows_removed": 0,
+      "timestamp_alignment_ok": true,
+      "finite_values_ok": true,
+      "positive_prices_ok": true,
+      "nonnegative_volume_ok": true,
+      "ohlc_consistency_ok": true,
+      "no_future_timestamps": true,
+      "observed_15m_gaps": 789,
+      "gap_policy": "Session/weekend/holiday gaps are expected for non-24/7 markets; unexplained in-session gaps require review.",
+      "daily_basis": "UTC calendar day; market sessions are not assumed to contain 96 bars.",
+      "derived": {
+        "30m": {
+          "rows": 35167,
+          "file": "datasets/metals/coppercmdusd_30m.csv.gz"
+        },
+        "1h": {
+          "rows": 17556,
+          "file": "datasets/metals/coppercmdusd_1h.csv.gz"
+        },
+        "2h": {
+          "rows": 8385,
+          "file": "datasets/metals/coppercmdusd_2h.csv.gz"
+        },
+        "4h": {
+          "rows": 3804,
+          "file": "datasets/metals/coppercmdusd_4h.csv.gz"
+        },
+        "6h": {
+          "rows": 2291,
+          "file": "datasets/metals/coppercmdusd_6h.csv.gz"
+        },
+        "8h": {
+          "rows": 1528,
+          "file": "datasets/metals/coppercmdusd_8h.csv.gz"
+        },
+        "12h": {
+          "rows": 763,
+          "file": "datasets/metals/coppercmdusd_12h.csv.gz"
+        },
+        "1d": {
+          "rows": 930,
+          "file": "datasets/metals/coppercmdusd_1d.csv.gz"
+        }
+      },
+      "status": "STRUCTURAL_CHECKS_PASSED",
+      "raw_file": "raw/metals/coppercmdusd_15m.csv.gz"
     }
   },
   "status": "COLLECTING",
   "data_only_no_orders": true,
-  "last_completed_instrument": "xauusd",
-  "updated_at": "2026-12-24T17:50:04.696130+00:00",
+  "last_completed_instrument": "coppercmdusd",
+  "updated_at": "2026-12-24T17:54:15.959006+00:00",
   "tasks_total": 48,
-  "tasks_done": 20,
+  "tasks_done": 24,
   "effective_end_exclusive_utc": 1798070400,
   "effective_end_inclusive_date": "2026-12-23"
 }
