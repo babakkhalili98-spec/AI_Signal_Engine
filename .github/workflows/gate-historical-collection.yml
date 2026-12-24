@@ -1,4 +1,4 @@
-name: Gate.io three-year historical collection
+name: Bybit three-year historical collection
 # Historical bootstrap; resumable checkpoints are committed to development.
 
 on:
@@ -43,27 +43,27 @@ jobs:
         shell: bash
         run: |
           set -u
-          mkdir -p data/historical/gate
+          mkdir -p data/historical/bybit
           for cycle in $(seq 1 8); do
             echo "===== Collection cycle $cycle/8 ====="
-            before=$(python -c "import json; p='data/historical/gate/progress.json'; d=json.load(open(p)) if __import__('os').path.exists(p) else {}; print(sum(x.get('batches',0) for x in d.get('symbols_progress',{}).values()))")
-            if python -m RnD.gate_historical_dataset --start 2024-01-01 --end 2026-12-24 --output data/historical/gate --batches-per-symbol 20 --batch-candles 1000 --pause 0.10; then
+            before=$(python -c "import json; p='data/historical/bybit/progress.json'; d=json.load(open(p)) if __import__('os').path.exists(p) else {}; print(sum(x.get('batches',0) for x in d.get('symbols_progress',{}).values()))")
+            if python -m RnD.gate_historical_dataset --start 2024-01-01 --end 2026-12-24 --output data/historical/bybit --batches-per-symbol 20 --batch-candles 1000 --pause 0.10; then
               echo "Collector cycle completed."
             else
               echo "Collector reported a recoverable cycle error; next cycle will retry saved cursors."
             fi
-            after=$(python -c "import json; p='data/historical/gate/progress.json'; d=json.load(open(p)); print(sum(x.get('batches',0) for x in d.get('symbols_progress',{}).values()))")
-            status=$(python -c "import json; print(json.load(open('data/historical/gate/progress.json')).get('status','UNKNOWN'))")
+            after=$(python -c "import json; p='data/historical/bybit/progress.json'; d=json.load(open(p)); print(sum(x.get('batches',0) for x in d.get('symbols_progress',{}).values()))")
+            status=$(python -c "import json; print(json.load(open('data/historical/bybit/progress.json')).get('status','UNKNOWN'))")
             echo "Progress: batches=$after status=$status"
-            git add data/historical/gate
+            git add data/historical/bybit
             if ! git diff --cached --quiet; then
-              git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Update Gate historical data checkpoint (cycle $cycle)"
+              git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Update Bybit historical data checkpoint (cycle $cycle)"
               git pull --rebase origin development
               git push origin HEAD:development
             fi
             if [ "$status" = "VALIDATION_REQUIRED" ]; then
               echo "All raw history and derived timeframes are built. Quality status:"
-              python -c "import json; print(json.load(open('data/historical/gate/progress.json')).get('quality_status'))"
+              python -c "import json; print(json.load(open('data/historical/bybit/progress.json')).get('quality_status'))"
               break
             fi
             if [ "$after" = "$before" ]; then
@@ -75,13 +75,13 @@ jobs:
       - name: Verify historical collection completion
         if: success()
         run: >-
-          python -c "import json; d=json.load(open('data/historical/gate/progress.json'));
+          python -c "import json; d=json.load(open('data/historical/bybit/progress.json'));
           assert d.get('status') == 'VALIDATION_REQUIRED', 'Historical collection is incomplete; checkpoints were committed and can be resumed.'"
 
       - name: Upload final dataset and manifest
-        if: always() && hashFiles('data/historical/gate/progress.json') != ''
+        if: always() && hashFiles('data/historical/bybit/progress.json') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: gate-historical-dataset-${{ github.run_id }}
-          path: data/historical/gate/
+          name: bybit-historical-dataset-${{ github.run_id }}
+          path: data/historical/bybit/
           retention-days: 30
