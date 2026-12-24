@@ -62,7 +62,10 @@ def load_manifest(root, start_day, end_day, start_ts, end_ts, symbols, batch_can
 
 def save_manifest(root, manifest):
     manifest["updated_at"] = datetime.now(timezone.utc).isoformat()
-    (root/"progress.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
+    target=root/"progress.json"
+    temporary=root/"progress.json.tmp"
+    temporary.write_text(json.dumps(manifest,indent=2),encoding="utf-8")
+    temporary.replace(target)
 
 def collect_cycle(root, start_day, end_day, batches_per_symbol, pause, symbols, batch_candles):
     start_ts, end_ts = utc_start(start_day), effective_end(end_day)
@@ -73,7 +76,8 @@ def collect_cycle(root, start_day, end_day, batches_per_symbol, pause, symbols, 
     for symbol in symbols:
         state=manifest["symbols_progress"][symbol]
         if state.get("error"):
-            continue
+            print(f"{symbol}: retrying after previous error: {state['error']}",flush=True)
+            state["error"]=None
         if state["complete"]:
             if not set(TARGET_INTERVALS).issubset(set(state.get("timeframes_built",[]))):
                 build_timeframes(root,manifest,[symbol])
@@ -126,21 +130,43 @@ def build_timeframes(root,manifest,symbols=None):
         # Later snapshots win when the same timestamp appears in multiple chunks.
         base=pd.concat(frames,ignore_index=True).drop_duplicates("timestamp",keep="last").sort_values("timestamp")
         base["timestamp"]=pd.to_datetime(base["timestamp"],unit="s",utc=True); base=base.set_index("timestamp")
-        delta=base.index.to_series().diff().dropna(); gaps=int((delta>pd.Timedelta(minutes=15)).sum())
-        bad=(base[["open","high","low","close","volume"]].isna().any().any() or (base["high"]<base["low"]).any() or (base["volume"]<0).any())
+        delta=base.index.to_series().diff().dropna()
+        irregular=int((delta!=pd.Timedelta(minutes=15)).sum())
+        expected_source_rows=max(0,(end_ts-start_ts)//STEP_SECONDS)
+        first_ts=int(base.index[0].timestamp()) if len(base) else None
+        last_ts=int(base.index[-1].timestamp()) if len(base) else None
+        raw_rows=sum(len(frame) for frame in frames)
+        duplicate_rows=raw_rows-len(base)
+        source_coverage_ok=(len(base)==expected_source_rows and first_ts==start_ts and last_ts==end_ts-STEP_SECONDS and irregular==0)
+        values=base[["open","high","low","close","volume"]]
+        finite_ok=bool(values.apply(lambda col: pd.to_numeric(col,errors="coerce").map(lambda x: pd.notna(x) and abs(float(x))!=float("inf")).all()).all()) if len(base) else False
+        bad=(not finite_ok or (values["high"]<values[["open","close","low"]].max(axis=1)).any() or (values["low"]>values[["open","close","high"]].min(axis=1)).any() or (values["volume"]<0).any())
         for tf,rule in TARGET_INTERVALS.items():
-            if tf=="15m": result=base.copy()
+            incomplete_buckets=0
+            if tf=="15m":
+                result=base.copy()
+                expected_rows=expected_source_rows
             else:
-                result=base.resample(rule,origin="epoch",label="left",closed="left").agg({"open":"first","high":"max","low":"min","close":"last","volume":"sum"}).dropna()
-                step=pd.Timedelta(rule); result=result[(result.index>=pd.to_datetime(start_ts,unit="s",utc=True))&((result.index+step)<=pd.to_datetime(end_ts,unit="s",utc=True))]
+                expected_bars=int(pd.Timedelta(rule)/pd.Timedelta(minutes=15))
+                counts=base["close"].resample(rule,origin="epoch",label="left",closed="left").count()
+                aggregated=base.resample(rule,origin="epoch",label="left",closed="left").agg({"open":"first","high":"max","low":"min","close":"last","volume":"sum"})
+                valid_index=counts[counts==expected_bars].index
+                result=aggregated.loc[valid_index].dropna()
+                step=pd.Timedelta(rule)
+                result=result[(result.index>=pd.to_datetime(start_ts,unit="s",utc=True))&((result.index+step)<=pd.to_datetime(end_ts,unit="s",utc=True))]
+                incomplete_buckets=int(((counts>0)&(counts<expected_bars)).sum())
+                expected_rows=max(0,(end_ts-start_ts)//int(step.total_seconds()))
             key=f"{symbol}_{tf}"; output=result.copy(); output.insert(0,"timestamp",output.index)
             target=final_root/f"{key}.csv.gz"
-            with gzip.open(target,"wt",encoding="utf-8",newline="") as stream: output.to_csv(stream,index=False)
-            quality[key]={"rows":int(len(result)),"gaps_in_15m_source":gaps,"invalid_ohlcv":bool(bad),"file":str(target.relative_to(root))}
+            temporary=target.with_suffix(target.suffix+".tmp")
+            with gzip.open(temporary,"wt",encoding="utf-8",newline="") as stream:
+                output.to_csv(stream,index=False)
+            temporary.replace(target)
+            quality[key]={"rows":int(len(result)),"expected_rows":int(expected_rows),"gaps_in_15m_source":irregular,"duplicate_source_rows":int(duplicate_rows),"incomplete_buckets":incomplete_buckets,"source_coverage_ok":bool(source_coverage_ok),"invalid_ohlcv":bool(bad),"file":str(target.relative_to(root))}
     manifest["datasets"]=quality
     expected_keys={f"{s}_{tf}" for s in manifest["symbols"] for tf in TARGET_INTERVALS}
     all_built=expected_keys.issubset(quality)
-    manifest["quality_status"]=("REVIEW_REQUIRED" if any(x["invalid_ohlcv"] or x["gaps_in_15m_source"] for x in quality.values()) else ("STRUCTURAL_CHECKS_PASSED" if all_built else "IN_PROGRESS"))
+    manifest["quality_status"]=("REVIEW_REQUIRED" if any(x["invalid_ohlcv"] or x["gaps_in_15m_source"] or not x.get("source_coverage_ok",False) or x.get("incomplete_buckets",0)>0 for x in quality.values()) else ("STRUCTURAL_CHECKS_PASSED" if all_built else "IN_PROGRESS"))
     manifest["note"]="Structural checks only; research anti-lookahead and coverage review remain required."
 
 def main():
