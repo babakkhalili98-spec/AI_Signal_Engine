@@ -69,7 +69,8 @@ MARKET_MICROSTRUCTURE_SOURCES = {
         "url": "https://swiftedge.uk/order-book-heatmap",
         "role": "no_login_order_book_heatmap_and_trade_footprint",
         "scope": "public_perpetual_books_on_Hyperliquid_and_Lighter; proxy_not_native_spot_or_CME_book",
-        "access": "public_website_no_api_key",
+        "access": "free_public_website_and_keyless_api; current_free_api_limit_100_calls_per_day_10_per_minute; terms_reviewed_2026_12_24; not_guaranteed_permanent",
+        "selected_for_initial_integration": True,
     },
     "swolecharts": {
         "url": "https://swolecharts.com/",
@@ -81,7 +82,8 @@ MARKET_MICROSTRUCTURE_SOURCES = {
         "url": "https://marketlight.ai/",
         "role": "crypto_open_interest_funding_liquidations_and_market_charts",
         "scope": "seven_crypto_derivatives_exchanges; order_book_depth_visible_on_site",
-        "access": "public_website_and_keyless_json_for_documented_endpoints",
+        "access": "free_keyless_public_json; CC_BY_4_0_with_attribution; 120_requests_per_minute_per_IP; terms_reviewed_2026_12_24; not_guaranteed_permanent",
+        "selected_for_initial_integration": True,
     },
     "xoomar": {
         "url": "https://xoomar.com/markets",
