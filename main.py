@@ -416,6 +416,10 @@ class AISignalEngine:
 
     def run_cycle(self):
 
+        if not bool(getattr(Settings, "SIGNAL_GENERATION_ENABLED", True)):
+            self.logger.info("Signal generation is disabled by configuration")
+            return []
+
         self.logger.info(
             "=" * 70
         )
