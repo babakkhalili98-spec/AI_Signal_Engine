@@ -42,6 +42,7 @@ def download_archive(session: requests.Session, relative_path: str) -> bytes:
     """Try Binance Vision's canonical host and its documented S3 endpoint."""
     hosts = ["https://data.binance.vision", "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision"]
     errors = []
+    last_http_error = None
     for host in hosts:
         url = f"{host}/{relative_path}"
         try:
@@ -53,8 +54,13 @@ def download_archive(session: requests.Session, relative_path: str) -> bytes:
             if hashlib.sha256(response.content).hexdigest() != expected:
                 raise ValueError(f"Checksum mismatch for {relative_path} via {host}")
             return response.content
+        except requests.HTTPError as exc:
+            last_http_error = exc
+            errors.append(f"{host}: {exc}")
         except requests.RequestException as exc:
             errors.append(f"{host}: {exc}")
+    if last_http_error is not None and all("404" in item for item in errors if "HTTP" in item or "404" in item):
+        raise last_http_error
     raise RuntimeError("All Binance archive hosts failed: " + " | ".join(errors))
 
 def fetch_klines(session: requests.Session, symbol: str, interval: str, start_ms: int, end_ms: int, pause: float = 0.12) -> pd.DataFrame:
