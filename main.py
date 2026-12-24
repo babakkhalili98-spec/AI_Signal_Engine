@@ -245,19 +245,9 @@ class AISignalEngine:
     # =====================================================
 
     def generate_signal_id(self):
-
-        now = datetime.now(
-            timezone.utc
-        )
-
-        suffix = uuid.uuid4().hex[:6].upper()
-
-        return (
-            f"SIG-"
-            f"{now:%Y%m%d}-"
-            f"{now:%H%M%S}-"
-            f"{suffix}"
-        )
+        """Generate a durable, collision-resistant public signal identifier."""
+        now = datetime.now(timezone.utc)
+        return f"SIG-{now:%Y%m%d}-{uuid.uuid4().hex.upper()}"
 
     # =====================================================
     # ENSURE SIGNAL ID
@@ -268,14 +258,13 @@ class AISignalEngine:
         signal,
     ):
 
-        if not signal.get(
-            "report_id"
-        ):
-
-            signal["report_id"] = (
-                self.generate_signal_id()
-            )
-
+        # Keep the public/report identifier and journal identifier identical.
+        # Prefer an existing canonical signal_id, then legacy report_id.
+        signal_id = signal.get("signal_id") or signal.get("report_id")
+        if not signal_id:
+            signal_id = self.generate_signal_id()
+        signal["signal_id"] = str(signal_id)
+        signal["report_id"] = str(signal_id)
         return signal
 
     # =====================================================
