@@ -412,10 +412,10 @@ class TelegramSender:
         if analysis_text:
             analysis_text = html.escape(analysis_text)
             if len(analysis_text) > 2600:
-                analysis_text = analysis_text[:2600] + "…\\n[Full analysis is saved in the signal journal]"
+                analysis_text = analysis_text[:2600] + "…\n[Full analysis is saved in the signal journal]"
 
         analysis_section = (
-            f"\\n\\n🧠 <b>Pre-issuance analysis</b>\\n{analysis_text}"
+            f"\n\n🧠 <b>Pre-issuance analysis</b>\n{analysis_text}"
             if analysis_text
             else ""
         )
