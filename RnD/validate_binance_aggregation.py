@@ -92,6 +92,12 @@ def compare(symbol: str, timeframe: str) -> dict:
     try:
         local = load_local(symbol, timeframe)
         official = load_official(symbol, timeframe)
+        # Guard against legacy datasets whose timestamp column is epoch seconds.
+        # All comparisons below use epoch milliseconds, matching Binance archives.
+        if len(local) and float(local["timestamp"].abs().median()) < 100_000_000_000:
+            local["timestamp"] = local["timestamp"] * 1_000
+        if len(official) and float(official["timestamp"].abs().median()) < 100_000_000_000:
+            official["timestamp"] = official["timestamp"] * 1_000
         start_ms = int(START.timestamp() * 1_000)
         end_ms = int(END.timestamp() * 1_000)
         print(f'{symbol} {timeframe}: local timestamp range {local.timestamp.min() if len(local) else "EMPTY"}..{local.timestamp.max() if len(local) else "EMPTY"}; requested {start_ms}..{end_ms}', flush=True)
