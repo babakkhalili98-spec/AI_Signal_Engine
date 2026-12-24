@@ -325,7 +325,7 @@ class SignalLifecycleJournal:
             rows = db.execute(query, params).fetchall()
         return [dict(row) for row in rows]
 
-    def weekly_summary(self, start_iso, end_iso, *, initial_capital=1000.0, risk_percent=2.0, minimum_score=70.0):
+    def weekly_summary(self, start_iso, end_iso, *, initial_capital=1000.0, minimum_score=70.0):
         with self._connect() as db:
             signals = db.execute(
                 "SELECT * FROM signal_journal WHERE created_at<? AND (created_at>=? OR signal_id IN (SELECT DISTINCT signal_id FROM signal_events WHERE occurred_at>=? AND occurred_at<?)) ORDER BY created_at",
@@ -340,7 +340,7 @@ class SignalLifecycleJournal:
                 "direction": row["direction"], "timeframe": row["timeframe"],
                 "status": row["status"], "updated_at": row["updated_at"],
                 "realized_r_multiple": outcome.get("realized_r_multiple"),
-                "sources": json.loads(row["source_json"]), "evidence": json.loads(row["evidence_json"])}
+                "sources": json.loads(row["source_json"]), "evidence": json.loads(row["evidence_json"]),\n                "risk_amount_usd": (json.loads(row["evidence_json"]).get("position_sizing") or {}).get("risk_amount_usd")}
         closed = [item for item in outcomes.values() if item["realized_r_multiple"] is not None]
         winners = [item for item in closed if item["realized_r_multiple"] > 0]
         losers = [item for item in closed if item["realized_r_multiple"] < 0]
@@ -398,7 +398,7 @@ class SignalLifecycleJournal:
                 "by_source": by_source, "by_indicator": by_indicator,
                 "performance_review": assess_period_performance(
                     outcomes, initial_capital=initial_capital,
-                    risk_percent=risk_percent, minimum_score=minimum_score
+                    initial_capital=initial_capital, minimum_score=minimum_score
                 ),
                 "signal_horizon_review": self.horizon_review(
                     issued_from=start_iso, issued_to=end_iso
@@ -420,10 +420,9 @@ class SignalLifecycleJournal:
                  f"بیشترین افت: {report['metrics']['max_drawdown_r']}R", "",
                  f"سیگنال‌های امتیازبالا: {report['performance_review']['signal_quality']['high_score_signals']}؛ "
                  f"برندگان امتیازبالا: {report['performance_review']['signal_quality']['high_score_winners']}.", "",
-                 f"سرمایه فرضی ثابت: سود {report['performance_review']['capital_scenarios']['fixed_risk']['net_profit']:.2f} دلار؛ "
-                 f"موجودی نهایی {report['performance_review']['capital_scenarios']['fixed_risk']['final_capital']:.2f} دلار.", "",
-                 f"سرمایه فرضی مرکب: سود {report['performance_review']['capital_scenarios']['compounded_risk']['net_profit']:.2f} دلار؛ "
-                 f"موجودی نهایی {report['performance_review']['capital_scenarios']['compounded_risk']['final_capital']:.2f} دلار.", "",
+                 f"سرمایه مبنا: {report['performance_review']['capital_scenarios']['initial_capital']:.2f} دلار؛ "
+                 + ("سود محاسبه‌شده: " + str(report['performance_review']['capital_scenarios']['fixed_position_sizing']['net_profit']) + " دلار." if report['performance_review']['capital_scenarios']['dollar_pnl_available'] else "سود دلاری هنوز قابل محاسبه نیست؛ حجم موقعیت هر سیگنال ثبت نشده."), "",
+                 "سرمایه مرکب پس از تعیین روش حجم‌دهی محاسبه می‌شود.", "",
                  "## نقاط قوت و ضعف (حداقل سه سیگنال بسته در هر گروه)", "",
                  "نقاط قوت: " + (", ".join(f"{x['dimension']}={x['group']} ({x['net_r']:.2f}R)" for x in report['performance_review']['strengths']) or "داده کافی نیست."),
                  "نقاط ضعف: " + (", ".join(f"{x['dimension']}={x['group']} ({x['net_r']:.2f}R)" for x in report['performance_review']['weaknesses']) or "داده کافی نیست."), "",
@@ -438,8 +437,7 @@ class SignalLifecycleJournal:
                 f"{stats['closed_winners']} برنده بسته‌شده، {stats['closed_losers']} بازنده بسته‌شده، "
                 f"{stats['still_open_at_horizon']} باز در موعد؛ "
                 f"بازده کل {stats['net_r_including_open_mark_to_market']:.2f}R با احتساب ارزش شناور؛ "
-                f"سرمایه مرکب نهایی "
-                f"{stats['capital_scenarios']['compounded_risk']['final_capital']:.2f} دلار."
+                "محاسبه دلاری: " + ("ممکن" if stats["capital_scenarios"]["dollar_pnl_available"] else "ناممکن؛ حجم موقعیت ثبت نشده") + "."
             )
         lines.extend(["", "| شناسه | افق | وضعیت در موعد | اهداف لمس‌شده | R تحقق‌یافته | R شناور | قیمت مبنا |",
                       "|---|---|---|---|---:|---:|---:|"])
@@ -508,8 +506,7 @@ class SignalLifecycleJournal:
                     f"<li>{horizon_labels[horizon]}: {stats['signals_due']} سیگنال؛ "
                     f"برد {stats['closed_winners']}، باخت {stats['closed_losers']}، "
                     f"باز در موعد {stats['still_open_at_horizon']}؛ "
-                    f"سرمایه مرکب نهایی "
-                    f"{stats['capital_scenarios']['compounded_risk']['final_capital']:.2f} دلار.</li>"
+                    "محاسبه دلاری: " + ("ممکن" if stats["capital_scenarios"]["dollar_pnl_available"] else "ناممکن؛ حجم موقعیت ثبت نشده") + ".</li>"
                 )
         document = f"""<!doctype html>
 <html lang="fa" dir="rtl">
@@ -542,11 +539,10 @@ Profit Factor: {metrics['profit_factor']} |
 سیگنال‌های امتیازبالا: {report['performance_review']['signal_quality']['high_score_signals']} |
 برندگان امتیازبالا: {report['performance_review']['signal_quality']['high_score_winners']}
 <br>
-سرمایه فرضی ثابت: سود {report['performance_review']['capital_scenarios']['fixed_risk']['net_profit']:.2f} دلار؛
-موجودی نهایی {report['performance_review']['capital_scenarios']['fixed_risk']['final_capital']:.2f} دلار
+سرمایه مبنا: {report['performance_review']['capital_scenarios']['initial_capital']:.2f} دلار؛
+سود دلاری: {'محاسبه شده' if report['performance_review']['capital_scenarios']['dollar_pnl_available'] else 'فعلاً قابل محاسبه نیست؛ حجم موقعیت ثبت نشده'}
 <br>
-سرمایه فرضی مرکب: سود {report['performance_review']['capital_scenarios']['compounded_risk']['net_profit']:.2f} دلار؛
-موجودی نهایی {report['performance_review']['capital_scenarios']['compounded_risk']['final_capital']:.2f} دلار
+سرمایه مرکب: پس از تعیین روش حجم‌دهی محاسبه می‌شود
 </div>
 <h2>نقاط قوت و ضعف</h2>
 <p>قوت: {html.escape(str(report['performance_review']['strengths']))}</p>
