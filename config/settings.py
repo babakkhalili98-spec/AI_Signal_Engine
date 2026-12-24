@@ -139,7 +139,7 @@ LOG_FORMAT = (
 # Exchange
 # =========================================================
 
-EXCHANGE_NAME = os.getenv("EXCHANGE_NAME", "TABDEAL").strip().upper()
+EXCHANGE_NAME = "TABDEAL"  # Fixed primary source; Binance and Bybit are read-only fallbacks.
 
 MARKET_DATA_PRIMARY = "TABDEAL"
 MARKET_DATA_FALLBACKS = ("BINANCE", "BYBIT")
