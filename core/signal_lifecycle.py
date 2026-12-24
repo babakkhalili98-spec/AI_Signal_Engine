@@ -189,7 +189,9 @@ class SignalLifecycleJournal:
                     reached = price >= target["price"] if direction == "BUY" else price <= target["price"]
                     if reached:
                         target["hit"] = True
-                        target["hit_price"] = price
+                        # Realized R is measured at the published target level,
+                        # not at a later polling price that may have gapped beyond it.
+                        target["hit_price"] = target["price"]
                         target["hit_at"] = timestamp
                         details = {"target_name": target["name"],
                                    "target_price": target["price"],
