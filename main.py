@@ -570,16 +570,6 @@ class AISignalEngine:
             report["exchange"] = False
 
         # -------------------------------------------------
-        # MARKET-CAP METADATA PROVIDER
-        # -------------------------------------------------
-        try:
-            provider = getattr(self, "market_cap_provider", None)
-            if provider is not None:
-                provider.close()
-        except Exception:
-            self.logger.exception("Market-cap provider shutdown failed")
-
-        # -------------------------------------------------
         # DATABASE
         # -------------------------------------------------
 
@@ -684,6 +674,13 @@ class AISignalEngine:
     # =====================================================
 
     def shutdown(self):
+
+        try:
+            provider = getattr(self, "market_cap_provider", None)
+            if provider is not None:
+                provider.close()
+        except Exception:
+            self.logger.exception("Market-cap provider shutdown failed")
 
         self.logger.info(
             "=" * 70
