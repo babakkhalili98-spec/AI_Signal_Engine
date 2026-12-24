@@ -22,7 +22,7 @@ class FakeMarketData:
     def get_market_data(self, symbol, timeframe, limit=300):
         candles = []
         start = datetime.now(timezone.utc) - timedelta(hours=120)
-        for index in range(120):
+        for index in range(160):
             close = 100.0 + 2.0 * math.sin(index * 0.25)
             timestamp = start + timedelta(hours=index)
             candles.append({
@@ -49,6 +49,9 @@ class FakeSignalEngine:
             "confluence": 100.0,
             "reasons": ["Test confirmation"],
             "engines": [],
+            "analysis_report": {"decision": "ISSUE_SIGNAL", "direction": "BUY", "supporting_evidence": [], "opposing_evidence": [], "unconfirmed_evidence": []},
+            "analysis_text": "تحلیل آزمایشی: شواهد فنی همسو تأیید شد.",
+            "data_quality": {"valid": True, "reason": "test", "candle_count": 160},
         }
 
 
