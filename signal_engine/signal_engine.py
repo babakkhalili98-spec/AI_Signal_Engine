@@ -288,6 +288,17 @@ class SignalEngine:
                 lines.append("سناریوها: بالاتر، پایین‌تر یا مطابق انتظار؛ واکنش بازار قطعی نیست.")
         for flow in context.get("whale_flows", []):
             lines.append(f"انتقال بزرگ: {flow.get('asset')}، مقدار {flow.get('amount')}، نوع {flow.get('kind')}؛ منبع: {flow.get('source')}؛ جهت معامله نامشخص.")
+        flow_summary = context.get("smart_money_flow") or {}
+        for asset, totals in (flow_summary.get("by_asset") or {}).items():
+            lines.append(
+                f"جریان ثبت‌شده {asset}: ورودی صرافی {totals.get('exchange_inflow', 0)}؛ "
+                f"خروجی صرافی {totals.get('exchange_outflow', 0)}؛ این داده به‌تنهایی خرید/فروش را ثابت نمی‌کند."
+            )
+        for item in flow_summary.get("suspicious_observations", []):
+            lines.append(
+                f"مشاهده مشکوکِ برچسب‌خورده توسط منبع: {item.get('asset')}؛ "
+                f"پرچم‌ها: {', '.join(item.get('flags', []))}؛ نیازمند راستی‌آزمایی."
+            )
         quality = report.get("data_quality") or {}
         if quality:
             lines.append(
