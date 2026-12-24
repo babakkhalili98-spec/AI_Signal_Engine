@@ -17,9 +17,11 @@ must be drawn from confirmed, relevant support/resistance structure in the
 trade direction, ordered from nearest to farthest. Never invent fixed-distance
 or percentage targets to fill missing levels. If fewer than three valid
 structural levels exist, publish only those available. If no valid target
-exists, reject the candidate. The provisional allocation for three targets
-is 40/35/25; one target receives 100%, two receive 50/50. These weights are
-configurable and require empirical validation.
+exists, reject the candidate. Target allocation uses configurable relative priority weights (default 3:2:1),
+not fixed percentages. TP1 must receive the largest relative allocation, TP2
+the next, and TP3 the smallest; percentages are normalized to 100 only when
+a theoretical allocation is calculated. One target receives 100%; two targets
+use the configured first-two priority weights.
 
 ## Journal requirements
 
@@ -142,3 +144,31 @@ These fields are not universally available for every asset class. OI and
 Funding Rate apply mainly to derivatives; on-chain metrics apply to supported
 blockchains; order-book depth is venue-specific. Missing or stale fields must
 be reported as unavailable, never fabricated or silently treated as zero.
+
+
+## Active-source monitoring requirements
+
+The whale report is not meant to be a passive list of user-supplied observations.
+The intended monitor must periodically inspect the configured public sources:
+Arkham for entity labels and large-wallet context, Whale Alert for large
+transaction alerts, public Dune dashboards for aggregate on-chain cohorts, and
+GeckoTerminal for public DEX trade/pool context. Filter toward large and
+institutional/entity-labelled wallets; small-wallet noise must not dominate the
+digest. Preserve source, URL, timestamp, chain, asset, USD notional, wallet/entity
+label and label confidence where available. Deduplicate cross-posted transactions.
+Never interpret an exchange deposit as a confirmed sale or an exchange withdrawal
+as a confirmed purchase. A transfer is not a trade.
+
+Macro/news monitoring must poll Forex Factory plus official central-bank
+publication/event pages (initial source catalogue: Federal Reserve, ECB and Bank
+of England). Calendar entries and speeches need source URL, publication time,
+retrieval time, affected currencies/assets and a concise scenario briefing.
+A keyword hit in the Forex Factory calendar alone is not comprehensive speaker
+coverage.
+
+Important implementation status: the source catalogue and normalized report
+contracts are defined, but the Arkham/Whale Alert/Dune/GeckoTerminal web
+collectors and the additional official-news page collectors are not yet wired
+to a persistent scheduler. Do not describe this as continuous live monitoring
+until those collectors, retry/deduplication, source terms, persistence and
+delivery are deployed and verified.
