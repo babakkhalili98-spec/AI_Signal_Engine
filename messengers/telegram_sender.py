@@ -23,6 +23,7 @@ Version : 3.0.0
 from __future__ import annotations
 
 import logging
+import html
 import traceback
 from pathlib import Path
 from typing import Optional
@@ -407,6 +408,18 @@ class TelegramSender:
         else:
             status_line = "🧪 <b>RESEARCH ONLY — LIVE EXECUTION DISABLED</b>"
 
+        analysis_text = str(signal.get("analysis_text") or "").strip()
+        if analysis_text:
+            analysis_text = html.escape(analysis_text)
+            if len(analysis_text) > 2600:
+                analysis_text = analysis_text[:2600] + "…\\n[Full analysis is saved in the signal journal]"
+
+        analysis_section = (
+            f"\\n\\n🧠 <b>Pre-issuance analysis</b>\\n{analysis_text}"
+            if analysis_text
+            else ""
+        )
+
         text = f"""
 📊 <b>AI Signal Engine</b>
 
@@ -427,6 +440,7 @@ class TelegramSender:
 🎯 Confidence : {confidence_text}
 
 📅 {signal.get('created_at', 'N/A')}
+{analysis_section}
 """
 
         return self.send_message(
