@@ -14,6 +14,7 @@ import logging
 
 from .experiment_result import ExperimentResult, ExperimentStatus, ConfidenceLevel, SignalOutcome
 from .research_database import ResearchDatabase
+from .dna_observation_bridge import record_outcome_to_research_dna
 
 logger = logging.getLogger(__name__)
 
@@ -179,8 +180,11 @@ class ExperimentManager:
         experiment.status = ExperimentStatus.COMPLETED
         experiment.updated_at = datetime.utcnow()
         
-        # Save to database
+        # Save experiment, then feed resolved observations into research-only DNA.
+        # Production DNA and live scoring remain untouched.
         self.database.save_experiment(experiment.to_dict(), experiment_id)
+        for outcome in experiment.signal_outcomes:
+            record_outcome_to_research_dna(outcome, self.database)
         
         # Remove from active experiments
         if experiment_id in self.active_experiments:
