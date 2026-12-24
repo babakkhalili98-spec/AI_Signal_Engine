@@ -1,7 +1,7 @@
 AI_Signal_Engine — development branch
 ======================================
 
-Generated from the current GitHub tree. Files and folders below reflect the repository layout at the time of this commit.
+Generated from the current GitHub tree.
 
 ├── .github
 │   └── workflows
@@ -141,6 +141,7 @@ Generated from the current GitHub tree. Files and folders below reflect the repo
 │   ├── test_engine_smoke.py
 │   ├── test_experiment_result_validation.py
 │   ├── test_harmonic_engine.py
+│   ├── test_legacy_engine_aliases.py
 │   ├── test_market_cap_universe.py
 │   ├── test_market_data_sources.py
 │   ├── test_market_data_validation.py
