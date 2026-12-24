@@ -58,7 +58,7 @@ def load_manifest(root, start_day, end_day, start_ts, end_ts, symbols, batch_can
         if (manifest.get("start_date") != start_day or manifest.get("end_date_inclusive") != end_day or manifest.get("symbols") != symbols or manifest.get("batch_size_candles") != batch_candles):
             raise RuntimeError("Existing Gate dataset has different date bounds; refusing to mix datasets.")
         return manifest
-    return {"provider":"Gate.io public Spot API v4","market":"spot","source_interval":SOURCE_INTERVAL,"batch_size_candles":batch_candles,"start_date":start_day,"end_date_inclusive":end_day,"requested_start_utc":start_ts,"effective_end_utc":end_ts,"symbols":symbols,"timeframes":list(TARGET_INTERVALS),"data_only_no_orders":True,"status":"COLLECTING","symbols_progress":{s:{"cursor_to_utc":end_ts,"complete":False,"batches":0,"candles":0,"error":None} for s in symbols},"updated_at":datetime.now(timezone.utc).isoformat()}
+    return {"provider":"Gate.io public Spot API v4","market":"spot","source_interval":SOURCE_INTERVAL,"batch_size_candles":batch_candles,"start_date":start_day,"end_date_inclusive":end_day,"requested_start_utc":start_ts,"effective_end_utc":end_ts,"symbols":symbols,"timeframes":list(TARGET_INTERVALS),"data_only_no_orders":True,"status":"COLLECTING","symbols_progress":{s:{"cursor_to_utc":end_ts,"complete":False,"batches":0,"candles":0,"error":None,"timeframes_built":[]} for s in symbols},"updated_at":datetime.now(timezone.utc).isoformat()}
 
 def save_manifest(root, manifest):
     manifest["updated_at"] = datetime.now(timezone.utc).isoformat()
@@ -84,14 +84,22 @@ def collect_cycle(root, start_day, end_day, batches_per_symbol, pause, symbols, 
                 first_ts,last_ts=int(frame["timestamp"].min()),int(frame["timestamp"].max())
                 if last_ts<cursor-STEP_SECONDS: state["error"]=f"RIGHT_EDGE_GAP expected {cursor-STEP_SECONDS}, got {last_ts}"; break
                 chunk_path=symbol_dir/f"{first_ts}_{last_ts}.csv.gz"
-                if not chunk_path.exists():
-                    with gzip.open(chunk_path,"wt",encoding="utf-8",newline="") as stream: frame.to_csv(stream,index=False)
+                # Repeated chunks are upserts: newer exchange snapshots replace old candles.
+                tmp_path=chunk_path.with_suffix(chunk_path.suffix+".tmp")
+                with gzip.open(tmp_path,"wt",encoding="utf-8",newline="") as stream:
+                    frame.to_csv(stream,index=False)
+                tmp_path.replace(chunk_path)
                 state["cursor_to_utc"]=first_ts; state["batches"]+=1; state["candles"]+=len(frame)
                 if first_ts<=start_ts: state["complete"]=True
                 print(f"{symbol}: batch {state['batches']} | {len(frame)} candles | cursor={first_ts} | complete={state['complete']}",flush=True)
                 save_manifest(root,manifest); time.sleep(pause)
             except Exception as exc:
                 state["error"]=f"{type(exc).__name__}: {exc}"; print(f"{symbol}: ERROR {state['error']}",flush=True); break
+        # Advance this symbol immediately; do not wait for the other symbols.
+        if state["complete"]:
+            build_timeframes(root,manifest,[symbol])
+            state["timeframes_built"]=list(TARGET_INTERVALS)
+            save_manifest(root,manifest)
         save_manifest(root,manifest)
     all_complete=all(v["complete"] for v in manifest["symbols_progress"].values())
     any_errors=any(v.get("error") for v in manifest["symbols_progress"].values())
@@ -99,12 +107,17 @@ def collect_cycle(root, start_day, end_day, batches_per_symbol, pause, symbols, 
     if all_complete: build_timeframes(root,manifest); manifest["status"]="VALIDATION_REQUIRED"
     save_manifest(root,manifest); return manifest
 
-def build_timeframes(root,manifest):
-    final_root=root/"datasets"; final_root.mkdir(exist_ok=True); quality={}
+def build_timeframes(root,manifest,symbols=None):
+    final_root=root/"datasets"; final_root.mkdir(exist_ok=True)
+    quality=dict(manifest.get("datasets",{}))
     start_ts,end_ts=int(manifest["requested_start_utc"]),int(manifest["effective_end_utc"])
-    for symbol in manifest["symbols"]:
-        files=sorted((root/"chunks"/symbol).glob("*.csv.gz")); frames=[pd.read_csv(p,compression="gzip") for p in files]
-        base=pd.concat(frames,ignore_index=True).drop_duplicates("timestamp").sort_values("timestamp")
+    for symbol in (symbols or manifest["symbols"]):
+        files=sorted((root/"chunks"/symbol).glob("*.csv.gz"))
+        if not files:
+            raise RuntimeError("No raw 15m chunks found for " + symbol)
+        frames=[pd.read_csv(p,compression="gzip") for p in files]
+        # Later snapshots win when the same timestamp appears in multiple chunks.
+        base=pd.concat(frames,ignore_index=True).drop_duplicates("timestamp",keep="last").sort_values("timestamp")
         base["timestamp"]=pd.to_datetime(base["timestamp"],unit="s",utc=True); base=base.set_index("timestamp")
         delta=base.index.to_series().diff().dropna(); gaps=int((delta>pd.Timedelta(minutes=15)).sum())
         bad=(base[["open","high","low","close","volume"]].isna().any().any() or (base["high"]<base["low"]).any() or (base["volume"]<0).any())
@@ -118,7 +131,9 @@ def build_timeframes(root,manifest):
             with gzip.open(target,"wt",encoding="utf-8",newline="") as stream: output.to_csv(stream,index=False)
             quality[key]={"rows":int(len(result)),"gaps_in_15m_source":gaps,"invalid_ohlcv":bool(bad),"file":str(target.relative_to(root))}
     manifest["datasets"]=quality
-    manifest["quality_status"]="REVIEW_REQUIRED" if any(x["invalid_ohlcv"] or x["gaps_in_15m_source"] for x in quality.values()) else "STRUCTURAL_CHECKS_PASSED"
+    expected_keys={f"{s}_{tf}" for s in manifest["symbols"] for tf in TARGET_INTERVALS}
+    all_built=expected_keys.issubset(quality)
+    manifest["quality_status"]=("REVIEW_REQUIRED" if any(x["invalid_ohlcv"] or x["gaps_in_15m_source"] for x in quality.values()) else ("STRUCTURAL_CHECKS_PASSED" if all_built else "IN_PROGRESS"))
     manifest["note"]="Structural checks only; research anti-lookahead and coverage review remain required."
 
 def main():
