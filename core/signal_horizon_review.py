@@ -88,12 +88,25 @@ def evaluate_signal_horizons(signals, *, as_of=None):
                 "mark_price": float(last_observation["price"]) if last_observation else None,
                 "last_observation_at": last_observation["observed_at"] if last_observation else None,
                 "outcome_time": outcome_time,
-                "quality_score": _score(signal.get("evidence_json") or signal.get("evidence")),\n                "risk_amount_usd": _risk_amount(signal.get("evidence_json") or signal.get("evidence")),
+                "quality_score": _score(signal.get("evidence_json") or signal.get("evidence")),
+                "risk_amount_usd": _risk_amount(signal.get("evidence_json") or signal.get("evidence")),
             })
     return reviewed
 
 
-def _risk_amount(raw):\n    if not raw:\n        return None\n    data = json.loads(raw) if isinstance(raw, str) else raw\n    sizing = data.get("position_sizing", {}) if isinstance(data, dict) else {}\n    value = sizing.get("risk_amount_usd") if isinstance(sizing, dict) else None\n    try:\n        return float(value) if value is not None and float(value) > 0 else None\n    except (TypeError, ValueError):\n        return None\n\n\ndef _score(raw):
+def _risk_amount(raw):
+    if not raw:
+        return None
+    data = json.loads(raw) if isinstance(raw, str) else raw
+    sizing = data.get("position_sizing", {}) if isinstance(data, dict) else {}
+    value = sizing.get("risk_amount_usd") if isinstance(sizing, dict) else None
+    try:
+        return float(value) if value is not None and float(value) > 0 else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _score(raw):
     if not raw:
         return None
     data = json.loads(raw) if isinstance(raw, str) else raw
@@ -121,7 +134,7 @@ def summarize_horizon_performance(reviews, *, initial_capital=1000.0):
         negative_total = [x for x in measured if x["total_r_multiple"] < 0]
         capital_input = [
             {"signal_id": x["signal_id"], "realized_r_multiple": x["total_r_multiple"],
-             "updated_at": x["issued_at"]}
+             "risk_amount_usd": x.get("risk_amount_usd"), "updated_at": x["issued_at"]}
             for x in measured
         ]
         output[horizon] = {
@@ -134,9 +147,7 @@ def summarize_horizon_performance(reviews, *, initial_capital=1000.0):
             "positive_total_r_including_open_marks": len(positive_total),
             "negative_total_r_including_open_marks": len(negative_total),
             "net_r_including_open_mark_to_market": sum(x["total_r_multiple"] for x in measured),
-            "capital_scenarios": capital_scenarios(
-                capital_input, initial_capital=initial_capital, risk_percent=risk_percent
-            ),
+            "capital_scenarios": capital_scenarios(capital_input, initial_capital=initial_capital),
             "capital_scenario_includes_open_mark_to_market": True,
         }
     return output
