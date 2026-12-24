@@ -286,50 +286,18 @@ class Scanner:
             return False
 
     def _minimum_score(self, signal):
-        """
-        Prefer the minimum score calculated by ScoreEngine.
-
-        If no minimum is supplied, use zero here and let the
-        ScoreEngine decide validity.
-        """
-
-        score_result = signal.get("score_result")
-
-        if isinstance(score_result, dict):
-
-            value = score_result.get(
-                "minimum_score",
-                score_result.get(
-                    "min_score",
-                    score_result.get("dna_minimum_score"),
-                ),
-            )
-
-            if value is not None:
-
+        """Use the supplied threshold; malformed thresholds reject the candidate."""
+        for source in (signal.get("score_result"), signal.get("dna")):
+            if not isinstance(source, dict):
+                continue
+            for key in ("minimum_score", "min_score", "dna_minimum_score"):
+                if key not in source:
+                    continue
                 try:
-                    return float(value)
-
-                except (TypeError, ValueError):
-                    pass
-
-        dna = signal.get("dna")
-
-        if isinstance(dna, dict):
-
-            value = dna.get(
-                "minimum_score",
-                dna.get("min_score"),
-            )
-
-            if value is not None:
-
-                try:
-                    return float(value)
-
-                except (TypeError, ValueError):
-                    pass
-
+                    value = float(source[key])
+                    return value if math.isfinite(value) and 0 <= value <= 100 else math.inf
+                except (TypeError, ValueError, OverflowError):
+                    return math.inf
         return self.DEFAULT_MIN_SCORE
 
     # =====================================================
