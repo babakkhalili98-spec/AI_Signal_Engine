@@ -26,7 +26,7 @@ def make_session():
     session = requests.Session()
     retry = Retry(total=5, connect=5, read=5, backoff_factor=1, status_forcelist=(429,500,502,503,504), allowed_methods=frozenset(["GET"]))
     session.mount("https://", HTTPAdapter(max_retries=retry))
-    session.headers["User-Agent"] = "AI-Signal-Engine-RnD/1.0"
+    session.headers["User-Agent"] = "AI-Signal-Engine-RnD/1.1"
     session.headers["Accept"] = "application/json"
     return session
 
