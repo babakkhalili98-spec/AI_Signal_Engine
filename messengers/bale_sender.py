@@ -395,6 +395,18 @@ class BaleSender:
         tp1 = signal.get("tp1", risk.get("tp1", metadata.get("tp1", "N/A")))
         tp2 = signal.get("tp2", risk.get("tp2", metadata.get("tp2", "N/A")))
         tp3 = signal.get("tp3", risk.get("tp3", metadata.get("tp3", "N/A")))
+        # Summarize evidence without inventing reasons or warnings.
+        supporting = analysis.get("supporting_evidence") or []
+        opposing = analysis.get("opposing_evidence") or []
+        def evidence_line(item):
+            if not isinstance(item, dict):
+                return ""
+            return ": ".join(str(item.get(k) or "").strip() for k in ("label", "reason") if item.get(k))
+        reasons = [line for item in supporting[:3] if (line := evidence_line(item))]
+        warnings = [line for item in opposing[:1] if (line := evidence_line(item))]
+        rationale = "Why this signal?\\n" + "\\n".join("- " + line for line in reasons or ["No supporting evidence recorded"])
+        rationale += "\\nWarning: " + (warnings[0] if warnings else "No opposing evidence recorded")
+
         analysis_text = str(signal.get("analysis_text") or "").strip()
         if len(analysis_text) > 2500:
             analysis_text = analysis_text[:2500] + "\n[Full analysis is saved in the signal journal]"
@@ -415,6 +427,8 @@ TP3 : {tp3}
 Score : {signal.get('final_score', signal.get('score', 'N/A'))}
 Confluence : {signal.get('confluence', 0)}%
 Created : {signal.get('created_at', 'N/A')}
+
+{rationale}
 
 PRE-ISSUANCE ANALYSIS
 {analysis_text}
