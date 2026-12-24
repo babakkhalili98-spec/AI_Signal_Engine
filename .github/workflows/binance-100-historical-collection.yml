@@ -10,7 +10,7 @@ on:
       - '.github/workflows/binance-100-historical-collection.yml'
   workflow_dispatch:
   schedule:
-    - cron: "37 4 * * *"
+    - cron: "*/10 * * * *"
 
 permissions:
   contents: write
