@@ -7,7 +7,7 @@ from messengers.telegram_sender import TelegramSender
 
 class FakeMarket:
     def get_market_data(self, **kwargs):
-        return {"candles": [{"close": 100.0}]}
+        return {"candles": [{"timestamp": index, "open": 100.0, "high": 101.0, "low": 99.0, "close": 100.0, "volume": 1000.0} for index in range(160)]}
 
 
 class FakeSignalEngine:
