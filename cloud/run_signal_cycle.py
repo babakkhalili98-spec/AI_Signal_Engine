@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import json
+import math
 import os
 from pathlib import Path
 import sys
@@ -22,8 +23,10 @@ def utc_now() -> str:
 
 
 def json_safe(value: Any) -> Any:
-    if value is None or isinstance(value, (str, int, float, bool)):
+    if value is None or isinstance(value, (str, int, bool)):
         return value
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
     if isinstance(value, dict):
         return {str(key): json_safe(item) for key, item in value.items()}
     if isinstance(value, (list, tuple, set)):
@@ -62,6 +65,7 @@ def write_publication(signals: list[dict[str, Any]], generated_at: str) -> None:
         "schema_version": 1,
         "generated_at_utc": generated_at,
         "engine": "AI_Signal_Engine",
+        "source_commit": os.getenv("SOURCE_COMMIT", ""),
         "mode": "signal_only",
         "execution_allowed": False,
         "scan_status": "signals_found" if normalized else "no_candidates_returned",
