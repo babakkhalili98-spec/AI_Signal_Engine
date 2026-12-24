@@ -161,7 +161,8 @@ Generated from the current GitHub tree.
 │   ├── test_smart_money_engine.py
 │   ├── test_tabdeal_provider.py
 │   ├── test_trade_executor_safety.py
-│   └── test_trade_executor_symbol_safety.py
+│   ├── test_trade_executor_symbol_safety.py
+│   └── test_trade_journal.py
 ├── tools
 │   ├── AI_Engine_Inspector.ps1
 │   ├── diagnose.ps1
