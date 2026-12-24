@@ -378,12 +378,26 @@ class TelegramSender:
         signal,
     ):
         """
-        Send a normalized signal payload.
-
-        Research-only candidates are explicitly labeled because live
-        execution is disabled in this engine.
+        Send a normalized signal payload only with its validated rationale.
         """
         risk = signal.get("risk") or {}
+        analysis = signal.get("analysis_report")
+        analysis_risk = analysis.get("risk") if isinstance(analysis, dict) else None
+        if (
+            not isinstance(analysis, dict)
+            or analysis.get("decision") != "ISSUE_SIGNAL"
+            or not isinstance(analysis.get("data_quality"), dict)
+            or analysis["data_quality"].get("valid") is not True
+            or not str(signal.get("analysis_text") or "").strip()
+            or not isinstance(analysis_risk, dict)
+            or not analysis_risk.get("entry")
+            or not analysis_risk.get("stop_loss")
+            or not analysis_risk.get("targets")
+            or analysis_risk.get("rr") is None
+            or risk.get("execution_allowed") is not False
+        ):
+            self.logger.warning("Refusing to send a signal without complete analysis and risk evidence")
+            return False
         metadata = signal.get("metadata") or {}
 
         entry = signal.get("entry", risk.get("entry", metadata.get("entry", "N/A")))
