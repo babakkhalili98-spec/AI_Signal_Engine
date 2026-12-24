@@ -15,6 +15,8 @@ import numpy as np
 import pandas as pd
 import requests
 
+from RnD.timestamp_utils import normalize_timestamp
+
 ROOT = Path("data/historical/binance_vision_100_all")
 MANIFEST = ROOT / "progress.json"
 START = pd.Timestamp("2025-01-01T00:00:00Z")
@@ -22,32 +24,6 @@ END = pd.Timestamp("2025-02-01T00:00:00Z")
 VALUE_COLS = ["open", "high", "low", "close", "volume"]
 MAX_WORKERS = 8
 
-
-def normalize_timestamp(series: pd.Series, label: str) -> pd.Series:
-    numeric = pd.to_numeric(series, errors="coerce")
-    if numeric.notna().all():
-        median = float(numeric.abs().median())
-        if median >= 1e17:
-            numeric = numeric // 1_000_000
-        elif median >= 1e14:
-            numeric = numeric // 1_000
-        elif median >= 1e11:
-            pass
-        elif median >= 1e8:
-            numeric = numeric * 1_000
-        else:
-            raise ValueError(f"{label}: unrecognized timestamp unit (median={median})")
-        normalized = numeric.astype("int64")
-        # Enforce the validator's canonical unit (Unix milliseconds).
-        # The local archive contains epoch-second timestamps in some files;
-        # never let a 10-digit seconds value reach the millisecond date filter.
-        if float(normalized.abs().median()) < 100_000_000_000:
-            normalized = normalized * 1_000
-        return normalized
-    parsed = pd.to_datetime(series, utc=True, errors="coerce")
-    if parsed.isna().any():
-        raise ValueError(f"{label}: invalid timestamps {series[parsed.isna()].head(3).tolist()}")
-    return parsed.astype("int64") // 1_000_000
 
 
 def load_local(symbol: str, timeframe: str) -> pd.DataFrame:
