@@ -163,3 +163,28 @@ def test_signal_journal_outcome_tracking_does_not_create_trade(tmp_path):
         assert database.scalar("SELECT COUNT(*) FROM trades") == 0
     finally:
         database.close()
+
+def test_signal_journal_can_be_retrieved_for_complete_weekly_date_range(tmp_path):
+    database = DatabaseManager()
+    database.db_path = tmp_path / "signals.sqlite"
+    database.initialize()
+    try:
+        for report_id, day in (("SIG-WEEK-1", "2026-12-21"), ("SIG-WEEK-2", "2026-12-27"), ("SIG-OUTSIDE", "2026-12-28")):
+            signal = {
+                "report_id": report_id, "symbol": "EURUSD", "timeframe": "1h",
+                "signal": "BUY", "final_score": 80.0,
+                "created_at": f"{day}T09:00:00+00:00",
+                "risk": {"entry": 1.0, "sl": 0.99, "tp1": 1.01},
+                "analysis_report": {
+                    "decision": "ISSUE_SIGNAL", "direction": "BUY",
+                    "data_quality": {"valid": True},
+                    "risk": {"entry": 1.0, "stop_loss": 0.99, "targets": [1.01],
+                             "rr": 1.0, "execution_allowed": False},
+                },
+                "analysis_text": "ساختار و مومنتوم همسو هستند.",
+            }
+            database.save_signal_v2(signal)
+        weekly = database.get_signal_journal_between("2026-12-21", "2026-12-27")
+        assert [row["report_id"] for row in weekly] == ["SIG-WEEK-1", "SIG-WEEK-2"]
+    finally:
+        database.close()
