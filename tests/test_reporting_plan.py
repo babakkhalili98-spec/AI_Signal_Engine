@@ -2,6 +2,7 @@ from datetime import date
 
 from core.reporting_plan import (
     MARKET_MICROSTRUCTURE_FIELDS, REPORT_CADENCES, SIGNAL_PERFORMANCE_REPORT_SECTIONS,
+    SIGNAL_EVALUATION_HORIZONS, MARKET_MICROSTRUCTURE_SOURCES,
     WHALE_MONITOR_SOURCES, NEWS_MONITOR_SOURCES, report_id, report_period
 )
 
@@ -52,3 +53,11 @@ def test_reports_include_signal_quality_capital_scenarios_and_sources():
     assert "compounded_capital_scenario" in SIGNAL_PERFORMANCE_REPORT_SECTIONS
     assert {"arkham", "whale_alert", "dune", "geckoterminal"} <= set(WHALE_MONITOR_SOURCES)
     assert {"forex_factory", "federal_reserve", "ecb", "bank_of_england"} <= set(NEWS_MONITOR_SOURCES)
+
+
+def test_each_published_signal_has_four_fixed_age_reviews_and_public_sources():
+    assert {key: value["days"] for key, value in SIGNAL_EVALUATION_HORIZONS.items()} == {
+        "one_week": 7, "one_month": 30, "three_months": 90, "one_year": 365
+    }
+    assert {"swiftedge", "swolecharts", "marketlight", "xoomar",
+            "cme_voi", "cftc_cot", "basis_volume_profile"} <= set(MARKET_MICROSTRUCTURE_SOURCES)
