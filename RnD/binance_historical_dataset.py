@@ -38,6 +38,25 @@ def make_session() -> requests.Session:
     session.headers.update({"User-Agent": "AI-Signal-Engine-RnD/1.0"})
     return session
 
+def download_archive(session: requests.Session, relative_path: str) -> bytes:
+    """Try Binance Vision's canonical host and its documented S3 endpoint."""
+    hosts = ["https://data.binance.vision", "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision"]
+    errors = []
+    for host in hosts:
+        url = f"{host}/{relative_path}"
+        try:
+            response = session.get(url, timeout=90)
+            response.raise_for_status()
+            checksum = session.get(url + ".CHECKSUM", timeout=30)
+            checksum.raise_for_status()
+            expected = checksum.text.split()[0].lower()
+            if hashlib.sha256(response.content).hexdigest() != expected:
+                raise ValueError(f"Checksum mismatch for {relative_path} via {host}")
+            return response.content
+        except requests.RequestException as exc:
+            errors.append(f"{host}: {exc}")
+    raise RuntimeError("All Binance archive hosts failed: " + " | ".join(errors))
+
 def fetch_klines(session: requests.Session, symbol: str, interval: str, start_ms: int, end_ms: int, pause: float = 0.12) -> pd.DataFrame:
     """Read official monthly archives, then daily archives for partial months.
     Missing archives fail explicitly; today's incomplete UTC candle is excluded.
@@ -59,21 +78,18 @@ def fetch_klines(session: requests.Session, symbol: str, interval: str, start_ms
         else:
             kind, stamp, stop = "daily", dt.strftime("%Y-%m-%d"), min((cursor // 86400000 + 1) * 86400000, end_ms)
         name = f"{symbol}-{interval}-{stamp}.zip"
-        url = f"https://data.binance.vision/data/spot/{kind}/klines/{symbol}/{interval}/{name}"
-        response = session.get(url, timeout=60)
-        if response.status_code == 404 and monthly:
+        relative = f"data/spot/{kind}/klines/{symbol}/{interval}/{name}"
+        try:
+            payload = download_archive(session, relative)
+        except requests.HTTPError as exc:
+            if not monthly or getattr(exc.response, "status_code", None) != 404:
+                raise
             # Monthly publication may be delayed; use daily files instead.
             kind, stamp, stop = "daily", dt.strftime("%Y-%m-%d"), min((cursor // 86400000 + 1) * 86400000, end_ms)
             name = f"{symbol}-{interval}-{stamp}.zip"
-            url = f"https://data.binance.vision/data/spot/{kind}/klines/{symbol}/{interval}/{name}"
-            response = session.get(url, timeout=60)
-        response.raise_for_status()
-        checksum = session.get(url + ".CHECKSUM", timeout=30)
-        checksum.raise_for_status()
-        expected = checksum.text.split()[0].lower()
-        if hashlib.sha256(response.content).hexdigest() != expected:
-            raise ValueError(f"Checksum mismatch: {name}")
-        with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
+            relative = f"data/spot/{kind}/klines/{symbol}/{interval}/{name}"
+            payload = download_archive(session, relative)
+        with zipfile.ZipFile(io.BytesIO(payload)) as archive:
             members = [n for n in archive.namelist() if n.endswith(".csv")]
             if len(members) != 1:
                 raise ValueError(f"Unexpected archive contents: {name}")
