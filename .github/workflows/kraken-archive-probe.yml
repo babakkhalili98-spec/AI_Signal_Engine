@@ -38,7 +38,12 @@ jobs:
           ls -lh /tmp/kraken-probe/Kraken_OHLCVT_2026Q3.zip
           unzip -t /tmp/kraken-probe/Kraken_OHLCVT_2026Q3.zip | tail -n 3
           echo "===== 15-minute archive members ====="
-          unzip -Z1 /tmp/kraken-probe/Kraken_OHLCVT_2026Q3.zip | grep -E '(^|/)(15|15m|15min)' | head -n 40 || true
+          unzip -Z1 /tmp/kraken-probe/Kraken_OHLCVT_2026Q3.zip | head -n 100
+          echo "===== Quarterly manifest ====="
+          unzip -p /tmp/kraken-probe/Kraken_OHLCVT_2026Q3.zip MANIFEST.json | head -c 12000 || true
+          echo
+          echo "===== 15-minute candidates ====="
+          unzip -Z1 /tmp/kraken-probe/Kraken_OHLCVT_2026Q3.zip | grep -Ei '15|manifest|readme' | head -n 80 || true
           echo "===== Disk ====="
           df -h /
       - name: Upload probe evidence
