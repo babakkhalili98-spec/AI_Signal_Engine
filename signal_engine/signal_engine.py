@@ -2,6 +2,8 @@
 from dataclasses import asdict, is_dataclass
 import math
 
+from config.settings import MIN_SIGNAL_SCORE as CONFIG_MIN_SIGNAL_SCORE
+
 from signal_engine.pivot_engine import PivotEngine
 from signal_engine.rsi_engine import RSIEngine
 from signal_engine.ichimoku_engine import IchimokuEngine
@@ -23,7 +25,7 @@ from signal_engine.volume_liquidity_engine import VolumeLiquidityEngine
 class SignalEngine:
     """Analysis only. Scores are provisional until historical/out-of-sample tests."""
 
-    MIN_SIGNAL_SCORE = 70.0
+    MIN_SIGNAL_SCORE = float(CONFIG_MIN_SIGNAL_SCORE)
     MIN_DIRECTIONAL_CONFIRMATIONS = 2
     MIN_CONFLUENCE = 60.0
 
