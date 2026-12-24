@@ -48,3 +48,26 @@ reported as inconclusive, not as a discovered edge.
 Do not infer a pattern from a general web article and apply it to all pairs or
 assets. The historical tests must determine whether the effect exists now for
 each instrument, timeframe and regime.
+
+
+## Expanded per-instrument discovery matrix
+
+The research catalogue now also covers trend continuation/pullbacks, mean
+reversion and overextension, opening-range and session effects, breakout/retest
+and failed-breakout behaviour, support/resistance rejection, candle structures,
+range compression and volatility expansion, relative-volume anomalies,
+volume/price divergence, liquidity sweeps and absorption (only where reliable
+data exists), OI/funding extremes, weekday/hour/month effects, and cross-asset
+relative strength/breadth/lead-lag.
+
+Every candidate is split by symbol, timeframe, BUY versus SELL, UTC hour,
+trading session, weekday, volatility and trend regime, relative-volume bucket,
+news proximity, spread bucket and source. These are discovery dimensions, not
+promises that every combination has enough observations. Sparse groups remain
+"inconclusive". DNA records contextual pattern outcomes separately so a BUY
+pattern in the London session is not blended with a SELL pattern in another
+regime. Dynamic leader/follower relationships are recalculated on rolling
+windows; they may reverse and must pass lag-stability and out-of-sample tests.
+
+The current DNA schema can store context-tagged pattern reactions. This does not
+activate any candidate as a signal rule or alter signal scoring by itself.
