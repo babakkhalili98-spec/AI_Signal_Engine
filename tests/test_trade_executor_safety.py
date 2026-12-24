@@ -36,6 +36,10 @@ class FakeExchange:
         self.calls.append(("stop", kwargs))
         return {"order_id": "test-stop"}
 
+    def cancel_order(self, order_id):
+        self.calls.append(("cancel", {"order_id": order_id}))
+        return True
+
 
 class FakeRiskManager:
     def __init__(self):
@@ -72,6 +76,7 @@ def test_all_order_submission_paths_are_blocked_by_default():
     assert instance.execute_order(package) is None
     assert instance.safe_execute(package) is None
     assert instance.retry_order(package, retries=1) is None
+    assert instance.cancel_order("order-1") is False
 
     assert instance.exchange.calls == []
     assert instance.risk_manager.calls == 0
