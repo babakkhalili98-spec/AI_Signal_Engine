@@ -242,6 +242,17 @@ class SignalLifecycleJournal:
             rows = db.execute("SELECT * FROM signal_events WHERE signal_id=? ORDER BY event_id", (signal_id,)).fetchall()
         return [dict(row) for row in rows]
 
+    def open_signals(self, symbol=None):
+        query = "SELECT * FROM signal_journal WHERE status='OPEN'"
+        params = ()
+        if symbol is not None:
+            query += " AND symbol=?"
+            params = (str(symbol),)
+        query += " ORDER BY created_at"
+        with self._connect() as db:
+            rows = db.execute(query, params).fetchall()
+        return [dict(row) for row in rows]
+
     def weekly_summary(self, start_iso, end_iso):
         with self._connect() as db:
             signals = db.execute(
