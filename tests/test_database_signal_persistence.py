@@ -25,6 +25,8 @@ def test_save_signal_v2_accepts_missing_confidence_and_optional_targets(tmp_path
             "execution_allowed": False,
         },
         "metadata": {},
+        "analysis_report": {"decision": "ISSUE_SIGNAL", "direction": "BUY", "supporting_evidence": [{"label": "RSI", "reason": "test"}]},
+        "analysis_text": "تحلیل: RSI و ساختار بازار همسو هستند.",
     }
 
     try:
@@ -61,6 +63,8 @@ def test_save_signal_v2_accepts_missing_confidence_and_optional_targets(tmp_path
         assert journal["stop_loss"] == 95.0
         assert journal["tracking_status"] == "PENDING"
         assert journal["outcome"] == "PENDING"
+        assert journal["analysis_text"] == signal["analysis_text"]
+        assert json.loads(journal["analysis_json"])["decision"] == "ISSUE_SIGNAL"
     finally:
         database.close()
 
@@ -78,6 +82,8 @@ def test_save_signal_v2_rejects_missing_required_trade_levels(tmp_path):
             "signal": "BUY",
             "final_score": 80.0,
             "metadata": {},
+            "analysis_report": {"decision": "ISSUE_SIGNAL"},
+            "analysis_text": "تحلیل آزمایشی",
         }
 
         try:
@@ -125,6 +131,8 @@ def test_existing_database_migrates_signal_payload_column(tmp_path):
             for row in database.fetchall("PRAGMA table_info(signals)")
         }
         assert "payload_json" in columns
+        assert "analysis_text" in columns
+        assert "analysis_json" in columns
     finally:
         database.close()
 
@@ -138,6 +146,8 @@ def test_signal_journal_outcome_tracking_does_not_create_trade(tmp_path):
         "timeframe": "4h", "signal": "SELL", "final_score": 75.0,
         "created_at": "2026-12-24T00:00:00+00:00",
         "risk": {"entry": 3000.0, "sl": 3100.0, "tp1": 2800.0},
+        "analysis_report": {"decision": "ISSUE_SIGNAL", "direction": "SELL"},
+        "analysis_text": "تحلیل: ساختار نزولی و مومنتوم فروش همسو هستند.",
     }
     try:
         database.save_signal_v2(signal)
