@@ -41,6 +41,9 @@ def test_market_structure_engine_handles_insufficient_history():
 
 def test_volume_liquidity_engine_requires_breakout_and_volume():
     candles = trending_candles()
+    candles[-1]["open"] = candles[-1]["close"] - 0.2
+    candles[-1]["high"] = candles[-1]["close"] + 0.1
+    candles[-1]["low"] = candles[-1]["close"] - 0.5
     result = VolumeLiquidityEngine().analyze("BTCUSDT", "1h", candles)
     assert result["direction"] in {"BUY", "SELL", "NONE"}
     assert 0.0 <= result["score"] <= 100.0
