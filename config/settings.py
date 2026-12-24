@@ -457,6 +457,13 @@ AI_CONFIDENCE_LIMIT = 70
 # INDICATORS
 # =========================================================
 
+USE_MARKET_STRUCTURE = True
+USE_MACD = True
+USE_ADX = True
+USE_ELLIOTT_WAVE = True
+USE_SMART_MONEY = True
+USE_CLASSIC_PATTERN = True
+USE_PULLBACK = True
 USE_RSI = True
 
 USE_ICHIMOKU = True
