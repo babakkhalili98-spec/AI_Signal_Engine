@@ -1,0 +1,88 @@
+name: Dukascopy multi-market 15m availability probe
+
+on:
+  push:
+    branches:
+      - development
+    paths:
+      - 'RnD/dukascopy_market_universe.json'
+      - '.github/workflows/dukascopy-multimarket-probe.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dukascopy-multimarket-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: development
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Probe all instrument classes
+        shell: bash
+        run: |
+          set +e
+          mkdir -p /tmp/dukascopy-multimarket
+          python - <<'PY'
+          import json
+          d=json.load(open("RnD/dukascopy_market_universe.json"))
+          with open("/tmp/dukascopy-instruments.txt","w") as f:
+              for category,items in d["instruments"].items():
+                  for instrument in items:
+                      f.write(f"{category} {instrument}\n")
+          PY
+          while read -r category instrument; do
+            echo "===== $category / $instrument ====="
+            npx --yes dukascopy-node@1.52.0 -i "$instrument" -from 2024-01-08 -to 2024-01-15 -t m15 -f csv -v -vu units -p bid -dir "/tmp/dukascopy-multimarket" -fn "$instrument-m15-bid-2024-01-probe" --retries 3 --cache --batch-size 5 --batch-pause 250
+            rc=$?
+            file=$(find /tmp/dukascopy-multimarket -maxdepth 1 -type f -name "$instrument-m15-bid-2024-01-probe.csv" -print -quit)
+            if [ "$rc" -eq 0 ] && [ -n "$file" ]; then
+              echo "$category,$instrument,success,$(wc -c < "$file")" >> /tmp/dukascopy-results.csv
+            else
+              echo "$category,$instrument,failed,$rc" >> /tmp/dukascopy-results.csv
+            fi
+          done < /tmp/dukascopy-instruments.txt
+          echo "===== SUMMARY ====="
+          cat /tmp/dukascopy-results.csv
+          python - <<'PY'
+          import csv,json
+          rows=[]
+          with open("/tmp/dukascopy-results.csv") as f:
+              for r in csv.reader(f):
+                  rows.append({"category":r[0],"instrument":r[1],"status":r[2],"detail":r[3] if len(r)>3 else ""})
+          out={"source":"Dukascopy public data via dukascopy-node v1.52.0","tested_range_utc":{"from":"2024-01-08","to_exclusive":"2024-01-15"},"timeframe":"m15","price_side":"bid","volume_units":"units","results":rows,"passed":[r["instrument"] for r in rows if r["status"]=="success"],"failed":[r["instrument"] for r in rows if r["status"]!="success"]}
+          json.dump(out,open("/tmp/dukascopy-probe-report.json","w"),indent=2)
+          print("PASS",len(out["passed"]),"FAIL",len(out["failed"]))
+          PY
+      - name: Commit probe report to development
+        if: always()
+        run: |
+          if [ ! -f /tmp/dukascopy-probe-report.json ]; then exit 0; fi
+          mkdir -p data/historical/dukascopy
+          cp /tmp/dukascopy-probe-report.json data/historical/dukascopy/probe-report.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/historical/dukascopy/probe-report.json
+          git commit -m "Record Dukascopy multi-market probe results" || exit 0
+          git pull --rebase origin development
+          git push origin HEAD:development
+      - name: Upload probe CSVs and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dukascopy-multimarket-probe-${{ github.run_id }}
+          path: |
+            /tmp/dukascopy-multimarket/
+            /tmp/dukascopy-probe-report.json
+          if-no-files-found: ignore
+          retention-days: 30
