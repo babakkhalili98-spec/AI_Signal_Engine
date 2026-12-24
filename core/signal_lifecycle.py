@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from core.target_allocation import allocation_percentages
+from core.journal_performance import assess_period_performance
 
 
 def _now():
@@ -263,7 +264,7 @@ class SignalLifecycleJournal:
             rows = db.execute(query, params).fetchall()
         return [dict(row) for row in rows]
 
-    def weekly_summary(self, start_iso, end_iso):
+    def weekly_summary(self, start_iso, end_iso, *, initial_capital=1000.0, risk_percent=2.0, minimum_score=70.0):
         with self._connect() as db:
             signals = db.execute(
                 "SELECT * FROM signal_journal WHERE created_at<? AND (created_at>=? OR signal_id IN (SELECT DISTINCT signal_id FROM signal_events WHERE occurred_at>=? AND occurred_at<?)) ORDER BY created_at",
@@ -274,7 +275,7 @@ class SignalLifecycleJournal:
         outcomes = {}
         for row in signals:
             outcome = json.loads(row["outcome_json"] or "{}")
-            outcomes[row["signal_id"]] = {"symbol": row["symbol"], "market": row["market"],
+            outcomes[row["signal_id"]] = {"signal_id": row["signal_id"], "symbol": row["symbol"], "market": row["market"],
                 "direction": row["direction"], "timeframe": row["timeframe"],
                 "status": row["status"], "updated_at": row["updated_at"],
                 "realized_r_multiple": outcome.get("realized_r_multiple"),
@@ -334,6 +335,10 @@ class SignalLifecycleJournal:
                 "by_symbol": group_stats("symbol"), "by_direction": group_stats("direction"),
                 "by_market": group_stats("market"), "by_timeframe": group_stats("timeframe"),
                 "by_source": by_source, "by_indicator": by_indicator,
+                "performance_review": assess_period_performance(
+                    outcomes, initial_capital=initial_capital,
+                    risk_percent=risk_percent, minimum_score=minimum_score
+                ),
                 "counts": {"issued": len(signals), "closed": len(closed),
                            "open": sum(x["status"] == "OPEN" for x in outcomes.values())}}
 
