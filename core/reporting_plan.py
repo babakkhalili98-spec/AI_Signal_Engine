@@ -57,6 +57,64 @@ NEWS_MONITOR_SOURCES = {
     "bank_of_england": {"url": "https://www.bankofengland.co.uk/news", "role": "official_speeches_and_policy"},
 }
 
+SIGNAL_EVALUATION_HORIZONS = {
+    "one_week": {"days": 7, "label_fa": "پیگیری یک‌هفته‌ای هر سیگنال منتشرشده"},
+    "one_month": {"days": 30, "label_fa": "پیگیری یک‌ماهه هر سیگنال منتشرشده"},
+    "three_months": {"days": 90, "label_fa": "پیگیری سه‌ماهه هر سیگنال منتشرشده"},
+    "one_year": {"days": 365, "label_fa": "پیگیری یک‌ساله هر سیگنال منتشرشده"},
+}
+
+MARKET_MICROSTRUCTURE_SOURCES = {
+    "swiftedge": {
+        "url": "https://swiftedge.uk/order-book-heatmap",
+        "role": "no_login_order_book_heatmap_and_trade_footprint",
+        "scope": "public_perpetual_books_on_Hyperliquid_and_Lighter; proxy_not_native_spot_or_CME_book",
+        "access": "public_website_no_api_key",
+    },
+    "swolecharts": {
+        "url": "https://swolecharts.com/",
+        "role": "no_login_crypto_open_interest_funding_liquidations_and_liquidity_heatmap",
+        "scope": "crypto_derivatives",
+        "access": "public_website_no_login",
+    },
+    "marketlight": {
+        "url": "https://marketlight.ai/",
+        "role": "crypto_open_interest_funding_liquidations_and_market_charts",
+        "scope": "seven_crypto_derivatives_exchanges; order_book_depth_visible_on_site",
+        "access": "public_website_and_keyless_json_for_documented_endpoints",
+    },
+    "xoomar": {
+        "url": "https://xoomar.com/markets",
+        "role": "cross_market_COT_whale_positions_macro_and_derivatives_dashboards",
+        "scope": "crypto_and_CFTC_futures_positioning",
+        "access": "public_website_and_keyless_json",
+    },
+    "cme_voi": {
+        "url": "https://www.cmegroup.com/market-data/volume-open-interest.html",
+        "role": "official_futures_volume_and_open_interest_reports",
+        "scope": "CME_futures_and_options; daily_weekly_monthly_reports",
+        "access": "public_web_reports",
+    },
+    "cftc_cot": {
+        "url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm",
+        "role": "weekly_large_trader_positioning",
+        "scope": "reported_US_futures_markets; delayed_weekly_not_intraday_order_book",
+        "access": "public_web_and_downloads",
+    },
+    "basis_volume_profile": {
+        "url": "https://www.basischarts.com/free/free-volume-profile",
+        "role": "session_volume_profile_and_POC_VAH_VAL",
+        "scope": "crypto_free_no_account; bar_volume_approximation_where_trade_at_price_unavailable",
+        "access": "public_website_no_account",
+    },
+    "quant_view": {
+        "url": "https://swiss-quant.ch/quantview/volume-profile/",
+        "role": "volume_profile_and_crypto_trade_level_order_flow",
+        "scope": "free_main_chart_profile; exact_trade_level_crypto_tools_require_order_flow_access",
+        "access": "public_web; account_requirement_may_apply",
+    },
+}
+
 MARKET_MICROSTRUCTURE_FIELDS = (
     "order_book",
     "open_interest",
