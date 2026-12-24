@@ -29,8 +29,7 @@ jobs:
         run: |
           set +e
           mkdir -p /tmp/dukascopy-probe
-          instruments=(eurusd xauusd xagusd brentcmdusd lightcmdusd gascmdusd coppercmdusd usa30idxusd usa500idxusd aaplususd)
-          for instrument in "\${instruments[@]}"; do
+          for instrument in eurusd xauusd xagusd brentcmdusd lightcmdusd gascmdusd coppercmdusd usa30idxusd usa500idxusd aaplususd; do
             echo "===== $instrument ====="
             npx --yes dukascopy-node@1.52.0 -i "$instrument" -from 2024-01-08 -to 2024-01-15 -t m15 -f csv -v -dir "/tmp/dukascopy-probe"
             rc=$?
