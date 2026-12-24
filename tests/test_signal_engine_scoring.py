@@ -165,3 +165,12 @@ def test_in_progress_latest_candle_is_excluded_before_scoring():
     assert result["data_quality"]["source_candle_count"] == 151
     assert result["data_quality"]["candle_count"] == 150
     assert result["data_quality"]["forming_candle_excluded"] is True
+
+ 
+def test_out_of_order_candle_timestamps_are_rejected():
+    candles = sample_candles()
+    candles[-1], candles[-2] = candles[-2], candles[-1]
+    result = SignalEngine().analyze("BTCUSDT", "1h", candles)
+    assert result["signal"] == "NO TRADE"
+    assert result["data_quality"]["valid"] is False
+    assert "not strictly increasing" in result["data_quality"]["reason"]
