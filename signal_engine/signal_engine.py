@@ -209,7 +209,7 @@ class SignalEngine:
         enough_confirmation = len(agreeing) >= self.MIN_DIRECTIONAL_CONFIRMATIONS
         valid = (direction in {"BUY", "SELL"} and enough_confirmation
                  and score >= self.MIN_SIGNAL_SCORE and confluence >= self.MIN_CONFLUENCE
-                 and noise_level != "HIGH")
+                 and noise_level in {"LOW", "MEDIUM"})
         reasons = [f"{name}: {item['reason']}" for name, item, _ in agreeing]
         for name, item, _ in active:
             if item["direction"] != direction:
@@ -222,6 +222,8 @@ class SignalEngine:
             reasons.append(f"Directional confluence below {self.MIN_CONFLUENCE:g}%")
         if noise_level == "HIGH":
             reasons.append("High market noise: signal rejected")
+        elif noise_level not in {"LOW", "MEDIUM"}:
+            reasons.append("Noise status unavailable: signal rejected")
 
         return {
             "symbol": symbol, "timeframe": timeframe,
