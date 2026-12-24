@@ -35,7 +35,6 @@ class Scanner:
 
     VERSION = "4.0"
 
-    DEFAULT_MAX_OPEN_POSITIONS = 7
     DEFAULT_MAX_WORKERS = 8
     DEFAULT_LIMIT = 300
     DEFAULT_MIN_SCORE = 0.0
@@ -90,11 +89,8 @@ class Scanner:
             else self.DEFAULT_MAX_WORKERS
         )
 
-        self.max_open_positions = (
-            int(max_open_positions)
-            if max_open_positions
-            else self.DEFAULT_MAX_OPEN_POSITIONS
-        )
+        # max_open_positions is accepted only for legacy constructor compatibility.
+        # Signal selection never reads trades or applies position limits.
 
     # =====================================================
     # HELPERS
@@ -336,127 +332,6 @@ class Scanner:
                     pass
 
         return self.DEFAULT_MIN_SCORE
-
-    # =====================================================
-    # OPEN POSITIONS
-    # =====================================================
-
-    def get_open_positions(self):
-        """
-        Read current OPEN trades from the database.
-
-        Position limits are a safety control: if the database cannot
-        provide a trustworthy position list, selection must stop rather
-        than treating the failure as zero open positions.
-        """
-
-        if self.database is None:
-            raise RuntimeError(
-                "Cannot enforce position limits: database is unavailable"
-            )
-
-        getter = getattr(
-            self.database,
-            "get_open_trades",
-            None,
-        )
-
-        if not callable(getter):
-            raise RuntimeError(
-                "Cannot enforce position limits: "
-                "database.get_open_trades is unavailable"
-            )
-
-        try:
-            rows = getter()
-            if rows is None:
-                raise RuntimeError(
-                    "Database returned no open-position result"
-                )
-            return list(rows)
-
-        except Exception as exc:
-            self.logger.exception(
-                "Failed to read open trades; refusing position selection"
-            )
-            raise RuntimeError(
-                "Cannot enforce position limits because open trades "
-                "could not be read"
-            ) from exc
-
-    def get_open_position_count(self):
-        return len(
-            self.get_open_positions()
-        )
-
-    def get_available_position_slots(self):
-        """
-        Number of additional positions that may be selected.
-        """
-
-        open_count = self.get_open_position_count()
-
-        slots = (
-            self.max_open_positions
-            - open_count
-        )
-
-        return max(0, slots)
-
-    # =====================================================
-    # DUPLICATE CONTROL
-    # =====================================================
-
-    def _has_existing_open_position(
-        self,
-        signal,
-        open_positions,
-    ):
-        """
-        Prevent selecting another position for the exact
-        same symbol + direction + timeframe.
-        """
-
-        symbol = str(
-            signal.get("symbol", "")
-        ).upper()
-
-        direction = str(
-            signal.get("signal", "")
-        ).upper()
-
-        timeframe = str(
-            signal.get("timeframe", "")
-        ).upper()
-
-        for position in open_positions:
-
-            try:
-
-                row_symbol = str(
-                    position["symbol"]
-                ).upper()
-
-                row_direction = str(
-                    position["signal_type"]
-                ).upper()
-
-                row_timeframe = str(
-                    position["timeframe"]
-                ).upper()
-
-                if (
-                    row_symbol == symbol
-                    and row_direction == direction
-                    and row_timeframe == timeframe
-                ):
-
-                    return True
-
-            except Exception:
-                continue
-
-        return False
 
     # =====================================================
     # SINGLE SYMBOL SCAN
@@ -1066,7 +941,7 @@ class Scanner:
 
         All assets and all timeframes are evaluated first,
         then the strongest valid candidates are selected
-        against the current open-position limit.
+        without reference to open trades or position limits.
         """
 
         signals = self.scan_all_timeframes(
@@ -1141,9 +1016,6 @@ class Scanner:
                 "Connected"
                 if self.risk_manager is not None
                 else "Unavailable"
-            ),
-            "max_open_positions": (
-                self.max_open_positions
             ),
             "max_workers": self.max_workers,
         }
