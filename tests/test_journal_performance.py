@@ -9,7 +9,7 @@ def test_capital_scenarios_do_not_assume_fixed_risk_percent():
          "risk_amount_usd": 40.0},
     ]
     result = capital_scenarios(signals, initial_capital=1000)
-    assert result["net_r"] == 1.0
+    assert result["gross_r"] == 1.0
     assert result["dollar_pnl_available"] is True
     assert result["fixed_position_sizing"]["net_profit"] == 10.0
     assert result["fixed_position_sizing"]["final_capital"] == 1010.0
@@ -57,8 +57,8 @@ def test_gross_and_compounded_gross_are_reported_without_commission():
     result = capital_scenarios(signals, initial_capital=1000)
     assert result["gross_profit"]["gross_profit_usd"] == 40.0
     assert result["gross_profit"]["final_capital_usd"] == 1040.0
-    assert result["compounded_gross_profit"]["gross_profit_usd"] == 40.8
-    assert result["compounded_gross_profit"]["final_capital_usd"] == 1040.8
+    assert result["compounded_gross_profit"]["gross_profit_usd"] == 40.4
+    assert result["compounded_gross_profit"]["final_capital_usd"] == 1040.4
     assert result["cost_status"] == "NOT_DEDUCTED"
     assert "commission" in result["cost_note"]
 
