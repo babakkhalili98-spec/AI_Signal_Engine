@@ -1,5 +1,6 @@
 from providers.binance_public_provider import BinancePublicProvider
 from providers.bybit_public_provider import BybitPublicProvider
+from providers.market_cap_provider import CoinGeckoMarketCapProvider
 
 
 class FakeResponse:
@@ -100,3 +101,18 @@ def test_bybit_provider_filters_symbols_and_sorts_klines():
     assert candles[0]["open"] == 100.0
     assert candles[1]["open"] == 103.0
     assert candles[0]["timestamp"] < candles[1]["timestamp"]
+
+
+def test_coingecko_provider_returns_symbols_in_market_cap_order():
+    session = FakeSession([[
+        {"id": "bitcoin", "symbol": "btc", "market_cap": 1000},
+        {"id": "ethereum", "symbol": "eth", "market_cap": 500},
+        {"id": "tether", "symbol": "usdt", "market_cap": 100},
+        {"id": "solana", "symbol": "sol", "market_cap": 80},
+        {"id": "bitcoin-cash-fork", "symbol": "btc", "market_cap": 1},
+    ]])
+    provider = CoinGeckoMarketCapProvider(session=session)
+
+    assert provider.get_top_symbols(limit=4) == ["BTC", "ETH", "USDT", "SOL"]
+    assert session.calls[0]["params"]["order"] == "market_cap_desc"
+    assert session.calls[0]["params"]["per_page"] == 4
