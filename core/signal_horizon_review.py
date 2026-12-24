@@ -98,7 +98,7 @@ def _risk_amount(raw):
     if not raw:
         return None
     data = json.loads(raw) if isinstance(raw, str) else raw
-    sizing = data.get("position_sizing", {}) if isinstance(data, dict) else {}
+    sizing = (data.get("position_sizing") or data.get("risk_snapshot") or {}) if isinstance(data, dict) else {}
     value = sizing.get("risk_amount_usd") if isinstance(sizing, dict) else None
     try:
         return float(value) if value is not None and float(value) > 0 else None
