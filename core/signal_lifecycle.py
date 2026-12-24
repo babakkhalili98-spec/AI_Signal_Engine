@@ -452,7 +452,7 @@ class SignalLifecycleJournal:
                 f"{item['mark_price'] if item['mark_price'] is not None else '—'} |"
             )
         lines.extend(["", "| شناسه | بازار/ارز | جهت | تایم‌فریم | وضعیت | R نهایی | منابع |",
-                 "|---|---|---|---|---|---:|---|"]
+                 "|---|---|---|---|---|---:|---|"])
         for signal_id, item in report["signals"].items():
             lines.append(f"| {signal_id} | {item['market'] or ''}/{item['symbol']} | "
                          f"{item['direction']} | {item['timeframe'] or ''} | {item['status']} | "
