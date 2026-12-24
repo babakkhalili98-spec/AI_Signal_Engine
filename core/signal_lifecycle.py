@@ -11,40 +11,40 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
+from core.target_allocation import allocation_percentages
+
 
 def _now():
     return datetime.now(timezone.utc).isoformat()
 
 
 def _targets(raw):
+    raw = raw or []
+    if not isinstance(raw, (list, tuple)) or len(raw) > 3:
+        raise ValueError("A signal can have at most TP1, TP2 and TP3")
     result = []
-    for index, item in enumerate(raw or [], start=1):
-        if index > 3:
-            raise ValueError("A signal can have at most TP1, TP2 and TP3")
+    supplied_allocations = []
+    for index, item in enumerate(raw, start=1):
         if not isinstance(item, dict):
             raise ValueError("Target entries must be structural target objects")
         name = str(item.get("name") or f"tp{index}").lower()
-        if name not in {"tp1", "tp2", "tp3"} or name in {x["name"] for x in result}:
-            raise ValueError("Target names must be unique TP1, TP2 or TP3")
+        if name != f"tp{index}":
+            raise ValueError("Targets must be consecutive TP1, TP2 and TP3")
         price = float(item["price"])
-        allocation = float(item.get("allocation_percent", 0))
-        if price <= 0 or allocation < 0 or allocation > 100:
-            raise ValueError("Invalid target price/allocation")
+        allocation = item.get("allocation_percent")
+        if price <= 0:
+            raise ValueError("Invalid target price")
         result.append({"name": name, "price": price,
                        "allocation_percent": allocation,
                        "hit": False, "hit_price": None, "hit_at": None})
-    supplied = [item.get("allocation_percent") is not None for item in (raw or []) if isinstance(item, dict)]
-    if result and not any(supplied):
-        defaults = {1: [100.0], 2: [50.0, 50.0], 3: [40.0, 35.0, 25.0]}
-        allocations = defaults.get(len(result), [100.0 / len(result)] * len(result))
-        for item, allocation in zip(result, allocations):
-            item["allocation_percent"] = allocation
-    elif any(supplied) and not all(supplied):
-        raise ValueError("Either provide allocations for every target or none")
-    if sum(x["allocation_percent"] for x in result) > 100.000001:
-        raise ValueError("Target allocations cannot exceed 100%")
+        supplied_allocations.append(allocation)
+    allocations = allocation_percentages(
+        len(result),
+        supplied_allocations if any(value is not None for value in supplied_allocations) else None,
+    )
+    for item, allocation in zip(result, allocations):
+        item["allocation_percent"] = allocation
     return result
-
 
 class SignalLifecycleJournal:
     """SQLite journal with idempotent signal IDs and lifecycle events."""
