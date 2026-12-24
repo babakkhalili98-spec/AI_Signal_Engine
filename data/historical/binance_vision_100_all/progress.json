@@ -21,6 +21,7 @@
     "LINKUSDT",
     "ARBUSDT",
     "ZILUSDT",
+    "ONDOUSDT",
     "INJUSDT",
     "AVAXUSDT",
     "AAVEUSDT",
@@ -30,9 +31,11 @@
     "ALGOUSDT",
     "FETUSDT",
     "RVNUSDT",
+    "ZROUSDT",
     "BLURUSDT",
     "DASHUSDT",
     "ICPUSDT",
+    "RENDERUSDT",
     "DOTUSDT",
     "FILUSDT",
     "OPUSDT",
@@ -51,6 +54,7 @@
     "CAKEUSDT",
     "PENDLEUSDT",
     "KAVAUSDT",
+    "PYTHUSDT",
     "ARUSDT",
     "VETUSDT",
     "GMXUSDT",
@@ -98,7 +102,9 @@
     "QTUMUSDT",
     "UMAUSDT",
     "ZRXUSDT",
-    "XNOUSDT"
+    "XNOUSDT",
+    "HYPEUSDT",
+    "ENAUSDT"
   ],
   "timeframes": [
     "30m",
@@ -111,7 +117,7 @@
     "1d"
   ],
   "data_only_no_orders": true,
-  "status": "VALIDATION_REQUIRED",
+  "status": "COLLECTING",
   "files_done": [
     "1INCHUSDT|daily|2026-12-01",
     "1INCHUSDT|daily|2026-12-02",
@@ -12344,11 +12350,11 @@
   },
   "total_raw_15m_rows": 9818112,
   "total_source_duplicate_rows_removed": 0,
-  "quality_status": "STRUCTURAL_CHECKS_PASSED",
+  "quality_status": "IN_PROGRESS",
   "expected_15m_rows_per_symbol": 104448,
   "effective_start_utc": 1704067200,
   "effective_end_exclusive_utc": 1798070400,
   "effective_end_inclusive_utc": 1798069500,
   "effective_end_inclusive_date": "2026-12-23",
-  "note": "Structural validation only; explicit anti-lookahead and strategy-level validation are still required before backtesting."
+  "note": "Structural validation only; explicit anti-lookahead and strategy-level validation are still required before backtesting. Existing 94-symbol verified data retained; six partial-history candidates are being appended using their available Binance Vision archives."
 }
