@@ -906,7 +906,7 @@ class RiskManagementEngine:
     def partial_close_plan(self, trade=None):
         """Return a close allocation matching only targets that exist.
 
-        The legacy 25/35/40 split is retained when called without a trade.
+        Allocations are TP1=40%, TP2=35%, TP3=25%.
         For a one-target setup it allocates 100%; for two targets 50/50.
         This is a planning helper only; execution remains disabled.
         """
@@ -920,7 +920,7 @@ class RiskManagementEngine:
         allocations = {
             1: [100],
             2: [50, 50],
-            3: [25, 35, 40],
+            3: [40, 35, 25],
         }.get(len(available), [])
         return [
             {"target": target, "close_percent": percent}
@@ -970,9 +970,9 @@ class RiskManagementEngine:
     ) -> float:
 
         table = {
-            "tp1": 25,
+            "tp1": 40,
             "tp2": 35,
-            "tp3": 40,
+            "tp3": 25,
         }
 
         return table.get(
