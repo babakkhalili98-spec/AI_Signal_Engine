@@ -117,13 +117,15 @@ class Scanner:
             )
 
             try:
-                return float(score)
+                value = float(score)
+                return value if math.isfinite(value) else 0.0
 
             except (TypeError, ValueError):
                 return 0.0
 
         try:
-            return float(score_result)
+            value = float(score_result)
+            return value if math.isfinite(value) else 0.0
 
         except (TypeError, ValueError):
             return 0.0
@@ -492,7 +494,7 @@ class Scanner:
             except (TypeError, ValueError):
                 rr = 0.0
 
-            if rr < 1.0:
+            if not math.isfinite(rr) or rr < 1.0:
                 return None
 
             # =============================================
