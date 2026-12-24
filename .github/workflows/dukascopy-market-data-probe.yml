@@ -32,7 +32,7 @@ jobs:
           instruments=(eurusd xauusd xagusd brentcmdusd lightcmdusd gascmdusd coppercmdusd usa30idxusd usa500idxusd aaplususd)
           for instrument in "\${instruments[@]}"; do
             echo "===== $instrument ====="
-            npx --yes dukascopy-node@1.52.0 -i "$instrument" -from 2024-01-08 -to 2024-01-15 -t m15 -f csv -v -o "/tmp/dukascopy-probe"
+            npx --yes dukascopy-node@1.52.0 -i "$instrument" -from 2024-01-08 -to 2024-01-15 -t m15 -f csv -v -dir "/tmp/dukascopy-probe"
             rc=$?
             echo "$instrument exit_code=$rc"
             find /tmp/dukascopy-probe -maxdepth 1 -type f -iname "*$instrument*" -printf '%f %s bytes\n'
