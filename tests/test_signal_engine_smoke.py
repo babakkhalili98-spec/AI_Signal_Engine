@@ -6,7 +6,7 @@ from signal_engine.signal_engine import SignalEngine
 from core.scanner import Scanner
 
 
-def sample_candles(count=120):
+def sample_candles(count=160):
     candles = []
     for index in range(count):
         close = 100.0 + index * 0.08 + (index * index) * 0.001
