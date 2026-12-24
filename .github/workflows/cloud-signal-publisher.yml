@@ -48,6 +48,8 @@ jobs:
           APP_DATA_DIR: ${{ runner.temp }}/ai-signal-engine-cloud-data
           APP_TIMEZONE: UTC
           SOURCE_COMMIT: ${{ github.sha }}
+          MAX_CRYPTO_SYMBOLS: "10"
+          DEFAULT_SYMBOLS: "BTCUSDT,ETHUSDT,BNBUSDT,XRPUSDT,SOLUSDT,DOGEUSDT,ADAUSDT,TRXUSDT,LINKUSDT,LTCUSDT"
           BALE_ENABLED: "false"
           TELEGRAM_ENABLED: "false"
           TRADE_EXECUTION_ENABLED: "false"
