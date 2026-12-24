@@ -13,7 +13,7 @@ STEP = 900
 TF = {"15m":"15min","30m":"30min","1h":"1h","2h":"2h","4h":"4h","6h":"6h","8h":"8h","12h":"12h","1d":"1D"}
 COLS = ["timestamp","open","high","low","close","volume"]
 VISION = "https://data.binance.vision"
-REST = "https://api.binance.com/api/v3/klines"
+PROVIDER = "Binance Vision public Spot monthly/daily archives"
 
 def utc_ts(d):
     return int(datetime.combine(d, datetime.min.time(), tzinfo=timezone.utc).timestamp())
@@ -91,12 +91,12 @@ def manifest_load(root,start,end,symbols):
     p=root/"progress.json"
     if p.exists():
         m=json.loads(p.read_text())
-        if m.get("provider")!="Binance Vision public Spot archives + Binance Spot REST":
+        if m.get("provider")!=PROVIDER:
             raise RuntimeError("Provider mismatch; refusing to mix exchange datasets.")
         if m.get("symbols")!=symbols or m.get("start_date")!=start:
             raise RuntimeError("Dataset parameters differ from existing manifest.")
         return m
-    return {"provider":"Binance Vision public Spot archives + Binance Spot REST","market":"spot","source_interval":"15m","start_date":start,"end_date_inclusive":end,"symbols":symbols,"timeframes":list(TF),"data_only_no_orders":True,"status":"COLLECTING","files_done":[],"missing_archives":[],"errors":[],"updated_at":None}
+    return {"provider":PROVIDER,"market":"spot","source_interval":"15m","start_date":start,"end_date_inclusive":end,"symbols":symbols,"timeframes":list(TF),"data_only_no_orders":True,"status":"COLLECTING","files_done":[],"missing_archives":[],"errors":[],"updated_at":None}
 
 def save_manifest(root,m):
     m["updated_at"]=datetime.now(timezone.utc).isoformat()
@@ -153,8 +153,11 @@ def build(root,m,symbols,start_ts,end_ts):
     complete=expected_keys.issubset(quality)
     m["quality_status"]="REVIEW_REQUIRED" if any(v["source_15m_gaps"] or not v["source_coverage_ok"] or v["invalid_ohlcv"] for v in quality.values()) else ("STRUCTURAL_CHECKS_PASSED" if complete else "IN_PROGRESS")
     m["expected_15m_rows_per_symbol"]=(end_ts-start_ts)//STEP
-    m["effective_end_utc"]=end_ts
-    m["note"]="Structural validation only; coverage and anti-lookahead review required before backtesting."
+    m["effective_start_utc"]=start_ts
+    m["effective_end_exclusive_utc"]=end_ts
+    m["effective_end_inclusive_utc"]=end_ts-STEP
+    m["effective_end_inclusive_date"]=datetime.fromtimestamp(end_ts-STEP,timezone.utc).date().isoformat()
+    m["note"]="Structural validation only; explicit anti-lookahead and strategy-level validation are still required before backtesting."
 
 def main():
     ap=argparse.ArgumentParser()
@@ -172,15 +175,21 @@ def main():
     m=manifest_load(root,a.start,a.end,symbols); s=session()
     todo=tasks(symbols,a.start,effective_day.isoformat())
     done=set(m.get("files_done",[])); missing=set(m.get("missing_archives",[]))
+    # Remove obsolete live-REST errors from the earlier blocked endpoint attempt.
+    m["errors"]=[e for e in m.get("errors",[]) if not str(e.get("file","")).startswith("REST_CURRENT_DAY")]
+    attempted_missing=set()
     count=0
     for sym,kind,period in todo:
         key=f"{sym}|{kind}|{period}"
-        if key in done or key in missing: continue
+        if key in done or key in attempted_missing: continue
         try:
             frame,miss=fetch_archive(s,sym,kind,period)
             if miss:
-                missing.add(key); m["missing_archives"]=sorted(missing); save_manifest(root,m)
-                print(f"{key}: {miss}",flush=True); continue
+                missing.add(key); attempted_missing.add(key); m["missing_archives"]=sorted(missing); save_manifest(root,m)
+                print(f"{key}: {miss}; will retry on next scheduled run",flush=True)
+                count+=1
+                if count>=a.max_files: break
+                continue
             if frame.empty: raise RuntimeError("Archive contains no valid 15m rows")
             if kind=="monthly":
                 y,mo=map(int,period.split("-")); left=utc_ts(date(y,mo,1)); right=utc_ts(date(y+1,1,1) if mo==12 else date(y,mo+1,1))
@@ -189,7 +198,7 @@ def main():
             frame=frame[(frame.timestamp>=left)&(frame.timestamp<right)]
             if frame.empty: raise RuntimeError("No candles inside expected archive period")
             save_frame(frame,root/"raw"/sym/f"{period}.csv.gz")
-            done.add(key); m["files_done"]=sorted(done); m["missing_archives"]=sorted(missing)
+            done.add(key); missing.discard(key); m["files_done"]=sorted(done); m["missing_archives"]=sorted(missing)
             m["errors"]=[e for e in m.get("errors",[]) if e.get("file")!=key]
             save_manifest(root,m); print(f"{key}: saved {len(frame)} candles",flush=True)
         except Exception as e:
@@ -201,12 +210,11 @@ def main():
         time.sleep(a.pause)
     expected_tasks=len(todo)
     task_keys={f"{x[0]}|{x[1]}|{x[2]}" for x in todo}
-    finished=len((done|missing).intersection(task_keys))
-    current_ready=True
+    finished=len(done.intersection(task_keys))
     if finished==expected_tasks:
         build(root,m,symbols,start_ts,end_ts)
         m["status"]="VALIDATION_REQUIRED"
-    else: m["status"]="SOURCE_BLOCKED" if any("403" in str(e.get("error","")) for e in m.get("errors",[])) else ("COLLECTING" if not m.get("errors") else "RETRY_REQUIRED")
+    else: m["status"]="SOURCE_BLOCKED" if any("403" in str(e.get("error","")) for e in m.get("errors",[])) else ("RETRY_REQUIRED" if missing or m.get("errors") else "COLLECTING")
     m["archive_tasks_total"]=expected_tasks; m["archive_tasks_done"]=finished
     save_manifest(root,m)
     print(f"Binance Vision status={m['status']} archives={finished}/{expected_tasks} quality={m.get('quality_status')}",flush=True)
