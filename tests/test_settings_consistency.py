@@ -64,4 +64,11 @@ def test_signal_only_policy_and_provisional_weights_are_centralized():
     assert SignalEngine.COMPONENT_WEIGHTS == settings.PROVISIONAL_SCORING_WEIGHTS
     assert "RSI" in settings.PROVISIONAL_SCORING_WEIGHTS
     assert "DIVERGENCE" not in settings.PROVISIONAL_SCORING_WEIGHTS
-    assert not (Path(__file__).resolve().parents[1] / "providers" / "nobitex_provider.py").exists()
+    provider_names = {
+        item.stem
+        for item in (Path(__file__).resolve().parents[1] / "providers").glob("*_provider.py")
+    }
+    assert provider_names == {
+        "base_provider", "binance_public_provider", "bybit_public_provider",
+        "market_cap_provider", "tabdeal_provider",
+    }
