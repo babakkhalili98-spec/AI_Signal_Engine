@@ -28,4 +28,5 @@ def evaluate_transfer(event, now=None, max_age_seconds=3600):
         "amount": amount, "kind": kind, "age_seconds": age,
         "direction": "unknown", "score_adjustment": 0,
         "warning": "Transfer alone does not establish a buy or sell.",
+        "risk_flags": event.get("risk_flags") or event.get("labels") or [],
     }
