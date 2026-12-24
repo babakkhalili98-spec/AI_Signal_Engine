@@ -133,7 +133,7 @@ class AssetUniverse:
             if not callable(method):
                 raise TypeError("Market-cap provider must expose get_top_symbols(limit)")
             try:
-                ranked_bases = method(limit=maximum)
+                ranked_bases = method(limit=min(maximum * 3, 250))
             except Exception as exc:
                 if self.logger:
                     self.logger.error("Market-cap ranking unavailable; refusing volume-based substitution: %s", exc)
