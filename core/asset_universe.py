@@ -120,13 +120,17 @@ class AssetUniverse:
             for normalized, (position, raw_symbol) in raw_by_symbol.items()
         ]
 
-        if not eligible:
-            return fallback
-
         try:
             maximum = max(1, int(limit))
         except (TypeError, ValueError):
             maximum = 100
+
+        if not eligible:
+            if self.market_cap_provider is not None:
+                if self.logger:
+                    self.logger.error("No exchange-listed USDT markets are available for the market-cap universe")
+                return []
+            return fallback
 
         if self.market_cap_provider is not None:
             method = getattr(self.market_cap_provider, "get_top_symbols", None)
@@ -136,8 +140,8 @@ class AssetUniverse:
                 ranked_bases = method(limit=min(maximum * 3, 250))
             except Exception as exc:
                 if self.logger:
-                    self.logger.error("Market-cap ranking unavailable; refusing volume-based substitution: %s", exc)
-                return fallback
+                    self.logger.error("Market-cap ranking unavailable; refusing fallback symbols or volume substitution: %s", exc)
+                return []
 
             available_by_base = {}
             for normalized, (position, raw_symbol) in raw_by_symbol.items():
@@ -160,7 +164,7 @@ class AssetUniverse:
                 return selected
             if self.logger:
                 self.logger.error("No top market-cap assets are listed on the configured exchanges")
-            return fallback
+            return []
 
         # Legacy fallback for callers that have not configured a market-cap provider.
         # The production application always injects CoinGecko market-cap ranking.
