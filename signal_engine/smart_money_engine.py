@@ -1,4 +1,4 @@
-"""Smart-money evidence: prior-range BOS and liquidity-sweep rejection.
+"""Smart-money evidence: confirmed liquidity-sweep rejection only.
 
 The active candle is deliberately excluded from prior swing levels so a
 breakout/sweep can actually be detected without look-ahead contamination.
@@ -30,17 +30,13 @@ class SmartMoneyEngine:
             if not all(math.isfinite(value) for value in values) or prior_high <= prior_low:
                 return {**base, "reason": "Invalid OHLC values"}
 
-            if last_close > prior_high:
-                direction, score, reason = "BUY", 85.0, "Bullish break of prior range structure"
-            elif last_close < prior_low:
-                direction, score, reason = "SELL", 85.0, "Bearish break of prior range structure"
-            elif last_high > prior_high and last_close < prior_high:
+            if last_high > prior_high and last_close < prior_high:
                 direction, score, reason = "SELL", 80.0, "Buy-side liquidity sweep and rejection"
             elif last_low < prior_low and last_close > prior_low:
                 direction, score, reason = "BUY", 80.0, "Sell-side liquidity sweep and rejection"
             else:
                 return {
-                    **base, "reason": "No confirmed break of structure or liquidity sweep",
+                    **base, "reason": "No confirmed liquidity sweep and rejection",
                     "prior_high": prior_high, "prior_low": prior_low,
                 }
 
