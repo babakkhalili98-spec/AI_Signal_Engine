@@ -9,8 +9,6 @@ on:
       - 'data/historical/binance_vision_100/universe_probe.json'
       - '.github/workflows/binance-100-historical-collection.yml'
   workflow_dispatch:
-  schedule:
-    - cron: "*/10 * * * *"
 
 permissions:
   contents: write
@@ -74,7 +72,12 @@ jobs:
               break
             fi
             if [ "$after" = "$before" ]; then
-              echo "No additional complete archive this cycle; no new archives were added in this cycle; checkpoints are retained."
+              if [ "$status" = "RETRY_REQUIRED" ]; then
+                echo "Temporary daily-archive/provider gap; checkpoints retained. Retrying in 10 minutes (attempt $cycle/24)."
+                sleep 600
+                continue
+              fi
+              echo "No additional archive progress and no retryable daily archive; checkpoints are retained."
               break
             fi
           done
