@@ -19,9 +19,13 @@ def _now():
 def _targets(raw):
     result = []
     for index, item in enumerate(raw or [], start=1):
+        if index > 3:
+            raise ValueError("A signal can have at most TP1, TP2 and TP3")
         if not isinstance(item, dict):
-            continue
+            raise ValueError("Target entries must be structural target objects")
         name = str(item.get("name") or f"tp{index}").lower()
+        if name not in {"tp1", "tp2", "tp3"} or name in {x["name"] for x in result}:
+            raise ValueError("Target names must be unique TP1, TP2 or TP3")
         price = float(item["price"])
         allocation = float(item.get("allocation_percent", 0))
         if price <= 0 or allocation < 0 or allocation > 100:
@@ -101,8 +105,8 @@ class SignalLifecycleJournal:
         if not targets:
             raise ValueError("At least one structural target is required")
         names = [target["name"] for target in targets]
-        if len(names) != len(set(names)):
-            raise ValueError("Target names must be unique")
+        if names != [f"tp{index}" for index in range(1, len(names) + 1)]:
+            raise ValueError("Targets must be consecutive TP1, TP2, TP3")
         prices = [target["price"] for target in targets]
         if direction == "BUY":
             if any(price <= entry for price in prices) or prices != sorted(prices):
