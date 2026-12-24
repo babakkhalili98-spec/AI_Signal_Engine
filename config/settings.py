@@ -394,11 +394,11 @@ PIVOT_TIMEFRAMES = [
 # Score
 # =========================================================
 
-MIN_SIGNAL_SCORE = 72
+MIN_SIGNAL_SCORE = 70
 
-BUY_SCORE_LIMIT = 72
+BUY_SCORE_LIMIT = 70
 
-SELL_SCORE_LIMIT = 72
+SELL_SCORE_LIMIT = 70
 
 STRONG_SIGNAL_SCORE = 90
 
