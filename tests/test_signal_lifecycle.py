@@ -164,3 +164,16 @@ def test_signal_invalidation_requires_precise_reason_and_persists_event(tmp_path
     assert journal.invalidate_signal(
         "invalidate-me", reason_code="MANUAL_REVIEW", reason="Already closed."
     )["invalidated"] is False
+
+
+
+def test_record_signal_generates_and_returns_id_when_missing(tmp_path):
+    journal = make_journal(tmp_path)
+    signal_id = journal.record_signal({
+        "symbol": "ETHUSDT", "market": "crypto", "direction": "BUY",
+        "timeframe": "4h", "entry": 100, "stop_loss": 95,
+        "targets": [{"name": "tp1", "price": 110, "allocation_percent": 100}],
+    })
+    assert signal_id.startswith("sig_")
+    assert len(signal_id) == 36
+    assert journal.open_signals()[0]["signal_id"] == signal_id
