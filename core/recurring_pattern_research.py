@@ -39,8 +39,13 @@ PATTERN_FAMILIES = {
         "pre_news_and_post_news_drift",
     ),
     "cross_asset": (
-        "rolling_correlation", "dynamic_lead_lag", "relative_strength",
-        "breadth_confirmation", "cross_market_divergence", "safe_haven_rotation",
+        "rolling_positive_correlation", "rolling_negative_correlation",
+        "correlation_breakdown", "dynamic_lead_lag", "leader_follower_reversal",
+        "cross_market_divergence", "cross_market_confirmation",
+        "relative_strength_rotation", "breadth_confirmation",
+        "volatility_spillover", "jump_spillover", "tail_dependence",
+        "macro_event_shock_transmission", "risk_on_risk_off_rotation",
+        "safe_haven_regime_shift", "cross_venue_liquidity_spillover",
     ),
     "risk_and_market_regime": (
         "volatility_clustering", "jump_continuation_or_reversal",
@@ -86,10 +91,16 @@ RECURRING_PATTERN_HYPOTHESES = {
         "caution": "costs materially reduce results; test BUY and SELL separately",
     },
     "cross_asset_lead_lag": {
-        "markets": ("forex", "crypto", "stocks", "indices", "commodities", "precious_metals"),
-        "test": "rolling lead-lag and confirmation among economically related assets",
-        "conditioning": ("rolling_correlation", "regime", "event_window", "timestamp_alignment"),
+        "markets": ("forex", "crypto", "stocks", "indices", "commodities", "precious_metals", "bonds"),
+        "test": "rolling lead-lag, positive/negative/zero correlation, divergence and confirmation across related markets",
+        "conditioning": ("rolling_correlation", "correlation_sign", "regime", "event_window", "timestamp_alignment", "session", "liquidity"),
         "caution": "leader/follower ordering can reverse; correlation is not causality",
+    },
+    "cross_market_shock_transmission": {
+        "markets": ("forex", "crypto", "stocks", "indices", "commodities", "precious_metals", "bonds"),
+        "test": "event-conditioned return, realized-volatility, jump and tail-risk spillovers across asset classes",
+        "conditioning": ("event_type", "surprise_vs_consensus", "response_lag", "volatility_regime", "risk_quantile", "trading_calendar"),
+        "caution": "transmission is asymmetric, regime-dependent and sensitive to synchronized timestamps",
     },
 }
 
@@ -97,6 +108,8 @@ RESEARCH_DIMENSIONS = (
     "symbol", "market", "timeframe", "direction", "hour_utc", "trading_session",
     "weekday", "month", "volatility_regime", "trend_regime", "relative_volume_bucket",
     "news_event_proximity", "spread_bucket", "data_source",
+    "related_symbol", "related_market", "correlation_sign", "lead_lag",
+    "event_type", "event_surprise", "response_window", "tail_quantile",
 )
 
 
