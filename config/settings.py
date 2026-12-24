@@ -83,7 +83,7 @@ ENGINE_AUTHOR = "Babak Khalili"
 
 BUILD_DATE = "2026-07-26"
 
-DEBUG = True
+DEBUG = os.getenv("AI_SIGNAL_DEBUG", "false").strip().lower() in {"1", "true", "yes"}
 
 # Live orders require an explicit opt-in.
 LIVE_TRADING_ENABLED = False
