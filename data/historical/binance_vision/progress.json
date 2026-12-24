@@ -1293,7 +1293,7 @@
   "quality_status": "STRUCTURAL_CHECKS_PASSED",
   "expected_15m_rows_per_symbol": 104448,
   "effective_end_utc": 1798070400,
-  "note": "Structural validation only; explicit anti-lookahead and strategy-level validation are still required before backtesting.",
+  "note": "Binance live REST is not used because the hosted runner receives HTTP 451. Historical data is sourced from the monthly/daily archives. Structural validation passed; explicit anti-lookahead and strategy-level validation are still required before backtesting.",
   "effective_start_utc": 1704067200,
   "effective_end_exclusive_utc": 1798070400,
   "effective_end_inclusive_utc": 1798069500,
