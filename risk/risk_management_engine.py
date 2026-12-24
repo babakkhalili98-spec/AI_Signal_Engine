@@ -430,6 +430,8 @@ class RiskManagementEngine:
             ]
         if not isinstance(target_levels, (list, tuple)):
             return None
+        if len(target_levels) > 3:
+            return None
         normalized_targets = []
         for index, item in enumerate(target_levels, start=1):
             if not isinstance(item, dict):
@@ -440,11 +442,30 @@ class RiskManagementEngine:
                 return None
             if not math.isfinite(target_price) or target_price <= 0:
                 return None
+            target_name = str(item.get("name") or f"tp{index}").lower()
+            if target_name != f"tp{index}":
+                return None
             normalized_targets.append({
-                "name": str(item.get("name") or f"tp{index}").lower(),
+                "name": target_name,
                 "price": target_price,
                 "allocation_percent": item.get("allocation_percent"),
             })
+
+        allocation_values = [item["allocation_percent"] for item in normalized_targets]
+        if any(value is not None for value in allocation_values):
+            if any(value is None for value in allocation_values):
+                return None
+            try:
+                from core.target_allocation import allocation_percentages
+                allocation_percentages(len(normalized_targets), allocation_values)
+            except (TypeError, ValueError):
+                return None
+        else:
+            from core.target_allocation import allocation_percentages
+            for item, allocation in zip(
+                normalized_targets, allocation_percentages(len(normalized_targets))
+            ):
+                item["allocation_percent"] = allocation
 
         numeric_levels = [entry, stop_loss, *[item["price"] for item in normalized_targets]]
         if (
@@ -944,42 +965,44 @@ class RiskManagementEngine:
     # =====================================================
 
     def partial_close_plan(self, trade=None):
-        """Plan allocations for a variable number of structural targets.
+        """Return a read-only allocation plan that prioritizes nearer targets.
 
-        Three-target 40/35/25 is a provisional default only. Explicit target
-        allocations override it; one target gets 100%, two get 50/50, and
-        signals are limited to TP1, TP2 and TP3.
-        This function never executes a close.
+        The default uses relative priority weights, not fixed user-prescribed
+        percentages. Explicit allocations are accepted only when complete,
+        descending by target priority, and sum to exactly 100%.
         """
+        from core.target_allocation import allocation_percentages
+
         if not isinstance(trade, dict):
             available = ["tp1", "tp2", "tp3"]
-            explicit = {}
+            explicit = None
         elif isinstance(trade.get("targets"), (list, tuple)):
+            raw_targets = trade["targets"]
+            if len(raw_targets) > 3:
+                return []
             available = []
-            explicit = {}
-            for index, item in enumerate(trade["targets"], start=1):
+            explicit_values = []
+            for index, item in enumerate(raw_targets, start=1):
                 if not isinstance(item, dict) or item.get("price") is None:
-                    continue
+                    return []
                 name = str(item.get("name") or f"tp{index}").lower()
+                if name != f"tp{index}":
+                    return []
                 available.append(name)
-                if item.get("allocation_percent") is not None:
-                    explicit[name] = float(item["allocation_percent"])
+                explicit_values.append(item.get("allocation_percent"))
+            explicit = explicit_values if any(value is not None for value in explicit_values) else None
         else:
-            available = sorted(
-                (name for name, value in trade.items()
-                 if name.lower().startswith("tp") and value is not None),
-                key=lambda name: int(name[2:]) if name[2:].isdigit() else 9999,
-            )
-            explicit = {}
+            available = []
+            for index in range(1, 4):
+                if trade.get(f"tp{index}") is not None:
+                    available.append(f"tp{index}")
+            explicit = None
+
         if not available or len(available) > 3:
             return []
-        if explicit and len(explicit) == len(available):
-            allocations = [explicit[name] for name in available]
-        else:
-            allocations = {
-                1: [100], 2: [50, 50], 3: [40, 35, 25],
-            }.get(len(available), [100 / len(available)] * len(available))
-        if any(value < 0 for value in allocations) or sum(allocations) > 100.000001:
+        try:
+            allocations = allocation_percentages(len(available), explicit)
+        except (TypeError, ValueError):
             return []
         return [
             {"target": target, "close_percent": round(percent, 6)}
@@ -1034,16 +1057,9 @@ class RiskManagementEngine:
         target_name: str,
     ) -> float:
 
-        table = {
-            "tp1": 40,
-            "tp2": 35,
-            "tp3": 25,
-        }
-
-        return table.get(
-            target_name,
-            0,
-        )
+        priorities = {"tp1": 3, "tp2": 2, "tp3": 1}
+        weight = priorities.get(str(target_name).lower(), 0)
+        return round(weight / sum(priorities.values()) * 100.0, 6) if weight else 0.0
 
     # =====================================================
     # CHECK TARGETS
