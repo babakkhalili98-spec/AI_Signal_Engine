@@ -21,7 +21,7 @@ class EmptyDNA:
 class FakeMarketData:
     def get_market_data(self, symbol, timeframe, limit=300):
         candles = []
-        start = datetime.now(timezone.utc) - timedelta(hours=120)
+        start = datetime.now(timezone.utc) - timedelta(hours=160)
         for index in range(160):
             close = 100.0 + 2.0 * math.sin(index * 0.25)
             timestamp = start + timedelta(hours=index)
