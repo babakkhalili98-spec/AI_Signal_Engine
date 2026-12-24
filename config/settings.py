@@ -241,11 +241,11 @@ TRAILING_STOP_DISTANCE = 0.5
 # Take Profit
 # =========================================================
 
-TP1_PERCENT = 0.25
+TP1_PERCENT = 0.40
 
 TP2_PERCENT = 0.35
 
-TP3_PERCENT = 0.40
+TP3_PERCENT = 0.25
 
 # =========================================================
 # Scanner
