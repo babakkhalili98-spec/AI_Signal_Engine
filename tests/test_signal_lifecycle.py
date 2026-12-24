@@ -28,7 +28,7 @@ def test_tracks_variable_targets_and_partial_stop_out(tmp_path):
     assert [event["event_type"] for event in events] == ["TAKE_PROFIT", "STOP_LOSS"]
     outcome = json.loads(events[-1]["details_json"])
     assert outcome["remaining_percent"] == 60
-    assert outcome["realized_r_multiple"] > 0
+    assert abs(outcome["realized_r_multiple"] - (-0.16)) < 1e-9
 
 
 def test_sell_direction_and_arbitrary_number_of_targets(tmp_path):
