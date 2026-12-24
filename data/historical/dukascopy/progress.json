@@ -1,0 +1,358 @@
+{
+  "provider": "Dukascopy public data via dukascopy-node v1.52.0",
+  "source_interval": "15m",
+  "derived_timeframes": [
+    "30m",
+    "1h",
+    "2h",
+    "4h",
+    "6h",
+    "8h",
+    "12h",
+    "1d"
+  ],
+  "price_side": "bid",
+  "volume_units": "units",
+  "volume_semantics": "Provider-reported volume; for FX and CFDs this is tick/provider volume, not consolidated exchange volume.",
+  "start_date": "2024-01-01",
+  "requested_end_date_inclusive": "2026-12-24",
+  "instrument_ids": [
+    "audusd",
+    "eurusd",
+    "gbpusd",
+    "nzdusd",
+    "usdcad",
+    "usdchf",
+    "usdjpy",
+    "audcad",
+    "audjpy",
+    "audnzd",
+    "euraud",
+    "eurcad",
+    "eurchf",
+    "eurgbp",
+    "eurjpy",
+    "eurnzd",
+    "gbpchf",
+    "gbpjpy",
+    "nzdjpy",
+    "xauusd",
+    "xagusd",
+    "xptcmdusd",
+    "xpdcmdusd",
+    "coppercmdusd",
+    "brentcmdusd",
+    "lightcmdusd",
+    "gascmdusd",
+    "dieselcmdusd",
+    "dollaridxusd",
+    "usa30idxusd",
+    "usa500idxusd",
+    "usatechidxusd",
+    "ussc2000idxusd",
+    "volidxusd",
+    "deuidxeur",
+    "gbridxgbp",
+    "jpnidxjpy",
+    "ausidxaud",
+    "aaplususd",
+    "msftususd",
+    "nvdaususd",
+    "amznususd",
+    "googususd",
+    "jpmususd",
+    "brkbususd",
+    "avgoususd",
+    "nflxususd",
+    "orclususd"
+  ],
+  "categories": {
+    "forex": [
+      "audusd",
+      "eurusd",
+      "gbpusd",
+      "nzdusd",
+      "usdcad",
+      "usdchf",
+      "usdjpy",
+      "audcad",
+      "audjpy",
+      "audnzd",
+      "euraud",
+      "eurcad",
+      "eurchf",
+      "eurgbp",
+      "eurjpy",
+      "eurnzd",
+      "gbpchf",
+      "gbpjpy",
+      "nzdjpy"
+    ],
+    "metals": [
+      "xauusd",
+      "xagusd",
+      "xptcmdusd",
+      "xpdcmdusd",
+      "coppercmdusd"
+    ],
+    "energy": [
+      "brentcmdusd",
+      "lightcmdusd",
+      "gascmdusd",
+      "dieselcmdusd"
+    ],
+    "indices": [
+      "dollaridxusd",
+      "usa30idxusd",
+      "usa500idxusd",
+      "usatechidxusd",
+      "ussc2000idxusd",
+      "volidxusd",
+      "deuidxeur",
+      "gbridxgbp",
+      "jpnidxjpy",
+      "ausidxaud"
+    ],
+    "equities": [
+      "aaplususd",
+      "msftususd",
+      "nvdaususd",
+      "amznususd",
+      "googususd",
+      "jpmususd",
+      "brkbususd",
+      "avgoususd",
+      "nflxususd",
+      "orclususd"
+    ]
+  },
+  "files_done": [
+    "audusd",
+    "eurusd",
+    "gbpusd",
+    "nzdusd"
+  ],
+  "errors": [],
+  "instrument_quality": {
+    "audusd": {
+      "category": "forex",
+      "instrument": "audusd",
+      "raw_15m_rows": 74284,
+      "first_timestamp_utc": "2024-01-01T22:00:00+00:00",
+      "last_timestamp_utc": "2026-12-23T23:45:00+00:00",
+      "duplicate_rows_removed": 0,
+      "timestamp_alignment_ok": true,
+      "finite_values_ok": true,
+      "positive_prices_ok": true,
+      "nonnegative_volume_ok": true,
+      "ohlc_consistency_ok": true,
+      "no_future_timestamps": true,
+      "observed_15m_gaps": 163,
+      "gap_policy": "Session/weekend/holiday gaps are expected for non-24/7 markets; unexplained in-session gaps require review.",
+      "daily_basis": "UTC calendar day; market sessions are not assumed to contain 96 bars.",
+      "derived": {
+        "30m": {
+          "rows": 37140,
+          "file": "datasets/forex/audusd_30m.csv.gz"
+        },
+        "1h": {
+          "rows": 18568,
+          "file": "datasets/forex/audusd_1h.csv.gz"
+        },
+        "2h": {
+          "rows": 9180,
+          "file": "datasets/forex/audusd_2h.csv.gz"
+        },
+        "4h": {
+          "rows": 4481,
+          "file": "datasets/forex/audusd_4h.csv.gz"
+        },
+        "6h": {
+          "rows": 2934,
+          "file": "datasets/forex/audusd_6h.csv.gz"
+        },
+        "8h": {
+          "rows": 2161,
+          "file": "datasets/forex/audusd_8h.csv.gz"
+        },
+        "12h": {
+          "rows": 1388,
+          "file": "datasets/forex/audusd_12h.csv.gz"
+        },
+        "1d": {
+          "rows": 933,
+          "file": "datasets/forex/audusd_1d.csv.gz"
+        }
+      },
+      "status": "STRUCTURAL_CHECKS_PASSED",
+      "raw_file": "raw/forex/audusd_15m.csv.gz"
+    },
+    "eurusd": {
+      "category": "forex",
+      "instrument": "eurusd",
+      "raw_15m_rows": 74287,
+      "first_timestamp_utc": "2024-01-01T22:00:00+00:00",
+      "last_timestamp_utc": "2026-12-23T23:45:00+00:00",
+      "duplicate_rows_removed": 0,
+      "timestamp_alignment_ok": true,
+      "finite_values_ok": true,
+      "positive_prices_ok": true,
+      "nonnegative_volume_ok": true,
+      "ohlc_consistency_ok": true,
+      "no_future_timestamps": true,
+      "observed_15m_gaps": 166,
+      "gap_policy": "Session/weekend/holiday gaps are expected for non-24/7 markets; unexplained in-session gaps require review.",
+      "daily_basis": "UTC calendar day; market sessions are not assumed to contain 96 bars.",
+      "derived": {
+        "30m": {
+          "rows": 37140,
+          "file": "datasets/forex/eurusd_30m.csv.gz"
+        },
+        "1h": {
+          "rows": 18567,
+          "file": "datasets/forex/eurusd_1h.csv.gz"
+        },
+        "2h": {
+          "rows": 9179,
+          "file": "datasets/forex/eurusd_2h.csv.gz"
+        },
+        "4h": {
+          "rows": 4479,
+          "file": "datasets/forex/eurusd_4h.csv.gz"
+        },
+        "6h": {
+          "rows": 2933,
+          "file": "datasets/forex/eurusd_6h.csv.gz"
+        },
+        "8h": {
+          "rows": 2160,
+          "file": "datasets/forex/eurusd_8h.csv.gz"
+        },
+        "12h": {
+          "rows": 1387,
+          "file": "datasets/forex/eurusd_12h.csv.gz"
+        },
+        "1d": {
+          "rows": 933,
+          "file": "datasets/forex/eurusd_1d.csv.gz"
+        }
+      },
+      "status": "STRUCTURAL_CHECKS_PASSED",
+      "raw_file": "raw/forex/eurusd_15m.csv.gz"
+    },
+    "gbpusd": {
+      "category": "forex",
+      "instrument": "gbpusd",
+      "raw_15m_rows": 74285,
+      "first_timestamp_utc": "2024-01-01T22:00:00+00:00",
+      "last_timestamp_utc": "2026-12-23T23:45:00+00:00",
+      "duplicate_rows_removed": 0,
+      "timestamp_alignment_ok": true,
+      "finite_values_ok": true,
+      "positive_prices_ok": true,
+      "nonnegative_volume_ok": true,
+      "ohlc_consistency_ok": true,
+      "no_future_timestamps": true,
+      "observed_15m_gaps": 165,
+      "gap_policy": "Session/weekend/holiday gaps are expected for non-24/7 markets; unexplained in-session gaps require review.",
+      "daily_basis": "UTC calendar day; market sessions are not assumed to contain 96 bars.",
+      "derived": {
+        "30m": {
+          "rows": 37139,
+          "file": "datasets/forex/gbpusd_30m.csv.gz"
+        },
+        "1h": {
+          "rows": 18567,
+          "file": "datasets/forex/gbpusd_1h.csv.gz"
+        },
+        "2h": {
+          "rows": 9178,
+          "file": "datasets/forex/gbpusd_2h.csv.gz"
+        },
+        "4h": {
+          "rows": 4480,
+          "file": "datasets/forex/gbpusd_4h.csv.gz"
+        },
+        "6h": {
+          "rows": 2933,
+          "file": "datasets/forex/gbpusd_6h.csv.gz"
+        },
+        "8h": {
+          "rows": 2160,
+          "file": "datasets/forex/gbpusd_8h.csv.gz"
+        },
+        "12h": {
+          "rows": 1387,
+          "file": "datasets/forex/gbpusd_12h.csv.gz"
+        },
+        "1d": {
+          "rows": 933,
+          "file": "datasets/forex/gbpusd_1d.csv.gz"
+        }
+      },
+      "status": "STRUCTURAL_CHECKS_PASSED",
+      "raw_file": "raw/forex/gbpusd_15m.csv.gz"
+    },
+    "nzdusd": {
+      "category": "forex",
+      "instrument": "nzdusd",
+      "raw_15m_rows": 74264,
+      "first_timestamp_utc": "2024-01-01T22:00:00+00:00",
+      "last_timestamp_utc": "2026-12-23T23:45:00+00:00",
+      "duplicate_rows_removed": 0,
+      "timestamp_alignment_ok": true,
+      "finite_values_ok": true,
+      "positive_prices_ok": true,
+      "nonnegative_volume_ok": true,
+      "ohlc_consistency_ok": true,
+      "no_future_timestamps": true,
+      "observed_15m_gaps": 174,
+      "gap_policy": "Session/weekend/holiday gaps are expected for non-24/7 markets; unexplained in-session gaps require review.",
+      "daily_basis": "UTC calendar day; market sessions are not assumed to contain 96 bars.",
+      "derived": {
+        "30m": {
+          "rows": 37124,
+          "file": "datasets/forex/nzdusd_30m.csv.gz"
+        },
+        "1h": {
+          "rows": 18560,
+          "file": "datasets/forex/nzdusd_1h.csv.gz"
+        },
+        "2h": {
+          "rows": 9177,
+          "file": "datasets/forex/nzdusd_2h.csv.gz"
+        },
+        "4h": {
+          "rows": 4479,
+          "file": "datasets/forex/nzdusd_4h.csv.gz"
+        },
+        "6h": {
+          "rows": 2933,
+          "file": "datasets/forex/nzdusd_6h.csv.gz"
+        },
+        "8h": {
+          "rows": 2160,
+          "file": "datasets/forex/nzdusd_8h.csv.gz"
+        },
+        "12h": {
+          "rows": 1387,
+          "file": "datasets/forex/nzdusd_12h.csv.gz"
+        },
+        "1d": {
+          "rows": 933,
+          "file": "datasets/forex/nzdusd_1d.csv.gz"
+        }
+      },
+      "status": "STRUCTURAL_CHECKS_PASSED",
+      "raw_file": "raw/forex/nzdusd_15m.csv.gz"
+    }
+  },
+  "status": "COLLECTING",
+  "data_only_no_orders": true,
+  "last_completed_instrument": "nzdusd",
+  "updated_at": "2026-12-24T17:33:04.595116+00:00",
+  "tasks_total": 48,
+  "tasks_done": 4,
+  "effective_end_exclusive_utc": 1798070400,
+  "effective_end_inclusive_date": "2026-12-23"
+}
