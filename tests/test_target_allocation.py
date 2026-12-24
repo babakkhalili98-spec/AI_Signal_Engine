@@ -23,3 +23,10 @@ def test_explicit_allocations_must_be_complete_descending_and_total_100():
 def test_target_count_is_limited_to_three():
     with pytest.raises(ValueError):
         allocation_percentages(4)
+
+
+def test_priority_weights_are_configurable():
+    assert allocation_percentages(3, priority_weights=(5, 3, 1))[0] > allocation_percentages(3, priority_weights=(5, 3, 1))[1]
+    assert allocation_percentages(3, priority_weights=(5, 3, 1))[1] > allocation_percentages(3, priority_weights=(5, 3, 1))[2]
+    with pytest.raises(ValueError):
+        allocation_percentages(3, priority_weights=(1, 2, 3))
