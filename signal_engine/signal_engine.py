@@ -223,27 +223,6 @@ class SignalEngine:
                 f"- {item.get('label')}: امتیاز {item.get('evidence_score')}/100، "
                 f"سهم {item.get('points')}/{item.get('maximum_points')}؛ {item.get('reason')}"
             )
-            details = item.get("details") or {}
-            if item.get("category") == "RSI":
-                value = details.get("current_rsi")
-                if value is not None:
-                    lines.append(f"  مقدار RSI: {value}")
-                divergence = details.get("divergence") or {}
-                active_divergences = [
-                    name for name, active in divergence.items()
-                    if name in {"regular_bullish", "regular_bearish", "hidden_bullish", "hidden_bearish"} and active
-                ]
-                divergence_labels = {
-                    "regular_bullish": "مثبت معمولی",
-                    "regular_bearish": "منفی معمولی",
-                    "hidden_bullish": "مثبت مخفی",
-                    "hidden_bearish": "منفی مخفی",
-                }
-                if active_divergences:
-                    labels = [divergence_labels[name] for name in active_divergences]
-                    lines.append("  واگرایی‌های ثبت‌شده در RSI: " + "، ".join(labels))
-                else:
-                    lines.append("  واگرایی تأییدشده‌ای در RSI ثبت نشد.")
         if not report.get("supporting_evidence"):
             lines.append("- شواهد همسو برای صدور سیگنال وجود ندارد.")
 
@@ -258,6 +237,54 @@ class SignalEngine:
             lines.append(f"- {item.get('label')}: {item.get('reason')}")
         if not report.get("unconfirmed_evidence"):
             lines.append("- همه دسته‌های بررسی‌شده دست‌کم یک خروجی معتبر داشتند.")
+
+        evidence_items = (
+            report.get("supporting_evidence", [])
+            + report.get("opposing_evidence", [])
+            + report.get("unconfirmed_evidence", [])
+        )
+        rsi_item = next((item for item in evidence_items if item.get("category") == "RSI"), None)
+        if rsi_item:
+            details = rsi_item.get("details") or {}
+            trend = details.get("trend") or {}
+            momentum = details.get("momentum") or {}
+            divergence = details.get("divergence") or {}
+            lines.extend(["", "تحلیل RSI (همه زیرمجموعه‌ها در همین دسته):"])
+            if details.get("current_rsi") is not None:
+                lines.append(f"- مقدار RSI(14): {details.get('current_rsi')}")
+            if trend.get("direction"):
+                lines.append(f"- جهت روند RSI: {trend.get('direction')}")
+            if trend.get("trend_strength") is not None:
+                lines.append(f"- قدرت روند RSI: {trend.get('trend_strength')}")
+            if momentum.get("direction"):
+                lines.append(f"- مومنتوم RSI: {momentum.get('direction')}")
+            divergence_labels = {
+                "regular_bullish": "مثبت معمولی",
+                "regular_bearish": "منفی معمولی",
+                "hidden_bullish": "مثبت مخفی",
+                "hidden_bearish": "منفی مخفی",
+            }
+            active_divergences = [
+                divergence_labels[name]
+                for name in divergence_labels
+                if divergence.get(name) is True
+            ]
+            lines.append(
+                "- واگرایی RSI: " + ("، ".join(active_divergences) if active_divergences else "مورد تأییدشده‌ای ثبت نشد")
+            )
+            lines.append(f"- نتیجه دسته RSI: {rsi_item.get('direction', 'NONE')}؛ {rsi_item.get('reason', '')}")
+
+        quality = report.get("data_quality") or {}
+        if quality:
+            lines.append(
+                f"کیفیت داده: {quality.get('candle_count', 'نامشخص')} کندل بسته از "
+                f"{quality.get('source_candle_count', quality.get('candle_count', 'نامشخص'))} کندل ورودی."
+            )
+            if quality.get("forming_candle_excluded"):
+                lines.append("کندل در حال تشکیل از تحلیل کنار گذاشته شد.")
+        market_data = report.get("market_data") or {}
+        if market_data.get("source"):
+            lines.append(f"منبع داده بازار: {market_data.get('source')}")
 
         risk = report.get("risk") or {}
         if risk:
