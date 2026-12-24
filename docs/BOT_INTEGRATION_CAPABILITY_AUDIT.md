@@ -8,10 +8,10 @@ Status meanings: IMPLEMENTED = code and tests exist; PARTIAL = some code exists 
 | Capability | Status | Evidence / gap |
 |---|---|---|
 | Signal lifecycle journal, stable caller-supplied ID, event history | IMPLEMENTED / PARTIAL | core/signal_lifecycle.py persists signal, observations and idempotent events. Signal IDs are supplied by caller; permanent ID generation policy and explicit invalidation reason taxonomy need verification. |
-| Signal performance counts, win/loss/breakeven, per symbol/timeframe | PARTIAL | core/signal_journal_report.py and core/journal_performance.py provide summaries; reporting is weekly-oriented and calendar periods are not a complete shared interface. Invalid outcomes and all requested period windows need explicit treatment. |
-| Gross fixed-size and compounded gross capital scenarios | PARTIAL | core/journal_performance.py has gross-only scenarios and $1,000 default; relies on recorded per-signal USD stop-risk and does not provide complete daily/weekly/monthly/quarterly/semiannual/annual report orchestration. |
+| Signal performance counts, win/loss/breakeven/invalid, per symbol/timeframe | PARTIAL | UTC calendar cohorts exist for daily/weekly/monthly/quarterly/semiannual/annual reports; invalid and expired/cancelled outcomes are now separated from open/closed. Indicator/regime statistical reporting and journal-service/API wiring remain incomplete. |
+| Gross fixed-size and compounded gross capital scenarios | IMPLEMENTED / PARTIAL | $1,000 baseline, separate fixed gross and compounded gross scenarios, and peak-to-trough drawdown in USD/percent are now exposed by core/journal_performance.py and calendar-period reports. Dollar output correctly remains unavailable without recorded stop-risk/position size. End-to-end journal integration and period export remain partial. |
 | Net P&L with configurable commission/spread/slippage/funding | PARTIAL | RnD/RESUMABLE_BACKTEST_PLAN.md specifies cost model; live journal report clearly excludes costs. Need implemented cost scenarios and assumptions, not an implied net value. |
-| Maximum drawdown in R and USD/equity terms | PARTIAL | weekly journal computes max_drawdown_r using cumulative R from zero; peak-to-trough percentage/equity drawdown and full capital-series handling need implementation/verification. |
+| Maximum drawdown in R and USD/equity terms | PARTIAL | Fixed-size and compounded gross equity peak-to-trough drawdown in USD/percent are implemented in the capital-scenario primitive. Weekly journal R drawdown and unified report/export integration still need reconciliation and regression coverage. |
 | Walk-forward and untouched OOS gate | IMPLEMENTED / PARTIAL | RnD/walk_forward_validator.py and tests exist; resumable historical runner and leakage/purging integration remain incomplete. |
 | Resumable historical backtest scheduler/ledger | MISSING | RnD/RESUMABLE_BACKTEST_PLAN.md explicitly says prepared, not scheduled or executed. |
 | Signal-to-signal comparison | PARTIAL (first service added) | `core/signal_comparison.py` now compares normalized snapshots and reports observed field/tool differences separately from explicitly untested hypotheses. It is not yet wired to the shared API or backed by matched-cohort causal tests. |
@@ -25,7 +25,7 @@ Status meanings: IMPLEMENTED = code and tests exist; PARTIAL = some code exists 
 
 ## Work completed in this audit pass
 - Reviewed the existing shared API contract, lifecycle journal, performance report, capital scenarios, backtest engine, walk-forward validator, DNA engine, research engine/database/reporting, recurring-pattern research policy and their tests.
-- Preserved existing implementations; this audit adds no replacement engine and no order-capable API.
+- Preserved existing implementations; added gross equity drawdown and explicit invalid/expired/cancelled classification to the existing reporting primitive, with regression tests. No replacement engine or order-capable API was added.
 - Identified the next implementation gates below.
 
 ## Ordered implementation gates
