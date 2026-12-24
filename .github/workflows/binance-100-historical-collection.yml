@@ -47,6 +47,20 @@ jobs:
             cp -a data/historical/binance_vision_100/raw data/historical/binance_vision_100_all/
             cp -a data/historical/binance_vision_100/datasets data/historical/binance_vision_100_all/
             cp data/historical/binance_vision_100/progress.json data/historical/binance_vision_100_all/
+            python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("data/historical/binance_vision_100_all/progress.json")
+          m=json.loads(p.read_text())
+          universe=json.loads(Path("data/historical/binance_vision_100/universe_probe.json").read_text())
+          symbols=[x["symbol"] for x in universe["results"]]
+          assert len(symbols)==len(set(symbols))==100
+          assert set(m["symbols"]).issubset(symbols)
+          m["symbols"]=symbols
+          m["status"]="COLLECTING"
+          m["quality_status"]="IN_PROGRESS"
+          p.write_text(json.dumps(m,indent=2))
+          PY
           fi
           for cycle in $(seq 1 24); do
             echo "===== 100-symbol collection cycle $cycle/24 ====="
