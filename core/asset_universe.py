@@ -10,10 +10,11 @@ class AssetUniverse:
     }
     LEVERAGED_SUFFIXES = ("UP", "DOWN", "BULL", "BEAR", "3L", "3S", "5L", "5S")
 
-    def __init__(self, exchange, logger=None, additional_sources=None):
+    def __init__(self, exchange, logger=None, additional_sources=None, market_cap_provider=None):
         self.sources = [exchange]
         self.sources.extend(list(additional_sources or []))
         self.logger = logger
+        self.market_cap_provider = market_cap_provider
 
     @staticmethod
     def normalize_symbol(symbol):
@@ -122,15 +123,50 @@ class AssetUniverse:
         if not eligible:
             return fallback
 
-        # Use the greatest 24-hour quote turnover reported by any source.
-        if any(item[0] > 0 for item in eligible):
-            eligible.sort(key=lambda item: (item[0], item[1]), reverse=True)
-        else:
-            eligible.sort(key=lambda item: item[1], reverse=True)
-
         try:
             maximum = max(1, int(limit))
         except (TypeError, ValueError):
             maximum = 100
+
+        if self.market_cap_provider is not None:
+            method = getattr(self.market_cap_provider, "get_top_symbols", None)
+            if not callable(method):
+                raise TypeError("Market-cap provider must expose get_top_symbols(limit)")
+            try:
+                ranked_bases = method(limit=maximum)
+            except Exception as exc:
+                if self.logger:
+                    self.logger.error("Market-cap ranking unavailable; refusing volume-based substitution: %s", exc)
+                return fallback
+
+            available_by_base = {}
+            for normalized, (position, raw_symbol) in raw_by_symbol.items():
+                base = normalized[:-len(quote)]
+                available_by_base.setdefault(base, (position, raw_symbol))
+
+            selected = []
+            seen_bases = set()
+            for raw_base in ranked_bases:
+                base = self.normalize_symbol(raw_base)
+                if not base or base in seen_bases or base in self.STABLE_BASES:
+                    continue
+                seen_bases.add(base)
+                match = available_by_base.get(base)
+                if match is not None:
+                    selected.append(match[1])
+                if len(selected) >= maximum:
+                    break
+            if selected:
+                return selected
+            if self.logger:
+                self.logger.error("No top market-cap assets are listed on the configured exchanges")
+            return fallback
+
+        # Legacy fallback for callers that have not configured a market-cap provider.
+        # The production application always injects CoinGecko market-cap ranking.
+        if any(item[0] > 0 for item in eligible):
+            eligible.sort(key=lambda item: (item[0], item[1]), reverse=True)
+        else:
+            eligible.sort(key=lambda item: item[1], reverse=True)
 
         return [item[2] for item in eligible[:maximum]]
