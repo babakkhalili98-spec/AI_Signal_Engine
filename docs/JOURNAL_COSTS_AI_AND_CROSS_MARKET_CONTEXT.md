@@ -10,6 +10,10 @@
 - Reports separate gross R, actual/estimated costs and net result. Costs include
   commission, spread, slippage, funding and currency conversion; unknown costs
   stay marked unavailable.
+- Until venue schedules are configured, use a provisional 0.10% commission per
+  side on entry and exit notional (0.20% round trip for equal notionals). This
+  is an illustrative estimate only; actual exchange/broker fees replace it.
+  Spread, slippage, funding and conversion remain unknown unless supplied.
 - The $1,000 starting-capital view remains a scenario, not an account statement.
   Dollar P&L needs recorded position size; compounding needs a capital-aware
   sizing rule. Do not invent either.
@@ -45,6 +49,12 @@ validated score first, then asset-class-specific importance and data/liquidity
 quality; market capitalization is not a Forex ranking metric.
 
 Recurring patterns are hypotheses, not rules. Test each instrument/timeframe
-against timestamped history, costs, regimes, walk-forward and untouched
-out-of-sample data. Use the catalogue in `core/recurring_pattern_research.py`.
+and BUY/SELL direction against timestamped history, costs, regimes, hour,
+session, weekday, relative volume and event proximity. Include trend continuation,
+mean reversion, breakout/retest, failed breakout, candle/price structures,
+volatility compression/expansion, volume/order-flow, calendar/session effects
+and cross-asset lead/lag. Use the catalogue in
+`core/recurring_pattern_research.py`. DNA stores separate pattern reactions by
+direction/session/regime context; leader/follower order is rolling and may reverse.
+Only independently validated findings may influence production DNA.
 The 15m timeframe remains raw-data only; signal research starts at 30m.
