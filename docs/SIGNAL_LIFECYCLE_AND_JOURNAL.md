@@ -97,3 +97,48 @@ The Python analysis engine is the single source of truth. A versioned backend AP
 - Cloud: containerized worker/API, persistent database, cache, scheduler, encrypted secrets, backups, monitoring and restart policy. GitHub Actions is CI, not a permanent market-data worker.
 
 Recommended order: stable data contracts and journal migrations; service/API boundary and authentication; web dashboard; cloud deployment and persistent storage; Windows packaging; Android/iOS clients; notification adapters. Keep provider adapters, bot applications and client UIs separate from the analysis core. Select a cloud vendor and mobile framework only after resource, cost and deployment constraints are assessed.
+
+## Project reporting cadence (independent deliverables)
+
+The project maintains six separate reporting periods; each report covers only
+its own period and is not replaced by a shorter-period report:
+- Weekly: concise work-progress outcome, completed changes, tests/CI, blockers
+  and next priorities.
+- Every 14 days: independent technical review of architecture, implementation
+  quality, integration gaps and unresolved risks.
+- Monthly: independent product and market-data coverage review, journal and
+  signal-quality statistics when sufficient real observations exist.
+- Quarterly: independent performance/reliability review, parameter and source
+  assessment, and roadmap reprioritization.
+- Every six months: independent strategic review of market coverage, platform
+  readiness, operating cost and technical debt.
+- Annually: independent full-year review, evidence-based outcomes, major
+  failures/lessons and next-year roadmap.
+
+The canonical period definitions and report IDs are in
+`core/reporting_plan.py`. This is a specification/helper, not an active
+scheduler or automatic delivery: scheduler persistence, report generation from
+repository/CI/journal data, and messaging delivery still need deployment wiring.
+
+## Market microstructure and scan telemetry
+
+The analysis checklist explicitly includes:
+- Order Book: bid/ask depth, spread, imbalance and depth quality, with venue
+  and timestamp. Do not compare unlike venue snapshots as if consolidated.
+- Open Interest (OI): outstanding derivatives contracts, source, contract
+  type and change over time.
+- Funding Rate: current and historical funding, venue, settlement interval and
+  sign convention.
+- Volume Profile: volume by price, Value Area, Point of Control and profile
+  window; distinguish exchange volume from aggregated estimates.
+- On-chain Data: network transfers, exchange flows, active addresses and other
+  sourced chain metrics. Transfers alone do not prove buying or selling.
+- Market Activity: traded volume, trade count, volatility, turnover and
+  participation/breadth where the source supports them.
+- Scan timestamp and scan frequency: when each instrument/venue was last
+  checked, intended cadence, observed latency and stale-data status.
+
+These fields are not universally available for every asset class. OI and
+Funding Rate apply mainly to derivatives; on-chain metrics apply to supported
+blockchains; order-book depth is venue-specific. Missing or stale fields must
+be reported as unavailable, never fabricated or silently treated as zero.
