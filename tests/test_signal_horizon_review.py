@@ -44,7 +44,7 @@ def test_target_hit_and_capital_result_are_based_on_published_signal():
     assert reviews[0]["status_at_horizon"] == "TARGETS_COMPLETED"
     assert reviews[0]["realized_r_multiple"] == 1.0
     summary = summarize_horizon_performance(reviews)
-    assert summary["one_week"]["winners"] == 1
+    assert summary["one_week"]["closed_winners"] == 1
     assert summary["one_week"]["capital_scenarios"]["fixed_risk"]["final_capital"] == 1020
 
 
