@@ -1,7 +1,7 @@
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from core.market_dominance_report import build_dominance_report, report_due
+from core.market_dominance_report import build_dominance_report, daily_report_id, report_due
 
 
 def test_market_groups_are_separate_and_missing_data_is_not_invented():
@@ -18,3 +18,11 @@ def test_daily_report_time_uses_london_timezone_and_weekdays():
     assert report_due("forex", datetime(2026, 12, 21, 9, 0, tzinfo=tz))
     assert not report_due("forex", datetime(2026, 12, 20, 10, 0, tzinfo=tz))
     assert report_due("crypto", datetime(2026, 12, 20, 9, 0, tzinfo=tz))
+
+
+
+def test_daily_report_id_is_unique_per_market_and_stable_per_london_day():
+    tz = ZoneInfo("Europe/London")
+    now = datetime(2026, 12, 21, 9, 0, tzinfo=tz)
+    assert daily_report_id("crypto", now) == "DOM-CRYPTO-2026-12-21"
+    assert daily_report_id("stocks", now) != daily_report_id("crypto", now)
