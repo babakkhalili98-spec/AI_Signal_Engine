@@ -94,6 +94,7 @@ def compare(symbol: str, timeframe: str) -> dict:
         official = load_official(symbol, timeframe)
         start_ms = int(START.timestamp() * 1_000)
         end_ms = int(END.timestamp() * 1_000)
+        print(f'{symbol} {timeframe}: local timestamp range {local.timestamp.min() if len(local) else "EMPTY"}..{local.timestamp.max() if len(local) else "EMPTY"}; requested {start_ms}..{end_ms}', flush=True)
         local = local[(local.timestamp >= start_ms) & (local.timestamp < end_ms)]
         official = official[(official.timestamp >= start_ms) & (official.timestamp < end_ms)]
 
