@@ -404,8 +404,8 @@ class BaleSender:
             return ": ".join(str(item.get(k) or "").strip() for k in ("label", "reason") if item.get(k))
         reasons = [line for item in supporting[:3] if (line := evidence_line(item))]
         warnings = [line for item in opposing[:1] if (line := evidence_line(item))]
-        rationale = "Why this signal?\\n" + "\\n".join("- " + line for line in reasons or ["No supporting evidence recorded"])
-        rationale += "\\nWarning: " + (warnings[0] if warnings else "No opposing evidence recorded")
+        rationale = "WHY THIS SIGNAL?\n" + "\n".join("- " + line for line in reasons or ["No supporting evidence recorded"])
+        rationale += "\nWarning: " + (warnings[0] if warnings else "No opposing evidence recorded")
 
         analysis_text = str(signal.get("analysis_text") or "").strip()
         if len(analysis_text) > 2500:
