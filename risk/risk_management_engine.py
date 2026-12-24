@@ -367,12 +367,11 @@ class RiskManagementEngine:
                 if isinstance(item, dict) and item.get("price") is not None
             ]
             if first_targets:
-                if tp1 is None:
-                    tp1 = first_targets[0]
-                if tp2 is None and len(first_targets) > 1:
-                    tp2 = first_targets[1]
-                if tp3 is None and len(first_targets) > 2:
-                    tp3 = first_targets[2]
+                tp1 = first_targets[0]
+                tp2 = first_targets[1] if len(first_targets) > 1 else None
+                tp3 = first_targets[2] if len(first_targets) > 2 else None
+        elif target_levels == []:
+            target_levels = None
 
         levels_source = signal.get("levels_source", "signal_provided")
 
