@@ -1,84 +1,121 @@
 """Evidence-led catalogue of recurring market-pattern hypotheses.
 
-These are research candidates, not signal rules. Each must be re-tested per
-instrument, timeframe, market regime and data source before any production use.
+Candidates are evaluated per instrument, timeframe, direction and regime.
+Nothing in this catalogue is an active signal rule until validated.
 """
 from __future__ import annotations
-
-RECURRING_PATTERN_HYPOTHESES = {
-    "intraday_time_series_momentum": {
-        "markets": ("forex", "stocks", "indices", "commodities", "crypto"),
-        "test": "prior-session or early-session directional return versus later-session return",
-        "conditioning": ("volatility", "liquidity", "volume", "scheduled_news"),
-        "evidence_strength": "multi_market_academic_evidence",
-        "caution": "effect varies by market, session and liquidity regime",
-    },
-    "session_open_close_continuation": {
-        "markets": ("stocks", "indices", "forex", "commodities"),
-        "test": "opening-period return predicts closing-period return",
-        "conditioning": ("volatility", "volume", "macro_news"),
-        "evidence_strength": "market_specific_academic_evidence",
-        "caution": "published ETF result must not be generalized to every instrument",
-    },
-    "volume_conditioned_momentum_reversal": {
-        "markets": ("stocks", "indices", "commodities", "crypto", "forex"),
-        "test": "momentum versus reversal after unusually high or low relative turnover",
-        "conditioning": ("relative_volume", "return_dispersion", "liquidity"),
-        "evidence_strength": "academic_evidence_with_asset_class_variation",
-        "caution": "spot FX volume is broker/feed-specific, not consolidated market volume",
-    },
-    "volatility_clustering_and_jump_risk": {
-        "markets": ("crypto", "forex", "stocks", "indices", "commodities"),
-        "test": "conditional volatility, jump frequency and post-jump continuation/reversal",
-        "conditioning": ("session", "weekday", "news", "liquidity"),
-        "evidence_strength": "repeated_empirical_evidence",
-        "caution": "volatility predictability is not directional predictability",
-    },
-    "calendar_and_weekday_seasonality": {
-        "markets": ("crypto", "forex", "stocks", "indices", "commodities"),
-        "test": "weekday, month, quarter, holiday and weekend effects in returns, volatility and volume",
-        "conditioning": ("sample_period", "exchange_calendar", "timezone"),
-        "evidence_strength": "mixed_and_regime_dependent",
-        "caution": "crypto return effects often fail robustness tests; volume seasonality is more persistent",
-    },
-    "forex_candlestick_reversal_patterns": {
-        "markets": ("forex",),
-        "test": "piercing-line and dark-cloud-cover patterns with spread-aware entry and exit",
-        "conditioning": ("pair", "timeframe", "spread", "session", "trend_regime"),
-        "evidence_strength": "published_multi_pair_historical_study",
-        "caution": "costs materially reduce results; avoid data-snooping and multiple-testing bias",
-    },
-    "cross_asset_lead_lag_and_confirmation": {
-        "markets": ("forex", "crypto", "stocks", "indices", "commodities", "precious_metals"),
-        "test": "lagged returns, volatility and breadth across economically related instruments",
-        "conditioning": ("rolling_correlation", "regime", "event_window", "timestamp_alignment"),
-        "evidence_strength": "candidate_for_project_specific_testing",
-        "caution": "correlation is unstable and does not establish causality",
-    },
-}
 
 RESEARCH_TIMEFRAMES = ("30m", "1h", "2h", "4h", "6h", "8h", "12h", "1d")
 RAW_ONLY_TIMEFRAMES = ("15m",)
 
+PATTERN_FAMILIES = {
+    "trend_and_momentum": (
+        "time_series_momentum", "session_momentum", "opening_range_breakout",
+        "trend_pullback_continuation", "momentum_acceleration", "momentum_exhaustion",
+        "multi_timeframe_trend_alignment",
+    ),
+    "reversal_and_mean_reversion": (
+        "mean_reversion", "overextension_reversal", "failed_breakout",
+        "false_breakdown", "support_resistance_rejection", "range_boundary_reversal",
+        "piercing_line", "dark_cloud_cover", "engulfing", "pin_bar",
+    ),
+    "range_and_breakout": (
+        "range_compression", "volatility_squeeze", "volatility_expansion",
+        "breakout_retest", "breakout_failure", "gap_fill", "opening_range",
+    ),
+    "candlestick_and_price_structure": (
+        "inside_bar", "outside_bar", "higher_high_higher_low",
+        "lower_high_lower_low", "double_top", "double_bottom",
+        "head_and_shoulders", "triangle", "flag_and_pennant",
+    ),
+    "volume_and_order_flow": (
+        "relative_volume_spike", "volume_price_divergence", "volume_climax",
+        "order_book_imbalance", "liquidity_sweep", "absorption",
+        "open_interest_price_divergence", "funding_extreme",
+    ),
+    "calendar_and_session": (
+        "hour_of_day_seasonality", "weekday_seasonality", "month_end_effect",
+        "weekend_activity", "session_open_close", "session_overlap",
+        "pre_news_and_post_news_drift",
+    ),
+    "cross_asset": (
+        "rolling_correlation", "dynamic_lead_lag", "relative_strength",
+        "breadth_confirmation", "cross_market_divergence", "safe_haven_rotation",
+    ),
+    "risk_and_market_regime": (
+        "volatility_clustering", "jump_continuation_or_reversal",
+        "trend_vs_range_regime", "liquidity_regime_change",
+    ),
+}
+
+RECURRING_PATTERN_HYPOTHESES = {
+    "intraday_time_series_momentum": {
+        "markets": ("forex", "stocks", "indices", "commodities", "crypto"),
+        "test": "prior-session or early-session return versus later-session return",
+        "conditioning": ("volatility", "liquidity", "volume", "scheduled_news"),
+        "caution": "market, session and regime dependent; not a universal edge",
+    },
+    "session_open_close_continuation": {
+        "markets": ("stocks", "indices", "forex", "commodities"),
+        "test": "opening-period return predicts later or closing-period return",
+        "conditioning": ("exchange_session", "volatility", "relative_volume", "macro_news"),
+        "caution": "published ETF evidence must not be generalized to all symbols",
+    },
+    "volume_conditioned_momentum_reversal": {
+        "markets": ("stocks", "indices", "commodities", "crypto", "forex"),
+        "test": "momentum versus reversal after abnormal relative turnover",
+        "conditioning": ("relative_volume", "return_dispersion", "liquidity"),
+        "caution": "spot FX volume is feed-specific, not consolidated market volume",
+    },
+    "volatility_clustering_and_jump_risk": {
+        "markets": ("crypto", "forex", "stocks", "indices", "commodities", "precious_metals"),
+        "test": "conditional volatility and post-jump continuation or reversal",
+        "conditioning": ("session", "weekday", "news", "liquidity"),
+        "caution": "volatility predictability is not directional predictability",
+    },
+    "calendar_and_weekday_seasonality": {
+        "markets": ("crypto", "forex", "stocks", "indices", "commodities"),
+        "test": "weekday, month, quarter, holiday and weekend effects",
+        "conditioning": ("sample_period", "exchange_calendar", "timezone"),
+        "caution": "seasonality is unstable and vulnerable to data snooping",
+    },
+    "forex_candlestick_reversals": {
+        "markets": ("forex",),
+        "test": "piercing-line, dark-cloud-cover, engulfing and pin-bar outcomes",
+        "conditioning": ("pair", "timeframe", "spread", "session", "trend_regime", "direction"),
+        "caution": "costs materially reduce results; test BUY and SELL separately",
+    },
+    "cross_asset_lead_lag": {
+        "markets": ("forex", "crypto", "stocks", "indices", "commodities", "precious_metals"),
+        "test": "rolling lead-lag and confirmation among economically related assets",
+        "conditioning": ("rolling_correlation", "regime", "event_window", "timestamp_alignment"),
+        "caution": "leader/follower ordering can reverse; correlation is not causality",
+    },
+}
+
+RESEARCH_DIMENSIONS = (
+    "symbol", "market", "timeframe", "direction", "hour_utc", "trading_session",
+    "weekday", "month", "volatility_regime", "trend_regime", "relative_volume_bucket",
+    "news_event_proximity", "spread_bucket", "data_source",
+)
+
 
 def hypotheses_for_market(market: str) -> dict:
-    """Return research hypotheses relevant to a normalized market category."""
     market = str(market).strip().lower()
-    return {
-        key: value for key, value in RECURRING_PATTERN_HYPOTHESES.items()
-        if market in value["markets"]
-    }
+    return {key: value for key, value in RECURRING_PATTERN_HYPOTHESES.items()
+            if market in value["markets"]}
 
 
 def research_requirements() -> tuple[str, ...]:
-    """Minimum controls required before accepting a recurring-pattern claim."""
     return (
         "timestamped point-in-time OHLCV and source provenance",
-        "per-instrument and per-timeframe sample counts",
+        "per-symbol, timeframe and BUY/SELL sample counts",
+        "hour, session, weekday, month and volatility/trend-regime breakdowns",
         "in-sample, walk-forward and untouched out-of-sample results",
-        "spread, commission, slippage and relevant funding costs",
+        "spread, commission, slippage, funding and conversion costs",
         "multiple-testing and data-snooping correction",
-        "regime, session, weekday and event-window breakdowns",
         "benchmark against a simple no-pattern baseline",
         "confidence intervals and minimum sample-size disclosure",
+        "dynamic rolling leader/follower analysis with lag and stability tests",
+        "no promotion to DNA production rules before independent validation",
     )
