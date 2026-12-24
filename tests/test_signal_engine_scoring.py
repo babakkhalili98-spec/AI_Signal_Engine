@@ -1,6 +1,15 @@
 from signal_engine.signal_engine import SignalEngine
 
 
+def sample_candles(count=160):
+    rows = []
+    for index in range(count):
+        close = 100.0 + index * 0.05 + (index % 7) * 0.01
+        rows.append({"timestamp": index, "open": close - 0.1, "high": close + 0.5,
+                     "low": close - 0.5, "close": close, "volume": 1000.0 + index})
+    return rows
+
+
 class FakeIndicator:
     def __init__(self, direction="NONE", score=0.0, valid=True, reason="test"):
         self.direction, self.score, self.valid, self.reason = direction, score, valid, reason
