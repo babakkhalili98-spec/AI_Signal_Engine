@@ -22,7 +22,7 @@ Risk Engine
     ->
 Score Engine
     ->
-Global Position Selection
+Signal Selection
     ->
 Database / Dispatcher
 
@@ -106,8 +106,8 @@ class AISignalEngine:
 
         self.exchange = ExchangeClient()
 
-        # Public providers are read-only research sources. Tabdeal remains
-        # the configured execution exchange.
+        # All exchange connections are market-data sources only.
+        # No exchange order endpoint is called in signal-only mode.
         self.binance = BinancePublicProvider()
         self.bybit = BybitPublicProvider()
 
@@ -212,8 +212,7 @@ class AISignalEngine:
             )
         )
 
-        # Signal-only mode: open-position limits belong to a future
-        # execution adapter and must not suppress signal generation.
+        # Signal-only mode: open-position limits are not used in analysis.
 
         self.logger.info(
             f"Symbols : {len(self.symbols)}"
