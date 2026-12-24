@@ -73,3 +73,39 @@ This is the working completion register for AI Signal Engine. It is intentionall
 ## Definition of done
 
 A section is complete only when its implementation, tests, operational status, known limitations and acceptance evidence agree. "Planned", "catalogued", "documented" and "connected" are distinct statuses.
+
+
+## Explicit future R&D work — not yet implemented or validated
+
+The following are planned research and acceptance tasks. Recording them here does not mean they are implemented, tested, or approved for production.
+
+### Historical/live correctness and anti-bias validation
+- Add a dedicated look-ahead-bias test pack. Replay each historical decision using only information whose event/availability timestamp is at or before that decision; detect future candle access, centered windows, negative shifts, forward-filled future values, and leakage in feature/label construction.
+- Add indicator stability/parity tests. For identical closed-candle inputs, compare historical batch calculations with incremental/live calculations; test warm-up periods, recursive indicators, candle revisions, missing bars, timeframe aggregation and restart/replay behavior. Forming candles must be treated explicitly and must not silently contaminate closed-candle signals.
+- Add historical-to-observed-behavior reconciliation. Compare timestamped signals and subsequent market paths from chronological replay with the same engine's recorded live observations, explaining differences caused by data source, candle closure, latency, revisions, sessions, symbol mapping and code/config versions. Do not equate signal-outcome analysis with order fills.
+- These checks must be implemented and pass before broad performance backtests are accepted. They are future work, not a claim about current capability.
+
+### Instrument × timeframe research matrix (R&D first)
+Run separate, reproducible research for every supported market, instrument and timeframe across FX pairs, crypto assets, equity indices, individual equities when coverage exists, energy, metals and other supported instruments. Never assume that a result transfers between instruments or venues.
+
+For each exact instrument + venue/provider + timeframe, and separately for BUY and SELL, R&D must evaluate:
+- suitable indicators, features, pattern families and combinations; incremental value and redundancy;
+- minimum entry-score threshold and threshold stability across regimes;
+- position capital allocation / margin usage as a fraction of available capital;
+- leverage level and leverage sensitivity, including venue/instrument limits and contract multiplier;
+- structural stop distance, resulting notional exposure and cash risk; distinguish margin allocation, leverage, notional and loss-at-stop;
+- sample size, uncertainty, drawdown, expectancy, adverse/favourable excursion, regime/session/event dependence and data quality;
+- out-of-sample and walk-forward performance, multiple-testing correction, and degradation/drift.
+
+Keep BUY and SELL profiles distinct. Keep each symbol and timeframe distinct. Do not prescribe a universal allocation, leverage, indicator set or score threshold. Missing contract metadata or currency conversion means sizing is unavailable, not guessed.
+
+### Dynamic scoring (research only until final approval)
+- Preserve the existing production 100-point score table and thresholds unchanged during current development and initial testing.
+- R&D may test alternative per-instrument/per-timeframe/per-direction score thresholds, feature sets and candidate weights in isolated, versioned experiments.
+- Select tools and thresholds only from evidence with frozen data/code/config manifests, chronological validation, untouched OOS confirmation, uncertainty reporting and independent review.
+- Dynamic scoring may be considered for production only at the final validation stage after the agreed test pack; no automatic transfer from R&D to production DNA or score weights.
+
+### Market coverage clarification
+- FX coverage is a planned integration/verification task for TradingView and Alpari; catalogue entries or chart visibility do not prove an authorized automated feed is connected.
+- Metals and energy symbols may be available through more than one asset-class provider (including crypto-listed or FX/broker instruments). Treat each exact contract/ticker/provider as a separate instrument; do not infer coverage or equivalence from the asset label alone.
+- Equity and index coverage remains to be mapped and verified separately.
