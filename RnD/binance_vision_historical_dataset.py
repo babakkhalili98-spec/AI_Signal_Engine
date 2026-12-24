@@ -164,18 +164,20 @@ def build(root,m,symbols,start_ts,end_ts):
 
 def main():
     ap=argparse.ArgumentParser()
-    ap.add_argument("--start",default="2024-01-01"); ap.add_argument("--end",default="2026-12-24")
+    ap.add_argument("--start",default="2024-01-01"); ap.add_argument("--end",default=None,help="Optional inclusive end date; by default collect through the last complete UTC day.")
     ap.add_argument("--output",default="data/historical/binance_vision"); ap.add_argument("--symbols",default=",".join(SYMBOLS))
     ap.add_argument("--max-files",type=int,default=40); ap.add_argument("--pause",type=float,default=.05)
     a=ap.parse_args(); symbols=[x.strip().upper() for x in a.symbols.split(",") if x.strip()]
     root=Path(a.output); root.mkdir(parents=True,exist_ok=True)
     start_ts=utc_ts(date.fromisoformat(a.start))
-    now=int(datetime.now(timezone.utc).timestamp())
-    requested_end=utc_ts(date.fromisoformat(a.end)+timedelta(days=1))
     today_start=utc_ts(datetime.now(timezone.utc).date())
+    requested_end=utc_ts(date.fromisoformat(a.end)+timedelta(days=1)) if a.end else today_start
     end_ts=min(requested_end,today_start)
     effective_day=datetime.fromtimestamp(end_ts,timezone.utc).date()
-    m=manifest_load(root,a.start,a.end,symbols); s=session()
+    effective_end_inclusive_date=datetime.fromtimestamp(end_ts-STEP,timezone.utc).date().isoformat()
+    m=manifest_load(root,a.start,effective_end_inclusive_date,symbols)
+    m["end_date_inclusive"]=effective_end_inclusive_date
+    m["requested_end_date_inclusive"]=a.end; s=session()
     todo=tasks(symbols,a.start,effective_day.isoformat())
     done=set(m.get("files_done",[])); missing=set(m.get("missing_archives",[]))
     # Remove obsolete live-REST errors from the earlier blocked endpoint attempt.
