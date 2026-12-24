@@ -3,18 +3,11 @@ from signal_engine.signal_engine import SignalEngine
 
 class FakeIndicator:
     def __init__(self, direction="NONE", score=0.0, valid=True, reason="test"):
-        self.direction = direction
-        self.score = score
-        self.valid = valid
-        self.reason = reason
+        self.direction, self.score, self.valid, self.reason = direction, score, valid, reason
 
     def analyze(self, symbol, timeframe, data):
-        return {
-            "direction": self.direction,
-            "score": self.score,
-            "valid": self.valid,
-            "reason": self.reason,
-        }
+        return {"direction": self.direction, "score": self.score,
+                "valid": self.valid, "reason": self.reason}
 
 
 class FakeNoise:
@@ -25,85 +18,72 @@ class FakeNoise:
         return {"level": self.level, "reason": "test noise"}
 
 
+ENGINE_ATTRS = (
+    "market_structure", "pivot", "ichimoku", "rsi", "harmonic",
+    "classic_pattern", "fibonacci", "elliott_wave", "ao", "macd",
+    "volume_liquidity", "smart_money", "adx", "pullback", "candlestick",
+)
+
+
 def make_engine(**directions):
     engine = SignalEngine()
-    for name in (
-        "pivot",
-        "rsi",
-        "ichimoku",
-        "ao",
-        "harmonic",
-        "classic_pattern",
-        "pullback",
-        "candlestick",
-        "fibonacci",
-        "smart_money",
-    ):
+    for name in ENGINE_ATTRS:
         settings = directions.get(name, {})
-        setattr(
-            engine,
-            name,
-            FakeIndicator(
-                direction=settings.get("direction", "NONE"),
-                score=settings.get("score", 0.0),
-                valid=settings.get("valid", True),
-                reason=name,
-            ),
-        )
+        setattr(engine, name, FakeIndicator(
+            direction=settings.get("direction", "NONE"),
+            score=settings.get("score", 0.0),
+            valid=settings.get("valid", True),
+            reason=name,
+        ))
     engine.noise = FakeNoise()
     return engine
 
 
-def test_primary_engines_use_weighted_consensus():
-    engine = make_engine(
-        pivot={"direction": "BUY", "score": 80.0},
-        rsi={"direction": "BUY", "score": 90.0},
-        ichimoku={"direction": "SELL", "score": 90.0},
-        candlestick={"direction": "BUY", "score": 100.0},
-    )
-
-    result = engine.analyze(
-        "BTCUSDT",
-        "1h",
-        [{"open": 100, "high": 101, "low": 99, "close": 100, "volume": 10}],
-    )
-
+def test_provisional_table_weights_sum_to_one_hundred_and_are_capped():
+    assert sum(SignalEngine.COMPONENT_WEIGHTS.values()) == 100.0
+    engine = make_engine(**{
+        name: {"direction": "BUY", "score": 100.0}
+        for name in ENGINE_ATTRS
+    })
+    result = engine.analyze("BTCUSDT", "1h", [
+        {"open": 100, "high": 101, "low": 99, "close": 100, "volume": 10}
+    ])
+    assert result["score"] == 100.0
+    assert result["score_breakdown"]["RSI"] == 8.0
+    assert result["score_breakdown"]["CANDLESTICK"] == 3.0
     assert result["signal"] == "BUY"
-    assert result["primary_confirmations"] == 2
-    assert result["confluence"] == 60.0
-    assert result["score"] == 86.67
-    assert len(result["auxiliary_engines"]) == 3
+    assert result["scoring_model"] == "PROVISIONAL_100_POINT_TABLE"
 
 
-def test_auxiliary_indicators_cannot_create_a_signal_alone():
+def test_regular_and_hidden_divergence_are_nested_inside_single_rsi_engine():
+    engine = SignalEngine()
+    assert hasattr(engine.rsi, "regular_divergence")
+    assert hasattr(engine.rsi, "hidden_divergence")
+    assert "RSI" in engine.COMPONENT_WEIGHTS
+    assert "DIVERGENCE" not in engine.COMPONENT_WEIGHTS
+
+
+def test_auxiliary_evidence_cannot_reach_threshold_by_itself():
     engine = make_engine(
         candlestick={"direction": "BUY", "score": 100.0},
         fibonacci={"direction": "BUY", "score": 100.0},
         smart_money={"direction": "BUY", "score": 100.0},
     )
-
-    result = engine.analyze(
-        "BTCUSDT",
-        "1h",
-        [{"open": 100, "high": 101, "low": 99, "close": 100, "volume": 10}],
-    )
-
+    result = engine.analyze("BTCUSDT", "1h", [
+        {"open": 100, "high": 101, "low": 99, "close": 100, "volume": 10}
+    ])
     assert result["signal"] == "NO TRADE"
-    assert result["primary_confirmations"] == 0
+    assert result["score"] == 18.0
 
 
-def test_high_noise_rejects_otherwise_valid_primary_consensus():
-    engine = make_engine(
-        rsi={"direction": "BUY", "score": 90.0},
-        ichimoku={"direction": "BUY", "score": 90.0},
-    )
+def test_high_noise_rejects_otherwise_valid_consensus():
+    engine = make_engine(**{
+        name: {"direction": "BUY", "score": 100.0}
+        for name in ENGINE_ATTRS
+    })
     engine.noise = FakeNoise("HIGH")
-
-    result = engine.analyze(
-        "BTCUSDT",
-        "1h",
-        [{"open": 100, "high": 101, "low": 99, "close": 100, "volume": 10}],
-    )
-
+    result = engine.analyze("BTCUSDT", "1h", [
+        {"open": 100, "high": 101, "low": 99, "close": 100, "volume": 10}
+    ])
     assert result["signal"] == "NO TRADE"
     assert result["valid"] is False
