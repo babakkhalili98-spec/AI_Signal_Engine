@@ -2,7 +2,10 @@
 from dataclasses import asdict, is_dataclass
 import math
 
-from config.settings import MIN_SIGNAL_SCORE as CONFIG_MIN_SIGNAL_SCORE
+from config.settings import (
+    MIN_SIGNAL_SCORE as CONFIG_MIN_SIGNAL_SCORE,
+    PROVISIONAL_SCORING_WEIGHTS,
+)
 
 from signal_engine.pivot_engine import PivotEngine
 from signal_engine.rsi_engine import RSIEngine
@@ -30,23 +33,7 @@ class SignalEngine:
     MIN_CONFLUENCE = 60.0
 
     # Provisional point allocation. The values deliberately sum to 100.
-    COMPONENT_WEIGHTS = {
-        "MARKET_STRUCTURE": 15.0,
-        "PIVOT": 10.0,
-        "ICHIMOKU": 8.0,
-        "RSI": 8.0,                 # Regular/hidden divergence stay inside RSI.
-        "HARMONIC": 10.0,
-        "CLASSIC_PATTERN": 7.0,
-        "FIBONACCI": 5.0,
-        "ELLIOTT_WAVE": 3.0,
-        "AO": 3.0,
-        "MACD": 3.0,
-        "VOLUME_LIQUIDITY": 10.0,   # Shared cap for volume and smart-money evidence.
-        "ADX": 4.0,
-        "PULLBACK": 11.0,
-        "CANDLESTICK": 3.0,
-    }
-
+    COMPONENT_WEIGHTS = dict(PROVISIONAL_SCORING_WEIGHTS)
     def __init__(self):
         self.market_structure = MarketStructureEngine()
         self.pivot = PivotEngine()
