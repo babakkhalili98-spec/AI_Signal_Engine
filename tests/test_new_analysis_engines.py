@@ -14,7 +14,7 @@ def trending_candles(count=100):
             "high": close + 0.5,
             "low": close - 0.5,
             "close": close,
-            "volume": 1000.0 + (500.0 if i == count - 1 else 0.0),
+            "volume": 1000.0 + i + (1000.0 if i == count - 1 else 0.0),
         })
     return rows
 
