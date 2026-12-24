@@ -416,10 +416,18 @@ class Scanner:
             # RISK
             # =============================================
 
+            risk_data = data
+            if signal["data_quality"].get("forming_candle_excluded") is True:
+                raw_candles = data.get("candles") if isinstance(data, dict) else None
+                if not isinstance(raw_candles, (list, tuple)) or len(raw_candles) < 2:
+                    return None
+                risk_data = dict(data)
+                risk_data["candles"] = list(raw_candles[:-1])
+
             risk = self.risk_manager.calculate(
                 symbol=symbol,
                 signal=signal,
-                data=data,
+                data=risk_data,
             )
 
             if not isinstance(risk, dict):
