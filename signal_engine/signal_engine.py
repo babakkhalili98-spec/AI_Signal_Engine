@@ -301,6 +301,15 @@ class SignalEngine:
                 f"- اهداف: {risk.get('targets', 'نامشخص')}",
                 f"- نسبت ریسک به بازده: {risk.get('rr', 'نامشخص')}",
             ])
+            if risk.get("risk_per_trade") is not None:
+                lines.append(f"- بودجه ریسک تنظیم‌شده برای هر موقعیت: {float(risk.get('risk_per_trade')) * 100:.2f}٪ سرمایه")
+            if risk.get("position_eligible") is True:
+                lines.append(
+                    f"- تخصیص مارجین نظری: {risk.get('capital_percent', 0)}٪؛ اهرم نظری: {risk.get('leverage', 1)}x"
+                )
+            else:
+                lines.append("- حجم نظری غیرفعال است؛ DNA هنوز برای تخصیص سرمایه اعتبارسنجی نشده.")
+            lines.append("- اجرای سفارش: غیرفعال")
         lines.extend(["", "این خروجی پژوهشی است؛ هیچ سفارشی ارسال نمی‌شود و وزن‌ها هنوز بک‌تست نشده‌اند."])
         return "\n".join(lines)
 
