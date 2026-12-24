@@ -20,3 +20,27 @@ def test_pattern_claim_requires_out_of_sample_and_cost_controls():
     assert any("out-of-sample" in item for item in requirements)
     assert any("commission" in item for item in requirements)
     assert any("multiple-testing" in item for item in requirements)
+
+
+def test_requested_cross_market_research_families_are_catalogued():
+    from core.recurring_pattern_research import (
+        PATTERN_FAMILIES, RECURRING_PATTERN_HYPOTHESES, RESEARCH_DIMENSIONS,
+    )
+    cross_asset = PATTERN_FAMILIES["cross_asset"]
+    for item in (
+        "news_catalyst_chain_transmission",
+        "correlation_regime_transition",
+        "cross_market_divergence",
+        "volatility_leadership",
+        "shared_calendar_false_correlation",
+    ):
+        assert item in cross_asset
+    for item in (
+        "news_catalyst_chain", "correlation_regime_transition",
+        "cross_market_divergence", "volatility_leadership",
+        "shared_calendar_confounding",
+    ):
+        assert item in RECURRING_PATTERN_HYPOTHESES
+    assert "event_id" in RESEARCH_DIMENSIONS
+    assert "realized_volatility" in RESEARCH_DIMENSIONS
+    assert "common_event_control" in RESEARCH_DIMENSIONS
