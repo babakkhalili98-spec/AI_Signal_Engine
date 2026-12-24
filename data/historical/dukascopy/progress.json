@@ -134,6 +134,7 @@
     "brentcmdusd",
     "coppercmdusd",
     "dieselcmdusd",
+    "dollaridxusd",
     "euraud",
     "eurcad",
     "eurchf",
@@ -148,6 +149,9 @@
     "lightcmdusd",
     "nzdjpy",
     "nzdusd",
+    "usa30idxusd",
+    "usa500idxusd",
+    "usatechidxusd",
     "usdcad",
     "usdchf",
     "usdjpy",
@@ -1641,14 +1645,226 @@
       },
       "status": "STRUCTURAL_CHECKS_PASSED",
       "raw_file": "raw/energy/dieselcmdusd_15m.csv.gz"
+    },
+    "dollaridxusd": {
+      "category": "indices",
+      "instrument": "dollaridxusd",
+      "raw_15m_rows": 64421,
+      "first_timestamp_utc": "2024-01-02T01:00:00+00:00",
+      "last_timestamp_utc": "2026-12-23T21:45:00+00:00",
+      "duplicate_rows_removed": 0,
+      "timestamp_alignment_ok": true,
+      "finite_values_ok": true,
+      "positive_prices_ok": true,
+      "nonnegative_volume_ok": true,
+      "ohlc_consistency_ok": true,
+      "no_future_timestamps": true,
+      "observed_15m_gaps": 779,
+      "gap_policy": "Session/weekend/holiday gaps are expected for non-24/7 markets; unexplained in-session gaps require review.",
+      "daily_basis": "UTC calendar day; market sessions are not assumed to contain 96 bars.",
+      "derived": {
+        "30m": {
+          "rows": 32197,
+          "file": "datasets/indices/dollaridxusd_30m.csv.gz"
+        },
+        "1h": {
+          "rows": 16085,
+          "file": "datasets/indices/dollaridxusd_1h.csv.gz"
+        },
+        "2h": {
+          "rows": 7658,
+          "file": "datasets/indices/dollaridxusd_2h.csv.gz"
+        },
+        "4h": {
+          "rows": 3562,
+          "file": "datasets/indices/dollaridxusd_4h.csv.gz"
+        },
+        "6h": {
+          "rows": 2036,
+          "file": "datasets/indices/dollaridxusd_6h.csv.gz"
+        },
+        "8h": {
+          "rows": 1270,
+          "file": "datasets/indices/dollaridxusd_8h.csv.gz"
+        },
+        "12h": {
+          "rows": 503,
+          "file": "datasets/indices/dollaridxusd_12h.csv.gz"
+        },
+        "1d": {
+          "rows": 771,
+          "file": "datasets/indices/dollaridxusd_1d.csv.gz"
+        }
+      },
+      "status": "STRUCTURAL_CHECKS_PASSED",
+      "raw_file": "raw/indices/dollaridxusd_15m.csv.gz"
+    },
+    "usa30idxusd": {
+      "category": "indices",
+      "instrument": "usa30idxusd",
+      "raw_15m_rows": 68070,
+      "first_timestamp_utc": "2024-01-01T23:00:00+00:00",
+      "last_timestamp_utc": "2026-12-23T23:45:00+00:00",
+      "duplicate_rows_removed": 0,
+      "timestamp_alignment_ok": true,
+      "finite_values_ok": true,
+      "positive_prices_ok": true,
+      "nonnegative_volume_ok": true,
+      "ohlc_consistency_ok": true,
+      "no_future_timestamps": true,
+      "observed_15m_gaps": 780,
+      "gap_policy": "Session/weekend/holiday gaps are expected for non-24/7 markets; unexplained in-session gaps require review.",
+      "daily_basis": "UTC calendar day; market sessions are not assumed to contain 96 bars.",
+      "derived": {
+        "30m": {
+          "rows": 33656,
+          "file": "datasets/indices/usa30idxusd_30m.csv.gz"
+        },
+        "1h": {
+          "rows": 16822,
+          "file": "datasets/indices/usa30idxusd_1h.csv.gz"
+        },
+        "2h": {
+          "rows": 8142,
+          "file": "datasets/indices/usa30idxusd_2h.csv.gz"
+        },
+        "4h": {
+          "rows": 3810,
+          "file": "datasets/indices/usa30idxusd_4h.csv.gz"
+        },
+        "6h": {
+          "rows": 2285,
+          "file": "datasets/indices/usa30idxusd_6h.csv.gz"
+        },
+        "8h": {
+          "rows": 1532,
+          "file": "datasets/indices/usa30idxusd_8h.csv.gz"
+        },
+        "12h": {
+          "rows": 766,
+          "file": "datasets/indices/usa30idxusd_12h.csv.gz"
+        },
+        "1d": {
+          "rows": 930,
+          "file": "datasets/indices/usa30idxusd_1d.csv.gz"
+        }
+      },
+      "status": "STRUCTURAL_CHECKS_PASSED",
+      "raw_file": "raw/indices/usa30idxusd_15m.csv.gz"
+    },
+    "usa500idxusd": {
+      "category": "indices",
+      "instrument": "usa500idxusd",
+      "raw_15m_rows": 68091,
+      "first_timestamp_utc": "2024-01-01T23:00:00+00:00",
+      "last_timestamp_utc": "2026-12-23T23:45:00+00:00",
+      "duplicate_rows_removed": 0,
+      "timestamp_alignment_ok": true,
+      "finite_values_ok": true,
+      "positive_prices_ok": true,
+      "nonnegative_volume_ok": true,
+      "ohlc_consistency_ok": true,
+      "no_future_timestamps": true,
+      "observed_15m_gaps": 780,
+      "gap_policy": "Session/weekend/holiday gaps are expected for non-24/7 markets; unexplained in-session gaps require review.",
+      "daily_basis": "UTC calendar day; market sessions are not assumed to contain 96 bars.",
+      "derived": {
+        "30m": {
+          "rows": 33667,
+          "file": "datasets/indices/usa500idxusd_30m.csv.gz"
+        },
+        "1h": {
+          "rows": 16829,
+          "file": "datasets/indices/usa500idxusd_1h.csv.gz"
+        },
+        "2h": {
+          "rows": 8146,
+          "file": "datasets/indices/usa500idxusd_2h.csv.gz"
+        },
+        "4h": {
+          "rows": 3811,
+          "file": "datasets/indices/usa500idxusd_4h.csv.gz"
+        },
+        "6h": {
+          "rows": 2286,
+          "file": "datasets/indices/usa500idxusd_6h.csv.gz"
+        },
+        "8h": {
+          "rows": 1533,
+          "file": "datasets/indices/usa500idxusd_8h.csv.gz"
+        },
+        "12h": {
+          "rows": 766,
+          "file": "datasets/indices/usa500idxusd_12h.csv.gz"
+        },
+        "1d": {
+          "rows": 930,
+          "file": "datasets/indices/usa500idxusd_1d.csv.gz"
+        }
+      },
+      "status": "STRUCTURAL_CHECKS_PASSED",
+      "raw_file": "raw/indices/usa500idxusd_15m.csv.gz"
+    },
+    "usatechidxusd": {
+      "category": "indices",
+      "instrument": "usatechidxusd",
+      "raw_15m_rows": 68069,
+      "first_timestamp_utc": "2024-01-01T23:00:00+00:00",
+      "last_timestamp_utc": "2026-12-23T23:45:00+00:00",
+      "duplicate_rows_removed": 0,
+      "timestamp_alignment_ok": true,
+      "finite_values_ok": true,
+      "positive_prices_ok": true,
+      "nonnegative_volume_ok": true,
+      "ohlc_consistency_ok": true,
+      "no_future_timestamps": true,
+      "observed_15m_gaps": 781,
+      "gap_policy": "Session/weekend/holiday gaps are expected for non-24/7 markets; unexplained in-session gaps require review.",
+      "daily_basis": "UTC calendar day; market sessions are not assumed to contain 96 bars.",
+      "derived": {
+        "30m": {
+          "rows": 33655,
+          "file": "datasets/indices/usatechidxusd_30m.csv.gz"
+        },
+        "1h": {
+          "rows": 16821,
+          "file": "datasets/indices/usatechidxusd_1h.csv.gz"
+        },
+        "2h": {
+          "rows": 8141,
+          "file": "datasets/indices/usatechidxusd_2h.csv.gz"
+        },
+        "4h": {
+          "rows": 3809,
+          "file": "datasets/indices/usatechidxusd_4h.csv.gz"
+        },
+        "6h": {
+          "rows": 2284,
+          "file": "datasets/indices/usatechidxusd_6h.csv.gz"
+        },
+        "8h": {
+          "rows": 1531,
+          "file": "datasets/indices/usatechidxusd_8h.csv.gz"
+        },
+        "12h": {
+          "rows": 765,
+          "file": "datasets/indices/usatechidxusd_12h.csv.gz"
+        },
+        "1d": {
+          "rows": 930,
+          "file": "datasets/indices/usatechidxusd_1d.csv.gz"
+        }
+      },
+      "status": "STRUCTURAL_CHECKS_PASSED",
+      "raw_file": "raw/indices/usatechidxusd_15m.csv.gz"
     }
   },
   "status": "COLLECTING",
   "data_only_no_orders": true,
-  "last_completed_instrument": "dieselcmdusd",
-  "updated_at": "2026-12-24T17:58:24.805828+00:00",
+  "last_completed_instrument": "usatechidxusd",
+  "updated_at": "2026-12-24T18:02:40.516001+00:00",
   "tasks_total": 48,
-  "tasks_done": 28,
+  "tasks_done": 32,
   "effective_end_exclusive_utc": 1798070400,
   "effective_end_inclusive_date": "2026-12-23"
 }
