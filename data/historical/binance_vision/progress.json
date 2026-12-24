@@ -1,5 +1,5 @@
 {
-  "provider": "Binance Vision public Spot archives + Binance Spot REST",
+  "provider": "Binance Vision public Spot monthly/daily archives",
   "market": "spot",
   "source_interval": "15m",
   "start_date": "2024-01-01",
@@ -653,46 +653,6 @@
     {
       "file": "LTCUSDT|REST_CURRENT_DAY",
       "error": "451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=LTCUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
-    },
-    {
-      "file": "REST_CURRENT_DAY|BTCUSDT",
-      "error": "HTTPError: 451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
-    },
-    {
-      "file": "REST_CURRENT_DAY|ETHUSDT",
-      "error": "HTTPError: 451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=ETHUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
-    },
-    {
-      "file": "REST_CURRENT_DAY|BNBUSDT",
-      "error": "HTTPError: 451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=BNBUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
-    },
-    {
-      "file": "REST_CURRENT_DAY|XRPUSDT",
-      "error": "HTTPError: 451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=XRPUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
-    },
-    {
-      "file": "REST_CURRENT_DAY|SOLUSDT",
-      "error": "HTTPError: 451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=SOLUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
-    },
-    {
-      "file": "REST_CURRENT_DAY|DOGEUSDT",
-      "error": "HTTPError: 451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=DOGEUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
-    },
-    {
-      "file": "REST_CURRENT_DAY|ADAUSDT",
-      "error": "HTTPError: 451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=ADAUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
-    },
-    {
-      "file": "REST_CURRENT_DAY|TRXUSDT",
-      "error": "HTTPError: 451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=TRXUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
-    },
-    {
-      "file": "REST_CURRENT_DAY|LINKUSDT",
-      "error": "HTTPError: 451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=LINKUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
-    },
-    {
-      "file": "REST_CURRENT_DAY|LTCUSDT",
-      "error": "HTTPError: 451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=LTCUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
     }
   ],
   "updated_at": "2026-12-24T17:16:14.435081+00:00",
@@ -1333,5 +1293,9 @@
   "quality_status": "STRUCTURAL_CHECKS_PASSED",
   "expected_15m_rows_per_symbol": 104448,
   "effective_end_utc": 1798070400,
-  "note": "Structural validation only; coverage and anti-lookahead review required before backtesting."
+  "note": "Structural validation passed; explicit anti-lookahead and strategy-level validation are still required before backtesting.",
+  "effective_start_utc": 1704067200,
+  "effective_end_exclusive_utc": 1798070400,
+  "effective_end_inclusive_utc": 1798069500,
+  "effective_end_inclusive_date": "2026-12-23"
 }
