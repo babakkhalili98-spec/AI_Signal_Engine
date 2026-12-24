@@ -56,6 +56,7 @@ class Scanner:
         max_open_positions=None,
         market=None,
         signal_engine=None,
+        research_context=None,
     ):
 
         self.logger = (
@@ -71,6 +72,8 @@ class Scanner:
         self.risk_manager = risk_manager
 
         self.dna_selector = dna_selector
+        # Optional pre-fetched, read-only snapshot; never affects scoring.
+        self.research_context = research_context
 
         self.market = (
             market
@@ -534,6 +537,8 @@ class Scanner:
                 "market_timestamp": signal.get("market_timestamp"),
             }
             analysis_report["issued_at_utc"] = signal["created_at"]
+            if isinstance(self.research_context, dict):
+                analysis_report["research_context"] = self.research_context
             renderer = getattr(self.signal_engine, "render_analysis_text", None)
             if callable(renderer):
                 signal["analysis_text"] = renderer(analysis_report)
