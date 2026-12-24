@@ -217,8 +217,8 @@ DEFAULT_CAPITAL = 1000.0
 # Maximum margin allocation for one position (percent of account equity).
 POSITION_SIZE_PERCENT = 5.0
 
-# Account-equity fraction risked if the position reaches its stop loss (2%).
-RISK_PER_TRADE = 0.02
+# Position risk is determined by the actual structural stop and recorded size.
+# No fixed account-equity risk percentage is configured.
 
 DEFAULT_LEVERAGE = 8
 
