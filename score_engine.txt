@@ -4,7 +4,7 @@ AI SIGNAL ENGINE - PROVISIONAL SCORING MODEL
 Status
 ------
 This allocation is a working hypothesis only. It is not statistically validated.
-All weights and the 70-point signal threshold remain adjustable until historical
+Weights are configured centrally in config/settings.py. All weights and the 70-point signal threshold remain adjustable until historical
 backtesting, walk-forward testing and out-of-sample validation have been completed.
 
 Category                                      Maximum points
