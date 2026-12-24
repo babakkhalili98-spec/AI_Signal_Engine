@@ -37,7 +37,13 @@ def normalize_timestamp(series: pd.Series, label: str) -> pd.Series:
             numeric = numeric * 1_000
         else:
             raise ValueError(f"{label}: unrecognized timestamp unit (median={median})")
-        return numeric.astype("int64")
+        normalized = numeric.astype("int64")
+        # Enforce the validator's canonical unit (Unix milliseconds).
+        # The local archive contains epoch-second timestamps in some files;
+        # never let a 10-digit seconds value reach the millisecond date filter.
+        if float(normalized.abs().median()) < 100_000_000_000:
+            normalized = normalized * 1_000
+        return normalized
     parsed = pd.to_datetime(series, utc=True, errors="coerce")
     if parsed.isna().any():
         raise ValueError(f"{label}: invalid timestamps {series[parsed.isna()].head(3).tolist()}")
