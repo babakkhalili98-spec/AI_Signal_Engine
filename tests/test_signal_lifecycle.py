@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from core.signal_lifecycle import SignalLifecycleJournal
+from core.signal_lifecycle import SignalLifecycleJournal, generate_signal_id
 
 
 def make_journal(tmp_path):
@@ -126,3 +126,41 @@ def test_persists_price_observations_and_reports_signal_at_fixed_age(tmp_path):
     assert one_week[0]["status_at_horizon"] == "OPEN_AT_HORIZON"
     assert one_week[0]["mark_price"] == 105
     assert one_week[0]["total_r_multiple"] == 0.5
+
+
+
+def test_generated_signal_ids_are_opaque_and_unique():
+    first = generate_signal_id()
+    second = generate_signal_id()
+    assert first.startswith("sig_")
+    assert len(first) == 36
+    assert first != second
+
+
+def test_signal_invalidation_requires_precise_reason_and_persists_event(tmp_path):
+    journal = make_journal(tmp_path)
+    journal.record_signal({
+        "signal_id": "invalidate-me", "symbol": "BTCUSDT", "market": "crypto",
+        "direction": "BUY", "timeframe": "1h", "entry": 100, "stop_loss": 95,
+        "targets": [{"name": "tp1", "price": 110, "allocation_percent": 100}],
+    })
+    with pytest.raises(ValueError):
+        journal.invalidate_signal("invalidate-me", reason_code="UNKNOWN", reason="bad")
+    with pytest.raises(ValueError):
+        journal.invalidate_signal("invalidate-me", reason_code="DATA_GAP", reason=" ")
+    result = journal.invalidate_signal(
+        "invalidate-me", reason_code="DATA_GAP",
+        reason="A missing candle invalidates the signal's source window.",
+        timestamp="2026-12-24T15:00:00+00:00",
+        evidence={"missing_interval": "2026-12-24T14:45:00Z"},
+    )
+    assert result["invalidated"] is True
+    assert result["status"] == "INVALIDATED"
+    events = journal.events("invalidate-me")
+    assert events[-1]["event_type"] == "INVALIDATED"
+    details = json.loads(events[-1]["details_json"])
+    assert details["reason_code"] == "DATA_GAP"
+    assert details["evidence"]["missing_interval"] == "2026-12-24T14:45:00Z"
+    assert journal.invalidate_signal(
+        "invalidate-me", reason_code="MANUAL_REVIEW", reason="Already closed."
+    )["invalidated"] is False
