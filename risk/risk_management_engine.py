@@ -21,9 +21,11 @@ class RiskManagementEngine:
         risk_per_trade=0.02,
         max_capital_percent=5.0,
         max_leverage=8.0,
+        target_priority_weights=(3.0, 2.0, 1.0),
     ):
 
         self.logger = logging.getLogger("RiskManagementEngine")
+        self.target_priority_weights = tuple(target_priority_weights)
 
         # DNA determines capital engagement and leverage.
         # These are only safety fallbacks, not production defaults.
@@ -457,13 +459,13 @@ class RiskManagementEngine:
                 return None
             try:
                 from core.target_allocation import allocation_percentages
-                allocation_percentages(len(normalized_targets), allocation_values)
+                allocation_percentages(len(normalized_targets), allocation_values, self.target_priority_weights)
             except (TypeError, ValueError):
                 return None
         else:
             from core.target_allocation import allocation_percentages
             for item, allocation in zip(
-                normalized_targets, allocation_percentages(len(normalized_targets))
+                normalized_targets, allocation_percentages(len(normalized_targets), priority_weights=self.target_priority_weights)
             ):
                 item["allocation_percent"] = allocation
 
@@ -1001,7 +1003,7 @@ class RiskManagementEngine:
         if not available or len(available) > 3:
             return []
         try:
-            allocations = allocation_percentages(len(available), explicit)
+            allocations = allocation_percentages(len(available), explicit, self.target_priority_weights)
         except (TypeError, ValueError):
             return []
         return [
