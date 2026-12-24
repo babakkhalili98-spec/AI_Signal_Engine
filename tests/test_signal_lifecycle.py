@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from core.signal_lifecycle import SignalLifecycleJournal
 
 
@@ -14,9 +16,9 @@ def test_tracks_variable_targets_and_partial_stop_out(tmp_path):
         "direction": "BUY", "timeframe": "1h", "entry": 1.1000,
         "stop_loss": 1.0900,
         "targets": [
-            {"name": "tp1", "price": 1.1100, "allocation_percent": 40},
-            {"name": "tp2", "price": 1.1200, "allocation_percent": 35},
-            {"name": "tp3", "price": 1.1300, "allocation_percent": 25},
+            {"name": "tp1", "price": 1.1100, "allocation_percent": 60},
+            {"name": "tp2", "price": 1.1200, "allocation_percent": 25},
+            {"name": "tp3", "price": 1.1300, "allocation_percent": 15},
         ],
         "sources": {"price": "Alpari", "analysis": "internal"},
     })
@@ -27,24 +29,44 @@ def test_tracks_variable_targets_and_partial_stop_out(tmp_path):
     events = journal.events("s1")
     assert [event["event_type"] for event in events] == ["TAKE_PROFIT", "STOP_LOSS"]
     outcome = json.loads(events[-1]["details_json"])
-    assert outcome["remaining_percent"] == 60
-    assert abs(outcome["realized_r_multiple"] - (-0.16)) < 1e-9
+    assert outcome["remaining_percent"] == 40
+    assert abs(outcome["realized_r_multiple"] - 0.2) < 1e-9
 
 
-def test_sell_direction_and_arbitrary_number_of_targets(tmp_path):
+def test_sell_direction_and_three_targets(tmp_path):
     journal = make_journal(tmp_path)
     journal.record_signal({
         "signal_id": "s2", "symbol": "BTCUSDT", "direction": "SELL",
         "entry": 100, "stop_loss": 110,
         "targets": [
-            {"name": "tp1", "price": 98, "allocation_percent": 40},
-            {"name": "tp2", "price": 96, "allocation_percent": 35},
-            {"name": "tp3", "price": 94, "allocation_percent": 25},
+            {"name": "tp1", "price": 98, "allocation_percent": 60},
+            {"name": "tp2", "price": 96, "allocation_percent": 25},
+            {"name": "tp3", "price": 94, "allocation_percent": 15},
         ],
     })
     result = journal.process_price("s2", 89, timestamp="2026-12-24T12:00:00+00:00")
     assert result["status"] == "TARGETS_COMPLETED"
     assert result["new_events"] == ["tp1", "tp2", "tp3"]
+
+
+def test_rejects_more_than_three_or_invalid_target_order(tmp_path):
+    journal = make_journal(tmp_path)
+    base = {"signal_id": "bad", "symbol": "X", "direction": "BUY",
+            "entry": 10, "stop_loss": 9,
+            "targets": [{"name": f"tp{i}", "price": 10+i} for i in range(1,5)]}
+    with pytest.raises(ValueError):
+        journal.record_signal(base)
+    base["signal_id"] = "bad-order"
+    base["targets"] = [{"name": "tp2", "price": 11}]
+    with pytest.raises(ValueError):
+        journal.record_signal(base)
+    base["signal_id"] = "bad-allocation"
+    base["targets"] = [
+        {"name": "tp1", "price": 11, "allocation_percent": 40},
+        {"name": "tp2", "price": 12, "allocation_percent": 40},
+    ]
+    with pytest.raises(ValueError):
+        journal.record_signal(base)
 
 
 def test_duplicate_signal_id_cannot_overwrite_different_signal(tmp_path):
@@ -54,12 +76,9 @@ def test_duplicate_signal_id_cannot_overwrite_different_signal(tmp_path):
             "targets": [{"name": "tp1", "price": 11, "allocation_percent": 100}]}
     journal.record_signal(base)
     changed = dict(base, entry=10.5)
-    try:
+    with pytest.raises(ValueError):
         journal.record_signal(changed)
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("different payload with same id must be rejected")
+
 
 def test_weekly_summary_and_printable_html_include_outcome_reasons(tmp_path):
     journal = make_journal(tmp_path)
