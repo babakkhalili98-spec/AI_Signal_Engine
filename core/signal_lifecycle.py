@@ -288,6 +288,27 @@ class SignalLifecycleJournal:
                     bucket["closed"] += 1
                     bucket["net_r"] += item["realized_r_multiple"]
             return groups
+        by_source = {}
+        by_indicator = {}
+        for item in outcomes.values():
+            for role, provider in (item.get("sources") or {}).items():
+                name = f"{role}:{provider}"
+                bucket = by_source.setdefault(name, {"signals": 0, "closed": 0, "net_r": 0.0})
+                bucket["signals"] += 1
+                if item["realized_r_multiple"] is not None:
+                    bucket["closed"] += 1
+                    bucket["net_r"] += item["realized_r_multiple"]
+            evidence = item.get("evidence") or {}
+            evidence_items = evidence.get("supporting_evidence", []) + evidence.get("opposing_evidence", [])
+            for evidence_item in evidence_items:
+                if not isinstance(evidence_item, dict):
+                    continue
+                name = str(evidence_item.get("category") or evidence_item.get("label") or "UNKNOWN")
+                bucket = by_indicator.setdefault(name, {"signals": 0, "closed": 0, "net_r": 0.0})
+                bucket["signals"] += 1
+                if item["realized_r_multiple"] is not None:
+                    bucket["closed"] += 1
+                    bucket["net_r"] += item["realized_r_multiple"]
         return {"period_start": start_iso, "period_end": end_iso,
                 "signals": outcomes, "events": [dict(row) for row in events],
                 "metrics": {"winners": len(winners), "losers": len(losers),
@@ -298,6 +319,8 @@ class SignalLifecycleJournal:
                             "profit_factor": (gains/losses) if losses else (None if not gains else "infinite"),
                             "max_drawdown_r": max_drawdown},
                 "by_symbol": group_stats("symbol"), "by_direction": group_stats("direction"),
+                "by_market": group_stats("market"), "by_timeframe": group_stats("timeframe"),
+                "by_source": by_source, "by_indicator": by_indicator,
                 "counts": {"issued": len(signals), "closed": len(closed),
                            "open": sum(x["status"] == "OPEN" for x in outcomes.values())}}
 
