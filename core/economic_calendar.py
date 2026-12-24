@@ -19,6 +19,7 @@ from pathlib import Path
 import requests
 
 from config.settings import DATABASE_PATH
+from core.macro_briefing import format_pre_event
 
 CALENDAR_URL = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
 HIGH_IMPACT = {"high", "red"}
@@ -149,18 +150,7 @@ class EconomicCalendarMonitor:
 
     @staticmethod
     def format_alert(event, lead):
-        forecast = "نامشخص" if event["forecast"] is None else str(event["forecast"])
-        previous = "نامشخص" if event["previous"] is None else str(event["previous"])
-        return (
-            f"⚠️ هشدار خبر اقتصادی مهم | {lead} دقیقه مانده\n"
-            f"خبر: {event['name']} | ارز/کشور: {event['currency'] or 'نامشخص'}\n"
-            f"زمان انتشار (UTC): {event['release_at']}\n"
-            f"اجماع ثبت‌شده: {forecast} | قبلی: {previous}\n"
-            "سناریو: بالاتر/پایین‌تر از اجماع می‌تواند انتظارات نرخ بهره و بازده اوراق "
-            "را تغییر دهد؛ جهت واکنش دارایی‌ها به جزئیات و قیمت‌گذاری قبلی وابسته است.\n"
-            "اجماع با انتظارات ضمنی بازار یکسان نیست؛ این پیام توصیه معاملاتی نیست.\n"
-            f"منبع: {event['source_url']}"
-        )
+        return format_pre_event(event, lead)
 
     def start(self):
         if self._thread and self._thread.is_alive():
