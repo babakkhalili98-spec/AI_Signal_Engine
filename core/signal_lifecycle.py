@@ -1,0 +1,272 @@
+"""Persistent, read-only signal lifecycle journal.
+
+Tracks published signal levels from entry through any number of targets or SL.
+It never submits, simulates, or queues broker orders.
+"""
+from __future__ import annotations
+
+import csv
+import json
+import sqlite3
+from datetime import datetime, timezone
+from pathlib import Path
+
+
+def _now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _targets(raw):
+    result = []
+    for index, item in enumerate(raw or [], start=1):
+        if not isinstance(item, dict):
+            continue
+        name = str(item.get("name") or f"tp{index}").lower()
+        price = float(item["price"])
+        allocation = float(item.get("allocation_percent", 0))
+        if price <= 0 or allocation < 0 or allocation > 100:
+            raise ValueError("Invalid target price/allocation")
+        result.append({"name": name, "price": price,
+                       "allocation_percent": allocation,
+                       "hit": False, "hit_price": None, "hit_at": None})
+    if sum(x["allocation_percent"] for x in result) > 100.000001:
+        raise ValueError("Target allocations cannot exceed 100%")
+    return result
+
+
+class SignalLifecycleJournal:
+    """SQLite journal with idempotent signal IDs and lifecycle events."""
+
+    def __init__(self, database_path):
+        self.database_path = str(database_path)
+        Path(self.database_path).parent.mkdir(parents=True, exist_ok=True)
+        self._initialize()
+
+    def _connect(self):
+        connection = sqlite3.connect(self.database_path, timeout=30)
+        connection.row_factory = sqlite3.Row
+        return connection
+
+    def _initialize(self):
+        with self._connect() as db:
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS signal_journal (
+                    signal_id TEXT PRIMARY KEY,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    symbol TEXT NOT NULL,
+                    market TEXT,
+                    direction TEXT NOT NULL,
+                    timeframe TEXT,
+                    entry REAL NOT NULL,
+                    stop_loss REAL NOT NULL,
+                    targets_json TEXT NOT NULL,
+                    source_json TEXT NOT NULL,
+                    evidence_json TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    outcome_json TEXT
+                )
+            """)
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS signal_events (
+                    event_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    signal_id TEXT NOT NULL,
+                    event_key TEXT NOT NULL,
+                    occurred_at TEXT NOT NULL,
+                    event_type TEXT NOT NULL,
+                    price REAL,
+                    details_json TEXT NOT NULL,
+                    UNIQUE(signal_id, event_key),
+                    FOREIGN KEY(signal_id) REFERENCES signal_journal(signal_id)
+                )
+            """)
+
+    def record_signal(self, signal):
+        signal_id = str(signal["signal_id"])
+        direction = str(signal["direction"]).upper()
+        if direction not in {"BUY", "SELL"}:
+            raise ValueError("direction must be BUY or SELL")
+        entry, stop = float(signal["entry"]), float(signal["stop_loss"])
+        if entry <= 0 or stop <= 0 or (direction == "BUY" and stop >= entry) or (direction == "SELL" and stop <= entry):
+            raise ValueError("Invalid entry/stop geometry")
+        targets = _targets(signal.get("targets"))
+        if not targets:
+            raise ValueError("At least one structural target is required")
+        for target in targets:
+            if direction == "BUY" and target["price"] <= entry:
+                raise ValueError("BUY targets must be above entry")
+            if direction == "SELL" and target["price"] >= entry:
+                raise ValueError("SELL targets must be below entry")
+        now = _now()
+        payload = (
+            signal_id, now, now, str(signal["symbol"]), signal.get("market"),
+            direction, signal.get("timeframe"), entry, stop,
+            json.dumps(targets, ensure_ascii=False),
+            json.dumps(signal.get("sources") or {}, ensure_ascii=False),
+            json.dumps(signal.get("evidence") or {}, ensure_ascii=False),
+            "OPEN", None,
+        )
+        with self._connect() as db:
+            db.execute("""
+                INSERT OR IGNORE INTO signal_journal
+                (signal_id, created_at, updated_at, symbol, market, direction,
+                 timeframe, entry, stop_loss, targets_json, source_json,
+                 evidence_json, status, outcome_json)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, payload)
+            row = db.execute(
+                "SELECT symbol, direction, entry, stop_loss FROM signal_journal WHERE signal_id=?",
+                (signal_id,),
+            ).fetchone()
+            if row is None or row["symbol"] != str(signal["symbol"]) or row["direction"] != direction or row["entry"] != entry or row["stop_loss"] != stop:
+                raise ValueError("signal_id already exists with different signal data")
+        return signal_id
+
+    @staticmethod
+    def _r_multiple(direction, entry, stop, exit_price):
+        risk = abs(entry - stop)
+        if risk <= 0:
+            return 0.0
+        move = exit_price - entry if direction == "BUY" else entry - exit_price
+        return move / risk
+
+    def process_price(self, signal_id, price, *, timestamp=None, market_evidence=None):
+        """Apply one observed price. If a single update crosses SL and TP, SL wins conservatively."""
+        price = float(price)
+        if price <= 0:
+            raise ValueError("price must be positive")
+        timestamp = timestamp or _now()
+        with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT * FROM signal_journal WHERE signal_id=?", (signal_id,)).fetchone()
+            if row is None:
+                raise KeyError(signal_id)
+            if row["status"] != "OPEN":
+                return {"status": row["status"], "new_events": []}
+            direction, entry, stop = row["direction"], row["entry"], row["stop_loss"]
+            targets = json.loads(row["targets_json"])
+            stop_hit = price <= stop if direction == "BUY" else price >= stop
+            events = []
+            if stop_hit:
+                hit_alloc = sum(t["allocation_percent"] for t in targets if t["hit"])
+                remaining = max(0.0, 100.0 - hit_alloc)
+                realized_r = sum(
+                    (t["allocation_percent"] / 100.0) *
+                    self._r_multiple(direction, entry, stop, t["hit_price"])
+                    for t in targets if t["hit"]
+                ) - remaining / 100.0
+                details = {"remaining_percent": remaining,
+                           "realized_r_multiple": realized_r,
+                           "reason": "published stop level crossed",
+                           "market_evidence": market_evidence or {}}
+                self._insert_event(db, signal_id, f"SL:{timestamp}", timestamp, "STOP_LOSS", price, details)
+                events.append("STOP_LOSS")
+                db.execute("UPDATE signal_journal SET status='STOPPED', updated_at=?, outcome_json=? WHERE signal_id=?",
+                           (timestamp, json.dumps(details, ensure_ascii=False), signal_id))
+            else:
+                for target in targets:
+                    if target["hit"]:
+                        continue
+                    reached = price >= target["price"] if direction == "BUY" else price <= target["price"]
+                    if reached:
+                        target["hit"] = True
+                        target["hit_price"] = price
+                        target["hit_at"] = timestamp
+                        details = {"target_name": target["name"],
+                                   "target_price": target["price"],
+                                   "allocation_percent": target["allocation_percent"],
+                                   "reason": "observed market price reached structural target",
+                                   "market_evidence": market_evidence or {}}
+                        self._insert_event(db, signal_id, f"TARGET:{target['name']}", timestamp, "TAKE_PROFIT", price, details)
+                        events.append(target["name"])
+                all_hit = all(t["hit"] for t in targets)
+                status = "TARGETS_COMPLETED" if all_hit else "OPEN"
+                db.execute("UPDATE signal_journal SET targets_json=?, status=?, updated_at=? WHERE signal_id=?",
+                           (json.dumps(targets, ensure_ascii=False), status, timestamp, signal_id))
+            db.commit()
+        return {"status": "STOPPED" if stop_hit else ("TARGETS_COMPLETED" if all(t["hit"] for t in targets) else "OPEN"),
+                "new_events": events}
+
+    @staticmethod
+    def _insert_event(db, signal_id, event_key, timestamp, event_type, price, details):
+        db.execute("""
+            INSERT OR IGNORE INTO signal_events
+            (signal_id, event_key, occurred_at, event_type, price, details_json)
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, (signal_id, event_key, timestamp, event_type, price,
+              json.dumps(details, ensure_ascii=False)))
+
+    def close_on_reversal(self, signal_id, price, *, timestamp=None, evidence=None):
+        """Record a manual-review trend-reversal close; this does not execute a trade."""
+        timestamp = timestamp or _now()
+        price = float(price)
+        with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT * FROM signal_journal WHERE signal_id=?", (signal_id,)).fetchone()
+            if row is None:
+                raise KeyError(signal_id)
+            if row["status"] != "OPEN":
+                return False
+            targets = json.loads(row["targets_json"])
+            hit_alloc = sum(t["allocation_percent"] for t in targets if t["hit"])
+            realized = sum((t["allocation_percent"] / 100) * self._r_multiple(
+                row["direction"], row["entry"], row["stop_loss"], t["hit_price"])
+                for t in targets if t["hit"])
+            remaining = max(0.0, 100.0-hit_alloc)
+            realized += (remaining/100) * self._r_multiple(
+                row["direction"], row["entry"], row["stop_loss"], price)
+            details = {"reason": "confirmed trend reversal; manual exit recorded",
+                       "remaining_percent": remaining, "realized_r_multiple": realized,
+                       "evidence": evidence or {}}
+            self._insert_event(db, signal_id, f"REVERSAL:{timestamp}", timestamp,
+                               "TREND_REVERSAL_EXIT", price, details)
+            db.execute("UPDATE signal_journal SET status='MANUAL_EXIT', updated_at=?, outcome_json=? WHERE signal_id=?",
+                       (timestamp, json.dumps(details, ensure_ascii=False), signal_id))
+        return True
+
+    def events(self, signal_id):
+        with self._connect() as db:
+            rows = db.execute("SELECT * FROM signal_events WHERE signal_id=? ORDER BY event_id", (signal_id,)).fetchall()
+        return [dict(row) for row in rows]
+
+    def weekly_summary(self, start_iso, end_iso):
+        with self._connect() as db:
+            signals = db.execute(
+                "SELECT * FROM signal_journal WHERE created_at>=? AND created_at<? ORDER BY created_at",
+                (start_iso, end_iso)).fetchall()
+            events = db.execute(
+                "SELECT * FROM signal_events WHERE occurred_at>=? AND occurred_at<? ORDER BY occurred_at",
+                (start_iso, end_iso)).fetchall()
+        outcomes = {}
+        for row in signals:
+            outcome = json.loads(row["outcome_json"] or "{}")
+            outcomes[row["signal_id"]] = {"symbol": row["symbol"], "market": row["market"],
+                "direction": row["direction"], "timeframe": row["timeframe"],
+                "status": row["status"], "realized_r_multiple": outcome.get("realized_r_multiple"),
+                "sources": json.loads(row["source_json"]), "evidence": json.loads(row["evidence_json"])}
+        return {"period_start": start_iso, "period_end": end_iso,
+                "signals": outcomes, "events": [dict(row) for row in events],
+                "counts": {"issued": len(signals),
+                           "closed": sum(x["status"] != "OPEN" for x in outcomes.values()),
+                           "open": sum(x["status"] == "OPEN" for x in outcomes.values())}}
+
+    def export_print_ready_markdown(self, start_iso, end_iso, output_path):
+        report = self.weekly_summary(start_iso, end_iso)
+        lines = ["# گزارش ژورنال سیگنال‌ها", "",
+                 f"دوره: {start_iso} تا {end_iso}", "",
+                 f"تعداد صادرشده: {report['counts']['issued']} | "
+                 f"بسته‌شده: {report['counts']['closed']} | باز: {report['counts']['open']}", "",
+                 "| شناسه | بازار/ارز | جهت | تایم‌فریم | وضعیت | R نهایی | منابع |",
+                 "|---|---|---|---|---|---:|---|"]
+        for signal_id, item in report["signals"].items():
+            lines.append(f"| {signal_id} | {item['market'] or ''}/{item['symbol']} | "
+                         f"{item['direction']} | {item['timeframe'] or ''} | {item['status']} | "
+                         f"{item['realized_r_multiple'] if item['realized_r_multiple'] is not None else 'باز'} | "
+                         f"{json.dumps(item['sources'], ensure_ascii=False)} |")
+        lines.extend(["", "## رویدادهای چرخه عمر", ""])
+        for event in report["events"]:
+            lines.append(f"- {event['occurred_at']} — {event['signal_id']} — "
+                         f"{event['event_type']} @ {event['price']}: {event['details_json']}")
+        Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+        Path(output_path).write_text("\n".join(lines), encoding="utf-8")
+        return str(output_path)
