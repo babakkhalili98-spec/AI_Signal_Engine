@@ -27,14 +27,14 @@ PROJECT_REPORT_SECTIONS = (
     "next_period_priorities",
     "signal_quality_and_selectivity",
     "closed_signal_outcomes_and_target_hits",
-    "fixed_risk_and_compounded_capital_scenarios",
+    "gross_and_compounded_gross_capital_scenarios",
     "strengths_weaknesses_and_failure_modes",
     "parameter_and_source_effectiveness",
 )
 SIGNAL_PERFORMANCE_REPORT_SECTIONS = (
     "issued_signals", "high_quality_signals", "closed_winners_losers_breakeven",
-    "win_rate", "net_r", "expectancy", "profit_factor", "drawdown",
-    "fixed_initial_capital_scenario", "compounded_capital_scenario",
+    "win_rate", "gross_r_before_costs", "expectancy", "profit_factor", "drawdown",
+    "gross_profit_1000_usd_scenario", "compounded_gross_profit_scenario",
     "strengths", "weaknesses", "failure_modes",
 )
 
