@@ -1,0 +1,1313 @@
+{
+  "source": "Binance Vision public Spot archives",
+  "checked_at_utc": "2026-12-24T17:23:49Z",
+  "candidate_count": 100,
+  "full_history_archive_candidates": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "ZECUSDT",
+    "BNBUSDT",
+    "DOGEUSDT",
+    "NEARUSDT",
+    "TRXUSDT",
+    "UNIUSDT",
+    "ADAUSDT",
+    "LTCUSDT",
+    "SUIUSDT",
+    "LINKUSDT",
+    "ARBUSDT",
+    "ZILUSDT",
+    "INJUSDT",
+    "AVAXUSDT",
+    "AAVEUSDT",
+    "BCHUSDT",
+    "XLMUSDT",
+    "HBARUSDT",
+    "ALGOUSDT",
+    "FETUSDT",
+    "RVNUSDT",
+    "BLURUSDT",
+    "DASHUSDT",
+    "ICPUSDT",
+    "DOTUSDT",
+    "FILUSDT",
+    "OPUSDT",
+    "LDOUSDT",
+    "APTUSDT",
+    "TIAUSDT",
+    "CHZUSDT",
+    "CRVUSDT",
+    "CELOUSDT",
+    "ETCUSDT",
+    "JTOUSDT",
+    "XECUSDT",
+    "SEIUSDT",
+    "STXUSDT",
+    "ATOMUSDT",
+    "CAKEUSDT",
+    "PENDLEUSDT",
+    "KAVAUSDT",
+    "ARUSDT",
+    "VETUSDT",
+    "GMXUSDT",
+    "EGLDUSDT",
+    "APEUSDT",
+    "FLOWUSDT",
+    "ZENUSDT",
+    "SANDUSDT",
+    "IMXUSDT",
+    "TWTUSDT",
+    "COMPUSDT",
+    "ONTUSDT",
+    "GRTUSDT",
+    "ANKRUSDT",
+    "BICOUSDT",
+    "CTSIUSDT",
+    "SUSHIUSDT",
+    "COTIUSDT",
+    "API3USDT",
+    "ONEUSDT",
+    "IOTAUSDT",
+    "RUNEUSDT",
+    "NMRUSDT",
+    "ROSEUSDT",
+    "NEOUSDT",
+    "THETAUSDT",
+    "MINAUSDT",
+    "RSRUSDT",
+    "ENSUSDT",
+    "BATUSDT",
+    "HOTUSDT",
+    "SNXUSDT",
+    "CELRUSDT",
+    "DYDXUSDT",
+    "LPTUSDT",
+    "MASKUSDT",
+    "MANAUSDT",
+    "BANDUSDT",
+    "SKLUSDT",
+    "JASMYUSDT",
+    "KSMUSDT",
+    "1INCHUSDT",
+    "YFIUSDT",
+    "IOSTUSDT",
+    "QTUMUSDT",
+    "UMAUSDT",
+    "ZRXUSDT",
+    "XNOUSDT"
+  ],
+  "recent_archive_candidates": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "ZECUSDT",
+    "BNBUSDT",
+    "DOGEUSDT",
+    "NEARUSDT",
+    "TRXUSDT",
+    "UNIUSDT",
+    "ADAUSDT",
+    "LTCUSDT",
+    "SUIUSDT",
+    "LINKUSDT",
+    "ARBUSDT",
+    "ZILUSDT",
+    "ONDOUSDT",
+    "INJUSDT",
+    "AVAXUSDT",
+    "AAVEUSDT",
+    "BCHUSDT",
+    "XLMUSDT",
+    "HBARUSDT",
+    "ALGOUSDT",
+    "FETUSDT",
+    "RVNUSDT",
+    "ZROUSDT",
+    "BLURUSDT",
+    "DASHUSDT",
+    "ICPUSDT",
+    "RENDERUSDT",
+    "DOTUSDT",
+    "FILUSDT",
+    "OPUSDT",
+    "LDOUSDT",
+    "APTUSDT",
+    "TIAUSDT",
+    "CHZUSDT",
+    "CRVUSDT",
+    "CELOUSDT",
+    "ETCUSDT",
+    "JTOUSDT",
+    "XECUSDT",
+    "SEIUSDT",
+    "STXUSDT",
+    "ATOMUSDT",
+    "CAKEUSDT",
+    "PENDLEUSDT",
+    "KAVAUSDT",
+    "PYTHUSDT",
+    "ARUSDT",
+    "VETUSDT",
+    "GMXUSDT",
+    "EGLDUSDT",
+    "APEUSDT",
+    "FLOWUSDT",
+    "ZENUSDT",
+    "SANDUSDT",
+    "IMXUSDT",
+    "TWTUSDT",
+    "COMPUSDT",
+    "ONTUSDT",
+    "GRTUSDT",
+    "ANKRUSDT",
+    "BICOUSDT",
+    "CTSIUSDT",
+    "SUSHIUSDT",
+    "COTIUSDT",
+    "API3USDT",
+    "ONEUSDT",
+    "IOTAUSDT",
+    "RUNEUSDT",
+    "NMRUSDT",
+    "ROSEUSDT",
+    "NEOUSDT",
+    "THETAUSDT",
+    "MINAUSDT",
+    "RSRUSDT",
+    "ENSUSDT",
+    "BATUSDT",
+    "HOTUSDT",
+    "SNXUSDT",
+    "CELRUSDT",
+    "DYDXUSDT",
+    "LPTUSDT",
+    "MASKUSDT",
+    "MANAUSDT",
+    "BANDUSDT",
+    "SKLUSDT",
+    "JASMYUSDT",
+    "KSMUSDT",
+    "1INCHUSDT",
+    "YFIUSDT",
+    "IOSTUSDT",
+    "QTUMUSDT",
+    "UMAUSDT",
+    "ZRXUSDT",
+    "XNOUSDT",
+    "HYPEUSDT",
+    "ENAUSDT"
+  ],
+  "partial_history_candidates": [
+    "ONDOUSDT",
+    "ZROUSDT",
+    "RENDERUSDT",
+    "PYTHUSDT",
+    "HYPEUSDT",
+    "ENAUSDT"
+  ],
+  "results": [
+    {
+      "symbol": "BTCUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "ETHUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "SOLUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "XRPUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "ZECUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "BNBUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "NEARUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "TRXUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "UNIUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "ADAUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "LTCUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "SUIUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "LINKUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "ARBUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "ZILUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "ONDOUSDT",
+      "jan_2024": {
+        "http_status": 404,
+        "available": false
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "INJUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "AVAXUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "AAVEUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "BCHUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "XLMUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "HBARUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "ALGOUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "FETUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "RVNUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "ZROUSDT",
+      "jan_2024": {
+        "http_status": 404,
+        "available": false
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "BLURUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "DASHUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "ICPUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "RENDERUSDT",
+      "jan_2024": {
+        "http_status": 404,
+        "available": false
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "DOTUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "FILUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "OPUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "LDOUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "APTUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "TIAUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "CHZUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "CRVUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "CELOUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "ETCUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "JTOUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "XECUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "SEIUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "STXUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "ATOMUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "CAKEUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "PENDLEUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "KAVAUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "PYTHUSDT",
+      "jan_2024": {
+        "http_status": 404,
+        "available": false
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "ARUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "VETUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "GMXUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "EGLDUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "APEUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "FLOWUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "ZENUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "SANDUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "IMXUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "TWTUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "COMPUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "ONTUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "GRTUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "ANKRUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "BICOUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "CTSIUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "SUSHIUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "COTIUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "API3USDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "ONEUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "IOTAUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "RUNEUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "NMRUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "ROSEUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "NEOUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "THETAUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "MINAUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "RSRUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "ENSUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "BATUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "HOTUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "SNXUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "CELRUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "DYDXUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "LPTUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "MASKUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "MANAUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "BANDUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "SKLUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "JASMYUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "KSMUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "1INCHUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "YFIUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "IOSTUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "QTUMUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "UMAUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "ZRXUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "XNOUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "HYPEUSDT",
+      "jan_2024": {
+        "http_status": 404,
+        "available": false
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "ENAUSDT",
+      "jan_2024": {
+        "http_status": 404,
+        "available": false
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    }
+  ]
+}
