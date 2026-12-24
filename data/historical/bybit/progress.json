@@ -31,7 +31,7 @@
     "1d"
   ],
   "data_only_no_orders": true,
-  "status": "BLOCKED_REVIEW_REQUIRED",
+  "status": "SOURCE_BLOCKED",
   "symbols_progress": {
     "BTC_USDT": {
       "cursor_to_utc": 1798129800,
@@ -114,5 +114,5 @@
       "timeframes_built": []
     }
   },
-  "updated_at": "2026-12-24T16:38:39.042110+00:00"
+  "updated_at": "2026-12-24T16:39:33.228893+00:00"
 }
