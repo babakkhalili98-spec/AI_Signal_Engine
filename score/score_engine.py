@@ -7,9 +7,11 @@ import logging
 import math
 from typing import Any, Dict, Optional
 
+from config.settings import MIN_SIGNAL_SCORE as CONFIG_MIN_SIGNAL_SCORE
+
 
 class ScoreEngine:
-    MINIMUM_SIGNAL_SCORE = 70.0
+    MINIMUM_SIGNAL_SCORE = float(CONFIG_MIN_SIGNAL_SCORE)
     MAXIMUM_SCORE = 100.0
 
     def __init__(self, dna_selector=None):
