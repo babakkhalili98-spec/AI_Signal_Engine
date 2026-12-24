@@ -618,21 +618,22 @@ class RiskManagementEngine:
         stop_loss: float,
         capital_percent: float,
         leverage: float,
+        contract_multiplier: float = 1.0,
     ) -> float:
 
         try:
-            capital, entry, stop_loss, capital_percent, leverage = (
+            capital, entry, stop_loss, capital_percent, leverage, contract_multiplier = (
                 float(value)
-                for value in (capital, entry, stop_loss, capital_percent, leverage)
+                for value in (capital, entry, stop_loss, capital_percent, leverage, contract_multiplier)
             )
         except (TypeError, ValueError, OverflowError):
             return 0.0
 
-        values = (capital, entry, stop_loss, capital_percent, leverage)
+        values = (capital, entry, stop_loss, capital_percent, leverage, contract_multiplier)
         if not all(math.isfinite(value) for value in values):
             return 0.0
 
-        if capital <= 0 or entry <= 0 or stop_loss <= 0:
+        if capital <= 0 or entry <= 0 or stop_loss <= 0 or contract_multiplier <= 0:
             return 0.0
         if capital_percent <= 0 or leverage <= 0:
             return 0.0
@@ -648,7 +649,7 @@ class RiskManagementEngine:
         # Cash risk is then derived from quantity and the actual stop distance.
         maximum_margin = capital * (capital_percent / 100.0)
         maximum_notional = maximum_margin * leverage
-        maximum_quantity = maximum_notional / entry
+        maximum_quantity = maximum_notional / (entry * contract_multiplier)
 
         return round(maximum_quantity, 12)
 
@@ -731,18 +732,19 @@ class RiskManagementEngine:
             stop_loss=risk["sl"],
             capital_percent=capital_percent,
             leverage=leverage,
+            contract_multiplier=float(risk.get("contract_multiplier", 1.0)),
         )
 
         entry = float(risk["entry"])
         stop_loss = float(risk["sl"])
-        notional = quantity * entry
+        contract_multiplier = float(risk.get("contract_multiplier", 1.0))
+        notional = quantity * entry * contract_multiplier
         margin = notional / leverage if leverage > 0 else 0.0
         exposure = {
             "margin": round(margin, 8),
             "notional": round(notional, 8),
         }
 
-        contract_multiplier = float(risk.get("contract_multiplier", 1.0))
         stop_loss_loss = (
             self.calculate_stop_loss_loss(
                 quantity=quantity,
