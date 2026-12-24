@@ -1,4 +1,4 @@
-"""Resumable Gate.io Spot history collector: 600 x 15m candles per API request.
+"""Resumable Gate.io Spot history collector: up to 1000 x 15m candles per API request.
 
 Public market-data endpoint only. No account keys, trading, or order endpoints.
 Each invocation saves immutable compressed chunks and a cursor so GitHub Actions
