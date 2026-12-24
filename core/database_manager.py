@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 from contextlib import contextmanager
 
 from config.settings import DATABASE_PATH
-from config.settings import DATABASE_BACKUP, TIMEZONE
+from config.settings import DATABASE_BACKUP, TIMEZONE, TRADE_JOURNAL_ENABLED
 
 
 class DatabaseManager:
@@ -277,6 +277,34 @@ class DatabaseManager:
         """)
 
         self.execute("""
+        CREATE TABLE IF NOT EXISTS trade_journal(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            trade_id TEXT NOT NULL UNIQUE,
+            signal_report_id TEXT,
+            symbol TEXT NOT NULL,
+            timeframe TEXT NOT NULL,
+            direction TEXT NOT NULL,
+            opened_at_utc TEXT NOT NULL,
+            opened_at_local TEXT NOT NULL,
+            local_date TEXT NOT NULL,
+            local_time TEXT NOT NULL,
+            weekday_fa TEXT NOT NULL,
+            entry_price REAL NOT NULL,
+            quantity REAL NOT NULL,
+            stop_loss REAL NOT NULL,
+            take_profit_json TEXT,
+            exit_at_utc TEXT,
+            exit_price REAL,
+            fees REAL NOT NULL DEFAULT 0,
+            pnl REAL,
+            pnl_percent REAL,
+            status TEXT NOT NULL DEFAULT 'OPEN',
+            execution_source TEXT,
+            payload_json TEXT
+        )
+        """)
+
+        self.execute("""
         CREATE TABLE IF NOT EXISTS signal_journal(
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             report_id TEXT NOT NULL UNIQUE,
@@ -499,6 +527,14 @@ class DatabaseManager:
             """
             CREATE INDEX IF NOT EXISTS idx_signal_journal_symbol_tf
             ON signal_journal(symbol, timeframe)
+            """,
+            """
+            CREATE INDEX IF NOT EXISTS idx_trade_journal_date
+            ON trade_journal(local_date, local_time)
+            """,
+            """
+            CREATE INDEX IF NOT EXISTS idx_trade_journal_symbol_status
+            ON trade_journal(symbol, status)
             """,
 
             """
@@ -1158,6 +1194,110 @@ class DatabaseManager:
             """,
             (normalized, price, at or datetime.now(timezone.utc).isoformat(), normalized, report_id),
         )
+
+    def record_trade_journal_entry(self, trade):
+        """Record an externally executed trade; this method never submits orders."""
+        if not TRADE_JOURNAL_ENABLED:
+            raise PermissionError("Trade journal is disabled; no executed trade was recorded")
+
+        required = ("trade_id", "symbol", "timeframe", "direction", "entry_price", "quantity", "stop_loss")
+        if not isinstance(trade, dict) or any(trade.get(key) in (None, "") for key in required):
+            raise ValueError("Trade journal requires identity, direction, entry, quantity and stop")
+
+        direction = str(trade["direction"]).upper()
+        if direction not in {"BUY", "SELL"}:
+            raise ValueError("Trade direction must be BUY or SELL")
+
+        numeric = {}
+        for key in ("entry_price", "quantity", "stop_loss"):
+            try:
+                numeric[key] = float(trade[key])
+            except (TypeError, ValueError, OverflowError):
+                raise ValueError(f"Invalid trade journal value: {key}")
+            if not math.isfinite(numeric[key]) or numeric[key] <= 0:
+                raise ValueError(f"Trade journal {key} must be finite and positive")
+
+        opened_raw = trade.get("opened_at") or datetime.now(timezone.utc).isoformat()
+        try:
+            opened = datetime.fromisoformat(str(opened_raw).replace("Z", "+00:00"))
+        except (TypeError, ValueError):
+            raise ValueError("Invalid trade opening timestamp")
+        if opened.tzinfo is None:
+            opened = opened.replace(tzinfo=timezone.utc)
+        opened = opened.astimezone(timezone.utc)
+        try:
+            local = opened.astimezone(ZoneInfo(TIMEZONE))
+        except Exception:
+            local = opened
+
+        self.ensure_connection()
+        self.execute(
+            """
+            INSERT INTO trade_journal(
+                trade_id, signal_report_id, symbol, timeframe, direction,
+                opened_at_utc, opened_at_local, local_date, local_time,
+                weekday_fa, entry_price, quantity, stop_loss, take_profit_json,
+                fees, status, execution_source, payload_json
+            ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            """,
+            (
+                str(trade["trade_id"]), trade.get("signal_report_id"),
+                str(trade["symbol"]).upper(), str(trade["timeframe"]),
+                direction, opened.isoformat(), local.isoformat(),
+                local.date().isoformat(), local.strftime("%H:%M:%S"),
+                ("دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه", "یکشنبه")[local.weekday()],
+                numeric["entry_price"], numeric["quantity"], numeric["stop_loss"],
+                json.dumps(trade.get("take_profits", []), ensure_ascii=False, default=str),
+                float(trade.get("fees", 0) or 0), "OPEN",
+                trade.get("execution_source", "MANUAL_OR_EXTERNAL"),
+                json.dumps(trade, ensure_ascii=False, default=str),
+            ),
+        )
+
+    def close_trade_journal_entry(self, trade_id, exit_price, pnl, fees=0.0, at=None, pnl_percent=None):
+        """Close a journal record only; this method does not place or cancel orders."""
+        if not TRADE_JOURNAL_ENABLED:
+            raise PermissionError("Trade journal is disabled; no trade record was changed")
+        try:
+            exit_price = float(exit_price)
+            pnl = float(pnl)
+            fees = float(fees)
+            if pnl_percent is not None:
+                pnl_percent = float(pnl_percent)
+        except (TypeError, ValueError, OverflowError):
+            raise ValueError("Trade exit values must be numeric")
+        values = (exit_price, pnl, fees) + (() if pnl_percent is None else (pnl_percent,))
+        if not all(math.isfinite(value) for value in values) or exit_price <= 0 or fees < 0:
+            raise ValueError("Trade exit values must be finite; price positive and fees non-negative")
+        closed_raw = at or datetime.now(timezone.utc).isoformat()
+        try:
+            closed = datetime.fromisoformat(str(closed_raw).replace("Z", "+00:00"))
+        except (TypeError, ValueError):
+            raise ValueError("Invalid trade closing timestamp")
+        if closed.tzinfo is None:
+            closed = closed.replace(tzinfo=timezone.utc)
+        self.execute(
+            """
+            UPDATE trade_journal
+            SET exit_at_utc=?, exit_price=?, pnl=?, pnl_percent=?, fees=?, status='CLOSED'
+            WHERE trade_id=?
+            """,
+            (closed.astimezone(timezone.utc).isoformat(), exit_price, pnl, pnl_percent, fees, trade_id),
+        )
+
+    def get_trade_journal(self, limit=500):
+        """Return historical executed-trade journal records; separate from issued signals."""
+        if not TRADE_JOURNAL_ENABLED:
+            return []
+        try:
+            maximum = max(1, min(int(limit), 10000))
+        except (TypeError, ValueError):
+            maximum = 500
+        rows = self.fetchall(
+            "SELECT * FROM trade_journal ORDER BY opened_at_utc DESC, id DESC LIMIT ?",
+            (maximum,),
+        )
+        return [dict(row) for row in rows]
 
     # =====================================================
     # Health Check
