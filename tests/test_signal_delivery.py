@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from core.scanner import Scanner
 from core.message_dispatcher import MessageDispatcher
 from messengers.telegram_sender import TelegramSender
+from messengers.bale_sender import BaleSender
 
 
 class FakeMarket:
@@ -139,3 +140,30 @@ def test_dispatcher_uses_the_signal_report_id_for_deduplication():
 
     assert result is True
     assert captured["report_id"] == "SIG-UNIQUE-123"
+
+ 
+def test_bale_signal_delivery_includes_analysis_and_optional_targets():
+    sender = BaleSender.__new__(BaleSender)
+    captured = {}
+
+    def fake_send_message(report_id, text):
+        captured["report_id"] = report_id
+        captured["text"] = text
+        return True
+
+    sender.send_message = fake_send_message
+    result = sender.send_signal("SIG-BALE-1", {
+        "symbol": "BTCUSDT",
+        "signal": "BUY",
+        "timeframe": "1h",
+        "entry": 100.0,
+        "stop_loss": 95.0,
+        "tp1": 105.0,
+        "final_score": 82.0,
+        "analysis_text": "شواهد موافق: RSI و ساختار بازار همسو هستند.",
+    })
+
+    assert result is True
+    assert "RESEARCH ONLY" in captured["text"]
+    assert "PRE-ISSUANCE ANALYSIS" in captured["text"]
+    assert "RSI" in captured["text"]
