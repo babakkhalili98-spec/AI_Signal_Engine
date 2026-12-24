@@ -655,7 +655,7 @@
       "error": "451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=LTCUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
     }
   ],
-  "updated_at": "2026-12-24T17:16:14.435081+00:00",
+  "updated_at": "2026-12-24T17:21:26.671742+00:00",
   "archive_tasks_total": 580,
   "archive_tasks_done": 580,
   "datasets": {
@@ -1293,7 +1293,7 @@
   "quality_status": "STRUCTURAL_CHECKS_PASSED",
   "expected_15m_rows_per_symbol": 104448,
   "effective_end_utc": 1798070400,
-  "note": "Structural validation passed; explicit anti-lookahead and strategy-level validation are still required before backtesting.",
+  "note": "Structural validation only; explicit anti-lookahead and strategy-level validation are still required before backtesting.",
   "effective_start_utc": 1704067200,
   "effective_end_exclusive_utc": 1798070400,
   "effective_end_inclusive_utc": 1798069500,
