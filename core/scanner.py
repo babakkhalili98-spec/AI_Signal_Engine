@@ -220,15 +220,12 @@ class Scanner:
         """
 
         market_timestamp = signal.get("market_timestamp")
-        timestamp = (
-            market_timestamp
-            or signal.get("created_at")
-            or signal.get("timestamp")
-            or signal.get("signal_time")
-        )
-
-        if timestamp is None:
-            return True
+        # A scan timestamp is not a substitute for the source candle time.
+        # Missing source timestamps make freshness unverifiable, so fail closed.
+        if market_timestamp is None:
+            self.logger.warning("Rejecting signal without a source candle timestamp")
+            return False
+        timestamp = market_timestamp
 
         try:
             if isinstance(timestamp, datetime):
