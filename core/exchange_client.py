@@ -618,6 +618,13 @@ class ExchangeClient:
         order_id,
     ):
 
+        if not (
+            self.live_trading_enabled
+            and getattr(Settings, "TRADE_EXECUTION_ENABLED", False)
+            and getattr(Settings, "LIVE_TRADING_ENABLED", False)
+        ):
+            raise PermissionError("Order cancellation is disabled while trade execution is off")
+
         method = getattr(
             self.provider,
             "cancel_order",
@@ -643,10 +650,14 @@ class ExchangeClient:
         **kwargs,
     ):
 
-        if not self.live_trading_enabled:
+        if not (
+            self.live_trading_enabled
+            and getattr(Settings, "TRADE_EXECUTION_ENABLED", False)
+            and getattr(Settings, "LIVE_TRADING_ENABLED", False)
+        ):
             raise PermissionError(
-                "Live order placement is disabled. "
-                "Set LIVE_TRADING_ENABLED=True explicitly to enable it."
+                "Order placement is disabled. Both TRADE_EXECUTION_ENABLED "
+                "and LIVE_TRADING_ENABLED must be explicitly enabled."
             )
 
         method = getattr(
