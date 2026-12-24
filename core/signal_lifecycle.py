@@ -83,6 +83,17 @@ class SignalLifecycleJournal:
                 )
             """)
             db.execute("""
+                CREATE TABLE IF NOT EXISTS signal_price_observations (
+                    observation_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    signal_id TEXT NOT NULL,
+                    observed_at TEXT NOT NULL,
+                    price REAL NOT NULL,
+                    evidence_json TEXT NOT NULL,
+                    UNIQUE(signal_id, observed_at),
+                    FOREIGN KEY(signal_id) REFERENCES signal_journal(signal_id)
+                )
+            """)
+            db.execute("""
                 CREATE TABLE IF NOT EXISTS signal_events (
                     event_id INTEGER PRIMARY KEY AUTOINCREMENT,
                     signal_id TEXT NOT NULL,
@@ -160,6 +171,12 @@ class SignalLifecycleJournal:
             row = db.execute("SELECT * FROM signal_journal WHERE signal_id=?", (signal_id,)).fetchone()
             if row is None:
                 raise KeyError(signal_id)
+            db.execute(
+                """INSERT OR IGNORE INTO signal_price_observations
+                   (signal_id, observed_at, price, evidence_json) VALUES (?, ?, ?, ?)""",
+                (signal_id, timestamp, price,
+                 json.dumps(market_evidence or {}, ensure_ascii=False)),
+            )
             if row["status"] != "OPEN":
                 return {"status": row["status"], "new_events": []}
             direction, entry, stop = row["direction"], row["entry"], row["stop_loss"]
@@ -207,11 +224,45 @@ class SignalLifecycleJournal:
                     realized_r = sum((t["allocation_percent"] / 100.0) * self._r_multiple(direction, entry, stop, t["hit_price"]) for t in targets)
                     outcome = {"realized_r_multiple": realized_r, "reason": "all allocated structural targets reached"}
                     status = "TARGETS_COMPLETED"
+                    self._insert_event(
+                        db, signal_id, f"TARGETS_COMPLETED:{timestamp}", timestamp,
+                        "TARGETS_COMPLETED", price, outcome
+                    )
                     db.execute("UPDATE signal_journal SET outcome_json=? WHERE signal_id=?", (json.dumps(outcome, ensure_ascii=False), signal_id))
                 db.execute("UPDATE signal_journal SET targets_json=?, status=?, updated_at=? WHERE signal_id=?",
                            (json.dumps(targets, ensure_ascii=False), status, timestamp, signal_id))
             db.commit()
         return {"status": "STOPPED" if stop_hit else status, "new_events": events}
+
+    def horizon_review(self, *, as_of=None):
+        """Return per-signal 7/30/90/365-day reviews from recorded observations."""
+        from core.signal_horizon_review import (
+            evaluate_signal_horizons, summarize_horizon_performance,
+        )
+        with self._connect() as db:
+            rows = db.execute("SELECT * FROM signal_journal ORDER BY created_at, signal_id").fetchall()
+            signals = []
+            for row in rows:
+                item = dict(row)
+                item["events"] = [
+                    dict(event) for event in db.execute(
+                        "SELECT * FROM signal_events WHERE signal_id=? ORDER BY occurred_at, event_id",
+                        (row["signal_id"],),
+                    ).fetchall()
+                ]
+                item["observations"] = [
+                    dict(observation) for observation in db.execute(
+                        "SELECT observed_at, price FROM signal_price_observations "
+                        "WHERE signal_id=? ORDER BY observed_at",
+                        (row["signal_id"],),
+                    ).fetchall()
+                ]
+                signals.append(item)
+        reviews = evaluate_signal_horizons(signals, as_of=as_of)
+        return {
+            "signal_reviews": reviews,
+            "performance_by_horizon": summarize_horizon_performance(reviews),
+        }
 
     @staticmethod
     def _insert_event(db, signal_id, event_key, timestamp, event_type, price, details):
