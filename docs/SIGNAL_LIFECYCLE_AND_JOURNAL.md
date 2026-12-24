@@ -58,3 +58,13 @@ A continuously running process and persistent writable database are required
 for reliable lifecycle tracking. GitHub source control or scheduled CI alone is
 not a market-data monitor and must not be presented as one. Provider adapters,
 scheduler and outbound bot delivery are separate deployment tasks.
+
+## Public sentiment references
+
+- Crypto: Alternative.me publishes a daily Bitcoin/large-crypto Fear & Greed reading and a public API. The index currently represents Bitcoin sentiment rather than a separate official score for every coin; the source attribution must accompany the value.
+- U.S. equities: CNN Business publishes a stock-market Fear & Greed Index based on seven market indicators. Automated ingestion is not enabled in this code yet.
+- Equity/index volatility: Cboe VIX (S&P 500), VXN (Nasdaq-100) and VXD (Dow) are implied-volatility measures, not direct fear/greed scores.
+- Gold and crude: Cboe GVZ and OVX are volatility benchmarks for gold and crude-oil ETFs, not standalone sentiment indices.
+- FX: Cboe EVZ is a EuroCurrency volatility index, not a universal forex fear/greed measure. Other FX sentiment should be a labelled internal proxy built from documented inputs such as options risk reversals, positioning and risk-on/risk-off measures.
+
+Only Alternative.me crypto data is currently fetched by this module. The other entries are source references/proxy definitions; provider adapters and scheduled collection remain to be implemented.
