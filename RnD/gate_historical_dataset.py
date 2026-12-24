@@ -131,7 +131,8 @@ def collect_cycle(root, start_day, end_day, batches_per_symbol, pause, symbols, 
         save_manifest(root,manifest)
     all_complete=all(v["complete"] for v in manifest["symbols_progress"].values())
     any_errors=any(v.get("error") for v in manifest["symbols_progress"].values())
-    manifest["status"]="VALIDATION_REQUIRED" if all_complete else ("BLOCKED_REVIEW_REQUIRED" if any_errors else "COLLECTING")
+    source_blocked=any("HTTP 403" in str(v.get("error","")) for v in manifest["symbols_progress"].values())
+    manifest["status"]="VALIDATION_REQUIRED" if all_complete else ("SOURCE_BLOCKED" if source_blocked else ("BLOCKED_REVIEW_REQUIRED" if any_errors else "COLLECTING"))
     # Each symbol's timeframes are built as soon as its raw history completes;
     # avoid rebuilding every dataset again at the end of the full collection.
     save_manifest(root,manifest); return manifest
