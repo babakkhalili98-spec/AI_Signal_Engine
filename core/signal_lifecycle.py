@@ -5,7 +5,6 @@ It never submits, simulates, or queues broker orders.
 """
 from __future__ import annotations
 
-import csv
 import html
 import json
 import sqlite3
