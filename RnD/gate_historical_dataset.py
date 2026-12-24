@@ -32,10 +32,14 @@ def make_session():
 
 def fetch_batch(session, symbol, left, right, batch_candles):
     started = time.perf_counter()
-    params = {"currency_pair":symbol,"interval":SOURCE_INTERVAL,"from":left,"to":right,"limit":batch_candles}
+    # Gate.io rejects limit when from/to are supplied; the bounded time range controls batch size.
+    params = {"currency_pair":symbol,"interval":SOURCE_INTERVAL,"from":left,"to":right}
     response = session.get(BASE_URL, params=params, timeout=40)
     http_seconds = response.elapsed.total_seconds()
-    response.raise_for_status()
+    try:
+        response.raise_for_status()
+    except requests.HTTPError as exc:
+        raise RuntimeError(f"Gate API HTTP {response.status_code}: {response.text[:500]}") from exc
     payload = response.json()
     if not isinstance(payload, list):
         raise RuntimeError(f"Unexpected Gate response for {symbol}: {str(payload)[:300]}")
