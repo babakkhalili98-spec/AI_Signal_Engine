@@ -1045,6 +1045,8 @@ class DatabaseManager:
         analysis_text = signal.get("analysis_text")
         if not isinstance(analysis_report, dict) or analysis_report.get("decision") != "ISSUE_SIGNAL":
             raise ValueError("Cannot journal a signal without a successful pre-issuance analysis report")
+        if not isinstance(analysis_report.get("data_quality"), dict) or analysis_report["data_quality"].get("valid") is not True:
+            raise ValueError("Cannot journal a signal without validated market data")
         if not isinstance(analysis_text, str) or not analysis_text.strip():
             raise ValueError("Cannot journal a signal without readable analytical rationale")
 
@@ -1065,6 +1067,9 @@ class DatabaseManager:
         required = ("report_id", "symbol", "timeframe", "signal")
         if any(not signal.get(key) for key in required):
             raise ValueError("Signal journal requires report_id, symbol, timeframe and direction")
+        risk_report = analysis_report.get("risk")
+        if not isinstance(risk_report, dict) or not risk_report.get("entry") or not risk_report.get("stop_loss") or not risk_report.get("targets") or risk_report.get("rr") is None:
+            raise ValueError("Cannot journal a signal without risk levels and risk/reward analysis")
 
         created_raw = signal.get("created_at")
         try:
