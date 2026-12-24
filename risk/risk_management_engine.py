@@ -293,6 +293,8 @@ class RiskManagementEngine:
         if not qualifying:
             return {}
 
+        # Publish at most three nearest qualifying structural levels.
+        qualifying = qualifying[:3]
         structural_targets = [
             {"name": f"tp{index}", "price": round(level, 12)}
             for index, level in enumerate(qualifying, start=1)
@@ -946,7 +948,7 @@ class RiskManagementEngine:
 
         Three-target 40/35/25 is a provisional default only. Explicit target
         allocations override it; one target gets 100%, two get 50/50, and
-        four or more split equally unless explicit weights are supplied.
+        signals are limited to TP1, TP2 and TP3.
         This function never executes a close.
         """
         if not isinstance(trade, dict):
@@ -969,7 +971,7 @@ class RiskManagementEngine:
                 key=lambda name: int(name[2:]) if name[2:].isdigit() else 9999,
             )
             explicit = {}
-        if not available:
+        if not available or len(available) > 3:
             return []
         if explicit and len(explicit) == len(available):
             allocations = [explicit[name] for name in available]
@@ -989,7 +991,7 @@ class RiskManagementEngine:
     # =====================================================
 
     def next_target(self, trade):
-        """Return the next unhit target, including TP0 or levels beyond TP3."""
+        """Return the next unhit target, among TP1, TP2 and TP3."""
         plan = self.partial_close_plan(trade)
         for item in plan:
             name = item["target"]
