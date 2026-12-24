@@ -9,8 +9,16 @@ Version : 1.0
 from __future__ import annotations
 
 import sqlite3
+import re
 from pathlib import Path
 from typing import Any
+
+
+def _validate_sql_identifier(identifier: str) -> str:
+    """Accept only simple SQL identifiers; values remain parameterized."""
+    if not isinstance(identifier, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", identifier):
+        raise ValueError("Invalid SQL identifier")
+    return identifier
 
 
 class Database:
@@ -57,7 +65,12 @@ class Database:
 
     def insert(self, table, data: dict):
 
-        columns = ",".join(data.keys())
+        if not isinstance(data, dict) or not data:
+            raise ValueError("insert data must be a non-empty dictionary")
+
+        table = _validate_sql_identifier(table)
+        column_names = [_validate_sql_identifier(name) for name in data]
+        columns = ",".join(column_names)
 
         placeholders = ",".join(["?"] * len(data))
 
