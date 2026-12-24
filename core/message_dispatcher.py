@@ -573,6 +573,24 @@ class MessageDispatcher:
     # =====================================================
 
     def send_signal(self, signal):
+        analysis = signal.get("analysis_report")
+        analysis_risk = analysis.get("risk") if isinstance(analysis, dict) else None
+        if (
+            not isinstance(analysis, dict)
+            or analysis.get("decision") != "ISSUE_SIGNAL"
+            or not isinstance(analysis.get("data_quality"), dict)
+            or analysis["data_quality"].get("valid") is not True
+            or not str(signal.get("analysis_text") or "").strip()
+            or not isinstance(analysis_risk, dict)
+            or not analysis_risk.get("entry")
+            or not analysis_risk.get("stop_loss")
+            or not analysis_risk.get("targets")
+            or analysis_risk.get("rr") is None
+            or (signal.get("risk") or {}).get("execution_allowed") is not False
+        ):
+            self.logger.warning("Refusing to dispatch a signal without complete analysis and risk evidence")
+            return False
+
         report_id = signal.get("report_id")
 
         if not report_id:
