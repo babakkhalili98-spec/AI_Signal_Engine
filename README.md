@@ -85,3 +85,28 @@ python -m pytest -q
 ## تخصیص حجم بین اهداف
 
 TP1 تا TP3 حداکثر اهداف مجازند. سهم اهداف بر اساس اولویت نسبی TP1 > TP2 > TP3 تعیین می‌شود و وزن‌های آن قابل تنظیم‌اند؛ درصدهای نهایی فقط هنگام محاسبه و ثبت ژورنال نرمال می‌شوند. تخصیص صریح باید کامل، نزولی و در مجموع برابر ۱۰۰٪ باشد.
+
+## AI assistance roadmap (provider-independent)
+
+AI is an optional analyst assistant, not the authority of the signal engine. Deterministic market-data validation, indicators, structure, score, risk geometry and lifecycle journal must work without a model API key. `core/ai_assistance.py` defines a provider-neutral request/result contract. A provider adapter may later be local or hosted, but must be read-only and return evidence, source references, uncertainty and confidence. The service forces human review and marks publication authorization and execution as false.
+
+Planned AI tasks:
+1. Explain each signal in Persian from the exact frozen analysis snapshot; separate measured facts, calculated indicators and interpretation.
+2. Challenge a candidate by finding contradictory timeframes, nearby invalidation levels, weak liquidity, stale inputs, missing confirmations and counter-scenarios.
+3. Explain chart-pattern and Elliott candidates, compare alternative counts and list invalidation levels; never assert a unique Elliott count.
+4. Summarize public news and macro events with source/time, affected asset classes and above/below/inline scenarios; never invent consensus or claim market pricing without evidence.
+5. Summarize journal performance by asset, direction, timeframe, source, score band, indicator and parameter cohort; identify recurring failure modes.
+6. Flag suspicious data (gaps, duplicates, outliers, stale candles and inconsistent providers) before any AI narrative is trusted.
+7. Assist parameter research only after reproducible historical tests exist; it must not tune on the final holdout set or silently change live weights.
+
+No AI result can independently create a signal, change SL/TP, publish to Telegram/Bale, close a position or place an order. AI commentary is stored beside the immutable original signal snapshot, not over it. Every generated claim must link to source data or be labelled as interpretation. Without a configured provider, deterministic analysis continues and AI is reported unavailable.
+
+## Product architecture: one engine, multiple clients
+
+The Python analysis engine is the single source of truth. A versioned backend API will expose authentication, read-only market snapshots, signal lists/details, journal events, preferences, reports and health status. Client applications must not duplicate scoring or risk rules:
+- Web client: responsive dashboard, charts, filters, signal details and journal.
+- Windows client: desktop shell around the same API contracts; local mode can use the same Python core and local database.
+- Android and iOS: mobile clients consuming the same authenticated backend API; push notifications are delivery only, not a second analysis engine.
+- Cloud: containerized worker/API, persistent database, cache, scheduler, encrypted secrets, backups, monitoring and restart policy. GitHub Actions is CI, not a permanent market-data worker.
+
+Recommended order: stable data contracts and journal migrations; service/API boundary and authentication; web dashboard; cloud deployment and persistent storage; Windows packaging; Android/iOS clients; notification adapters. Keep provider adapters, bot applications and client UIs separate from the analysis core. Select a cloud vendor and mobile framework only after resource, cost and deployment constraints are assessed.
