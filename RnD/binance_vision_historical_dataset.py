@@ -190,8 +190,12 @@ def main():
         try:
             frame,miss=fetch_archive(s,sym,kind,period)
             if miss:
-                missing.add(key); attempted_missing.add(key); m["missing_archives"]=sorted(missing); save_manifest(root,m)
-                print(f"{key}: {miss}; will retry on next scheduled run",flush=True)
+                # A confirmed HTTP 404 is recorded as unavailable for this symbol/period.
+                # It is resolved for collection progress so later available history can be retained.
+                missing.add(key); done.add(key)
+                m["files_done"]=sorted(done); m["missing_archives"]=sorted(missing)
+                save_manifest(root,m)
+                print(f"{key}: {miss}; recorded unavailable, continuing with other available periods",flush=True)
                 count+=1
                 if count>=a.max_files: break
                 continue
