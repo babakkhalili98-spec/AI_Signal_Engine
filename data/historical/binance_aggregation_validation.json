@@ -1,149 +1,238 @@
 {
   "period": "2025-01",
+  "source": "Binance Spot monthly klines archives",
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT"
+  ],
+  "timeframes": [
+    "30m",
+    "1h",
+    "2h",
+    "4h",
+    "6h",
+    "8h",
+    "12h",
+    "1d"
+  ],
+  "comparison": "UTC candle-open timestamp and exact OHLCV parity",
   "results": [
     {
       "symbol": "BTCUSDT",
       "timeframe": "30m",
-      "pass_test": false,
-      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+      "local_rows": 0,
+      "official_rows": 1488,
+      "matched_rows": 0,
+      "mismatches": 1488,
+      "pass_test": false
     },
     {
       "symbol": "BTCUSDT",
       "timeframe": "1h",
-      "pass_test": false,
-      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+      "local_rows": 0,
+      "official_rows": 744,
+      "matched_rows": 0,
+      "mismatches": 744,
+      "pass_test": false
     },
     {
       "symbol": "BTCUSDT",
       "timeframe": "2h",
-      "pass_test": false,
-      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+      "local_rows": 0,
+      "official_rows": 372,
+      "matched_rows": 0,
+      "mismatches": 372,
+      "pass_test": false
     },
     {
       "symbol": "BTCUSDT",
       "timeframe": "4h",
-      "pass_test": false,
-      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+      "local_rows": 0,
+      "official_rows": 186,
+      "matched_rows": 0,
+      "mismatches": 186,
+      "pass_test": false
     },
     {
       "symbol": "BTCUSDT",
       "timeframe": "6h",
-      "pass_test": false,
-      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+      "local_rows": 0,
+      "official_rows": 124,
+      "matched_rows": 0,
+      "mismatches": 124,
+      "pass_test": false
     },
     {
       "symbol": "BTCUSDT",
       "timeframe": "8h",
-      "pass_test": false,
-      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+      "local_rows": 0,
+      "official_rows": 93,
+      "matched_rows": 0,
+      "mismatches": 93,
+      "pass_test": false
     },
     {
       "symbol": "BTCUSDT",
       "timeframe": "12h",
-      "pass_test": false,
-      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+      "local_rows": 0,
+      "official_rows": 62,
+      "matched_rows": 0,
+      "mismatches": 62,
+      "pass_test": false
     },
     {
       "symbol": "BTCUSDT",
       "timeframe": "1d",
-      "pass_test": false,
-      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+      "local_rows": 0,
+      "official_rows": 31,
+      "matched_rows": 0,
+      "mismatches": 31,
+      "pass_test": false
     },
     {
       "symbol": "ETHUSDT",
       "timeframe": "30m",
-      "pass_test": false,
-      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+      "local_rows": 0,
+      "official_rows": 1488,
+      "matched_rows": 0,
+      "mismatches": 1488,
+      "pass_test": false
     },
     {
       "symbol": "ETHUSDT",
       "timeframe": "1h",
-      "pass_test": false,
-      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+      "local_rows": 0,
+      "official_rows": 744,
+      "matched_rows": 0,
+      "mismatches": 744,
+      "pass_test": false
     },
     {
       "symbol": "ETHUSDT",
       "timeframe": "2h",
-      "pass_test": false,
-      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+      "local_rows": 0,
+      "official_rows": 372,
+      "matched_rows": 0,
+      "mismatches": 372,
+      "pass_test": false
     },
     {
       "symbol": "ETHUSDT",
       "timeframe": "4h",
-      "pass_test": false,
-      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+      "local_rows": 0,
+      "official_rows": 186,
+      "matched_rows": 0,
+      "mismatches": 186,
+      "pass_test": false
     },
     {
       "symbol": "ETHUSDT",
       "timeframe": "6h",
-      "pass_test": false,
-      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+      "local_rows": 0,
+      "official_rows": 124,
+      "matched_rows": 0,
+      "mismatches": 124,
+      "pass_test": false
     },
     {
       "symbol": "ETHUSDT",
       "timeframe": "8h",
-      "pass_test": false,
-      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+      "local_rows": 0,
+      "official_rows": 93,
+      "matched_rows": 0,
+      "mismatches": 93,
+      "pass_test": false
     },
     {
       "symbol": "ETHUSDT",
       "timeframe": "12h",
-      "pass_test": false,
-      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+      "local_rows": 0,
+      "official_rows": 62,
+      "matched_rows": 0,
+      "mismatches": 62,
+      "pass_test": false
     },
     {
       "symbol": "ETHUSDT",
       "timeframe": "1d",
-      "pass_test": false,
-      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+      "local_rows": 0,
+      "official_rows": 31,
+      "matched_rows": 0,
+      "mismatches": 31,
+      "pass_test": false
     },
     {
       "symbol": "SOLUSDT",
       "timeframe": "30m",
-      "pass_test": false,
-      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+      "local_rows": 0,
+      "official_rows": 1488,
+      "matched_rows": 0,
+      "mismatches": 1488,
+      "pass_test": false
     },
     {
       "symbol": "SOLUSDT",
       "timeframe": "1h",
-      "pass_test": false,
-      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+      "local_rows": 0,
+      "official_rows": 744,
+      "matched_rows": 0,
+      "mismatches": 744,
+      "pass_test": false
     },
     {
       "symbol": "SOLUSDT",
       "timeframe": "2h",
-      "pass_test": false,
-      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+      "local_rows": 0,
+      "official_rows": 372,
+      "matched_rows": 0,
+      "mismatches": 372,
+      "pass_test": false
     },
     {
       "symbol": "SOLUSDT",
       "timeframe": "4h",
-      "pass_test": false,
-      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+      "local_rows": 0,
+      "official_rows": 186,
+      "matched_rows": 0,
+      "mismatches": 186,
+      "pass_test": false
     },
     {
       "symbol": "SOLUSDT",
       "timeframe": "6h",
-      "pass_test": false,
-      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+      "local_rows": 0,
+      "official_rows": 124,
+      "matched_rows": 0,
+      "mismatches": 124,
+      "pass_test": false
     },
     {
       "symbol": "SOLUSDT",
       "timeframe": "8h",
-      "pass_test": false,
-      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+      "local_rows": 0,
+      "official_rows": 93,
+      "matched_rows": 0,
+      "mismatches": 93,
+      "pass_test": false
     },
     {
       "symbol": "SOLUSDT",
       "timeframe": "12h",
-      "pass_test": false,
-      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+      "local_rows": 0,
+      "official_rows": 62,
+      "matched_rows": 0,
+      "mismatches": 62,
+      "pass_test": false
     },
     {
       "symbol": "SOLUSDT",
       "timeframe": "1d",
-      "pass_test": false,
-      "error": "Unable to parse string '2024-01-01 00:00:00+00:00' at position 0"
+      "local_rows": 0,
+      "official_rows": 31,
+      "matched_rows": 0,
+      "mismatches": 31,
+      "pass_test": false
     }
   ],
   "passed": false
