@@ -7,7 +7,7 @@ Status meanings: IMPLEMENTED = code and tests exist; PARTIAL = some code exists 
 
 | Capability | Status | Evidence / gap |
 |---|---|---|
-| Signal lifecycle journal, stable caller-supplied ID, event history | IMPLEMENTED / PARTIAL | core/signal_lifecycle.py persists signal, observations and idempotent events. Signal IDs are supplied by caller; permanent ID generation policy and explicit invalidation reason taxonomy need verification. |
+| Signal lifecycle journal, permanent ID, event history and invalidation reason | IMPLEMENTED / PARTIAL | core/signal_lifecycle.py now generates opaque permanent IDs when omitted, preserves caller IDs, records idempotent lifecycle events and supports explicit invalidation with a required reason code, explanation and evidence. End-to-end publication idempotency and integration with all signal producers still require verification. |
 | Signal performance counts, win/loss/breakeven/invalid, per symbol/timeframe | PARTIAL | UTC calendar cohorts exist for daily/weekly/monthly/quarterly/semiannual/annual reports; invalid and expired/cancelled outcomes are now separated from open/closed. Indicator/regime statistical reporting and journal-service/API wiring remain incomplete. |
 | Gross fixed-size and compounded gross capital scenarios | IMPLEMENTED / PARTIAL | $1,000 baseline, separate fixed gross and compounded gross scenarios, and peak-to-trough drawdown in USD/percent are now exposed by core/journal_performance.py and calendar-period reports. Dollar output correctly remains unavailable without recorded stop-risk/position size. End-to-end journal integration and period export remain partial. |
 | Net P&L with configurable commission/spread/slippage/funding | PARTIAL | RnD/RESUMABLE_BACKTEST_PLAN.md specifies cost model; live journal report clearly excludes costs. Need implemented cost scenarios and assumptions, not an implied net value. |
@@ -25,7 +25,7 @@ Status meanings: IMPLEMENTED = code and tests exist; PARTIAL = some code exists 
 
 ## Work completed in this audit pass
 - Reviewed the existing shared API contract, lifecycle journal, performance report, capital scenarios, backtest engine, walk-forward validator, DNA engine, research engine/database/reporting, recurring-pattern research policy and their tests.
-- Preserved existing implementations; added gross equity drawdown and explicit invalid/expired/cancelled classification to the existing reporting primitive, with regression tests. No replacement engine or order-capable API was added.
+- Preserved existing implementations; added gross equity drawdown, explicit invalid/expired/cancelled classification, permanent signal ID generation and auditable invalidation events, with regression tests. No replacement engine or order-capable API was added.
 - Identified the next implementation gates below.
 
 ## Ordered implementation gates
