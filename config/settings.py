@@ -141,6 +141,12 @@ LOG_FORMAT = (
 
 EXCHANGE_NAME = os.getenv("EXCHANGE_NAME", "TABDEAL").strip().upper()
 
+MARKET_DATA_PRIMARY = "TABDEAL"
+MARKET_DATA_FALLBACKS = ("BINANCE", "BYBIT")
+MARKET_CAP_RANKING_ENABLED = True
+TRADE_EXECUTION_ENABLED = False
+TRADE_JOURNAL_ENABLED = False
+
 API_TIMEOUT = 20
 
 API_RETRY = 3
@@ -154,23 +160,6 @@ REQUESTS_PER_SECOND = 2
 
 
 
-
-# =========================================================
-# Nobitex
-# =========================================================
-
-NOBITEX_API_KEY = os.getenv(
-    "NOBITEX_API_KEY",
-    ""
-)
-
-NOBITEX_BASE_URL = "https://apiv2.nobitex.ir"
-
-NOBITEX_TIMEOUT = 20
-
-NOBITEX_MAX_RETRY = 3
-
-NOBITEX_SLEEP = 1.5
 
 # =========================================================
 # Telegram
