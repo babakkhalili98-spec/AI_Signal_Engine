@@ -1,6 +1,6 @@
 from datetime import date
 
-from core.reporting_plan import MARKET_MICROSTRUCTURE_FIELDS, report_id, report_period
+from core.reporting_plan import (\n    MARKET_MICROSTRUCTURE_FIELDS, REPORT_CADENCES, report_id, report_period\n)
 
 
 def test_all_six_independent_reporting_cadences_exist():
