@@ -7,6 +7,7 @@ import config.settings as Settings
 from config.settings import (
     MIN_SIGNAL_SCORE as CONFIG_MIN_SIGNAL_SCORE,
     MIN_DIRECTIONAL_CONFIRMATIONS as CONFIG_MIN_DIRECTIONAL_CONFIRMATIONS,
+    MIN_CORE_CONFIRMATIONS as CONFIG_MIN_CORE_CONFIRMATIONS,
     MIN_SIGNAL_CONFLUENCE as CONFIG_MIN_SIGNAL_CONFLUENCE,
     PROVISIONAL_SCORING_WEIGHTS,
     MIN_REQUIRED_CANDLES,
@@ -35,6 +36,7 @@ class SignalEngine:
 
     MIN_SIGNAL_SCORE = float(CONFIG_MIN_SIGNAL_SCORE)
     MIN_DIRECTIONAL_CONFIRMATIONS = int(CONFIG_MIN_DIRECTIONAL_CONFIRMATIONS)
+    MIN_CORE_CONFIRMATIONS = int(CONFIG_MIN_CORE_CONFIRMATIONS)
     MIN_CONFLUENCE = float(CONFIG_MIN_SIGNAL_CONFLUENCE)
 
     # Loaded from config/settings.py; weights must remain a 100-point allocation.
@@ -176,8 +178,15 @@ class SignalEngine:
                     name for name, active in divergence.items()
                     if name in {"regular_bullish", "regular_bearish", "hidden_bullish", "hidden_bearish"} and active
                 ]
+                divergence_labels = {
+                    "regular_bullish": "مثبت معمولی",
+                    "regular_bearish": "منفی معمولی",
+                    "hidden_bullish": "مثبت مخفی",
+                    "hidden_bearish": "منفی مخفی",
+                }
                 if active_divergences:
-                    lines.append("  واگرایی‌های تشخیص‌داده‌شده در RSI: " + "، ".join(active_divergences))
+                    labels = [divergence_labels[name] for name in active_divergences]
+                    lines.append("  واگرایی‌های ثبت‌شده در RSI: " + "، ".join(labels))
                 else:
                     lines.append("  واگرایی تأییدشده‌ای در RSI ثبت نشد.")
         if not report.get("supporting_evidence"):
@@ -335,7 +344,11 @@ class SignalEngine:
         # One shared cap: do not double count smart money plus volume.
         score = round(min(100.0, sum(breakdown.values())), 2)
         enough_confirmation = len(agreeing) >= self.MIN_DIRECTIONAL_CONFIRMATIONS
+        core_categories = {"MARKET_STRUCTURE", "PIVOT", "ICHIMOKU", "RSI", "AO", "MACD"}
+        core_confirmations = sum(1 for name, _, _ in agreeing if name in core_categories)
+        enough_core_confirmation = core_confirmations >= self.MIN_CORE_CONFIRMATIONS
         valid = (direction in {"BUY", "SELL"} and enough_confirmation
+                 and enough_core_confirmation
                  and score >= self.MIN_SIGNAL_SCORE and confluence >= self.MIN_CONFLUENCE
                  and noise_level in {"LOW", "MEDIUM"})
         reasons = [f"{name}: {item['reason']}" for name, item, _ in agreeing]
@@ -344,6 +357,8 @@ class SignalEngine:
                 reasons.append(f"{name} opposes: {item['reason']}")
         if not enough_confirmation:
             reasons.append(f"Insufficient confirmations ({len(agreeing)}/{self.MIN_DIRECTIONAL_CONFIRMATIONS})")
+        if not enough_core_confirmation:
+            reasons.append(f"Insufficient primary technical confirmation ({core_confirmations}/{self.MIN_CORE_CONFIRMATIONS})")
         if score < self.MIN_SIGNAL_SCORE:
             reasons.append(f"Provisional score below {self.MIN_SIGNAL_SCORE:g}")
         if confluence < self.MIN_CONFLUENCE:
@@ -382,6 +397,7 @@ class SignalEngine:
             "threshold": self.MIN_SIGNAL_SCORE,
             "confluence": confluence,
             "confirmations": len(agreeing),
+            "core_confirmations": core_confirmations,
             "noise_level": noise_level,
             "supporting_evidence": supporting,
             "opposing_evidence": opposing,
