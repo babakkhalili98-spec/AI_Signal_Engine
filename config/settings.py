@@ -604,7 +604,7 @@ RESEARCH_VALIDATE_INDICATORS = True
 # BACKTEST
 # =========================================================
 
-BACKTEST_ENABLED = True
+BACKTEST_ENABLED = False  # Develop the engine, but do not execute backtests automatically.
 
 BACKTEST_INITIAL_CAPITAL = 1000
 
