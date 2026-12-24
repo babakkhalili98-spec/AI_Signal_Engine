@@ -6,7 +6,6 @@ markets receive a transparent composite only when all required inputs exist.
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from statistics import mean
 
 
 # Publicly named benchmarks/proxies; none is a universal fear-greed index.
