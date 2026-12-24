@@ -43,16 +43,16 @@ jobs:
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           symbols=$(python -c "import json; d=json.load(open('data/historical/binance_vision_100/universe_probe.json')); print(','.join(x['symbol'] for x in d['candidates']))")
           echo "Collecting symbols: $(echo "$symbols" | tr ',' '\n' | wc -l)"
-          mkdir -p data/historical/binance_vision_100
+          mkdir -p data/historical/binance_vision_100_all
           for cycle in $(seq 1 24); do
             echo "===== 100-symbol collection cycle $cycle/24 ====="
             before=$(python -c "import json,os; p='data/historical/binance_vision_100_all/progress.json'; d=json.load(open(p)) if os.path.exists(p) else {}; print(d.get('archive_tasks_done',0))")
             python -m RnD.binance_vision_historical_dataset --start 2024-01-01 --output data/historical/binance_vision_100_all --symbols "$symbols" --max-files 1000 --pause 0.05 || true
-            after=$(python -c "import json; d=json.load(open('data/historical/binance_vision_100/progress.json')); print(d.get('archive_tasks_done',0))")
-            total=$(python -c "import json; d=json.load(open('data/historical/binance_vision_100/progress.json')); print(d.get('archive_tasks_total',0))")
-            status=$(python -c "import json; d=json.load(open('data/historical/binance_vision_100/progress.json')); print(d.get('status','UNKNOWN'))")
+            after=$(python -c "import json; d=json.load(open('data/historical/binance_vision_100_all/progress.json')); print(d.get('archive_tasks_done',0))")
+            total=$(python -c "import json; d=json.load(open('data/historical/binance_vision_100_all/progress.json')); print(d.get('archive_tasks_total',0))")
+            status=$(python -c "import json; d=json.load(open('data/historical/binance_vision_100_all/progress.json')); print(d.get('status','UNKNOWN'))")
             echo "Archive progress: $after/$total; status=$status"
-            git add data/historical/binance_vision_100
+            git add data/historical/binance_vision_100_all
             if ! git diff --cached --quiet; then
               git commit -m "Checkpoint Binance 100-symbol available-history data ($after/$total)"
               for attempt in 1 2 3 4 5; do
@@ -79,11 +79,11 @@ jobs:
             fi
           done
       - name: Report collection status
-        if: always() && hashFiles('data/historical/binance_vision_100/progress.json') != ''
+        if: always() && hashFiles('data/historical/binance_vision_100_all/progress.json') != ''
         run: |
           python - <<'PY'
           import json
-          d=json.load(open('data/historical/binance_vision_100/progress.json'))
+          d=json.load(open('data/historical/binance_vision_100_all/progress.json'))
           print("Status:",d.get("status"))
           print("Quality:",d.get("quality_status"))
           print("Archives:",d.get("archive_tasks_done"),"/",d.get("archive_tasks_total"))
@@ -92,7 +92,7 @@ jobs:
           print("Datasets:",len(d.get("datasets",{})))
           PY
       - name: Upload resumable dataset snapshot
-        if: always() && hashFiles('data/historical/binance_vision_100/progress.json') != ''
+        if: always() && hashFiles('data/historical/binance_vision_100_all/progress.json') != ''
         uses: actions/upload-artifact@v4
         with:
           name: binance-100-symbol-available-history-${{ github.run_id }}
