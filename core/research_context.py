@@ -2,6 +2,7 @@
 from datetime import datetime, timezone
 from core.economic_events import event_scenarios
 from core.whale_flow import evaluate_transfer
+from core.smart_money_flow import summarize_flows
 
 
 def build_research_context(events=(), transfers=(), now=None):
@@ -27,4 +28,5 @@ def build_research_context(events=(), transfers=(), now=None):
             seen_flows.add(key)
             flows.append(result)
     return {"economic_events": calendar, "whale_flows": flows,
+            "smart_money_flow": summarize_flows(flows),
             "score_adjustment": 0, "execution_allowed": False}
