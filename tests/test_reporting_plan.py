@@ -49,8 +49,8 @@ def test_market_microstructure_checklist_uses_correct_names():
 
 
 def test_reports_include_signal_quality_capital_scenarios_and_sources():
-    assert "fixed_initial_capital_scenario" in SIGNAL_PERFORMANCE_REPORT_SECTIONS
-    assert "compounded_capital_scenario" in SIGNAL_PERFORMANCE_REPORT_SECTIONS
+    assert "gross_profit_1000_usd_scenario" in SIGNAL_PERFORMANCE_REPORT_SECTIONS
+    assert "compounded_gross_profit_scenario" in SIGNAL_PERFORMANCE_REPORT_SECTIONS
     assert {"arkham", "whale_alert", "dune", "geckoterminal"} <= set(WHALE_MONITOR_SOURCES)
     assert {"forex_factory", "federal_reserve", "ecb", "bank_of_england"} <= set(NEWS_MONITOR_SOURCES)
 
