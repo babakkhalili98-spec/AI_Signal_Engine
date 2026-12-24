@@ -3,7 +3,7 @@
   "market": "spot",
   "source_interval": "15m",
   "start_date": "2024-01-01",
-  "end_date_inclusive": "2026-12-24",
+  "end_date_inclusive": "2026-12-23",
   "symbols": [
     "BTCUSDT",
     "ETHUSDT",
@@ -17,7 +17,6 @@
     "LTCUSDT"
   ],
   "timeframes": [
-    "15m",
     "30m",
     "1h",
     "2h",
@@ -655,21 +654,16 @@
       "error": "451 Client Error:  for url: https://api.binance.com/api/v3/klines?symbol=LTCUSDT&interval=15m&startTime=1798070400000&endTime=1798131599000&limit=1000"
     }
   ],
-  "updated_at": "2026-12-24T17:22:37.810265+00:00",
+  "updated_at": "2026-12-24T17:29:33.653590+00:00",
   "archive_tasks_total": 580,
   "archive_tasks_done": 580,
   "datasets": {
-    "BTCUSDT_15m": {
-      "rows": 104448,
-      "source_15m_gaps": 0,
-      "source_coverage_ok": true,
-      "invalid_ohlcv": false,
-      "file": "datasets/BTCUSDT_15m.csv.gz"
-    },
     "BTCUSDT_30m": {
       "rows": 52224,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/BTCUSDT_30m.csv.gz"
     },
@@ -677,6 +671,8 @@
       "rows": 26112,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/BTCUSDT_1h.csv.gz"
     },
@@ -684,6 +680,8 @@
       "rows": 13056,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/BTCUSDT_2h.csv.gz"
     },
@@ -691,6 +689,8 @@
       "rows": 6528,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/BTCUSDT_4h.csv.gz"
     },
@@ -698,6 +698,8 @@
       "rows": 4352,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/BTCUSDT_6h.csv.gz"
     },
@@ -705,6 +707,8 @@
       "rows": 3264,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/BTCUSDT_8h.csv.gz"
     },
@@ -712,6 +716,8 @@
       "rows": 2176,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/BTCUSDT_12h.csv.gz"
     },
@@ -719,20 +725,17 @@
       "rows": 1088,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/BTCUSDT_1d.csv.gz"
-    },
-    "ETHUSDT_15m": {
-      "rows": 104448,
-      "source_15m_gaps": 0,
-      "source_coverage_ok": true,
-      "invalid_ohlcv": false,
-      "file": "datasets/ETHUSDT_15m.csv.gz"
     },
     "ETHUSDT_30m": {
       "rows": 52224,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/ETHUSDT_30m.csv.gz"
     },
@@ -740,6 +743,8 @@
       "rows": 26112,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/ETHUSDT_1h.csv.gz"
     },
@@ -747,6 +752,8 @@
       "rows": 13056,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/ETHUSDT_2h.csv.gz"
     },
@@ -754,6 +761,8 @@
       "rows": 6528,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/ETHUSDT_4h.csv.gz"
     },
@@ -761,6 +770,8 @@
       "rows": 4352,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/ETHUSDT_6h.csv.gz"
     },
@@ -768,6 +779,8 @@
       "rows": 3264,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/ETHUSDT_8h.csv.gz"
     },
@@ -775,6 +788,8 @@
       "rows": 2176,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/ETHUSDT_12h.csv.gz"
     },
@@ -782,20 +797,17 @@
       "rows": 1088,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/ETHUSDT_1d.csv.gz"
-    },
-    "BNBUSDT_15m": {
-      "rows": 104448,
-      "source_15m_gaps": 0,
-      "source_coverage_ok": true,
-      "invalid_ohlcv": false,
-      "file": "datasets/BNBUSDT_15m.csv.gz"
     },
     "BNBUSDT_30m": {
       "rows": 52224,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/BNBUSDT_30m.csv.gz"
     },
@@ -803,6 +815,8 @@
       "rows": 26112,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/BNBUSDT_1h.csv.gz"
     },
@@ -810,6 +824,8 @@
       "rows": 13056,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/BNBUSDT_2h.csv.gz"
     },
@@ -817,6 +833,8 @@
       "rows": 6528,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/BNBUSDT_4h.csv.gz"
     },
@@ -824,6 +842,8 @@
       "rows": 4352,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/BNBUSDT_6h.csv.gz"
     },
@@ -831,6 +851,8 @@
       "rows": 3264,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/BNBUSDT_8h.csv.gz"
     },
@@ -838,6 +860,8 @@
       "rows": 2176,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/BNBUSDT_12h.csv.gz"
     },
@@ -845,20 +869,17 @@
       "rows": 1088,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/BNBUSDT_1d.csv.gz"
-    },
-    "XRPUSDT_15m": {
-      "rows": 104448,
-      "source_15m_gaps": 0,
-      "source_coverage_ok": true,
-      "invalid_ohlcv": false,
-      "file": "datasets/XRPUSDT_15m.csv.gz"
     },
     "XRPUSDT_30m": {
       "rows": 52224,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/XRPUSDT_30m.csv.gz"
     },
@@ -866,6 +887,8 @@
       "rows": 26112,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/XRPUSDT_1h.csv.gz"
     },
@@ -873,6 +896,8 @@
       "rows": 13056,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/XRPUSDT_2h.csv.gz"
     },
@@ -880,6 +905,8 @@
       "rows": 6528,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/XRPUSDT_4h.csv.gz"
     },
@@ -887,6 +914,8 @@
       "rows": 4352,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/XRPUSDT_6h.csv.gz"
     },
@@ -894,6 +923,8 @@
       "rows": 3264,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/XRPUSDT_8h.csv.gz"
     },
@@ -901,6 +932,8 @@
       "rows": 2176,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/XRPUSDT_12h.csv.gz"
     },
@@ -908,20 +941,17 @@
       "rows": 1088,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/XRPUSDT_1d.csv.gz"
-    },
-    "SOLUSDT_15m": {
-      "rows": 104448,
-      "source_15m_gaps": 0,
-      "source_coverage_ok": true,
-      "invalid_ohlcv": false,
-      "file": "datasets/SOLUSDT_15m.csv.gz"
     },
     "SOLUSDT_30m": {
       "rows": 52224,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/SOLUSDT_30m.csv.gz"
     },
@@ -929,6 +959,8 @@
       "rows": 26112,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/SOLUSDT_1h.csv.gz"
     },
@@ -936,6 +968,8 @@
       "rows": 13056,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/SOLUSDT_2h.csv.gz"
     },
@@ -943,6 +977,8 @@
       "rows": 6528,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/SOLUSDT_4h.csv.gz"
     },
@@ -950,6 +986,8 @@
       "rows": 4352,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/SOLUSDT_6h.csv.gz"
     },
@@ -957,6 +995,8 @@
       "rows": 3264,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/SOLUSDT_8h.csv.gz"
     },
@@ -964,6 +1004,8 @@
       "rows": 2176,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/SOLUSDT_12h.csv.gz"
     },
@@ -971,20 +1013,17 @@
       "rows": 1088,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/SOLUSDT_1d.csv.gz"
-    },
-    "DOGEUSDT_15m": {
-      "rows": 104448,
-      "source_15m_gaps": 0,
-      "source_coverage_ok": true,
-      "invalid_ohlcv": false,
-      "file": "datasets/DOGEUSDT_15m.csv.gz"
     },
     "DOGEUSDT_30m": {
       "rows": 52224,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/DOGEUSDT_30m.csv.gz"
     },
@@ -992,6 +1031,8 @@
       "rows": 26112,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/DOGEUSDT_1h.csv.gz"
     },
@@ -999,6 +1040,8 @@
       "rows": 13056,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/DOGEUSDT_2h.csv.gz"
     },
@@ -1006,6 +1049,8 @@
       "rows": 6528,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/DOGEUSDT_4h.csv.gz"
     },
@@ -1013,6 +1058,8 @@
       "rows": 4352,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/DOGEUSDT_6h.csv.gz"
     },
@@ -1020,6 +1067,8 @@
       "rows": 3264,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/DOGEUSDT_8h.csv.gz"
     },
@@ -1027,6 +1076,8 @@
       "rows": 2176,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/DOGEUSDT_12h.csv.gz"
     },
@@ -1034,20 +1085,17 @@
       "rows": 1088,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/DOGEUSDT_1d.csv.gz"
-    },
-    "ADAUSDT_15m": {
-      "rows": 104448,
-      "source_15m_gaps": 0,
-      "source_coverage_ok": true,
-      "invalid_ohlcv": false,
-      "file": "datasets/ADAUSDT_15m.csv.gz"
     },
     "ADAUSDT_30m": {
       "rows": 52224,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/ADAUSDT_30m.csv.gz"
     },
@@ -1055,6 +1103,8 @@
       "rows": 26112,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/ADAUSDT_1h.csv.gz"
     },
@@ -1062,6 +1112,8 @@
       "rows": 13056,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/ADAUSDT_2h.csv.gz"
     },
@@ -1069,6 +1121,8 @@
       "rows": 6528,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/ADAUSDT_4h.csv.gz"
     },
@@ -1076,6 +1130,8 @@
       "rows": 4352,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/ADAUSDT_6h.csv.gz"
     },
@@ -1083,6 +1139,8 @@
       "rows": 3264,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/ADAUSDT_8h.csv.gz"
     },
@@ -1090,6 +1148,8 @@
       "rows": 2176,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/ADAUSDT_12h.csv.gz"
     },
@@ -1097,20 +1157,17 @@
       "rows": 1088,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/ADAUSDT_1d.csv.gz"
-    },
-    "TRXUSDT_15m": {
-      "rows": 104448,
-      "source_15m_gaps": 0,
-      "source_coverage_ok": true,
-      "invalid_ohlcv": false,
-      "file": "datasets/TRXUSDT_15m.csv.gz"
     },
     "TRXUSDT_30m": {
       "rows": 52224,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/TRXUSDT_30m.csv.gz"
     },
@@ -1118,6 +1175,8 @@
       "rows": 26112,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/TRXUSDT_1h.csv.gz"
     },
@@ -1125,6 +1184,8 @@
       "rows": 13056,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/TRXUSDT_2h.csv.gz"
     },
@@ -1132,6 +1193,8 @@
       "rows": 6528,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/TRXUSDT_4h.csv.gz"
     },
@@ -1139,6 +1202,8 @@
       "rows": 4352,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/TRXUSDT_6h.csv.gz"
     },
@@ -1146,6 +1211,8 @@
       "rows": 3264,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/TRXUSDT_8h.csv.gz"
     },
@@ -1153,6 +1220,8 @@
       "rows": 2176,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/TRXUSDT_12h.csv.gz"
     },
@@ -1160,20 +1229,17 @@
       "rows": 1088,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/TRXUSDT_1d.csv.gz"
-    },
-    "LINKUSDT_15m": {
-      "rows": 104448,
-      "source_15m_gaps": 0,
-      "source_coverage_ok": true,
-      "invalid_ohlcv": false,
-      "file": "datasets/LINKUSDT_15m.csv.gz"
     },
     "LINKUSDT_30m": {
       "rows": 52224,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/LINKUSDT_30m.csv.gz"
     },
@@ -1181,6 +1247,8 @@
       "rows": 26112,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/LINKUSDT_1h.csv.gz"
     },
@@ -1188,6 +1256,8 @@
       "rows": 13056,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/LINKUSDT_2h.csv.gz"
     },
@@ -1195,6 +1265,8 @@
       "rows": 6528,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/LINKUSDT_4h.csv.gz"
     },
@@ -1202,6 +1274,8 @@
       "rows": 4352,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/LINKUSDT_6h.csv.gz"
     },
@@ -1209,6 +1283,8 @@
       "rows": 3264,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/LINKUSDT_8h.csv.gz"
     },
@@ -1216,6 +1292,8 @@
       "rows": 2176,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/LINKUSDT_12h.csv.gz"
     },
@@ -1223,20 +1301,17 @@
       "rows": 1088,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/LINKUSDT_1d.csv.gz"
-    },
-    "LTCUSDT_15m": {
-      "rows": 104448,
-      "source_15m_gaps": 0,
-      "source_coverage_ok": true,
-      "invalid_ohlcv": false,
-      "file": "datasets/LTCUSDT_15m.csv.gz"
     },
     "LTCUSDT_30m": {
       "rows": 52224,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/LTCUSDT_30m.csv.gz"
     },
@@ -1244,6 +1319,8 @@
       "rows": 26112,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/LTCUSDT_1h.csv.gz"
     },
@@ -1251,6 +1328,8 @@
       "rows": 13056,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/LTCUSDT_2h.csv.gz"
     },
@@ -1258,6 +1337,8 @@
       "rows": 6528,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/LTCUSDT_4h.csv.gz"
     },
@@ -1265,6 +1346,8 @@
       "rows": 4352,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/LTCUSDT_6h.csv.gz"
     },
@@ -1272,6 +1355,8 @@
       "rows": 3264,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/LTCUSDT_8h.csv.gz"
     },
@@ -1279,6 +1364,8 @@
       "rows": 2176,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/LTCUSDT_12h.csv.gz"
     },
@@ -1286,6 +1373,8 @@
       "rows": 1088,
       "source_15m_gaps": 0,
       "source_coverage_ok": true,
+      "timestamp_alignment_ok": true,
+      "duplicate_source_rows_removed": 0,
       "invalid_ohlcv": false,
       "file": "datasets/LTCUSDT_1d.csv.gz"
     }
@@ -1293,9 +1382,12 @@
   "quality_status": "STRUCTURAL_CHECKS_PASSED",
   "expected_15m_rows_per_symbol": 104448,
   "effective_end_utc": 1798070400,
-  "note": "Binance live REST is not used because the hosted runner receives HTTP 451. Historical data is sourced from the monthly/daily archives. Structural validation passed; explicit anti-lookahead and strategy-level validation are still required before backtesting.",
+  "note": "Structural validation only; explicit anti-lookahead and strategy-level validation are still required before backtesting.",
   "effective_start_utc": 1704067200,
   "effective_end_exclusive_utc": 1798070400,
   "effective_end_inclusive_utc": 1798069500,
-  "effective_end_inclusive_date": "2026-12-23"
+  "effective_end_inclusive_date": "2026-12-23",
+  "requested_end_date_inclusive": "2026-12-24",
+  "total_raw_15m_rows": 1044480,
+  "total_source_duplicate_rows_removed": 0
 }
