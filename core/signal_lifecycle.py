@@ -180,12 +180,17 @@ class SignalLifecycleJournal:
                         self._insert_event(db, signal_id, f"TARGET:{target['name']}", timestamp, "TAKE_PROFIT", price, details)
                         events.append(target["name"])
                 all_hit = all(t["hit"] for t in targets)
-                status = "TARGETS_COMPLETED" if all_hit else "OPEN"
+                allocated = sum(t["allocation_percent"] for t in targets)
+                status = "OPEN"
+                if all_hit and allocated >= 99.999999:
+                    realized_r = sum((t["allocation_percent"] / 100.0) * self._r_multiple(direction, entry, stop, t["hit_price"]) for t in targets)
+                    outcome = {"realized_r_multiple": realized_r, "reason": "all allocated structural targets reached"}
+                    status = "TARGETS_COMPLETED"
+                    db.execute("UPDATE signal_journal SET outcome_json=? WHERE signal_id=?", (json.dumps(outcome, ensure_ascii=False), signal_id))
                 db.execute("UPDATE signal_journal SET targets_json=?, status=?, updated_at=? WHERE signal_id=?",
                            (json.dumps(targets, ensure_ascii=False), status, timestamp, signal_id))
             db.commit()
-        return {"status": "STOPPED" if stop_hit else ("TARGETS_COMPLETED" if all(t["hit"] for t in targets) else "OPEN"),
-                "new_events": events}
+        return {"status": "STOPPED" if stop_hit else status, "new_events": events}
 
     @staticmethod
     def _insert_event(db, signal_id, event_key, timestamp, event_type, price, details):
