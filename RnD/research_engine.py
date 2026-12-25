@@ -20,6 +20,7 @@ from .experiment_manager import ExperimentManager
 from .research_database import ResearchDatabase
 from .research_report import ResearchReportGenerator
 from .metrics import RnDMetrics
+from .dna_observation_bridge import record_outcome_to_research_dna
 
 logger = logging.getLogger(__name__)
 
@@ -72,7 +73,7 @@ class ResearchEngine:
         asset_class: str,
         timeframe: str,
         signal_generator: Callable,
-        update_dna: bool = True,
+        update_dna: bool = False,
     ) -> BacktestResult:
         """
         Run a complete backtest from simulation to DNA update.
@@ -122,16 +123,18 @@ class ResearchEngine:
         
         logger.info(f"Backtest complete: {result.total_signals} signals analyzed")
         
-        # Step 3: Update DNA profile
+        # Step 3: Persist evidence in research-only DNA.
+        # Backtests must never write the operational knowledge/dna profiles.
+        # The legacy update_dna flag is retained for call compatibility, but
+        # now opts into the isolated dna_research evidence store only.
         if update_dna and result.signal_outcomes:
-            self.dna_engine.update_dna_from_backtest(
-                market=market,
-                symbol=symbol,
-                timeframe=timeframe,
-                asset_class=asset_class,
-                signal_outcomes=result.signal_outcomes,
+            for outcome in result.signal_outcomes:
+                record_outcome_to_research_dna(outcome, self.database)
+            logger.info(
+                "Stored %s outcomes in research-only DNA for %s %s; "
+                "operational DNA was not modified",
+                len(result.signal_outcomes), symbol, timeframe,
             )
-            logger.info(f"Updated DNA profile for {symbol} {timeframe}")
         
         # Cache result
         self.results_cache.append(result)
