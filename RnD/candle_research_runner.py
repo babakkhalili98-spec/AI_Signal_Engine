@@ -17,7 +17,7 @@ import pandas as pd
 
 from RnD.canonical_candle_reader import CanonicalCandleReader
 
-TIMEFRAMES = ["30m", "1h", "2h", "4h", "6h", "8h", "12h", "1d"]
+TIMEFRAMES = ["15m", "30m", "1h", "2h", "4h", "6h", "8h", "12h", "1d"]
 HORIZONS = [1, 3, 6, 12]
 MIN_EVENTS = 30
 
