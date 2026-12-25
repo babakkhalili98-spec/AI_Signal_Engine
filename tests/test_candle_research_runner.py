@@ -1,7 +1,9 @@
 import unittest
 import pandas as pd
 
-from RnD.candle_research_runner import TIMEFRAMES, _event_sets, _metric
+from RnD.candle_research_runner import (
+    TIMEFRAMES, _event_sets, _metric, build_research_scope_matrix,
+)
 
 
 class CandleResearchRunnerTests(unittest.TestCase):
@@ -19,6 +21,16 @@ class CandleResearchRunnerTests(unittest.TestCase):
         events = _event_sets(frame)
         self.assertTrue(events)
         self.assertTrue(all(set(v) == {"BUY", "SELL"} for v in events.values()))
+
+    def test_scope_matrix_has_independent_buy_sell_slots_and_never_changes_live_score(self):
+        matrix = build_research_scope_matrix(["BTCUSDT", "ETHUSDT"], TIMEFRAMES)
+        self.assertEqual(len(matrix), 2 * 9 * 2)
+        keys = {(x["symbol"], x["timeframe"], x["direction"]) for x in matrix}
+        self.assertEqual(len(keys), 36)
+        self.assertEqual({x["direction"] for x in matrix}, {"BUY", "SELL"})
+        self.assertTrue(all(x["live_score_affected"] is False for x in matrix))
+        self.assertTrue(all(x["minimum_score_candidate"] is None for x in matrix))
+        self.assertTrue(all(x["candidate_weights"] is None for x in matrix))
 
     def test_metric_is_forecast_directional_not_trade_pnl(self):
         result = _metric(pd.Series([0.1, -0.02, 0.03]))
