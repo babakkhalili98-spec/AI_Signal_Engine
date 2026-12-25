@@ -10,6 +10,7 @@ This is the primary entry point for R&D functionality, coordinating:
 """
 
 from datetime import datetime
+from pathlib import Path
 from typing import List, Dict, Any, Optional, Callable
 import logging
 
@@ -21,6 +22,7 @@ from .research_database import ResearchDatabase
 from .research_report import ResearchReportGenerator
 from .metrics import RnDMetrics
 from .dna_observation_bridge import record_outcome_to_research_dna
+from .canonical_candle_reader import CanonicalCandleReader
 
 logger = logging.getLogger(__name__)
 
@@ -51,6 +53,10 @@ class ResearchEngine:
         """
         self.database = database or ResearchDatabase()
         self.backtest_config = backtest_config or BacktestConfig()
+        archive_root = Path(__file__).resolve().parent.parent / "data" / "historical" / "binance_vision_100_all"
+        self.candle_reader = CanonicalCandleReader(
+            archive_root, market="CRYPTO", asset_class="CRYPTO", provider="BINANCE_SPOT"
+        )
         
         # Initialize components
         self.simulator = HistoricalSignalSimulator()
@@ -65,6 +71,24 @@ class ResearchEngine:
         
         self.results_cache: List[BacktestResult] = []
     
+    def load_canonical_candles(
+        self,
+        symbol: str,
+        timeframe: str,
+        *,
+        start: int | str | None = None,
+        end: int | str | None = None,
+    ) -> List[Dict[str, Any]]:
+        """Load validated closed candles from base history plus live deltas.
+
+        Live updater writes only exchange-closed 15m candles and this reader
+        merges the immutable base with derived timeframe deltas. Gaps or
+        conflicting duplicates stop the research run rather than being filled.
+        """
+        return self.candle_reader.load_candles(
+            symbol, timeframe, start=start, end=end, validate_gaps=True
+        )
+
     def run_full_backtest(
         self,
         candles: List[Dict[str, Any]],
