@@ -2,7 +2,7 @@
   "schema_version": 1,
   "source": "Binance Spot exchangeInfo + 24h ticker",
   "snapshot_utc": "2026-12-25",
-  "selection_method": "100-symbol research universe; six short-history Binance spot symbols replaced with six long-listed candidates pending archive verification",
+  "selection_method": "100-symbol research universe; replace symbols with no continuous Binance Spot archive coverage through the requested end date",
   "symbols": [
     "BTCUSDT",
     "ETHUSDT",
@@ -99,11 +99,11 @@
     "ZRXUSDT",
     "XNOUSDT",
     "CVCUSDT",
-    "ICXUSDT",
     "KNCUSDT",
-    "LRCUSDT",
     "XTZUSDT",
-    "WAVESUSDT"
+    "WLDUSDT",
+    "QNTUSDT",
+    "PAXGUSDT"
   ],
   "history_start": "2024-01-01",
   "source_interval": "15m",
@@ -118,5 +118,5 @@
     "1d"
   ],
   "status": "ARCHIVE_AVAILABILITY_PROBE_REQUIRED",
-  "note": "Verify Jan-2024 monthly archive and Dec-2026 daily archive before admitting a symbol to the three-year complete-history set. Keep symbols with shorter history in a separately labeled partial-history cohort. Replaced ONDOUSDT, ZROUSDT, RENDERUSDT, PYTHUSDT, HYPEUSDT, ENAUSDT with CVCUSDT, ICXUSDT, KNCUSDT, LRCUSDT, XTZUSDT, WAVESUSDT; inclusion is conditional on archive probe confirmation."
+  "note": "15m is the raw source interval; higher timeframes are derived. All symbols must have full continuous source coverage from first available archive to the common end date."
 }
