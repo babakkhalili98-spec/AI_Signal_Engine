@@ -15,7 +15,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: binance-100-historical-collection
+  group: binance-100-historical-collection-v2
   cancel-in-progress: true
 
 jobs:
