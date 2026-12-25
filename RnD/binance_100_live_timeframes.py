@@ -184,6 +184,49 @@ def main():
         "derived_storage": "data/historical/binance_vision_100_all/datasets_live/YYYY-MM-DD/",
         "updated_at": datetime.now(timezone.utc).isoformat(),
     }
+    # Publish one canonical catalog so every consumer discovers historical base
+    # candles and live deltas through a single documented root and reader.
+    base_counts = {
+        tf: sum(1 for _ in base_dir.glob(f"*_{tf}.csv.gz"))
+        for tf in TIMEFRAMES
+    }
+    delta_counts = {
+        tf: sum(1 for _ in delta_dir.glob(f"*/ *_{tf}.csv.gz"))
+        for tf in TIMEFRAMES
+    }
+    # pathlib's glob does not treat whitespace as a wildcard; count explicitly.
+    delta_counts = {
+        tf: sum(1 for day_dir in delta_dir.iterdir() if day_dir.is_dir()
+                for _ in day_dir.glob(f"*_{tf}.csv.gz"))
+        if delta_dir.exists() else 0
+        for tf in TIMEFRAMES
+    }
+    catalog = {
+        "schema_version": 1,
+        "canonical_root": str(root),
+        "raw_15m": "raw/<SYMBOL>/YYYY-MM-DD.csv.gz",
+        "historical_base": "datasets/<SYMBOL>_<TIMEFRAME>.csv.gz",
+        "live_higher_timeframe_deltas": "datasets_live/YYYY-MM-DD/<SYMBOL>_<TIMEFRAME>.csv.gz",
+        "logical_read_interface": "RnD.canonical_candle_reader.CanonicalCandleReader",
+        "supported_timeframes": ["15m", *TIMEFRAMES.keys()],
+        "symbols_expected": 100,
+        "historical_base_files_by_timeframe": base_counts,
+        "live_delta_files_by_timeframe": delta_counts,
+        "last_live_update_utc": summary["updated_at"],
+        "latest_common_source_candle_utc": latest_utc,
+        "storage_semantics": (
+            "One logical canonical archive: immutable historical base plus "
+            "date-partitioned live deltas. Consumers must use CanonicalCandleReader; "
+            "do not read either storage layer independently."
+        ),
+    }
+    (root / "CANONICAL_DATA_CATALOG.json").write_text(
+        json.dumps(catalog, indent=2), encoding="utf-8"
+    )
+    summary["canonical_catalog"] = str(root / "CANONICAL_DATA_CATALOG.json")
+    summary["historical_base_files_by_timeframe"] = base_counts
+    summary["live_delta_files_by_timeframe"] = delta_counts
+
     out = Path("data/live/binance_100_timeframes_status.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(summary, indent=2), encoding="utf-8")
