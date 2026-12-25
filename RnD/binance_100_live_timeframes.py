@@ -80,7 +80,7 @@ def last_timestamp(path: Path):
         return last
 
 
-def read_source_window(raw_dir: Path, symbol: str, start: int, end: int):
+def read_source_map(raw_dir: Path, symbol: str, start: int, end: int):
     first_day = datetime.fromtimestamp(start, timezone.utc).date()
     last_day = datetime.fromtimestamp(end - INTERVAL_SECONDS, timezone.utc).date()
     rows_by_timestamp = {}
@@ -94,7 +94,7 @@ def read_source_window(raw_dir: Path, symbol: str, start: int, end: int):
             if start <= timestamp < end:
                 rows_by_timestamp[timestamp] = row
         day += timedelta(days=1)
-    return [rows_by_timestamp[key] for key in sorted(rows_by_timestamp)]
+    return rows_by_timestamp
 
 
 def write_delta_rows(root: Path, symbol: str, timeframe: str, rows):
@@ -140,16 +140,24 @@ def main():
     added_by_tf = {tf: 0 for tf in TIMEFRAMES}
     for symbol in symbols:
         symbol_rows = {}
+        next_by_tf = {}
         for tf, seconds in TIMEFRAMES.items():
             base_path = base_dir / f"{symbol}_{tf}.csv.gz"
             base_last = last_timestamp(base_path)
             delta_paths = sorted(delta_dir.glob(f"*/{symbol}_{tf}.csv.gz"))
             delta_last = last_timestamp(delta_paths[-1]) if delta_paths else None
             previous = max(x for x in (base_last, delta_last) if x is not None)
-            next_start = previous + seconds
+            next_by_tf[tf] = previous + seconds
+
+        source_map = read_source_map(
+            raw_dir, symbol, min(next_by_tf.values()), common_end
+        )
+        for tf, seconds in TIMEFRAMES.items():
+            next_start = next_by_tf[tf]
             new_rows = []
             while next_start + seconds <= common_end:
-                source = read_source_window(raw_dir, symbol, next_start, next_start + seconds)
+                expected = range(next_start, next_start + seconds, INTERVAL_SECONDS)
+                source = [source_map[t] for t in expected if t in source_map]
                 candle = aggregate_candles(symbol, tf, next_start, source)
                 new_rows.append(candle)
                 next_start += seconds
