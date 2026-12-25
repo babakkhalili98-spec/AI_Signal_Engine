@@ -1,6 +1,6 @@
 {
   "source": "Binance Vision public Spot archives",
-  "checked_at_utc": "2026-12-24T17:23:49Z",
+  "checked_at_utc": "2026-12-25T18:20:04Z",
   "candidate_count": 100,
   "full_history_archive_candidates": [
     "BTCUSDT",
@@ -96,7 +96,13 @@
     "QTUMUSDT",
     "UMAUSDT",
     "ZRXUSDT",
-    "XNOUSDT"
+    "XNOUSDT",
+    "CVCUSDT",
+    "ICXUSDT",
+    "KNCUSDT",
+    "LRCUSDT",
+    "XTZUSDT",
+    "WAVESUSDT"
   ],
   "recent_archive_candidates": [
     "BTCUSDT",
@@ -115,7 +121,6 @@
     "LINKUSDT",
     "ARBUSDT",
     "ZILUSDT",
-    "ONDOUSDT",
     "INJUSDT",
     "AVAXUSDT",
     "AAVEUSDT",
@@ -125,11 +130,9 @@
     "ALGOUSDT",
     "FETUSDT",
     "RVNUSDT",
-    "ZROUSDT",
     "BLURUSDT",
     "DASHUSDT",
     "ICPUSDT",
-    "RENDERUSDT",
     "DOTUSDT",
     "FILUSDT",
     "OPUSDT",
@@ -148,7 +151,6 @@
     "CAKEUSDT",
     "PENDLEUSDT",
     "KAVAUSDT",
-    "PYTHUSDT",
     "ARUSDT",
     "VETUSDT",
     "GMXUSDT",
@@ -197,17 +199,11 @@
     "UMAUSDT",
     "ZRXUSDT",
     "XNOUSDT",
-    "HYPEUSDT",
-    "ENAUSDT"
+    "CVCUSDT",
+    "KNCUSDT",
+    "XTZUSDT"
   ],
-  "partial_history_candidates": [
-    "ONDOUSDT",
-    "ZROUSDT",
-    "RENDERUSDT",
-    "PYTHUSDT",
-    "HYPEUSDT",
-    "ENAUSDT"
-  ],
+  "partial_history_candidates": [],
   "results": [
     {
       "symbol": "BTCUSDT",
@@ -386,17 +382,6 @@
       }
     },
     {
-      "symbol": "ONDOUSDT",
-      "jan_2024": {
-        "http_status": 404,
-        "available": false
-      },
-      "dec_23_2026": {
-        "http_status": 200,
-        "available": true
-      }
-    },
-    {
       "symbol": "INJUSDT",
       "jan_2024": {
         "http_status": 200,
@@ -496,17 +481,6 @@
       }
     },
     {
-      "symbol": "ZROUSDT",
-      "jan_2024": {
-        "http_status": 404,
-        "available": false
-      },
-      "dec_23_2026": {
-        "http_status": 200,
-        "available": true
-      }
-    },
-    {
       "symbol": "BLURUSDT",
       "jan_2024": {
         "http_status": 200,
@@ -533,17 +507,6 @@
       "jan_2024": {
         "http_status": 200,
         "available": true
-      },
-      "dec_23_2026": {
-        "http_status": 200,
-        "available": true
-      }
-    },
-    {
-      "symbol": "RENDERUSDT",
-      "jan_2024": {
-        "http_status": 404,
-        "available": false
       },
       "dec_23_2026": {
         "http_status": 200,
@@ -742,17 +705,6 @@
       "jan_2024": {
         "http_status": 200,
         "available": true
-      },
-      "dec_23_2026": {
-        "http_status": 200,
-        "available": true
-      }
-    },
-    {
-      "symbol": "PYTHUSDT",
-      "jan_2024": {
-        "http_status": 404,
-        "available": false
       },
       "dec_23_2026": {
         "http_status": 200,
@@ -1288,10 +1240,10 @@
       }
     },
     {
-      "symbol": "HYPEUSDT",
+      "symbol": "CVCUSDT",
       "jan_2024": {
-        "http_status": 404,
-        "available": false
+        "http_status": 200,
+        "available": true
       },
       "dec_23_2026": {
         "http_status": 200,
@@ -1299,14 +1251,58 @@
       }
     },
     {
-      "symbol": "ENAUSDT",
+      "symbol": "ICXUSDT",
       "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
         "http_status": 404,
         "available": false
+      }
+    },
+    {
+      "symbol": "KNCUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
       },
       "dec_23_2026": {
         "http_status": 200,
         "available": true
+      }
+    },
+    {
+      "symbol": "LRCUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 404,
+        "available": false
+      }
+    },
+    {
+      "symbol": "XTZUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "WAVESUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": 404,
+        "available": false
       }
     }
   ]
