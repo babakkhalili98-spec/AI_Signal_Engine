@@ -25,16 +25,16 @@ def main() -> None:
     }
     evidence_dir.mkdir(parents=True, exist_ok=True)
     imported = []
+    stale = []
     for approval_path in sorted(approvals_dir.glob("*.json")):
         approval = json.loads(approval_path.read_text(encoding="utf-8"))
         proposal_id = str(approval.get("proposal_id", ""))
         if approval.get("decision") != "APPROVE_RESEARCH_DNA":
             continue
         if approval_path.stem != proposal_id or proposal_id not in candidates:
-            raise RuntimeError(
-                f"Approval {approval_path.name} does not match a current review candidate; "
-                "refusing stale or unknown approval."
-            )
+            stale.append(approval_path.name)
+            print(f"STALE_APPROVAL_SKIPPED: {approval_path.name}")
+            continue
         candidate = candidates[proposal_id]
         destination = evidence_dir / f"{proposal_id}.json"
         record = {
@@ -64,7 +64,7 @@ def main() -> None:
             json.dumps(record, indent=2, allow_nan=False), encoding="utf-8"
         )
         imported.append(proposal_id)
-    print(json.dumps({"research_dna_imported": imported, "count": len(imported)}, indent=2))
+    print(json.dumps({"research_dna_imported": imported, "count": len(imported), "stale_approvals_skipped": stale}, indent=2))
 
 
 if __name__ == "__main__":
