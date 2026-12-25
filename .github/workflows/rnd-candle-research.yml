@@ -8,10 +8,10 @@ on:
       - 'RnD/candle_research_runner.py'
       - 'RnD/canonical_candle_reader.py'
       - 'RnD/binance_100_live_timeframes.py'
-      - 'RnD/dna_approval_intake.py'
+      - 'RnD/dna_approval_intake.py'\n      - 'RnD/dna_conflict_checker.py'
       - 'tests/test_canonical_candle_reader.py'
       - 'tests/test_candle_research_runner.py'
-      - 'tests/test_dna_approval_intake.py'
+      - 'tests/test_dna_approval_intake.py'\n      - 'tests/test_dna_conflict_checker.py'
       - 'data/research/dna_approvals/**'
       - '.github/workflows/rnd-candle-research.yml'
   workflow_dispatch:
@@ -42,11 +42,11 @@ jobs:
       - name: Install research dependencies
         run: |
           python -m pip install --disable-pip-version-check pandas
-          python -m py_compile RnD/canonical_candle_reader.py RnD/candle_research_runner.py RnD/dna_approval_intake.py
+          python -m py_compile RnD/canonical_candle_reader.py RnD/candle_research_runner.py RnD/dna_approval_intake.py RnD/dna_conflict_checker.py
 
       - name: Run R&D tests
         run: |
-          python -m unittest tests.test_canonical_candle_reader tests.test_candle_research_runner tests.test_dna_approval_intake
+          python -m unittest tests.test_canonical_candle_reader tests.test_candle_research_runner tests.test_dna_approval_intake tests.test_dna_conflict_checker
 
       - name: Run full 100-asset, 9-timeframe forecast research
         run: |
