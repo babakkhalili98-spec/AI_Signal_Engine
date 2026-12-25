@@ -31,3 +31,12 @@ def test_different_scope_is_not_flagged(tmp_path):
     candidate = _record("new", -0.01)
     candidate["scope"]["timeframe"] = "4h"
     assert compare_candidate(candidate, tmp_path) == []
+
+
+
+def test_same_topic_different_horizon_is_reported_for_human_review(tmp_path):
+    (tmp_path / "old.json").write_text(json.dumps(_record("old", 0.02)))
+    candidate = _record("new", 0.01)
+    candidate["scope"]["horizon_bars"] = 6
+    result = compare_candidate(candidate, tmp_path)
+    assert result[0]["status"] == "RELATED_SCOPE_DIFFERENT_HORIZON"
