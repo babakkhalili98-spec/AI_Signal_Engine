@@ -43,7 +43,7 @@ jobs:
 
       - name: Run R&D tests
         run: |
-          python -m unittest tests.test_canonical_candle_reader tests.test_candle_research_runner
+          python -m unittest tests.test_canonical_candle_reader tests.test_candle_research_runner tests.test_dna_approval_intake
 
       - name: Run full 100-asset, 8-timeframe forecast research
         run: |
