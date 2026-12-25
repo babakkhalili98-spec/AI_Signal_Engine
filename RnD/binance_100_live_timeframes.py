@@ -13,11 +13,19 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from RnD.binance_100_live_15m import (
-    INTERVAL_SECONDS,
-    latest_raw_file,
-    read_rows,
-)
+try:
+    from RnD.binance_100_live_15m import (
+        INTERVAL_SECONDS,
+        latest_raw_file,
+        read_rows,
+    )
+except ModuleNotFoundError:
+    # Direct execution sets sys.path[0] to the RnD directory.
+    from binance_100_live_15m import (
+        INTERVAL_SECONDS,
+        latest_raw_file,
+        read_rows,
+    )
 
 TIMEFRAMES = {
     "30m": 1800,
