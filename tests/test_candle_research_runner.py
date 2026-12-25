@@ -1,10 +1,12 @@
 import unittest
 import pandas as pd
 
-from RnD.candle_research_runner import _event_sets, _metric
+from RnD.candle_research_runner import TIMEFRAMES, _event_sets, _metric
 
 
 class CandleResearchRunnerTests(unittest.TestCase):
+    def test_research_covers_all_nine_canonical_timeframes(self):
+        self.assertEqual(TIMEFRAMES, ["15m", "30m", "1h", "2h", "4h", "6h", "8h", "12h", "1d"])
     def test_event_matrix_contains_buy_and_sell_for_tools(self):
         close = pd.Series([100 + i * 0.1 for i in range(300)])
         frame = pd.DataFrame({
