@@ -42,6 +42,22 @@ jobs:
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           symbols=$(python -c "import json; d=json.load(open('data/historical/binance_vision_100/universe_probe.json')); print(','.join(x['symbol'] for x in d['results']))")
           echo "Collecting symbols: $(echo "$symbols" | tr ',' '\n' | wc -l)"
+          # Verify the replacement assets have both the requested start archive
+          # and a recent daily archive before spending time on the full download.
+          python - <<'PY'
+          import requests
+          symbols = ["WLDUSDT", "QNTUSDT", "PAXGUSDT"]
+          for symbol in symbols:
+              urls = [
+                  f"https://data.binance.vision/data/spot/monthly/klines/{symbol}/15m/{symbol}-15m-2024-01.zip",
+                  f"https://data.binance.vision/data/spot/daily/klines/{symbol}/15m/{symbol}-15m-2026-12-23.zip",
+              ]
+              for url in urls:
+                  response = requests.head(url, timeout=30, allow_redirects=True)
+                  print(symbol, response.status_code, url, flush=True)
+                  if response.status_code != 200:
+                      raise SystemExit(f"Replacement archive preflight failed: {symbol} {response.status_code}")
+          PY
           mkdir -p data/historical/binance_vision_100_all
           # Seed the new checkpoint with the already verified 94-symbol dataset.
           if [ ! -f data/historical/binance_vision_100_all/progress.json ]; then
@@ -94,9 +110,12 @@ jobs:
           for cycle in $(seq 1 24); do
             echo "===== 100-symbol collection cycle $cycle/24 ====="
             before=$(python -c "import json,os; p='data/historical/binance_vision_100_all/progress.json'; d=json.load(open(p)) if os.path.exists(p) else {}; print(d.get('archive_tasks_done',0))")
-            if ! python -m RnD.binance_vision_historical_dataset --start 2024-01-01 --output data/historical/binance_vision_100_all --symbols "$symbols" --max-files 1000 --pause 0.05; then
-              echo "Collection command failed; preserve checkpoint and fail run."
-              exit 1
+            set +e
+            python -m RnD.binance_vision_historical_dataset --start 2024-01-01 --output data/historical/binance_vision_100_all --symbols "$symbols" --max-files 1000 --pause 0.05
+            collect_rc=$?
+            set -e
+            if [ "$collect_rc" -ne 0 ] && [ "$collect_rc" -ne 2 ]; then
+              echo "Unexpected collector failure (exit=$collect_rc); checkpoint will be preserved."
             fi
             after=$(python -c "import json; d=json.load(open('data/historical/binance_vision_100_all/progress.json')); print(d.get('archive_tasks_done',0))")
             total=$(python -c "import json; d=json.load(open('data/historical/binance_vision_100_all/progress.json')); print(d.get('archive_tasks_total',0))")
@@ -121,6 +140,10 @@ jobs:
             fi
             if [ "$status" = "SOURCE_BLOCKED" ]; then
               echo "Archive source blocked; checkpoints retained."
+              break
+            fi
+            if [ "$collect_rc" -ne 0 ] && [ "$collect_rc" -ne 2 ]; then
+              echo "Stopping after unexpected collector error; checkpoint committed."
               break
             fi
             if [ "$after" = "$before" ]; then
