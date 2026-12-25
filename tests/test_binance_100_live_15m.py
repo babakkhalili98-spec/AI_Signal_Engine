@@ -74,8 +74,8 @@ class BinanceLive15mStorageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "BTCUSDT_1h.csv.gz"
             with gzip.open(path, "wt", encoding="utf-8") as stream:
-                stream.write("timestamp,open,high,low,close,volume\\n")
-                stream.write("2026-12-24 23:00:00+00:00,1,2,1,2,3\\n")
+                stream.write("timestamp,open,high,low,close,volume\n")
+                stream.write("2026-12-24 23:00:00+00:00,1,2,1,2,3\n")
             self.assertEqual(last_timestamp(path), 1798153200)
 
 
