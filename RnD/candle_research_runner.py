@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -134,6 +135,53 @@ def main() -> None:
                 coverage.append({"symbol": symbol, "timeframe": timeframe,
                                  "candles": 0, "status": "REJECTED",
                                  "error": f"{type(exc).__name__}: {exc}"})
+    # Build reviewable evidence candidates. These are NOT conclusions and are
+    # never inserted into DNA automatically. The same candidate is identified
+    # by its scope and measured split metrics so approvals cannot drift silently.
+    grouped: dict[tuple, dict] = {}
+    for row in all_results:
+        key = (row["symbol"], row["timeframe"], row["direction"],
+               row["tool"], row["horizon_bars"])
+        grouped.setdefault(key, {})[row["split"]] = row
+    review_candidates = []
+    for key, splits in grouped.items():
+        train, validation, oos = (splits.get(name) for name in
+                                  ("train", "validation", "oos"))
+        if not train or not validation or not oos:
+            continue
+        if min(train["samples"], validation["samples"], oos["samples"]) < MIN_EVENTS:
+            continue
+        scope = {
+            "symbol": key[0], "timeframe": key[1], "direction": key[2],
+            "tool": key[3], "horizon_bars": key[4],
+        }
+        metrics = {
+            name: {metric: splits[name].get(metric) for metric in
+                   ("samples", "mean_forward_return", "median_forward_return",
+                    "directional_hit_rate")}
+            for name in ("train", "validation", "oos")
+        }
+        fingerprint_source = json.dumps(
+            {"scope": scope, "metrics": metrics}, sort_keys=True,
+            separators=(",", ":"), allow_nan=False,
+        )
+        proposal_id = hashlib.sha256(fingerprint_source.encode()).hexdigest()[:16]
+        review_candidates.append({
+            "proposal_id": proposal_id, "scope": scope, "metrics": metrics,
+            "review_status": "CANDIDATE_FOR_USER_REVIEW",
+            "dna_status": "NOT_TRANSFERRED",
+            "interpretation": (
+                "Candidate only: split metrics are descriptive forward-return "
+                "statistics, not proof of predictive edge or a trading rule."
+            ),
+        })
+    review_candidates.sort(
+        key=lambda item: (
+            item["metrics"]["oos"]["mean_forward_return"] is not None,
+            item["metrics"]["oos"]["mean_forward_return"] or float("-inf"),
+        ), reverse=True,
+    )
+
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -144,7 +192,8 @@ def main() -> None:
                   "directions": ["BUY", "SELL"], "horizons_bars": HORIZONS},
         "method": "indicator event vs forward-return labels; chronological 60/20/20 split",
         "execution_mode": "FORECAST_EVALUATION_ONLY_NO_ORDERS_NO_SIMULATED_POSITIONS",
-        "dna_state": "RESEARCH_ONLY_PENDING_USER_APPROVAL",
+        "dna_state": "RESEARCH_ONLY_AWAITING_USER_APPROVAL",
+        "dna_transfer_policy": "EACH_FINDING_REQUIRES_EXPLICIT_USER_APPROVAL",
         "coverage": coverage,
         "results": all_results,
         "summary": {
@@ -165,8 +214,17 @@ def main() -> None:
         "method": payload["method"],
         "execution_mode": payload["execution_mode"],
         "dna_state": payload["dna_state"],
+        "dna_transfer_policy": payload["dna_transfer_policy"],
         "summary": payload["summary"],
         "coverage": coverage,
+        "review_candidate_count": len(review_candidates),
+        "review_candidates": review_candidates[:50],
+        "review_notice": (
+            "These are candidates for human review, not confirmed conclusions. "
+            "No candidate enters research DNA until its proposal_id is explicitly "
+            "approved by the owner. Approval transfers evidence to research DNA only; "
+            "it never activates production DNA or changes live scores."
+        ),
         "report_artifact": path.name,
     }, indent=2), encoding="utf-8")
     print(json.dumps({**payload["summary"], "report": str(path),
