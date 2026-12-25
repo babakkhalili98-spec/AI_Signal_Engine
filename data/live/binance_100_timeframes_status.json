@@ -14,17 +14,17 @@
     "1d"
   ],
   "bars_added_by_timeframe": {
-    "30m": 100,
+    "30m": 300,
     "1h": 100,
-    "2h": 0,
-    "4h": 0,
+    "2h": 100,
+    "4h": 100,
     "6h": 0,
     "8h": 0,
     "12h": 0,
     "1d": 0
   },
-  "total_bars_added": 200,
-  "latest_common_source_candle_utc": "2026-12-25T18:45:00+00:00",
+  "total_bars_added": 600,
+  "latest_common_source_candle_utc": "2026-12-25T20:15:00+00:00",
   "derived_storage": "data/historical/binance_vision_100_all/datasets_live/YYYY-MM-DD/",
-  "updated_at": "2026-12-25T19:02:05.935612+00:00"
+  "updated_at": "2026-12-25T20:41:53.339719+00:00"
 }
