@@ -54,3 +54,14 @@ Market values must include source and timestamp. Scores must include the current
 ## Implementation boundary
 
 The repository does not yet contain a deployed HTTP API or Windows/web/mobile clients. First implement and test the application-service facade and schemas; then select an HTTP framework and transport adapter. Do not claim that a shared API is operational until an endpoint is running and contract tests pass.
+
+
+## DNA approval and security references
+
+The initial shared-client API remains read-only. The narrowly scoped DNA approval decision API is specified separately in:
+- `docs/DNA_HUMAN_APPROVAL_GATE.md`
+- `docs/API_SECURITY_AND_AUTHORIZATION_V1.md`
+
+Do not add generic DNA mutation routes to the shared client API. Any approval endpoint must use separate least-privilege authentication, server-derived actor identity, immutable proposal-hash and base-version binding, expiry, idempotency, compare-and-swap, and append-only audit events. The approval decision and activation result are separate states. The bot must not claim activation without an engine-issued activation receipt.
+
+These are design requirements only. No operational HTTP API or approval endpoint is claimed by this document.
