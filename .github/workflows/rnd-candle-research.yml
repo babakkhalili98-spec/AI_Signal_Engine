@@ -9,6 +9,9 @@ on:
       - 'RnD/canonical_candle_reader.py'
       - 'RnD/binance_100_live_timeframes.py'
       - 'RnD/dna_approval_intake.py'
+      - 'tests/test_canonical_candle_reader.py'
+      - 'tests/test_candle_research_runner.py'
+      - 'tests/test_dna_approval_intake.py'
       - 'data/research/dna_approvals/**'
       - '.github/workflows/rnd-candle-research.yml'
   workflow_dispatch:
