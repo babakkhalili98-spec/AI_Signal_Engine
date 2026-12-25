@@ -3,13 +3,13 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
 from RnD.dna_approval_intake import main
 
 
 class DNAApprovalIntakeTests(unittest.TestCase):
     def test_only_explicitly_approved_current_candidate_enters_research_dna(self):
+        old = os.getcwd()
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             baseline = root / "data/research/candle_baseline"
@@ -31,13 +31,11 @@ class DNAApprovalIntakeTests(unittest.TestCase):
                 "approved_by": "bale:authorized_owner",
                 "approved_at": "2026-12-26T00:00:00Z",
             }))
-            with patch("os.getcwd", return_value=temp):
-                old = os.getcwd()
-                try:
-                    os.chdir(temp)
-                    main()
-                finally:
-                    os.chdir(old)
+            try:
+                os.chdir(temp)
+                main()
+            finally:
+                os.chdir(old)
             evidence = root / "data/research/dna_evidence/0123456789abcdef.json"
             record = json.loads(evidence.read_text())
             self.assertEqual(record["record_type"], "APPROVED_RESEARCH_DNA_EVIDENCE")
@@ -45,6 +43,7 @@ class DNAApprovalIntakeTests(unittest.TestCase):
                              "PROHIBITED_WITHOUT_SEPARATE_EXPLICIT_APPROVAL")
 
     def test_stale_approval_is_rejected(self):
+        old = os.getcwd()
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             baseline = root / "data/research/candle_baseline"
@@ -58,7 +57,6 @@ class DNAApprovalIntakeTests(unittest.TestCase):
                 "proposal_id": "0123456789abcdef",
                 "decision": "APPROVE_RESEARCH_DNA",
             }))
-            old = os.getcwd()
             try:
                 os.chdir(temp)
                 with self.assertRaises(RuntimeError):
