@@ -74,3 +74,15 @@ def test_real_gap_in_partial_history_still_fails_quality_gate(tmp_path):
     assert coverage["history_type"] == "INCOMPLETE"
     assert coverage["source_coverage_ok"] is False
     assert manifest["quality_status"] == "REVIEW_REQUIRED"
+
+
+
+def test_symbol_without_any_archive_is_explicitly_incomplete(tmp_path):
+    start = utc_ts(datetime(2024, 1, 1, tzinfo=timezone.utc).date())
+    end = utc_ts(datetime(2024, 1, 3, tzinfo=timezone.utc).date())
+
+    manifest = _build(tmp_path, ["EMPTYUSDT"], start, end)
+
+    assert manifest["incomplete_history_symbols"] == ["EMPTYUSDT"]
+    assert manifest["history_coverage"]["EMPTYUSDT"]["actual_15m_rows"] == 0
+    assert manifest["quality_status"] == "REVIEW_REQUIRED"
