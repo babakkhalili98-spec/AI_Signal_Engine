@@ -245,6 +245,51 @@ class DNASelector:
     # NORMALIZE
     # ---------------------------------------------------------
 
+
+    def get_research_evidence(self, symbol: str, direction: str, timeframe: str) -> list[Dict[str, Any]]:
+        """Return approved research-only evidence for this exact asset context.
+
+        This data is explanatory only; it is not merged into operational DNA
+        and must never affect signal scoring or eligibility.
+        """
+        import json
+
+        symbol = str(symbol or "").upper().strip()
+        direction = self.normalize_direction(direction)
+        timeframe = self.normalize_timeframe(timeframe)
+        timeframe_alias = {
+            "M15": "15m", "M30": "30m", "H1": "1h", "H2": "2h",
+            "H4": "4h", "H6": "6h", "H8": "8h", "H12": "12h", "D1": "1d",
+        }.get(timeframe, timeframe.lower())
+        evidence_dir = self.base_path.parent / "data" / "research" / "dna_evidence"
+        matches = []
+        if not evidence_dir.exists():
+            return matches
+        for path in sorted(evidence_dir.glob("*.json")):
+            try:
+                record = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                self.logger.warning("Skipping invalid research DNA evidence: %s", path)
+                continue
+            scope = record.get("scope") or {}
+            if (
+                record.get("record_type") == "APPROVED_RESEARCH_DNA_EVIDENCE"
+                and str(scope.get("symbol", "")).upper() == symbol
+                and str(scope.get("direction", "")).upper() == direction
+                and str(scope.get("timeframe", "")).lower() == timeframe_alias
+            ):
+                matches.append({
+                    "proposal_id": record.get("proposal_id"),
+                    "scope": scope,
+                    "metrics": record.get("metrics", {}),
+                    "research_only": True,
+                    "production_activation": record.get(
+                        "production_activation",
+                        "PROHIBITED_WITHOUT_SEPARATE_EXPLICIT_APPROVAL",
+                    ),
+                })
+        return matches
+
     def _normalize_dna(
         self,
         dna: Dict[str, Any],
