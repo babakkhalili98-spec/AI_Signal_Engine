@@ -6,6 +6,8 @@ on:
       - development
     paths:
       - 'RnD/candle_research_runner.py'
+      - 'RnD/single_indicator_screen.py'
+      - 'RnD/indicator_catalog.json'
       - 'RnD/canonical_candle_reader.py'
       - 'RnD/binance_100_live_timeframes.py'
       - 'RnD/dna_approval_intake.py'
@@ -31,7 +33,7 @@ concurrency:
 jobs:
   research:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 360
     steps:
       - name: Checkout development
         uses: actions/checkout@v4
@@ -53,7 +55,7 @@ jobs:
         run: |
           python -m unittest tests.test_canonical_candle_reader tests.test_candle_research_runner tests.test_dna_approval_intake tests.test_dna_conflict_checker
 
-      - name: Run full 100-asset, 9-timeframe forecast research
+      - name: Run full 100-asset, 9-timeframe standalone indicator research
         run: |
           python -m RnD.candle_research_runner
           python -m RnD.dna_approval_intake
