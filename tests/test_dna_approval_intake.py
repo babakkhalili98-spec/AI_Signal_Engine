@@ -59,10 +59,11 @@ class DNAApprovalIntakeTests(unittest.TestCase):
             }))
             try:
                 os.chdir(temp)
-                with self.assertRaises(RuntimeError):
-                    main()
+                main()
             finally:
                 os.chdir(old)
+            evidence_dir = root / "data/research/dna_evidence"
+            self.assertFalse(evidence_dir.exists() and list(evidence_dir.glob("*.json")))
 
 
 if __name__ == "__main__":
