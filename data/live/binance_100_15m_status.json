@@ -4,11 +4,11 @@
   "storage": "canonical historical raw/<SYMBOL>/ daily files",
   "symbols_expected": 100,
   "symbols_updated": 100,
-  "new_candles": 200,
+  "new_candles": 0,
   "migrated_legacy_candles": 0,
   "latest_closed_candle_utc": "2026-12-25T20:45:00+00:00",
   "status": "SUCCESS",
   "errors": [],
   "symbols_with_same_latest_candle": 100,
-  "updated_at": "2026-12-25T21:00:22.748442+00:00"
+  "updated_at": "2026-12-25T21:01:28.255534+00:00"
 }
