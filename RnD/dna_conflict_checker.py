@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-SCOPE_FIELDS = ("symbol", "timeframe", "direction", "tool", "horizon_bars")
+SCOPE_FIELDS = ("symbol", "timeframe", "direction", "tool")
 
 
 def scope_key(scope: dict[str, Any]) -> tuple:
