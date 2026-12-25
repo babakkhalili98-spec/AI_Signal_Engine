@@ -11,6 +11,7 @@ def test_score_engine_uses_signal_engine_table_score_without_legacy_additions():
     }
     result = engine.calculate(signal)
     assert result["final_score"] == 73.5
+    assert result["dna_research_evidence"] == []
     assert result["score_breakdown"] == {"RSI": 8.0, "PIVOT": 10.0}
     assert result["dna_score"] == 0.0
     assert result["minimum_score"] == 70.0
