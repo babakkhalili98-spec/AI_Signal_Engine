@@ -102,7 +102,10 @@ def fetch_closed_candles(session: requests.Session, symbol: str, start_ms: int, 
     while cursor <= expected_last_open:
         batch = fetch_page(session, symbol, cursor, now_ms)
         if not batch:
-            break
+            raise RuntimeError(
+                f"{symbol}: Binance returned no candles although closed 15m data "
+                f"was expected from {cursor}"
+            )
         for item in batch:
             open_ms = int(item[0])
             close_ms = int(item[6])
@@ -126,6 +129,11 @@ def fetch_closed_candles(session: requests.Session, symbol: str, start_ms: int, 
         if actual != expected:
             missing = sorted(set(expected) - set(actual))
             raise RuntimeError(f"{symbol}: {len(missing)} missing 15m timestamps; first={missing[:5]}")
+        expected_latest = expected_last_open // 1000
+        if actual[-1] != expected_latest:
+            raise RuntimeError(
+                f"{symbol}: latest closed candle is missing; expected {expected_latest}, got {actual[-1]}"
+            )
     return rows
 
 
