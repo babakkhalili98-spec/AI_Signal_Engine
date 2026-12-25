@@ -16,7 +16,7 @@ Every observation and result must preserve these dimensions where applicable. Do
 
 - Keep one canonical OHLCV schema and UTC timestamps, independent of source provider.
 - Keep raw source data immutable and retain source/provider, retrieval time, timezone, symbol mapping, adjustment/roll methodology, and quality metadata.
-- Support both the historical base datasets and incremental live deltas. Readers must merge them by timestamp, deduplicate deterministically, and reject conflicting duplicates.
+- Expose one logical canonical archive through `RnD.canonical_candle_reader.CanonicalCandleReader`. The immutable historical base and date-partitioned live deltas may remain in two physical subdirectories for efficient incremental writes, but no consumer may read them independently. `CANONICAL_DATA_CATALOG.json` is the discovery index for both layers. The reader merges them by timestamp, deduplicates identical overlaps, and rejects conflicting duplicates.
 - A dataset is research-ready only after completeness, monotonic timestamps, duplicate, OHLCV consistency, interval alignment, and gap checks pass.
 - Do not silently forward-fill missing market candles. Market calendars and sessions must be instrument-class aware (e.g. 24/7 crypto versus FX sessions and exchange-traded instruments).
 - The current Binance 100-symbol archive is the first adapter, not the permanent universe definition. Future providers must implement the same adapter contract.
@@ -113,13 +113,13 @@ The research engine must not contain Binance-specific assumptions. Binance is an
 - Verify scheduled 15m synchronization actually runs, not merely that a cron declaration exists.
 - Implement and test a reader that merges base plus live deltas without gaps or duplicate timestamps.
 - Produce per-symbol/per-timeframe freshness and quality coverage reports.
-- Acceptance: every expected current dataset is readable through one canonical interface, with explicit exceptions and no silent gaps.
+- Acceptance: every expected current dataset is readable through one canonical interface, with explicit exceptions and no silent gaps; the catalog identifies base and live storage paths and their per-timeframe file counts.
 
 ### Phase B — R&D candle ingestion and baseline experiments
 - Feed canonical validated candles into R&D.
 - Run a small, reproducible baseline indicator/tool campaign on a pilot subset, then scale to the full universe.
 - Persist resumable experiment manifests and results; do not rewrite raw archives.
-- Acceptance: reproducible per-asset/per-timeframe results, tests for no-lookahead and data alignment, and measurable campaign coverage.
+- Acceptance: reproducible per-asset/per-timeframe results, tests for no-lookahead and data alignment, measurable campaign coverage, detailed human-readable review candidates, and per-finding owner approval before any research-DNA import.
 
 ### Phase C — parameter research and tool coverage
 - Add versioned indicator/tool registry and parameter search spaces.
