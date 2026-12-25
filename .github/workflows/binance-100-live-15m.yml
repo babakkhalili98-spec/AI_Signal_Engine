@@ -59,6 +59,22 @@ jobs:
           print("Latest closed candle UTC:", d["latest_closed_candle_utc"])
           PY
 
+      - name: Verify complete historical higher-timeframe baseline
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          manifest=json.loads(Path("RnD/binance_vision_universe_100.json").read_text())
+          symbols=[str(s).upper() for s in manifest["symbols"]]
+          timeframes=("30m","1h","2h","4h","6h","8h","12h","1d")
+          root=Path("data/historical/binance_vision_100_all/datasets")
+          missing=[f"{symbol}_{tf}.csv.gz" for symbol in symbols for tf in timeframes
+                   if not (root/f"{symbol}_{tf}.csv.gz").is_file()]
+          if missing:
+              raise SystemExit(f"Historical timeframe baseline incomplete: {len(missing)} missing; {missing[:20]}")
+          print(f"Verified {len(symbols)} symbols x {len(timeframes)} timeframes = {len(symbols)*len(timeframes)} historical datasets.")
+          PY
+
       - name: Derive newly closed higher-timeframe candles from the same 15m source
         run: |
           python -m py_compile RnD/binance_100_live_timeframes.py
