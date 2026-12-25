@@ -40,6 +40,8 @@ def compare_candidate(candidate: dict[str, Any], evidence_dir: str | Path) -> li
             continue
         if existing.get("record_type") != "APPROVED_RESEARCH_DNA_EVIDENCE":
             continue
+        if existing.get("dna_status") == "SUPERSEDED":
+            continue
         if scope_key(existing.get("scope") or {}) != candidate_key:
             continue
         existing_mean = _oos_mean(existing)
@@ -47,6 +49,8 @@ def compare_candidate(candidate: dict[str, Any], evidence_dir: str | Path) -> li
             status = "DUPLICATE_SCOPE_REQUIRES_COMPARISON"
         elif (candidate_mean > 0) != (existing_mean > 0):
             status = "CONFLICTING_EVIDENCE"
+        elif str((candidate.get("scope") or {}).get("horizon_bars")) != str((existing.get("scope") or {}).get("horizon_bars")):
+            status = "RELATED_SCOPE_DIFFERENT_HORIZON"
         else:
             status = "DUPLICATE_SCOPE_SAME_DIRECTION"
         matches.append({
