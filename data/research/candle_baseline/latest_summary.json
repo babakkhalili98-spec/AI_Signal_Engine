@@ -1,6 +1,6 @@
 {
-  "run_id": "candle-baseline-20261225T204729Z",
-  "created_at": "2026-12-25T20:47:29.985043+00:00",
+  "run_id": "candle-baseline-20261225T205143Z",
+  "created_at": "2026-12-25T20:51:43.649879+00:00",
   "scope": {
     "symbols": [
       "BTCUSDT",
@@ -4936,5 +4936,5 @@
       "status": "VALID"
     }
   ],
-  "report_artifact": "candle-baseline-20261225T204729Z.json.gz"
+  "report_artifact": "candle-baseline-20261225T205143Z.json.gz"
 }
