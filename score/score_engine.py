@@ -74,7 +74,7 @@ class ScoreEngine:
             "minimum_score": self.MINIMUM_SIGNAL_SCORE,
             "rr": rr,
             "dna_status": dna_status,
-            "dna_score": 0.0,
+            "dna_score": 0.0,\n            "dna_research_evidence": research_evidence,\n            "dna_research_note": "Approved research evidence is explanatory only and does not affect score or signal eligibility.",
             "scoring_model": signal.get("scoring_model", "PROVISIONAL_100_POINT_TABLE"),
             "symbol": symbol,
             "direction": direction,
