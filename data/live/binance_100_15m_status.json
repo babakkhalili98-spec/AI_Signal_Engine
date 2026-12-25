@@ -1,11 +1,14 @@
 {
   "provider": "Binance Spot public REST klines",
   "source_interval": "15m",
+  "storage": "canonical historical raw/<SYMBOL>/ daily files",
   "symbols_expected": 100,
   "symbols_updated": 100,
-  "new_candles": 7500,
+  "new_candles": 0,
+  "migrated_legacy_candles": 7500,
   "latest_closed_candle_utc": "2026-12-25T18:30:00+00:00",
   "status": "SUCCESS",
   "errors": [],
-  "updated_at": "2026-12-25T18:46:34.177362+00:00"
+  "symbols_with_same_latest_candle": 100,
+  "updated_at": "2026-12-25T18:54:20.375730+00:00"
 }
