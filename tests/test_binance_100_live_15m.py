@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from RnD.binance_100_live_timeframes import aggregate_candles
+from RnD.binance_100_live_timeframes import aggregate_candles, last_timestamp
 from RnD.binance_100_live_15m import (
     archive_last_timestamp,
     latest_raw_file,
@@ -69,6 +69,14 @@ class BinanceLive15mStorageTests(unittest.TestCase):
             aggregate_candles("BTCUSDT", "30m", 1800, [
                 [1800, 10, 12, 9, 11, 5],
             ])
+
+    def test_last_timestamp_accepts_historical_iso_timestamp(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "BTCUSDT_1h.csv.gz"
+            with gzip.open(path, "wt", encoding="utf-8") as stream:
+                stream.write("timestamp,open,high,low,close,volume\\n")
+                stream.write("2026-12-24 23:00:00+00:00,1,2,1,2,3\\n")
+            self.assertEqual(last_timestamp(path), 1798153200)
 
 
 if __name__ == "__main__":
