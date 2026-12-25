@@ -1,6 +1,6 @@
 {
-  "source": "Binance Vision public Spot archives; daily end-date preflight required by collection workflow",
-  "checked_at_utc": "2026-12-25T18:32:23.219Z",
+  "source": "Binance Vision public Spot archives",
+  "checked_at_utc": "2026-12-25T18:34:01Z",
   "candidate_count": 100,
   "full_history_archive_candidates": [
     "BTCUSDT",
@@ -1282,11 +1282,6 @@
         "available": true
       },
       "dec_23_2026": {
-        "http_status": null,
-        "available": null,
-        "requires_daily_preflight": true
-      },
-      "nov_2026_monthly": {
         "http_status": 200,
         "available": true
       }
@@ -1298,11 +1293,6 @@
         "available": true
       },
       "dec_23_2026": {
-        "http_status": null,
-        "available": null,
-        "requires_daily_preflight": true
-      },
-      "nov_2026_monthly": {
         "http_status": 200,
         "available": true
       }
@@ -1314,11 +1304,6 @@
         "available": true
       },
       "dec_23_2026": {
-        "http_status": null,
-        "available": null,
-        "requires_daily_preflight": true
-      },
-      "nov_2026_monthly": {
         "http_status": 200,
         "available": true
       }
