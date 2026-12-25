@@ -43,3 +43,31 @@ def test_score_engine_rejects_rr_below_one():
         "symbol": "BTCUSDT", "timeframe": "1h", "signal": "BUY",
         "score": 90.0, "risk": {"rr": 0.9},
     }) is False
+
+
+
+def test_score_engine_exposes_matching_research_evidence_without_scoring_it(tmp_path):
+    import json
+    from core.dna_selector import DNASelector
+
+    root = tmp_path
+    evidence_dir = root / "data" / "research" / "dna_evidence"
+    evidence_dir.mkdir(parents=True)
+    record = {
+        "record_type": "APPROVED_RESEARCH_DNA_EVIDENCE",
+        "proposal_id": "abc123",
+        "scope": {"symbol": "BTCUSDT", "timeframe": "1h", "direction": "BUY",
+                  "tool": "ema_cross", "horizon_bars": 3},
+        "metrics": {"oos": {"samples": 50, "mean_forward_return": 0.01}},
+        "production_activation": "PROHIBITED_WITHOUT_SEPARATE_EXPLICIT_APPROVAL",
+    }
+    (evidence_dir / "abc123.json").write_text(json.dumps(record))
+    selector = DNASelector(base_path=str(root / "RnD"))
+    result = ScoreEngine(dna_selector=selector).calculate({
+        "symbol": "BTCUSDT", "timeframe": "1h", "signal": "BUY",
+        "score": 73.5, "risk": {"rr": 1.5},
+    })
+    assert len(result["dna_research_evidence"]) == 1
+    assert result["dna_research_evidence"][0]["proposal_id"] == "abc123"
+    assert result["dna_score"] == 0.0
+    assert result["final_score"] == 73.5
