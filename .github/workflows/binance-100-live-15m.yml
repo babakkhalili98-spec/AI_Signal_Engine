@@ -1,6 +1,13 @@
 name: Binance 100-symbol live 15m synchronization
 
 on:
+  push:
+    branches:
+      - development
+    paths:
+      - 'RnD/binance_100_live_15m.py'
+      - 'RnD/binance_vision_universe_100.json'
+      - '.github/workflows/binance-100-live-15m.yml'
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
