@@ -202,6 +202,8 @@ def main() -> None:
                     "imported_at": evidence.get("imported_at"),
                     "scope": evidence.get("scope", {}),
                     "metrics": evidence.get("metrics", {}),
+                    "dna_status": evidence.get("dna_status", "ACTIVE"),
+                    "supersedes_proposal_id": evidence.get("supersedes_proposal_id"),
                     "production_activation": evidence.get(
                         "production_activation",
                         "PROHIBITED_WITHOUT_SEPARATE_EXPLICIT_APPROVAL",
