@@ -3,7 +3,6 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from RnD.binance_100_live_timeframes import aggregate_candles, last_timestamp
 from RnD.binance_100_live_15m import (
     archive_last_timestamp,
     latest_raw_file,
@@ -12,6 +11,7 @@ from RnD.binance_100_live_15m import (
     validate_row,
     write_daily_rows,
 )
+from RnD.binance_100_live_timeframes import aggregate_candles, last_timestamp
 
 
 class BinanceLive15mStorageTests(unittest.TestCase):
