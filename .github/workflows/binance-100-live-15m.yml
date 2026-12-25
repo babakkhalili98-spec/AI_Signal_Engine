@@ -10,7 +10,7 @@ on:
       - 'RnD/binance_vision_universe_100.json'
       - '.github/workflows/binance-100-live-15m.yml'
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "2,17,32,47 * * * *"
   workflow_dispatch:
 
 permissions:
