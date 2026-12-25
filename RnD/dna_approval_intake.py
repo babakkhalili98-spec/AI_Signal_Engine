@@ -31,7 +31,8 @@ def main() -> None:
     for approval_path in sorted(approvals_dir.glob("*.json")):
         approval = json.loads(approval_path.read_text(encoding="utf-8"))
         proposal_id = str(approval.get("proposal_id", ""))
-        if approval.get("decision") != "APPROVE_RESEARCH_DNA":
+        decision = approval.get("decision")
+        if decision not in {"APPROVE_RESEARCH_DNA", "REPLACE_RESEARCH_DNA"}:
             continue
         if approval_path.stem != proposal_id or proposal_id not in candidates:
             stale.append(approval_path.name)
@@ -39,14 +40,30 @@ def main() -> None:
             continue
         candidate = candidates[proposal_id]
         matches = compare_candidate(candidate, evidence_dir)
-        if matches:
+        if decision == "APPROVE_RESEARCH_DNA" and matches:
             print(json.dumps({"DNA_MATCH_REQUIRES_REVIEW": proposal_id, "matches": matches}, indent=2))
             continue
+        if decision == "REPLACE_RESEARCH_DNA":
+            supersedes_id = str(approval.get("supersedes_proposal_id", ""))
+            matched_ids = {str(item.get("existing_proposal_id")) for item in matches}
+            if not supersedes_id or supersedes_id not in matched_ids:
+                print(json.dumps({"DNA_REPLACEMENT_REJECTED": proposal_id,
+                                  "reason": "The specified existing proposal is not an active match.",
+                                  "matches": matches}, indent=2))
+                continue
+            old_path = evidence_dir / f"{supersedes_id}.json"
+            old_record = json.loads(old_path.read_text(encoding="utf-8"))
+            old_record["dna_status"] = "SUPERSEDED"
+            old_record["superseded_by"] = proposal_id
+            old_record["superseded_at"] = datetime.now(timezone.utc).isoformat()
+            old_path.write_text(json.dumps(old_record, indent=2, allow_nan=False), encoding="utf-8")
         destination = evidence_dir / f"{proposal_id}.json"
         record = {
             "schema_version": 1,
             "record_type": "APPROVED_RESEARCH_DNA_EVIDENCE",
             "proposal_id": proposal_id,
+            "dna_status": "ACTIVE",
+            "supersedes_proposal_id": approval.get("supersedes_proposal_id") if decision == "REPLACE_RESEARCH_DNA" else None,
             "approved_by": approval.get("approved_by", "owner"),
             "approved_at": approval.get("approved_at"),
             "imported_at": datetime.now(timezone.utc).isoformat(),
