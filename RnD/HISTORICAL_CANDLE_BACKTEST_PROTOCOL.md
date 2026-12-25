@@ -31,3 +31,14 @@ This is a historical simulation on archived OHLCV candles, not live/paper tradin
 - No changes to production score weights, thresholds, score engine, or operational DNA.
 - Research DNA remains approval-gated and research-only.
 - Only development branch may be modified for this work.
+
+
+## User-confirmed execution details (2026-12-26)
+- Use the existing canonical candle archive only; do not generate synthetic candles or substitute invented prices.
+- Exactly 18 independent scope slots per asset: nine canonical timeframes multiplied by BUY and SELL. Parameter variants are nested experiments within each slot, not extra scopes.
+- Run standalone indicator/strategy parameter sweeps first, then multi-indicator composite-score experiments in the same asset/timeframe/direction scope.
+- Composite score is normalized to 0–100; component weights sum to 100. Thresholds and weights are research candidates only.
+- Exclude commissions/fees and slippage entirely from this experiment as requested. Label every PnL figure GROSS / FEE-EXCLUDED.
+- Report gross profit, gross loss, compounded gross profit/loss, and final equity from USD 100,000. State the compounding/position-sizing convention alongside results.
+- Keep results broken down by symbol, timeframe, direction, indicator family, and parameter set. Do not hide poor-performing timeframes or losing experiments.
+- If one OHLC candle touches both stop and target, the intrabar sequence is unknowable from OHLC alone. Use conservative stop-first accounting and flag the trade as ambiguous; do not assume one level was necessarily reached first.
