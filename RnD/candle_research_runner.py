@@ -111,6 +111,24 @@ def evaluate_symbol(reader: CanonicalCandleReader, symbol: str, timeframe: str) 
     return results
 
 
+
+def build_research_scope_matrix(symbols: list[str], timeframes: list[str]) -> list[dict]:
+    """Create independent research slots; this is NOT a live scoring configuration."""
+    return [
+        {
+            "symbol": symbol,
+            "timeframe": timeframe,
+            "direction": direction,
+            "research_status": "PENDING_RESEARCH",
+            "minimum_score_candidate": None,
+            "candidate_weights": None,
+            "live_score_affected": False,
+        }
+        for symbol in symbols
+        for timeframe in timeframes
+        for direction in ("BUY", "SELL")
+    ]
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", default="data/historical/binance_vision_100_all")
@@ -213,21 +231,15 @@ def main() -> None:
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    # Each scope is independent; a scope is not a calibrated threshold.
-    # 15m is included for research, not live signal publication.
-    score_scopes = [
-        {"symbol": symbol, "timeframe": timeframe, "direction": direction,
-         "minimum_score": None, "status": "NOT_CALIBRATED",
-         "operational_activation": "NOT_APPROVED"}
-        for symbol in symbols for timeframe in args.timeframes
-        for direction in ("BUY", "SELL")
-    ]
+    # Research-only matrix: independent slots, not a dynamic/live score model.
+    score_scopes = build_research_scope_matrix(symbols, args.timeframes)
     payload = {
         "run_id": f"candle-baseline-{stamp}",
         "created_at": datetime.now(timezone.utc).isoformat(),
         "scope": {"symbols": symbols, "timeframes": args.timeframes,
                   "directions": ["BUY", "SELL"], "horizons_bars": HORIZONS},
         "method": "indicator event vs forward-return labels; chronological 60/20/20 split",
+        "score_policy": "RESEARCH_ONLY; operational fixed scoring remains unchanged",
         "execution_mode": "FORECAST_EVALUATION_ONLY_NO_ORDERS_NO_SIMULATED_POSITIONS",
         "dna_state": "RESEARCH_ONLY_AWAITING_USER_APPROVAL",
         "dna_transfer_policy": "EACH_FINDING_REQUIRES_EXPLICIT_USER_APPROVAL",
@@ -255,6 +267,7 @@ def main() -> None:
         "dna_transfer_policy": payload["dna_transfer_policy"],
         "summary": payload["summary"],
         "coverage": coverage,
+        "score_policy": "RESEARCH_ONLY; operational fixed scoring remains unchanged",
         "score_research_scope_count": len(score_scopes),
         "score_research_scopes": score_scopes,
         "review_candidate_count": len(review_candidates),
