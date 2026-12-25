@@ -64,6 +64,32 @@ class BinanceLive15mStorageTests(unittest.TestCase):
         ])
         self.assertEqual(result, [1800, 10.0, 14.0, 9.0, 13.0, 12.0])
 
+    def test_all_higher_timeframes_aggregate_only_complete_15m_windows(self):
+        from RnD.binance_100_live_timeframes import TIMEFRAMES, INTERVAL_SECONDS
+        for timeframe, seconds in TIMEFRAMES.items():
+            with self.subTest(timeframe=timeframe):
+                source_count = seconds // INTERVAL_SECONDS
+                source = [
+                    [index * INTERVAL_SECONDS, 100 + index, 101 + index,
+                     99 + index, 100.5 + index, 1]
+                    for index in range(source_count)
+                ]
+                candle = aggregate_candles("BTCUSDT", timeframe, 0, source)
+                self.assertEqual(candle[0], 0)
+                self.assertEqual(candle[1], 100.0)
+                self.assertEqual(candle[2], 100 + source_count)
+                self.assertEqual(candle[4], 99.5 + source_count)
+                self.assertEqual(candle[5], source_count)
+
+    def test_incomplete_12h_window_is_not_aggregated(self):
+        from RnD.binance_100_live_timeframes import INTERVAL_SECONDS
+        source = [
+            [index * INTERVAL_SECONDS, 100, 101, 99, 100.5, 1]
+            for index in range(47)
+        ]
+        with self.assertRaisesRegex(RuntimeError, "expected 48 source candles"):
+            aggregate_candles("BTCUSDT", "12h", 0, source)
+
     def test_aggregate_rejects_missing_source_candle(self):
         with self.assertRaisesRegex(RuntimeError, "expected 2 source candles"):
             aggregate_candles("BTCUSDT", "30m", 1800, [
