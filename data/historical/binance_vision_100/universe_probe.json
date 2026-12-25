@@ -1,6 +1,6 @@
 {
-  "source": "Binance Vision public Spot archives",
-  "checked_at_utc": "2026-12-25T18:20:04Z",
+  "source": "Binance Vision public Spot archives; daily end-date preflight required by collection workflow",
+  "checked_at_utc": "2026-12-25T18:32:23.219Z",
   "candidate_count": 100,
   "full_history_archive_candidates": [
     "BTCUSDT",
@@ -98,11 +98,11 @@
     "ZRXUSDT",
     "XNOUSDT",
     "CVCUSDT",
-    "ICXUSDT",
     "KNCUSDT",
-    "LRCUSDT",
     "XTZUSDT",
-    "WAVESUSDT"
+    "WLDUSDT",
+    "QNTUSDT",
+    "PAXGUSDT"
   ],
   "recent_archive_candidates": [
     "BTCUSDT",
@@ -201,7 +201,10 @@
     "XNOUSDT",
     "CVCUSDT",
     "KNCUSDT",
-    "XTZUSDT"
+    "XTZUSDT",
+    "WLDUSDT",
+    "QNTUSDT",
+    "PAXGUSDT"
   ],
   "partial_history_candidates": [],
   "results": [
@@ -1251,17 +1254,6 @@
       }
     },
     {
-      "symbol": "ICXUSDT",
-      "jan_2024": {
-        "http_status": 200,
-        "available": true
-      },
-      "dec_23_2026": {
-        "http_status": 404,
-        "available": false
-      }
-    },
-    {
       "symbol": "KNCUSDT",
       "jan_2024": {
         "http_status": 200,
@@ -1270,17 +1262,6 @@
       "dec_23_2026": {
         "http_status": 200,
         "available": true
-      }
-    },
-    {
-      "symbol": "LRCUSDT",
-      "jan_2024": {
-        "http_status": 200,
-        "available": true
-      },
-      "dec_23_2026": {
-        "http_status": 404,
-        "available": false
       }
     },
     {
@@ -1295,14 +1276,51 @@
       }
     },
     {
-      "symbol": "WAVESUSDT",
+      "symbol": "WLDUSDT",
       "jan_2024": {
         "http_status": 200,
         "available": true
       },
       "dec_23_2026": {
-        "http_status": 404,
-        "available": false
+        "http_status": null,
+        "available": null,
+        "requires_daily_preflight": true
+      },
+      "nov_2026_monthly": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "QNTUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": null,
+        "available": null,
+        "requires_daily_preflight": true
+      },
+      "nov_2026_monthly": {
+        "http_status": 200,
+        "available": true
+      }
+    },
+    {
+      "symbol": "PAXGUSDT",
+      "jan_2024": {
+        "http_status": 200,
+        "available": true
+      },
+      "dec_23_2026": {
+        "http_status": null,
+        "available": null,
+        "requires_daily_preflight": true
+      },
+      "nov_2026_monthly": {
+        "http_status": 200,
+        "available": true
       }
     }
   ]
