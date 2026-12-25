@@ -190,11 +190,7 @@ def main():
         tf: sum(1 for _ in base_dir.glob(f"*_{tf}.csv.gz"))
         for tf in TIMEFRAMES
     }
-    delta_counts = {
-        tf: sum(1 for _ in delta_dir.glob(f"*/ *_{tf}.csv.gz"))
-        for tf in TIMEFRAMES
-    }
-    # pathlib's glob does not treat whitespace as a wildcard; count explicitly.
+    # Count date-partitioned live delta files for the canonical catalog.
     delta_counts = {
         tf: sum(1 for day_dir in delta_dir.iterdir() if day_dir.is_dir()
                 for _ in day_dir.glob(f"*_{tf}.csv.gz"))
