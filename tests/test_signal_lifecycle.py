@@ -89,6 +89,13 @@ def test_weekly_summary_and_printable_html_include_outcome_reasons(tmp_path):
         "sources": {"price": "TradingView"},
         "evidence": {"supporting_evidence": [{"category": "MARKET_STRUCTURE"}]},
     })
+    # Keep the issued signal inside the report's fixed historical window.
+    import sqlite3
+    with sqlite3.connect(journal.database_path) as db:
+        db.execute(
+            "UPDATE signal_journal SET created_at=? WHERE signal_id=?",
+            ("2026-12-24T09:00:00+00:00", "print-1"),
+        )
     journal.process_price("print-1", 102,
                           timestamp="2026-12-24T10:00:00+00:00",
                           market_evidence={"trend": "bullish", "volume": "expanding"})
