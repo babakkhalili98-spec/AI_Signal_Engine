@@ -114,6 +114,7 @@ def build(root,m,symbols,start_ts,end_ts):
     quality=m.get("datasets",{})
     total_duplicates_removed=0
     total_raw_rows=0
+    history_coverage={}
     for sym in symbols:
         paths=sorted((root/"raw"/sym).glob("*.csv.gz"))
         frames=[pd.read_csv(p,compression="gzip") for p in paths]
@@ -129,10 +130,33 @@ def build(root,m,symbols,start_ts,end_ts):
         base=raw.set_axis(idx).sort_index()
         delta=base.index.to_series().diff().dropna()
         gaps=int((delta!=pd.Timedelta(minutes=15)).sum())
-        expected=(end_ts-start_ts)//STEP
         first=int(base.index[0].timestamp()) if len(base) else None
         last=int(base.index[-1].timestamp()) if len(base) else None
-        coverage=(len(base)==expected and first==start_ts and last==end_ts-STEP and gaps==0)
+        # A later-listed asset is a valid partial-history cohort, not a missing-data
+        # failure. Require uninterrupted 15m coverage from its first available candle
+        # through the common end boundary.
+        expected_from_listing=((end_ts-first)//STEP) if first is not None else 0
+        aligned_history_window=(
+            first is not None
+            and first >= start_ts
+            and (end_ts-first) % STEP == 0
+        )
+        coverage=bool(
+            aligned_history_window
+            and len(base)==expected_from_listing
+            and last==end_ts-STEP
+            and gaps==0
+        )
+        history_coverage[sym]={
+            "history_start_utc": first,
+            "history_start_date": datetime.fromtimestamp(first,timezone.utc).date().isoformat() if first is not None else None,
+            "history_end_utc": last,
+            "history_end_date": datetime.fromtimestamp(last,timezone.utc).date().isoformat() if last is not None else None,
+            "actual_15m_rows": int(len(base)),
+            "expected_15m_rows_from_listing": int(expected_from_listing),
+            "history_type": "FULL" if first==start_ts and coverage else ("PARTIAL" if coverage else "INCOMPLETE"),
+            "source_coverage_ok": coverage,
+        }
         vals=base[["open","high","low","close","volume"]]
         numeric=vals.apply(pd.to_numeric,errors="coerce")
         invalid=bool(numeric.isna().any().any() or not numeric.map(lambda x: abs(float(x))!=float("inf")).all().all() or (numeric[["open","high","low","close"]]<=0).any().any() or (numeric.volume<0).any() or (numeric.high<numeric[["open","close","low"]].max(axis=1)).any() or (numeric.low>numeric[["open","close","high"]].min(axis=1)).any())
@@ -144,7 +168,7 @@ def build(root,m,symbols,start_ts,end_ts):
             out=agg.loc[eligible[eligible==n].index].dropna()
             f=out.copy(); f.insert(0,"timestamp",f.index)
             save_frame(f.reset_index(drop=True),ds/f"{sym}_{tf}.csv.gz")
-            quality[f"{sym}_{tf}"]={"rows":int(len(out)),"source_15m_gaps":gaps,"source_coverage_ok":bool(coverage),"timestamp_alignment_ok":timestamp_alignment_ok,"duplicate_source_rows_removed":duplicate_rows,"invalid_ohlcv":invalid,"file":f"datasets/{sym}_{tf}.csv.gz"}
+            quality[f"{sym}_{tf}"]={"rows":int(len(out)),"source_15m_gaps":gaps,"source_coverage_ok":bool(coverage),"history_is_partial":bool(first is not None and first>start_ts),"timestamp_alignment_ok":timestamp_alignment_ok,"duplicate_source_rows_removed":duplicate_rows,"invalid_ohlcv":invalid,"file":f"datasets/{sym}_{tf}.csv.gz"}
         old_15m=ds/f"{sym}_15m.csv.gz"
         if old_15m.exists(): old_15m.unlink()
         quality.pop(f"{sym}_15m",None)
@@ -152,9 +176,26 @@ def build(root,m,symbols,start_ts,end_ts):
     m["timeframes"]=list(TF)
     m["total_raw_15m_rows"]=total_raw_rows
     m["total_source_duplicate_rows_removed"]=total_duplicates_removed
+    m["history_coverage"]=history_coverage
+    m["full_history_symbols"]=sorted(
+        sym for sym,info in history_coverage.items() if info["history_type"]=="FULL"
+    )
+    m["partial_history_symbols"]=sorted(
+        sym for sym,info in history_coverage.items() if info["history_type"]=="PARTIAL"
+    )
+    m["incomplete_history_symbols"]=sorted(
+        sym for sym,info in history_coverage.items() if info["history_type"]=="INCOMPLETE"
+    )
     expected_keys={f"{s}_{t}" for s in symbols for t in TF}
     complete=expected_keys.issubset(quality)
-    m["quality_status"]="REVIEW_REQUIRED" if any(v["source_15m_gaps"] or not v["source_coverage_ok"] or not v.get("timestamp_alignment_ok",True) or v["invalid_ohlcv"] for v in quality.values()) else ("STRUCTURAL_CHECKS_PASSED" if complete else "IN_PROGRESS")
+    quality_failure=any(
+        v["source_15m_gaps"]
+        or not v["source_coverage_ok"]
+        or not v.get("timestamp_alignment_ok",True)
+        or v["invalid_ohlcv"]
+        for key,v in quality.items() if key in expected_keys
+    )
+    m["quality_status"]="REVIEW_REQUIRED" if quality_failure else ("STRUCTURAL_CHECKS_PASSED" if complete else "IN_PROGRESS")
     m["expected_15m_rows_per_symbol"]=(end_ts-start_ts)//STEP
     m["effective_start_utc"]=start_ts
     m["effective_end_exclusive_utc"]=end_ts
