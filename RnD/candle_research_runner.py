@@ -213,6 +213,15 @@ def main() -> None:
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    # Each scope is independent; a scope is not a calibrated threshold.
+    # 15m is included for research, not live signal publication.
+    score_scopes = [
+        {"symbol": symbol, "timeframe": timeframe, "direction": direction,
+         "minimum_score": None, "status": "NOT_CALIBRATED",
+         "operational_activation": "NOT_APPROVED"}
+        for symbol in symbols for timeframe in args.timeframes
+        for direction in ("BUY", "SELL")
+    ]
     payload = {
         "run_id": f"candle-baseline-{stamp}",
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -223,6 +232,7 @@ def main() -> None:
         "dna_state": "RESEARCH_ONLY_AWAITING_USER_APPROVAL",
         "dna_transfer_policy": "EACH_FINDING_REQUIRES_EXPLICIT_USER_APPROVAL",
         "coverage": coverage,
+        "score_research_scopes": score_scopes,
         "results": all_results,
         "summary": {
             "asset_timeframe_pairs": len(coverage),
@@ -245,6 +255,8 @@ def main() -> None:
         "dna_transfer_policy": payload["dna_transfer_policy"],
         "summary": payload["summary"],
         "coverage": coverage,
+        "score_research_scope_count": len(score_scopes),
+        "score_research_scopes": score_scopes,
         "review_candidate_count": len(review_candidates),
         "dna_conflict_report": dna_conflict_report,
         "research_dna_registry_count": len(research_dna_registry),
