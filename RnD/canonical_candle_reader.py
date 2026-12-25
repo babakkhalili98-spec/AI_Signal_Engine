@@ -91,11 +91,17 @@ class CanonicalCandleReader:
         symbol, timeframe = symbol.upper(), timeframe.lower()
         if timeframe not in TIMEFRAME_SECONDS:
             raise CandleDataError(f"unsupported timeframe: {timeframe}")
-        base = self.root / "datasets" / f"{symbol}_{timeframe}.csv.gz"
-        paths = [base] if base.exists() else []
-        delta_root = self.root / "datasets_live"
-        if delta_root.exists():
-            paths.extend(sorted(delta_root.glob(f"*/{symbol}_{timeframe}.csv.gz")))
+        if timeframe == "15m":
+            # The 15m source is stored as daily canonical raw files. Include all
+            # archive partitions through the same reader API used for derived TFs.
+            raw_symbol_dir = self.root / "raw" / symbol
+            paths = sorted(raw_symbol_dir.glob("*.csv.gz")) if raw_symbol_dir.exists() else []
+        else:
+            base = self.root / "datasets" / f"{symbol}_{timeframe}.csv.gz"
+            paths = [base] if base.exists() else []
+            delta_root = self.root / "datasets_live"
+            if delta_root.exists():
+                paths.extend(sorted(delta_root.glob(f"*/{symbol}_{timeframe}.csv.gz")))
         if not paths:
             raise FileNotFoundError(f"no base or delta data for {symbol} {timeframe}")
 
