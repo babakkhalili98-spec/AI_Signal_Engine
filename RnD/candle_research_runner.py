@@ -6,6 +6,7 @@ Results are research evidence only and never update operational DNA or scores.
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -151,9 +152,23 @@ def main() -> None:
             "evaluations": len(all_results),
         },
     }
-    path = output / f"{payload['run_id']}.json"
-    path.write_text(json.dumps(payload, indent=2, allow_nan=False), encoding="utf-8")
-    print(json.dumps({**payload["summary"], "report": str(path)}, indent=2))
+    path = output / f"{payload['run_id']}.json.gz"
+    with gzip.open(path, "wt", encoding="utf-8") as stream:
+        json.dump(payload, stream, indent=2, allow_nan=False)
+    summary_path = output / "latest_summary.json"
+    summary_path.write_text(json.dumps({
+        "run_id": payload["run_id"],
+        "created_at": payload["created_at"],
+        "scope": payload["scope"],
+        "method": payload["method"],
+        "execution_mode": payload["execution_mode"],
+        "dna_state": payload["dna_state"],
+        "summary": payload["summary"],
+        "coverage": coverage,
+        "report_artifact": path.name,
+    }, indent=2), encoding="utf-8")
+    print(json.dumps({**payload["summary"], "report": str(path),
+                      "summary_file": str(summary_path)}, indent=2))
 
 
 if __name__ == "__main__":
