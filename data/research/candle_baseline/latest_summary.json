@@ -1,6 +1,6 @@
 {
-  "run_id": "candle-baseline-20261225T212904Z",
-  "created_at": "2026-12-25T21:29:04.015398+00:00",
+  "run_id": "candle-baseline-20261225T213618Z",
+  "created_at": "2026-12-25T21:36:18.312899+00:00",
   "scope": {
     "symbols": [
       "BTCUSDT",
@@ -5539,6 +5539,12 @@
     }
   ],
   "review_candidate_count": 79299,
+  "dna_conflict_report": {
+    "checked_candidates": 79299,
+    "matched_candidates": 0,
+    "matches": [],
+    "policy": "No automatic overwrite, selection, or production activation."
+  },
   "review_candidates": [
     {
       "proposal_id": "124caba27c0a7959",
@@ -5571,7 +5577,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "c3b30afc36d566d0",
@@ -5604,7 +5611,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "9833ae7150ede89e",
@@ -5637,7 +5645,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "c3ee8da56fb9815d",
@@ -5670,7 +5679,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "e8e3e8824f42be47",
@@ -5703,7 +5713,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "4f90730283623caf",
@@ -5736,7 +5747,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "ba9b60fb12dd1b4f",
@@ -5769,7 +5781,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "02c3b7c92f0af356",
@@ -5802,7 +5815,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "f330cea11279e4e0",
@@ -5835,7 +5849,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "c93b295a1b99a6fd",
@@ -5868,7 +5883,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "3842b9322ff774a1",
@@ -5901,7 +5917,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "2663556a9180f078",
@@ -5934,7 +5951,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "c14e563f37687970",
@@ -5967,7 +5985,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "34832896002210b1",
@@ -6000,7 +6019,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "dba98d1e0bce1658",
@@ -6033,7 +6053,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "d2266577404e0e7f",
@@ -6066,7 +6087,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "cb70346f8781f872",
@@ -6099,7 +6121,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "fd07ec54b1618502",
@@ -6132,7 +6155,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "0e5b68dc991656ac",
@@ -6165,7 +6189,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "9d31fde7a94f163e",
@@ -6198,7 +6223,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "0b3a3e7886b87114",
@@ -6231,7 +6257,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "de05ee40a6e77704",
@@ -6264,7 +6291,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "93586e4ae367bd09",
@@ -6297,7 +6325,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "058d8ce10a90a7fd",
@@ -6330,7 +6359,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "82694a15b60712cf",
@@ -6363,7 +6393,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "42d5af314d39d258",
@@ -6396,7 +6427,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "601724a4d41cd7a8",
@@ -6429,7 +6461,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "df2574662280f2a1",
@@ -6462,7 +6495,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "238b752edfb9f78b",
@@ -6495,7 +6529,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "5e850fc07ede157c",
@@ -6528,7 +6563,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "8faeff195d39c136",
@@ -6561,7 +6597,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "15f39d652d62527a",
@@ -6594,7 +6631,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "822e14f5fd1d5cab",
@@ -6627,7 +6665,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "f982fe0e0a5bb159",
@@ -6660,7 +6699,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "24eceb09e815f7c9",
@@ -6693,7 +6733,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "cd4101793c54556d",
@@ -6726,7 +6767,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "038ae5c0dc2c7c4e",
@@ -6759,7 +6801,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "84f39ba5767a2133",
@@ -6792,7 +6835,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "c7ed5fce0ba31af8",
@@ -6825,7 +6869,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "2860ca2735a45cc5",
@@ -6858,7 +6903,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "d641f50a39756630",
@@ -6891,7 +6937,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "b8c15d247fbc1c99",
@@ -6924,7 +6971,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "07b0949d720dd0a5",
@@ -6957,7 +7005,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "424fb5f7f670ff8f",
@@ -6990,7 +7039,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "6a3ce99368642386",
@@ -7023,7 +7073,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "36e4ec7ed96ccadd",
@@ -7056,7 +7107,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "54f5eb42ee52f34d",
@@ -7089,7 +7141,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "c64e9542d69bd7d8",
@@ -7122,7 +7175,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "53a4420cd686eb05",
@@ -7155,7 +7209,8 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
       "proposal_id": "25e5f2ffde2ff4bd",
@@ -7188,9 +7243,10 @@
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
       "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     }
   ],
   "review_notice": "These are candidates for human review, not confirmed conclusions. No candidate enters research DNA until its proposal_id is explicitly approved by the owner. Approval transfers evidence to research DNA only; it never activates production DNA or changes live scores.",
-  "report_artifact": "candle-baseline-20261225T212904Z.json.gz"
+  "report_artifact": "candle-baseline-20261225T213618Z.json.gz"
 }
