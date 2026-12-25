@@ -73,7 +73,7 @@ class ResearchEngine:
         asset_class: str,
         timeframe: str,
         signal_generator: Callable,
-        update_dna: bool = False,
+        update_dna: bool = True,
     ) -> BacktestResult:
         """
         Run a complete backtest from simulation to DNA update.
