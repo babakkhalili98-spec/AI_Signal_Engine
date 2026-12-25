@@ -1,0 +1,11 @@
+{
+  "provider": "Binance Spot public REST klines",
+  "source_interval": "15m",
+  "symbols_expected": 100,
+  "symbols_updated": 100,
+  "new_candles": 7500,
+  "latest_closed_candle_utc": "2026-12-25T18:30:00+00:00",
+  "status": "SUCCESS",
+  "errors": [],
+  "updated_at": "2026-12-25T18:46:34.177362+00:00"
+}
