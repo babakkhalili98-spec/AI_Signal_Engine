@@ -16,6 +16,7 @@ from typing import Any
 import pandas as pd
 
 from RnD.canonical_candle_reader import CanonicalCandleReader
+from RnD.dna_conflict_checker import annotate_candidates
 
 TIMEFRAMES = ["15m", "30m", "1h", "2h", "4h", "6h", "8h", "12h", "1d"]
 HORIZONS = [1, 3, 6, 12]
@@ -175,6 +176,9 @@ def main() -> None:
                 "statistics, not proof of predictive edge or a trading rule."
             ),
         })
+    dna_conflict_report = annotate_candidates(
+        review_candidates, Path("data/research/dna_evidence")
+    )
     review_candidates.sort(
         key=lambda item: (
             item["metrics"]["oos"]["mean_forward_return"] is not None,
@@ -218,6 +222,7 @@ def main() -> None:
         "summary": payload["summary"],
         "coverage": coverage,
         "review_candidate_count": len(review_candidates),
+        "dna_conflict_report": dna_conflict_report,
         "review_candidates": review_candidates[:50],
         "review_notice": (
             "These are candidates for human review, not confirmed conclusions. "
