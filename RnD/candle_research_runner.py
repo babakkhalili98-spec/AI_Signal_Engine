@@ -49,6 +49,68 @@ def _event_sets(frame: pd.DataFrame) -> dict[str, dict[str, pd.Series]]:
             events[f"rsi_{period}_overbought_{threshold}"] = {
                 "BUY": pd.Series(False, index=frame.index), "SELL": rsi > threshold
             }
+    # Simple moving-average crossovers: standalone parameter variants.
+    for fast, slow in ((5, 20), (10, 30), (20, 50), (50, 100)):
+        f = close.rolling(fast, min_periods=fast).mean()
+        s = close.rolling(slow, min_periods=slow).mean()
+        events[f"sma_cross_fast_{fast}_slow_{slow}"] = {
+            "BUY": f > s, "SELL": f < s
+        }
+
+    # MACD line/signal crossovers with explicitly varied parameter sets.
+    for fast, slow, signal in ((8, 21, 5), (12, 26, 9), (19, 39, 9)):
+        macd = (close.ewm(span=fast, adjust=False, min_periods=slow).mean()
+                - close.ewm(span=slow, adjust=False, min_periods=slow).mean())
+        sig = macd.ewm(span=signal, adjust=False, min_periods=signal).mean()
+        events[f"macd_{fast}_{slow}_{signal}"] = {
+            "BUY": (macd > sig) & (macd.shift(1) <= sig.shift(1)),
+            "SELL": (macd < sig) & (macd.shift(1) >= sig.shift(1))
+        }
+
+    # Momentum: rate-of-change threshold variants, evaluated directionally.
+    for period in (5, 10, 20):
+        roc = close.pct_change(periods=period) * 100
+        for threshold in (0.0, 0.5, 1.0):
+            events[f"momentum_roc_{period}_threshold_{threshold}"] = {
+                "BUY": roc > threshold, "SELL": roc < -threshold
+            }
+
+    # CCI variants. Conventional +/-100 and wider +/-150 thresholds.
+    typical = (frame["high"] + frame["low"] + close) / 3
+    for period in (14, 20, 30):
+        mean = typical.rolling(period, min_periods=period).mean()
+        mad = typical.rolling(period, min_periods=period).apply(
+            lambda x: float(abs(x - x.mean()).mean()), raw=True
+        )
+        cci = (typical - mean) / (0.015 * mad.replace(0, float("nan")))
+        for threshold in (100, 150):
+            events[f"cci_{period}_{threshold}"] = {
+                "BUY": cci < -threshold, "SELL": cci > threshold
+            }
+
+    # ADX/DMI: trend direction and strength are separate parameter variants.
+    high, low = frame["high"], frame["low"]
+    up = high.diff()
+    down = -low.diff()
+    plus_dm = up.where((up > down) & (up > 0), 0.0)
+    minus_dm = down.where((down > up) & (down > 0), 0.0)
+    tr = pd.concat([
+        high - low, (high - frame["close"].shift()).abs(),
+        (low - frame["close"].shift()).abs()
+    ], axis=1).max(axis=1)
+    for period in (14, 20):
+        atr = tr.ewm(alpha=1 / period, adjust=False, min_periods=period).mean()
+        plus_di = 100 * plus_dm.ewm(alpha=1 / period, adjust=False, min_periods=period).mean() / atr
+        minus_di = 100 * minus_dm.ewm(alpha=1 / period, adjust=False, min_periods=period).mean() / atr
+        dx = 100 * (plus_di - minus_di).abs() / (plus_di + minus_di).replace(0, float("nan"))
+        adx = dx.ewm(alpha=1 / period, adjust=False, min_periods=period).mean()
+        for threshold in (15, 20, 25):
+            strong = adx > threshold
+            events[f"adx_dmi_{period}_strength_{threshold}"] = {
+                "BUY": strong & (plus_di > minus_di),
+                "SELL": strong & (minus_di > plus_di)
+            }
+
     for period in (20, 50):
         mean = close.rolling(period, min_periods=period).mean()
         std = close.rolling(period, min_periods=period).std(ddof=0)
