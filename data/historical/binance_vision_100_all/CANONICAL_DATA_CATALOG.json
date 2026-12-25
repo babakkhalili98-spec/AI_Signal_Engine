@@ -37,7 +37,7 @@
     "12h": 100,
     "1d": 0
   },
-  "last_live_update_utc": "2026-12-25T21:02:12.432355+00:00",
+  "last_live_update_utc": "2026-12-25T21:03:02.333035+00:00",
   "latest_common_source_candle_utc": "2026-12-25T20:45:00+00:00",
   "storage_semantics": "One logical canonical archive: immutable historical base plus date-partitioned live deltas. Consumers must use CanonicalCandleReader; do not read either storage layer independently."
 }
