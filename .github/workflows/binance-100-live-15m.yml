@@ -1,0 +1,82 @@
+name: Binance 100-symbol live 15m synchronization
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: binance-100-live-15m-development
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout development
+        uses: actions/checkout@v4
+        with:
+          ref: development
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies and compile
+        run: |
+          python -m pip install --disable-pip-version-check requests
+          python -m py_compile RnD/binance_100_live_15m.py
+
+      - name: Synchronize latest closed 15m candles for all 100 symbols
+        run: |
+          python RnD/binance_100_live_15m.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("data/live/binance_100_15m_status.json")
+          d=json.loads(p.read_text())
+          assert d["status"] == "SUCCESS", d
+          assert d["symbols_expected"] == 100
+          assert d["symbols_updated"] == 100
+          assert not d["errors"], d["errors"]
+          print("Verified 100/100 symbols; new candles:", d["new_candles"])
+          print("Latest closed candle UTC:", d["latest_closed_candle_utc"])
+          PY
+
+      - name: Commit synchronized data to development
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/live/binance_100_15m
+          git add data/live/binance_100_15m_status.json
+          if git diff --cached --quiet; then
+            echo "No new closed 15m candles; repository is already current."
+            exit 0
+          fi
+          git commit -m "Update Binance 100-symbol closed 15m candles"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin development
+            git rebase origin/development
+            if git push origin HEAD:development; then
+              echo "Live 15m data committed to development."
+              exit 0
+            fi
+            echo "Push race; retry $attempt/5."
+            sleep $((attempt * 2))
+          done
+          echo "Unable to push synchronized candles after five attempts."
+          exit 1
+
+      - name: Upload synchronization status
+        if: always() && hashFiles('data/live/binance_100_15m_status.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: binance-100-live-15m-status-${{ github.run_id }}
+          path: data/live/binance_100_15m_status.json
+          retention-days: 14
