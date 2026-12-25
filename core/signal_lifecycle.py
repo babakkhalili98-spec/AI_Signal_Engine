@@ -25,6 +25,25 @@ def _now():
     return datetime.now(timezone.utc).isoformat()
 
 
+def _normalize_timestamp(value):
+    """Normalize observation timestamps to comparable UTC ISO-8601 strings."""
+    if isinstance(value, datetime):
+        parsed = value
+    elif isinstance(value, str) and value.strip():
+        text = value.strip()
+        if text.endswith("Z"):
+            text = text[:-1] + "+00:00"
+        try:
+            parsed = datetime.fromisoformat(text)
+        except ValueError as exc:
+            raise ValueError("timestamp must be a valid ISO-8601 value") from exc
+    else:
+        raise ValueError("timestamp must be a valid ISO-8601 value")
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc).isoformat()
+
+
 def _targets(raw, priority_weights=None):
     raw = raw or []
     if not isinstance(raw, (list, tuple)) or len(raw) > 3:
@@ -151,11 +170,39 @@ class SignalLifecycleJournal:
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, payload)
             row = db.execute(
-                "SELECT symbol, direction, entry, stop_loss FROM signal_journal WHERE signal_id=?",
+                "SELECT symbol, market, direction, timeframe, entry, stop_loss, "
+                "targets_json, source_json, evidence_json FROM signal_journal WHERE signal_id=?",
                 (signal_id,),
             ).fetchone()
-            if row is None or row["symbol"] != str(signal["symbol"]) or row["direction"] != direction or row["entry"] != entry or row["stop_loss"] != stop:
-                raise ValueError("signal_id already exists with different signal data")
+            expected = {
+                "symbol": str(signal["symbol"]),
+                "market": signal.get("market"),
+                "direction": direction,
+                "timeframe": signal.get("timeframe"),
+                "entry": entry,
+                "stop_loss": stop,
+                "targets": targets,
+                "sources": signal.get("sources") or {},
+                "evidence": signal.get("evidence") or {},
+            }
+            if row is None:
+                raise ValueError("signal_id could not be persisted")
+            existing = {
+                "symbol": row["symbol"],
+                "market": row["market"],
+                "direction": row["direction"],
+                "timeframe": row["timeframe"],
+                "entry": row["entry"],
+                "stop_loss": row["stop_loss"],
+                "targets": json.loads(row["targets_json"]),
+                "sources": json.loads(row["source_json"]),
+                "evidence": json.loads(row["evidence_json"]),
+            }
+            canonical = lambda value: json.dumps(
+                value, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+            )
+            if canonical(existing) != canonical(expected):
+                raise ValueError("signal_id already exists with different immutable signal data")
         return signal_id
 
     @staticmethod
@@ -171,17 +218,43 @@ class SignalLifecycleJournal:
         price = float(price)
         if price <= 0:
             raise ValueError("price must be positive")
-        timestamp = timestamp or _now()
+        timestamp = _normalize_timestamp(timestamp or _now())
+        evidence_json = json.dumps(market_evidence or {}, ensure_ascii=False, sort_keys=True)
         with self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT * FROM signal_journal WHERE signal_id=?", (signal_id,)).fetchone()
             if row is None:
                 raise KeyError(signal_id)
+            observations = db.execute(
+                "SELECT observed_at, price, evidence_json FROM signal_price_observations WHERE signal_id=?",
+                (signal_id,),
+            ).fetchall()
+            latest = max(
+                observations,
+                key=lambda item: datetime.fromisoformat(item["observed_at"]),
+                default=None,
+            )
+            if latest is not None:
+                latest_at = datetime.fromisoformat(latest["observed_at"])
+                incoming_at = datetime.fromisoformat(timestamp)
+                if incoming_at < latest_at:
+                    return {
+                        "status": row["status"],
+                        "new_events": [],
+                        "ignored_out_of_order": True,
+                    }
+                if incoming_at == latest_at:
+                    if float(latest["price"]) != price or latest["evidence_json"] != evidence_json:
+                        raise ValueError("Conflicting market observations share the same timestamp")
+                    return {
+                        "status": row["status"],
+                        "new_events": [],
+                        "ignored_duplicate": True,
+                    }
             db.execute(
-                """INSERT OR IGNORE INTO signal_price_observations
+                """INSERT INTO signal_price_observations
                    (signal_id, observed_at, price, evidence_json) VALUES (?, ?, ?, ?)""",
-                (signal_id, timestamp, price,
-                 json.dumps(market_evidence or {}, ensure_ascii=False)),
+                (signal_id, timestamp, price, evidence_json),
             )
             if row["status"] != "OPEN":
                 return {"status": row["status"], "new_events": []}
