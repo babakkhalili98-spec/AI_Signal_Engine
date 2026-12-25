@@ -7,6 +7,7 @@ on:
     paths:
       - 'RnD/binance_vision_historical_dataset.py'
       - 'data/historical/binance_vision_100/universe_probe.json'
+      - 'RnD/binance_vision_universe_100.json'
       - '.github/workflows/binance-100-historical-collection.yml'
   workflow_dispatch:
 
@@ -62,6 +63,34 @@ jobs:
           p.write_text(json.dumps(m,indent=2))
           PY
           fi
+          # Migrate the previous 94-full/6-partial checkpoint to the corrected 100-symbol universe.
+          python - <<'PY'
+          import json, shutil
+          from pathlib import Path
+          root=Path("data/historical/binance_vision_100_all")
+          probe=json.loads(Path("data/historical/binance_vision_100/universe_probe.json").read_text())
+          symbols=[x["symbol"] for x in probe["results"]]
+          assert len(symbols)==100 and len(set(symbols))==100
+          p=root/"progress.json"
+          if p.exists():
+              m=json.loads(p.read_text())
+              old=set(m.get("symbols",[])); new=set(symbols)
+              removed=old-new
+              for sym in removed:
+                  shutil.rmtree(root/"raw"/sym,ignore_errors=True)
+                  for f in (root/"datasets").glob(sym+"_*.csv.gz"):
+                      f.unlink()
+              m["files_done"]=[x for x in m.get("files_done",[]) if x.split("|",1)[0] in new]
+              m["missing_archives"]=[x for x in m.get("missing_archives",[]) if x.split("|",1)[0] in new]
+              m["errors"]=[x for x in m.get("errors",[]) if str(x.get("file","")).split("|",1)[0] in new]
+              m["symbols"]=symbols
+              m["datasets"]={k:v for k,v in m.get("datasets",{}).items() if k.split("_",1)[0] in new}
+              m["history_coverage"]={k:v for k,v in m.get("history_coverage",{}).items() if k in new}
+              m["status"]="COLLECTING"
+              m["quality_status"]="IN_PROGRESS"
+              p.write_text(json.dumps(m,indent=2))
+          print("Migrated checkpoint to",len(symbols),"symbols; removed",len(removed) if p.exists() else 0,"old symbols.")
+          PY
           for cycle in $(seq 1 24); do
             echo "===== 100-symbol collection cycle $cycle/24 ====="
             before=$(python -c "import json,os; p='data/historical/binance_vision_100_all/progress.json'; d=json.load(open(p)) if os.path.exists(p) else {}; print(d.get('archive_tasks_done',0))")
