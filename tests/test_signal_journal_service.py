@@ -28,6 +28,13 @@ def test_journal_reconstructs_usd_pnl_from_recorded_stop_risk(tmp_path):
         market="crypto",
         sources={"market_data": "public-feed"},
     )
+    # Keep the issued signal inside the report's fixed historical window.
+    import sqlite3
+    with sqlite3.connect(service.journal.database_path) as db:
+        db.execute(
+            "UPDATE signal_journal SET created_at=? WHERE signal_id=?",
+            ("2026-12-24T12:00:00+00:00", signal_id),
+        )
     service.on_market_update(
         "BTCUSDT", 110.0, timestamp="2026-12-24T13:00:00+00:00"
     )
