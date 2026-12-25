@@ -6,6 +6,7 @@ on:
       - development
     paths:
       - 'RnD/binance_100_live_15m.py'
+      - 'RnD/binance_100_live_timeframes.py'
       - 'RnD/binance_vision_universe_100.json'
       - '.github/workflows/binance-100-live-15m.yml'
   schedule:
@@ -58,12 +59,30 @@ jobs:
           print("Latest closed candle UTC:", d["latest_closed_candle_utc"])
           PY
 
-      - name: Commit appended raw candles to development
+      - name: Derive newly closed higher-timeframe candles from the same 15m source
+        run: |
+          python -m py_compile RnD/binance_100_live_timeframes.py
+          python RnD/binance_100_live_timeframes.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path("data/live/binance_100_timeframes_status.json").read_text())
+          assert d["status"] == "SUCCESS", d
+          assert d["symbols_expected"] == 100
+          assert d["symbols_updated"] == 100
+          assert len(d["bars_added_by_timeframe"]) == 8
+          print("Higher-timeframe bars added:", d["bars_added_by_timeframe"])
+          print("Total new derived bars:", d["total_bars_added"])
+          PY
+
+      - name: Commit appended raw and derived candles to development
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/historical/binance_vision_100_all/raw
+          git add data/historical/binance_vision_100_all/datasets_live
           git add data/live/binance_100_15m_status.json
+          git add data/live/binance_100_timeframes_status.json
           if [ -d data/live/binance_100_15m ]; then
             git rm -r data/live/binance_100_15m
           fi
@@ -90,5 +109,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: binance-100-live-15m-status-${{ github.run_id }}
-          path: data/live/binance_100_15m_status.json
+          path: |
+            data/live/binance_100_15m_status.json
+            data/live/binance_100_timeframes_status.json
           retention-days: 14
