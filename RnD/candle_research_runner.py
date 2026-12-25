@@ -39,13 +39,13 @@ def _event_sets(frame: pd.DataFrame) -> dict[str, dict[str, pd.Series]]:
         s = close.ewm(span=slow, adjust=False, min_periods=slow).mean()
         key = f"ema_cross_fast_{fast}_slow_{slow}"
         events[key] = {"BUY": f > s, "SELL": f < s}
-    for period in (7, 14, 21):
+    for period in (7, 9, 14, 18, 21):
         rsi = _rsi(close, period)
-        for threshold in (30, 40):
+        for threshold in (25, 30, 35, 40):
             events[f"rsi_{period}_oversold_{threshold}"] = {
                 "BUY": rsi < threshold, "SELL": pd.Series(False, index=frame.index)
             }
-        for threshold in (60, 70):
+        for threshold in (60, 65, 70, 75):
             events[f"rsi_{period}_overbought_{threshold}"] = {
                 "BUY": pd.Series(False, index=frame.index), "SELL": rsi > threshold
             }
@@ -300,9 +300,9 @@ def main() -> None:
         "created_at": datetime.now(timezone.utc).isoformat(),
         "scope": {"symbols": symbols, "timeframes": args.timeframes,
                   "directions": ["BUY", "SELL"], "horizons_bars": HORIZONS},
-        "method": "indicator event vs forward-return labels; chronological 60/20/20 split",
+        "method": "standalone single-indicator parameter screening per symbol/timeframe/direction; forward-return labels; chronological 60/20/20 split",
         "score_policy": "RESEARCH_ONLY; operational fixed scoring remains unchanged",
-        "execution_mode": "FORECAST_EVALUATION_ONLY_NO_ORDERS_NO_SIMULATED_POSITIONS",
+        "execution_mode": "SINGLE_INDICATOR_SCREENING_ONLY_NO_COMBINATIONS_NO_ORDERS_NO_SIMULATED_POSITIONS",
         "dna_state": "RESEARCH_ONLY_AWAITING_USER_APPROVAL",
         "dna_transfer_policy": "EACH_FINDING_REQUIRES_EXPLICIT_USER_APPROVAL",
         "coverage": coverage,
