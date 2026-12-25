@@ -43,6 +43,8 @@ Bybit V5 was tested but returned HTTP 403 from the hosted runner. Binance live S
 - Resample only complete 15m buckets; open=first, high=max, low=min, close=last, volume=sum.
 - Derived candles must be aligned to UTC interval boundaries and must not include source bars from after their close time.
 - Structural checks passing is not approval for backtesting. A separate anti-lookahead review and strategy-level validation are required.
+- For crypto symbols listed after the common start date, classify history as a separate partial-history cohort. Validate uninterrupted 15m coverage from each symbol's first available candle through the common end date; do not mark pre-listing months as missing candles or fabricate data.
+- Manifests must distinguish full-history, partial-history, and genuinely incomplete symbols, and record each symbol's actual first/last candle and expected/actual 15m row counts. Partial-history data may pass structural validation while remaining ineligible for tests that require the full common lookback.
 
 ## Asset universe policy
 - Crypto universe: currently trading USDT spot pairs, ranked by liquidity, with stablecoins, leveraged tokens, tokenized equities, wrapped/derivative representations, and low-quality low-liquidity game/microcap assets excluded. Each symbol must pass archive-availability and historical-coverage checks before joining the full-history cohort.
