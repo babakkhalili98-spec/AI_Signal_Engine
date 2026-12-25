@@ -91,10 +91,12 @@ def evaluate_symbol(reader: CanonicalCandleReader, symbol: str, timeframe: str) 
                 forward = close.shift(-horizon) / close - 1
                 signed = forward if direction == "BUY" else -forward
                 valid = selected & signed.notna()
+                # Purge the final horizon bars from each split so labels
+                # never consume prices from the following chronological split.
                 for split, left, right in (
-                    ("train", 0, train_end),
-                    ("validation", train_end, validation_end),
-                    ("oos", validation_end, n),
+                    ("train", 0, max(0, train_end - horizon)),
+                    ("validation", train_end, max(train_end, validation_end - horizon)),
+                    ("oos", validation_end, max(validation_end, n - horizon)),
                 ):
                     values = signed.iloc[left:right][valid.iloc[left:right]]
                     metrics = _metric(values)
