@@ -177,3 +177,54 @@ def test_record_signal_generates_and_returns_id_when_missing(tmp_path):
     assert signal_id.startswith("sig_")
     assert len(signal_id) == 36
     assert journal.open_signals()[0]["signal_id"] == signal_id
+
+
+def test_duplicate_signal_id_rejects_changes_to_immutable_payload(tmp_path):
+    journal = make_journal(tmp_path)
+    base = {
+        "signal_id": "immutable", "symbol": "BTCUSDT", "market": "crypto",
+        "direction": "BUY", "timeframe": "1h", "entry": 100, "stop_loss": 90,
+        "targets": [{"name": "tp1", "price": 110, "allocation_percent": 100}],
+        "sources": {"provider": "source-a"},
+        "evidence": {"score": 82},
+    }
+    journal.record_signal(base)
+    changed_payloads = [
+        dict(base, timeframe="4h"),
+        dict(base, targets=[{"name": "tp1", "price": 115, "allocation_percent": 100}]),
+        dict(base, sources={"provider": "source-b"}),
+        dict(base, evidence={"score": 83}),
+        dict(base, market="forex"),
+    ]
+    for changed in changed_payloads:
+        with pytest.raises(ValueError, match="immutable signal data"):
+            journal.record_signal(changed)
+
+
+def test_out_of_order_market_observation_cannot_change_lifecycle(tmp_path):
+    journal = make_journal(tmp_path)
+    journal.record_signal({
+        "signal_id": "ordered", "symbol": "BTCUSDT", "market": "crypto",
+        "direction": "BUY", "timeframe": "1h", "entry": 100, "stop_loss": 90,
+        "targets": [{"name": "tp1", "price": 110, "allocation_percent": 100}],
+    })
+    first = journal.process_price(
+        "ordered", 100, timestamp="2026-12-24T12:00:00+00:00"
+    )
+    assert first["status"] == "OPEN"
+    stale = journal.process_price(
+        "ordered", 80, timestamp="2026-12-24T11:00:00+00:00"
+    )
+    assert stale["ignored_out_of_order"] is True
+    assert stale["status"] == "OPEN"
+    assert journal.events("ordered") == []
+    with pytest.raises(ValueError, match="same timestamp"):
+        journal.process_price(
+            "ordered", 80, timestamp="2026-12-24T12:00:00Z"
+        )
+    latest = journal.process_price(
+        "ordered", 110, timestamp="2026-12-24T13:00:00+00:00"
+    )
+    assert latest["status"] == "TARGETS_COMPLETED"
+    assert latest["new_events"] == ["tp1"]
+
