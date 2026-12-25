@@ -16,7 +16,7 @@ permissions:
 
 concurrency:
   group: binance-100-historical-collection
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   collect:
