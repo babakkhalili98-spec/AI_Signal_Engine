@@ -1,6 +1,6 @@
 {
-  "run_id": "candle-baseline-20261225T210405Z",
-  "created_at": "2026-12-25T21:04:05.906663+00:00",
+  "run_id": "candle-baseline-20261225T210927Z",
+  "created_at": "2026-12-25T21:09:27.040361+00:00",
   "scope": {
     "symbols": [
       "BTCUSDT",
@@ -127,7 +127,8 @@
   },
   "method": "indicator event vs forward-return labels; chronological 60/20/20 split",
   "execution_mode": "FORECAST_EVALUATION_ONLY_NO_ORDERS_NO_SIMULATED_POSITIONS",
-  "dna_state": "RESEARCH_ONLY_PENDING_USER_APPROVAL",
+  "dna_state": "RESEARCH_ONLY_AWAITING_USER_APPROVAL",
+  "dna_transfer_policy": "EACH_FINDING_REQUIRES_EXPLICIT_USER_APPROVAL",
   "summary": {
     "asset_timeframe_pairs": 800,
     "valid_pairs": 800,
@@ -138,13 +139,13 @@
     {
       "symbol": "BTCUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "BTCUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -186,13 +187,13 @@
     {
       "symbol": "ETHUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "ETHUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -234,13 +235,13 @@
     {
       "symbol": "SOLUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "SOLUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -282,13 +283,13 @@
     {
       "symbol": "XRPUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "XRPUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -330,13 +331,13 @@
     {
       "symbol": "ZECUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "ZECUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -378,13 +379,13 @@
     {
       "symbol": "BNBUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "BNBUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -426,13 +427,13 @@
     {
       "symbol": "DOGEUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "DOGEUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -474,13 +475,13 @@
     {
       "symbol": "NEARUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "NEARUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -522,13 +523,13 @@
     {
       "symbol": "TRXUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "TRXUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -570,13 +571,13 @@
     {
       "symbol": "UNIUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "UNIUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -618,13 +619,13 @@
     {
       "symbol": "ADAUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "ADAUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -666,13 +667,13 @@
     {
       "symbol": "LTCUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "LTCUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -714,13 +715,13 @@
     {
       "symbol": "SUIUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "SUIUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -762,13 +763,13 @@
     {
       "symbol": "LINKUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "LINKUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -810,13 +811,13 @@
     {
       "symbol": "ARBUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "ARBUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -858,13 +859,13 @@
     {
       "symbol": "ZILUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "ZILUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -906,13 +907,13 @@
     {
       "symbol": "INJUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "INJUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -954,13 +955,13 @@
     {
       "symbol": "AVAXUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "AVAXUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -1002,13 +1003,13 @@
     {
       "symbol": "AAVEUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "AAVEUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -1050,13 +1051,13 @@
     {
       "symbol": "BCHUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "BCHUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -1098,13 +1099,13 @@
     {
       "symbol": "XLMUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "XLMUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -1146,13 +1147,13 @@
     {
       "symbol": "HBARUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "HBARUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -1194,13 +1195,13 @@
     {
       "symbol": "ALGOUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "ALGOUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -1242,13 +1243,13 @@
     {
       "symbol": "FETUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "FETUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -1290,13 +1291,13 @@
     {
       "symbol": "RVNUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "RVNUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -1338,13 +1339,13 @@
     {
       "symbol": "BLURUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "BLURUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -1386,13 +1387,13 @@
     {
       "symbol": "DASHUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "DASHUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -1434,13 +1435,13 @@
     {
       "symbol": "ICPUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "ICPUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -1482,13 +1483,13 @@
     {
       "symbol": "DOTUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "DOTUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -1530,13 +1531,13 @@
     {
       "symbol": "FILUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "FILUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -1578,13 +1579,13 @@
     {
       "symbol": "OPUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "OPUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -1626,13 +1627,13 @@
     {
       "symbol": "LDOUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "LDOUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -1674,13 +1675,13 @@
     {
       "symbol": "APTUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "APTUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -1722,13 +1723,13 @@
     {
       "symbol": "TIAUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "TIAUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -1770,13 +1771,13 @@
     {
       "symbol": "CHZUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "CHZUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -1818,13 +1819,13 @@
     {
       "symbol": "CRVUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "CRVUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -1866,13 +1867,13 @@
     {
       "symbol": "CELOUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "CELOUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -1914,13 +1915,13 @@
     {
       "symbol": "ETCUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "ETCUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -1962,13 +1963,13 @@
     {
       "symbol": "JTOUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "JTOUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -2010,13 +2011,13 @@
     {
       "symbol": "XECUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "XECUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -2058,13 +2059,13 @@
     {
       "symbol": "SEIUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "SEIUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -2106,13 +2107,13 @@
     {
       "symbol": "STXUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "STXUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -2154,13 +2155,13 @@
     {
       "symbol": "ATOMUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "ATOMUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -2202,13 +2203,13 @@
     {
       "symbol": "CAKEUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "CAKEUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -2250,13 +2251,13 @@
     {
       "symbol": "PENDLEUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "PENDLEUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -2298,13 +2299,13 @@
     {
       "symbol": "KAVAUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "KAVAUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -2346,13 +2347,13 @@
     {
       "symbol": "ARUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "ARUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -2394,13 +2395,13 @@
     {
       "symbol": "VETUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "VETUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -2442,13 +2443,13 @@
     {
       "symbol": "GMXUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "GMXUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -2490,13 +2491,13 @@
     {
       "symbol": "EGLDUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "EGLDUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -2538,13 +2539,13 @@
     {
       "symbol": "APEUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "APEUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -2586,13 +2587,13 @@
     {
       "symbol": "FLOWUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "FLOWUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -2634,13 +2635,13 @@
     {
       "symbol": "ZENUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "ZENUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -2682,13 +2683,13 @@
     {
       "symbol": "SANDUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "SANDUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -2730,13 +2731,13 @@
     {
       "symbol": "IMXUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "IMXUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -2778,13 +2779,13 @@
     {
       "symbol": "TWTUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "TWTUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -2826,13 +2827,13 @@
     {
       "symbol": "COMPUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "COMPUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -2874,13 +2875,13 @@
     {
       "symbol": "ONTUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "ONTUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -2922,13 +2923,13 @@
     {
       "symbol": "GRTUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "GRTUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -2970,13 +2971,13 @@
     {
       "symbol": "ANKRUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "ANKRUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -3018,13 +3019,13 @@
     {
       "symbol": "BICOUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "BICOUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -3066,13 +3067,13 @@
     {
       "symbol": "CTSIUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "CTSIUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -3114,13 +3115,13 @@
     {
       "symbol": "SUSHIUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "SUSHIUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -3162,13 +3163,13 @@
     {
       "symbol": "COTIUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "COTIUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -3210,13 +3211,13 @@
     {
       "symbol": "API3USDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "API3USDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -3258,13 +3259,13 @@
     {
       "symbol": "ONEUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "ONEUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -3306,13 +3307,13 @@
     {
       "symbol": "IOTAUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "IOTAUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -3354,13 +3355,13 @@
     {
       "symbol": "RUNEUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "RUNEUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -3402,13 +3403,13 @@
     {
       "symbol": "NMRUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "NMRUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -3450,13 +3451,13 @@
     {
       "symbol": "ROSEUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "ROSEUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -3498,13 +3499,13 @@
     {
       "symbol": "NEOUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "NEOUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -3546,13 +3547,13 @@
     {
       "symbol": "THETAUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "THETAUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -3594,13 +3595,13 @@
     {
       "symbol": "MINAUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "MINAUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -3642,13 +3643,13 @@
     {
       "symbol": "RSRUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "RSRUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -3690,13 +3691,13 @@
     {
       "symbol": "ENSUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "ENSUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -3738,13 +3739,13 @@
     {
       "symbol": "BATUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "BATUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -3786,13 +3787,13 @@
     {
       "symbol": "HOTUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "HOTUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -3834,13 +3835,13 @@
     {
       "symbol": "SNXUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "SNXUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -3882,13 +3883,13 @@
     {
       "symbol": "CELRUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "CELRUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -3930,13 +3931,13 @@
     {
       "symbol": "DYDXUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "DYDXUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -3978,13 +3979,13 @@
     {
       "symbol": "LPTUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "LPTUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -4026,13 +4027,13 @@
     {
       "symbol": "MASKUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "MASKUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -4074,13 +4075,13 @@
     {
       "symbol": "MANAUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "MANAUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -4122,13 +4123,13 @@
     {
       "symbol": "BANDUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "BANDUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -4170,13 +4171,13 @@
     {
       "symbol": "SKLUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "SKLUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -4218,13 +4219,13 @@
     {
       "symbol": "JASMYUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "JASMYUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -4266,13 +4267,13 @@
     {
       "symbol": "KSMUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "KSMUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -4314,13 +4315,13 @@
     {
       "symbol": "1INCHUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "1INCHUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -4362,13 +4363,13 @@
     {
       "symbol": "YFIUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "YFIUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -4410,13 +4411,13 @@
     {
       "symbol": "IOSTUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "IOSTUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -4458,13 +4459,13 @@
     {
       "symbol": "QTUMUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "QTUMUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -4506,13 +4507,13 @@
     {
       "symbol": "UMAUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "UMAUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -4554,13 +4555,13 @@
     {
       "symbol": "ZRXUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "ZRXUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -4602,13 +4603,13 @@
     {
       "symbol": "XNOUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "XNOUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -4650,13 +4651,13 @@
     {
       "symbol": "CVCUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "CVCUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -4698,13 +4699,13 @@
     {
       "symbol": "KNCUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "KNCUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -4746,13 +4747,13 @@
     {
       "symbol": "XTZUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "XTZUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -4794,13 +4795,13 @@
     {
       "symbol": "WLDUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "WLDUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -4842,13 +4843,13 @@
     {
       "symbol": "QNTUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "QNTUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -4890,13 +4891,13 @@
     {
       "symbol": "PAXGUSDT",
       "timeframe": "30m",
-      "candles": 52313,
+      "candles": 52314,
       "status": "VALID"
     },
     {
       "symbol": "PAXGUSDT",
       "timeframe": "1h",
-      "candles": 26156,
+      "candles": 26157,
       "status": "VALID"
     },
     {
@@ -4936,5 +4937,1659 @@
       "status": "VALID"
     }
   ],
-  "report_artifact": "candle-baseline-20261225T210405Z.json.gz"
+  "review_candidate_count": 68899,
+  "review_candidates": [
+    {
+      "proposal_id": "124caba27c0a7959",
+      "scope": {
+        "symbol": "ONEUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "bollinger_20_z_1.5",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 97,
+          "mean_forward_return": 0.0018067710569900934,
+          "median_forward_return": -0.003589375448671883,
+          "directional_hit_rate": 0.4948453608247423
+        },
+        "validation": {
+          "samples": 37,
+          "mean_forward_return": -0.02722613889193267,
+          "median_forward_return": 0.0,
+          "directional_hit_rate": 0.4864864864864865
+        },
+        "oos": {
+          "samples": 43,
+          "mean_forward_return": 0.4838017494860112,
+          "median_forward_return": -0.01866666666666672,
+          "directional_hit_rate": 0.4418604651162791
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "c3b30afc36d566d0",
+      "scope": {
+        "symbol": "BICOUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "rsi_7_oversold_30",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 71,
+          "mean_forward_return": 0.057998175570329116,
+          "median_forward_return": 0.059859154929577496,
+          "directional_hit_rate": 0.6338028169014085
+        },
+        "validation": {
+          "samples": 59,
+          "mean_forward_return": -0.058386860895993195,
+          "median_forward_return": -0.0912476722532588,
+          "directional_hit_rate": 0.2711864406779661
+        },
+        "oos": {
+          "samples": 52,
+          "mean_forward_return": 0.33316988028882183,
+          "median_forward_return": -0.042453937635191896,
+          "directional_hit_rate": 0.2692307692307692
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "9833ae7150ede89e",
+      "scope": {
+        "symbol": "BICOUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "bollinger_20_z_1.5",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 96,
+          "mean_forward_return": 0.01951998862721001,
+          "median_forward_return": 0.0025443470028402304,
+          "directional_hit_rate": 0.5104166666666666
+        },
+        "validation": {
+          "samples": 43,
+          "mean_forward_return": -0.0836105641176584,
+          "median_forward_return": -0.0912476722532588,
+          "directional_hit_rate": 0.2558139534883721
+        },
+        "oos": {
+          "samples": 42,
+          "mean_forward_return": 0.3279430947639816,
+          "median_forward_return": -0.051207833047455686,
+          "directional_hit_rate": 0.35714285714285715
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "c3ee8da56fb9815d",
+      "scope": {
+        "symbol": "ONEUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "rsi_21_oversold_40",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 134,
+          "mean_forward_return": 0.02893884384359417,
+          "median_forward_return": 0.020745902270655203,
+          "directional_hit_rate": 0.5447761194029851
+        },
+        "validation": {
+          "samples": 104,
+          "mean_forward_return": -0.05630246442422426,
+          "median_forward_return": -0.05947897049591966,
+          "directional_hit_rate": 0.28846153846153844
+        },
+        "oos": {
+          "samples": 102,
+          "mean_forward_return": 0.3254986190172877,
+          "median_forward_return": -0.023733583489681076,
+          "directional_hit_rate": 0.43137254901960786
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "e8e3e8824f42be47",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "ema_cross_fast_20_slow_50",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 241,
+          "mean_forward_return": 0.004838047227073132,
+          "median_forward_return": -0.015079006772009018,
+          "directional_hit_rate": 0.45228215767634855
+        },
+        "validation": {
+          "samples": 52,
+          "mean_forward_return": -0.03933085394288526,
+          "median_forward_return": -0.03428534778162268,
+          "directional_hit_rate": 0.34615384615384615
+        },
+        "oos": {
+          "samples": 87,
+          "mean_forward_return": 0.3043288367807849,
+          "median_forward_return": -0.06540957637079059,
+          "directional_hit_rate": 0.3333333333333333
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "4f90730283623caf",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "ema_cross_fast_5_slow_20",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 214,
+          "mean_forward_return": 0.03302296159281513,
+          "median_forward_return": 0.014688748979596933,
+          "directional_hit_rate": 0.5233644859813084
+        },
+        "validation": {
+          "samples": 79,
+          "mean_forward_return": -0.062397056954218044,
+          "median_forward_return": -0.058934337997847086,
+          "directional_hit_rate": 0.26582278481012656
+        },
+        "oos": {
+          "samples": 64,
+          "mean_forward_return": 0.2524697542832692,
+          "median_forward_return": -0.03289579382400504,
+          "directional_hit_rate": 0.359375
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "ba9b60fb12dd1b4f",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "ema_cross_fast_10_slow_30",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 197,
+          "mean_forward_return": 0.03705818421469052,
+          "median_forward_return": 0.020492889320731456,
+          "directional_hit_rate": 0.5380710659898477
+        },
+        "validation": {
+          "samples": 63,
+          "mean_forward_return": -0.07313918725090388,
+          "median_forward_return": -0.07367426798002963,
+          "directional_hit_rate": 0.20634920634920634
+        },
+        "oos": {
+          "samples": 86,
+          "mean_forward_return": 0.2403267488107405,
+          "median_forward_return": -0.036481751262259776,
+          "directional_hit_rate": 0.38372093023255816
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "02c3b7c92f0af356",
+      "scope": {
+        "symbol": "ONEUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "rsi_14_oversold_40",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 176,
+          "mean_forward_return": 0.004380635503584098,
+          "median_forward_return": -0.007400205261167858,
+          "directional_hit_rate": 0.4772727272727273
+        },
+        "validation": {
+          "samples": 98,
+          "mean_forward_return": -0.060126098018271706,
+          "median_forward_return": -0.05947897049591966,
+          "directional_hit_rate": 0.2653061224489796
+        },
+        "oos": {
+          "samples": 123,
+          "mean_forward_return": 0.22337372124252525,
+          "median_forward_return": -0.04799999999999993,
+          "directional_hit_rate": 0.37398373983739835
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "f330cea11279e4e0",
+      "scope": {
+        "symbol": "ONEUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "rsi_21_oversold_40",
+        "horizon_bars": 6
+      },
+      "metrics": {
+        "train": {
+          "samples": 134,
+          "mean_forward_return": 0.01736099478447785,
+          "median_forward_return": 0.012689823614773,
+          "directional_hit_rate": 0.5671641791044776
+        },
+        "validation": {
+          "samples": 104,
+          "mean_forward_return": -0.029534208259665153,
+          "median_forward_return": -0.027580009677196426,
+          "directional_hit_rate": 0.375
+        },
+        "oos": {
+          "samples": 103,
+          "mean_forward_return": 0.20156307310954844,
+          "median_forward_return": -0.020618556701030966,
+          "directional_hit_rate": 0.4174757281553398
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "c93b295a1b99a6fd",
+      "scope": {
+        "symbol": "ONEUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "rsi_7_oversold_40",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 227,
+          "mean_forward_return": -0.013877483182392774,
+          "median_forward_return": -0.023735810113519218,
+          "directional_hit_rate": 0.4581497797356828
+        },
+        "validation": {
+          "samples": 95,
+          "mean_forward_return": -0.06937499369647111,
+          "median_forward_return": -0.060975609756097504,
+          "directional_hit_rate": 0.24210526315789474
+        },
+        "oos": {
+          "samples": 117,
+          "mean_forward_return": 0.19150598618227296,
+          "median_forward_return": -0.04635761589403975,
+          "directional_hit_rate": 0.36752136752136755
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "3842b9322ff774a1",
+      "scope": {
+        "symbol": "ONEUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "rsi_7_oversold_30",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 88,
+          "mean_forward_return": 0.005698568687175517,
+          "median_forward_return": -0.0004469788294572674,
+          "directional_hit_rate": 0.5
+        },
+        "validation": {
+          "samples": 41,
+          "mean_forward_return": -0.05083583397180021,
+          "median_forward_return": -0.04217926186291732,
+          "directional_hit_rate": 0.34146341463414637
+        },
+        "oos": {
+          "samples": 70,
+          "mean_forward_return": 0.18634597493114038,
+          "median_forward_return": -0.0437267531524993,
+          "directional_hit_rate": 0.35714285714285715
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "2663556a9180f078",
+      "scope": {
+        "symbol": "BICOUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "bollinger_20_z_1.5",
+        "horizon_bars": 6
+      },
+      "metrics": {
+        "train": {
+          "samples": 96,
+          "mean_forward_return": 0.006113576950553936,
+          "median_forward_return": 0.01188076156638096,
+          "directional_hit_rate": 0.5416666666666666
+        },
+        "validation": {
+          "samples": 43,
+          "mean_forward_return": -0.02503395246376198,
+          "median_forward_return": -0.042944785276073594,
+          "directional_hit_rate": 0.32558139534883723
+        },
+        "oos": {
+          "samples": 42,
+          "mean_forward_return": 0.18490744721953606,
+          "median_forward_return": -0.011707151815578298,
+          "directional_hit_rate": 0.42857142857142855
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "c14e563f37687970",
+      "scope": {
+        "symbol": "BICOUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "rsi_14_oversold_40",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 180,
+          "mean_forward_return": 0.007578820609736609,
+          "median_forward_return": 0.0002656708013787923,
+          "directional_hit_rate": 0.5
+        },
+        "validation": {
+          "samples": 109,
+          "mean_forward_return": -0.03910325329243987,
+          "median_forward_return": -0.06167400881057272,
+          "directional_hit_rate": 0.3486238532110092
+        },
+        "oos": {
+          "samples": 76,
+          "mean_forward_return": 0.184134626328963,
+          "median_forward_return": -0.06603363163548154,
+          "directional_hit_rate": 0.25
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "34832896002210b1",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "ema_cross_fast_5_slow_20",
+        "horizon_bars": 6
+      },
+      "metrics": {
+        "train": {
+          "samples": 220,
+          "mean_forward_return": 0.014897903032762724,
+          "median_forward_return": -0.005434253977661785,
+          "directional_hit_rate": 0.4909090909090909
+        },
+        "validation": {
+          "samples": 85,
+          "mean_forward_return": -0.025403927910118165,
+          "median_forward_return": -0.03174388761312974,
+          "directional_hit_rate": 0.32941176470588235
+        },
+        "oos": {
+          "samples": 64,
+          "mean_forward_return": 0.18321543424624812,
+          "median_forward_return": -0.03686927279727542,
+          "directional_hit_rate": 0.34375
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "dba98d1e0bce1658",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "12h",
+        "direction": "BUY",
+        "tool": "ema_cross_fast_10_slow_30",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 464,
+          "mean_forward_return": 0.013090039964151551,
+          "median_forward_return": -0.008994201071379548,
+          "directional_hit_rate": 0.47413793103448276
+        },
+        "validation": {
+          "samples": 167,
+          "mean_forward_return": -0.025533603250605844,
+          "median_forward_return": -0.03174388761312974,
+          "directional_hit_rate": 0.2994011976047904
+        },
+        "oos": {
+          "samples": 131,
+          "mean_forward_return": 0.16613872456118642,
+          "median_forward_return": -0.03537726690225618,
+          "directional_hit_rate": 0.3282442748091603
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "d2266577404e0e7f",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "12h",
+        "direction": "BUY",
+        "tool": "ema_cross_fast_5_slow_20",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 513,
+          "mean_forward_return": 0.006135269825242484,
+          "median_forward_return": -0.011683254002596177,
+          "directional_hit_rate": 0.4502923976608187
+        },
+        "validation": {
+          "samples": 171,
+          "mean_forward_return": -0.015924694315184215,
+          "median_forward_return": -0.02482686528158895,
+          "directional_hit_rate": 0.34502923976608185
+        },
+        "oos": {
+          "samples": 139,
+          "mean_forward_return": 0.1636117930206271,
+          "median_forward_return": -0.03367056591843176,
+          "directional_hit_rate": 0.30935251798561153
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "cb70346f8781f872",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "12h",
+        "direction": "BUY",
+        "tool": "ema_cross_fast_20_slow_50",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 405,
+          "mean_forward_return": 0.019445245609633146,
+          "median_forward_return": 0.006962025316455733,
+          "directional_hit_rate": 0.5135802469135803
+        },
+        "validation": {
+          "samples": 139,
+          "mean_forward_return": -0.034263969037809025,
+          "median_forward_return": -0.03777442961687483,
+          "directional_hit_rate": 0.2805755395683453
+        },
+        "oos": {
+          "samples": 154,
+          "mean_forward_return": 0.15352403713515347,
+          "median_forward_return": -0.023989639195360346,
+          "directional_hit_rate": 0.4025974025974026
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "fd07ec54b1618502",
+      "scope": {
+        "symbol": "ARBUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "ema_cross_fast_5_slow_20",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 225,
+          "mean_forward_return": -0.019954228882990508,
+          "median_forward_return": -0.0791479043990303,
+          "directional_hit_rate": 0.3511111111111111
+        },
+        "validation": {
+          "samples": 50,
+          "mean_forward_return": -0.025433503204494085,
+          "median_forward_return": -0.034764695110785615,
+          "directional_hit_rate": 0.4
+        },
+        "oos": {
+          "samples": 65,
+          "mean_forward_return": 0.15296392224088168,
+          "median_forward_return": -0.019656019656019486,
+          "directional_hit_rate": 0.49230769230769234
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "0e5b68dc991656ac",
+      "scope": {
+        "symbol": "STXUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "rsi_7_oversold_30",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 81,
+          "mean_forward_return": 0.015500476372154834,
+          "median_forward_return": 0.014662756598240456,
+          "directional_hit_rate": 0.5802469135802469
+        },
+        "validation": {
+          "samples": 36,
+          "mean_forward_return": 0.014757055820696634,
+          "median_forward_return": 0.005603384499981101,
+          "directional_hit_rate": 0.5555555555555556
+        },
+        "oos": {
+          "samples": 47,
+          "mean_forward_return": 0.15176307517176507,
+          "median_forward_return": 0.006076718571971229,
+          "directional_hit_rate": 0.5319148936170213
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "9d31fde7a94f163e",
+      "scope": {
+        "symbol": "STXUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "bollinger_20_z_1.5",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 100,
+          "mean_forward_return": 0.013572402144118083,
+          "median_forward_return": -0.0007650431645406242,
+          "directional_hit_rate": 0.5
+        },
+        "validation": {
+          "samples": 41,
+          "mean_forward_return": -0.025162113332569132,
+          "median_forward_return": -0.01757867876382202,
+          "directional_hit_rate": 0.4146341463414634
+        },
+        "oos": {
+          "samples": 40,
+          "mean_forward_return": 0.1425766563392752,
+          "median_forward_return": 0.006609787857414173,
+          "directional_hit_rate": 0.55
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "0b3a3e7886b87114",
+      "scope": {
+        "symbol": "BATUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "ema_cross_fast_5_slow_20",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 234,
+          "mean_forward_return": 0.0062116961137848115,
+          "median_forward_return": -0.04140463941303657,
+          "directional_hit_rate": 0.3803418803418803
+        },
+        "validation": {
+          "samples": 74,
+          "mean_forward_return": -0.03979935693952629,
+          "median_forward_return": -0.05882285199988663,
+          "directional_hit_rate": 0.3918918918918919
+        },
+        "oos": {
+          "samples": 75,
+          "mean_forward_return": 0.13572563455978512,
+          "median_forward_return": 0.08771929824561386,
+          "directional_hit_rate": 0.6533333333333333
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "de05ee40a6e77704",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "ema_cross_fast_10_slow_30",
+        "horizon_bars": 6
+      },
+      "metrics": {
+        "train": {
+          "samples": 203,
+          "mean_forward_return": 0.01906810640585237,
+          "median_forward_return": 0.014721345951629994,
+          "directional_hit_rate": 0.5320197044334976
+        },
+        "validation": {
+          "samples": 68,
+          "mean_forward_return": -0.03380308872823143,
+          "median_forward_return": -0.03562038805062895,
+          "directional_hit_rate": 0.27941176470588236
+        },
+        "oos": {
+          "samples": 86,
+          "mean_forward_return": 0.13510271597209556,
+          "median_forward_return": -0.026476943488829785,
+          "directional_hit_rate": 0.38372093023255816
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "93586e4ae367bd09",
+      "scope": {
+        "symbol": "BICOUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "rsi_7_oversold_30",
+        "horizon_bars": 6
+      },
+      "metrics": {
+        "train": {
+          "samples": 71,
+          "mean_forward_return": 0.04295473314932149,
+          "median_forward_return": 0.02881944444444451,
+          "directional_hit_rate": 0.6901408450704225
+        },
+        "validation": {
+          "samples": 59,
+          "mean_forward_return": -0.02968040914412238,
+          "median_forward_return": -0.04017857142857151,
+          "directional_hit_rate": 0.3220338983050847
+        },
+        "oos": {
+          "samples": 56,
+          "mean_forward_return": 0.1349668934708123,
+          "median_forward_return": 0.005464480874316946,
+          "directional_hit_rate": 0.5
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "058d8ce10a90a7fd",
+      "scope": {
+        "symbol": "BATUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "ema_cross_fast_10_slow_30",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 222,
+          "mean_forward_return": -0.00010000395837770468,
+          "median_forward_return": -0.04543154017056822,
+          "directional_hit_rate": 0.38738738738738737
+        },
+        "validation": {
+          "samples": 76,
+          "mean_forward_return": 0.012156216574555767,
+          "median_forward_return": -0.027041739757550254,
+          "directional_hit_rate": 0.47368421052631576
+        },
+        "oos": {
+          "samples": 71,
+          "mean_forward_return": 0.12947324982937924,
+          "median_forward_return": 0.08152173913043481,
+          "directional_hit_rate": 0.6056338028169014
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "82694a15b60712cf",
+      "scope": {
+        "symbol": "BICOUSDT",
+        "timeframe": "12h",
+        "direction": "BUY",
+        "tool": "bollinger_50_z_1.5",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 179,
+          "mean_forward_return": 0.012404952999738766,
+          "median_forward_return": 0.025099075297225992,
+          "directional_hit_rate": 0.5698324022346368
+        },
+        "validation": {
+          "samples": 91,
+          "mean_forward_return": -0.05528301875083099,
+          "median_forward_return": -0.05504587155963303,
+          "directional_hit_rate": 0.24175824175824176
+        },
+        "oos": {
+          "samples": 108,
+          "mean_forward_return": 0.1294677595145886,
+          "median_forward_return": -0.06337139284282178,
+          "directional_hit_rate": 0.3333333333333333
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "42d5af314d39d258",
+      "scope": {
+        "symbol": "BICOUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "rsi_7_oversold_40",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 227,
+          "mean_forward_return": 0.0035453768157869504,
+          "median_forward_return": -0.015578190533253378,
+          "directional_hit_rate": 0.4669603524229075
+        },
+        "validation": {
+          "samples": 111,
+          "mean_forward_return": -0.049937748923354716,
+          "median_forward_return": -0.0758928571428571,
+          "directional_hit_rate": 0.32432432432432434
+        },
+        "oos": {
+          "samples": 120,
+          "mean_forward_return": 0.12691957655176694,
+          "median_forward_return": -0.06110877790973679,
+          "directional_hit_rate": 0.3
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "601724a4d41cd7a8",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "ema_cross_fast_20_slow_50",
+        "horizon_bars": 6
+      },
+      "metrics": {
+        "train": {
+          "samples": 241,
+          "mean_forward_return": 0.008408041662154241,
+          "median_forward_return": 0.0031149793861657837,
+          "directional_hit_rate": 0.5062240663900415
+        },
+        "validation": {
+          "samples": 55,
+          "mean_forward_return": -0.03083592776773601,
+          "median_forward_return": -0.030093246679853025,
+          "directional_hit_rate": 0.23636363636363636
+        },
+        "oos": {
+          "samples": 87,
+          "mean_forward_return": 0.1265028737350349,
+          "median_forward_return": -0.03774992539540434,
+          "directional_hit_rate": 0.28735632183908044
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "df2574662280f2a1",
+      "scope": {
+        "symbol": "STXUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "bollinger_50_z_1.5",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 86,
+          "mean_forward_return": 0.04312238851492103,
+          "median_forward_return": 0.026562032411817982,
+          "directional_hit_rate": 0.627906976744186
+        },
+        "validation": {
+          "samples": 44,
+          "mean_forward_return": 0.007936338978564706,
+          "median_forward_return": -0.001271512076434722,
+          "directional_hit_rate": 0.5
+        },
+        "oos": {
+          "samples": 57,
+          "mean_forward_return": 0.12410143928737329,
+          "median_forward_return": -0.03377036154151758,
+          "directional_hit_rate": 0.3333333333333333
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "238b752edfb9f78b",
+      "scope": {
+        "symbol": "NEARUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "ema_cross_fast_5_slow_20",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 282,
+          "mean_forward_return": 0.015597475929780731,
+          "median_forward_return": -0.02181509202643067,
+          "directional_hit_rate": 0.44680851063829785
+        },
+        "validation": {
+          "samples": 76,
+          "mean_forward_return": -0.05218370407977999,
+          "median_forward_return": -0.04411838829020459,
+          "directional_hit_rate": 0.35526315789473684
+        },
+        "oos": {
+          "samples": 91,
+          "mean_forward_return": 0.1185515547124444,
+          "median_forward_return": 0.04155567394778914,
+          "directional_hit_rate": 0.5274725274725275
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "5e850fc07ede157c",
+      "scope": {
+        "symbol": "ARUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "ema_cross_fast_5_slow_20",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 245,
+          "mean_forward_return": 0.03763462053770278,
+          "median_forward_return": -0.05069708491761715,
+          "directional_hit_rate": 0.4204081632653061
+        },
+        "validation": {
+          "samples": 59,
+          "mean_forward_return": -0.05286196639339387,
+          "median_forward_return": -0.05526315789473679,
+          "directional_hit_rate": 0.3389830508474576
+        },
+        "oos": {
+          "samples": 68,
+          "mean_forward_return": 0.1153430559863241,
+          "median_forward_return": -0.020996845102452533,
+          "directional_hit_rate": 0.45588235294117646
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "8faeff195d39c136",
+      "scope": {
+        "symbol": "RVNUSDT",
+        "timeframe": "1d",
+        "direction": "SELL",
+        "tool": "ema_cross_fast_5_slow_20",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 393,
+          "mean_forward_return": -0.023570776673832745,
+          "median_forward_return": 0.007523939808481428,
+          "directional_hit_rate": 0.5368956743002544
+        },
+        "validation": {
+          "samples": 144,
+          "mean_forward_return": 0.0181894119291478,
+          "median_forward_return": 0.024565500423650022,
+          "directional_hit_rate": 0.5625
+        },
+        "oos": {
+          "samples": 200,
+          "mean_forward_return": 0.11403929200754702,
+          "median_forward_return": 0.09332332710808633,
+          "directional_hit_rate": 0.83
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "15f39d652d62527a",
+      "scope": {
+        "symbol": "ONEUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "rsi_14_oversold_40",
+        "horizon_bars": 6
+      },
+      "metrics": {
+        "train": {
+          "samples": 176,
+          "mean_forward_return": 0.009738543361478487,
+          "median_forward_return": 0.00012399296717141572,
+          "directional_hit_rate": 0.5
+        },
+        "validation": {
+          "samples": 98,
+          "mean_forward_return": -0.03100440985859296,
+          "median_forward_return": -0.029814527659745904,
+          "directional_hit_rate": 0.35714285714285715
+        },
+        "oos": {
+          "samples": 126,
+          "mean_forward_return": 0.1138309413188136,
+          "median_forward_return": -0.026077791377668857,
+          "directional_hit_rate": 0.35714285714285715
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "822e14f5fd1d5cab",
+      "scope": {
+        "symbol": "CHZUSDT",
+        "timeframe": "1d",
+        "direction": "SELL",
+        "tool": "ema_cross_fast_5_slow_20",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 365,
+          "mean_forward_return": 0.011162741453004376,
+          "median_forward_return": 0.011605415860735047,
+          "directional_hit_rate": 0.536986301369863
+        },
+        "validation": {
+          "samples": 105,
+          "mean_forward_return": -0.02526556299690049,
+          "median_forward_return": -0.04055555555555568,
+          "directional_hit_rate": 0.4
+        },
+        "oos": {
+          "samples": 161,
+          "mean_forward_return": 0.11339409936018209,
+          "median_forward_return": 0.11768754301445283,
+          "directional_hit_rate": 0.8944099378881988
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "f982fe0e0a5bb159",
+      "scope": {
+        "symbol": "RVNUSDT",
+        "timeframe": "1d",
+        "direction": "SELL",
+        "tool": "ema_cross_fast_10_slow_30",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 403,
+          "mean_forward_return": 0.001721310948050931,
+          "median_forward_return": 0.020523708421797626,
+          "directional_hit_rate": 0.5682382133995038
+        },
+        "validation": {
+          "samples": 153,
+          "mean_forward_return": 0.022508988802325307,
+          "median_forward_return": 0.02933985330073352,
+          "directional_hit_rate": 0.5816993464052288
+        },
+        "oos": {
+          "samples": 206,
+          "mean_forward_return": 0.11248415368132796,
+          "median_forward_return": 0.08355848249465264,
+          "directional_hit_rate": 0.8349514563106796
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "24eceb09e815f7c9",
+      "scope": {
+        "symbol": "RVNUSDT",
+        "timeframe": "1d",
+        "direction": "SELL",
+        "tool": "ema_cross_fast_20_slow_50",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 384,
+          "mean_forward_return": 0.010046670939855633,
+          "median_forward_return": 0.030725421226785843,
+          "directional_hit_rate": 0.59375
+        },
+        "validation": {
+          "samples": 190,
+          "mean_forward_return": 0.027902108428105653,
+          "median_forward_return": 0.02479538076272353,
+          "directional_hit_rate": 0.6052631578947368
+        },
+        "oos": {
+          "samples": 206,
+          "mean_forward_return": 0.11248415368132796,
+          "median_forward_return": 0.08355848249465264,
+          "directional_hit_rate": 0.8349514563106796
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "cd4101793c54556d",
+      "scope": {
+        "symbol": "BICOUSDT",
+        "timeframe": "12h",
+        "direction": "BUY",
+        "tool": "rsi_21_oversold_40",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 192,
+          "mean_forward_return": 0.03534233202157667,
+          "median_forward_return": 0.029350119220804216,
+          "directional_hit_rate": 0.6354166666666666
+        },
+        "validation": {
+          "samples": 165,
+          "mean_forward_return": -0.03770043172483723,
+          "median_forward_return": -0.04017857142857151,
+          "directional_hit_rate": 0.2909090909090909
+        },
+        "oos": {
+          "samples": 151,
+          "mean_forward_return": 0.10841862311422272,
+          "median_forward_return": -0.015789473684210464,
+          "directional_hit_rate": 0.4370860927152318
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "038ae5c0dc2c7c4e",
+      "scope": {
+        "symbol": "CHZUSDT",
+        "timeframe": "1d",
+        "direction": "SELL",
+        "tool": "ema_cross_fast_10_slow_30",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 363,
+          "mean_forward_return": 0.007803060922794954,
+          "median_forward_return": 0.00975609756097573,
+          "directional_hit_rate": 0.5316804407713499
+        },
+        "validation": {
+          "samples": 112,
+          "mean_forward_return": -0.00867197521782083,
+          "median_forward_return": -0.013886719154513671,
+          "directional_hit_rate": 0.4642857142857143
+        },
+        "oos": {
+          "samples": 164,
+          "mean_forward_return": 0.10720305028114749,
+          "median_forward_return": 0.11326056886265756,
+          "directional_hit_rate": 0.8719512195121951
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "84f39ba5767a2133",
+      "scope": {
+        "symbol": "BICOUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "rsi_14_oversold_40",
+        "horizon_bars": 6
+      },
+      "metrics": {
+        "train": {
+          "samples": 180,
+          "mean_forward_return": 0.005255364794794431,
+          "median_forward_return": 0.004411439545217499,
+          "directional_hit_rate": 0.5055555555555555
+        },
+        "validation": {
+          "samples": 109,
+          "mean_forward_return": -0.019602178015749795,
+          "median_forward_return": -0.031192660550458773,
+          "directional_hit_rate": 0.3669724770642202
+        },
+        "oos": {
+          "samples": 82,
+          "mean_forward_return": 0.10698446719515714,
+          "median_forward_return": -0.0333117723156533,
+          "directional_hit_rate": 0.43902439024390244
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "c7ed5fce0ba31af8",
+      "scope": {
+        "symbol": "ARBUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "ema_cross_fast_10_slow_30",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 209,
+          "mean_forward_return": -0.012607377092296422,
+          "median_forward_return": -0.06503690036900367,
+          "directional_hit_rate": 0.37799043062200954
+        },
+        "validation": {
+          "samples": 45,
+          "mean_forward_return": -0.03284318005008167,
+          "median_forward_return": -0.03488372093023262,
+          "directional_hit_rate": 0.37777777777777777
+        },
+        "oos": {
+          "samples": 79,
+          "mean_forward_return": 0.10405043705506073,
+          "median_forward_return": -0.04988399071925753,
+          "directional_hit_rate": 0.4050632911392405
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "2860ca2735a45cc5",
+      "scope": {
+        "symbol": "ONEUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "bollinger_20_z_1.5",
+        "horizon_bars": 6
+      },
+      "metrics": {
+        "train": {
+          "samples": 97,
+          "mean_forward_return": 0.014600963835022438,
+          "median_forward_return": 0.004608294930875445,
+          "directional_hit_rate": 0.5360824742268041
+        },
+        "validation": {
+          "samples": 37,
+          "mean_forward_return": 0.007218095805890555,
+          "median_forward_return": 0.013157894736842035,
+          "directional_hit_rate": 0.5405405405405406
+        },
+        "oos": {
+          "samples": 45,
+          "mean_forward_return": 0.1026486684825953,
+          "median_forward_return": 0.016000000000000014,
+          "directional_hit_rate": 0.5111111111111111
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "d641f50a39756630",
+      "scope": {
+        "symbol": "ZENUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "ema_cross_fast_5_slow_20",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 268,
+          "mean_forward_return": 0.049009456425036124,
+          "median_forward_return": -0.02603153137409364,
+          "directional_hit_rate": 0.4291044776119403
+        },
+        "validation": {
+          "samples": 89,
+          "mean_forward_return": 0.01462680337588847,
+          "median_forward_return": -0.004105371193978802,
+          "directional_hit_rate": 0.48314606741573035
+        },
+        "oos": {
+          "samples": 50,
+          "mean_forward_return": 0.1025000675845476,
+          "median_forward_return": 0.10480317022476349,
+          "directional_hit_rate": 0.66
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "b8c15d247fbc1c99",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "8h",
+        "direction": "BUY",
+        "tool": "ema_cross_fast_20_slow_50",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 680,
+          "mean_forward_return": 0.011380533512572047,
+          "median_forward_return": -0.008209597263958812,
+          "directional_hit_rate": 0.4647058823529412
+        },
+        "validation": {
+          "samples": 273,
+          "mean_forward_return": -0.012883500379955257,
+          "median_forward_return": -0.025009977384594873,
+          "directional_hit_rate": 0.32967032967032966
+        },
+        "oos": {
+          "samples": 196,
+          "mean_forward_return": 0.10244530456220714,
+          "median_forward_return": -0.027105656201590167,
+          "directional_hit_rate": 0.33163265306122447
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "07b0949d720dd0a5",
+      "scope": {
+        "symbol": "SANDUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "ema_cross_fast_5_slow_20",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 233,
+          "mean_forward_return": 0.023830226970692293,
+          "median_forward_return": -0.06479296288350145,
+          "directional_hit_rate": 0.351931330472103
+        },
+        "validation": {
+          "samples": 33,
+          "mean_forward_return": -0.12226143262276808,
+          "median_forward_return": -0.09850374064837897,
+          "directional_hit_rate": 0.24242424242424243
+        },
+        "oos": {
+          "samples": 35,
+          "mean_forward_return": 0.10147470538529083,
+          "median_forward_return": -0.11821995804614915,
+          "directional_hit_rate": 0.37142857142857144
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "424fb5f7f670ff8f",
+      "scope": {
+        "symbol": "BLURUSDT",
+        "timeframe": "8h",
+        "direction": "SELL",
+        "tool": "bollinger_50_z_2.0",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 127,
+          "mean_forward_return": 0.009842032613944712,
+          "median_forward_return": 0.010666666666666713,
+          "directional_hit_rate": 0.5275590551181102
+        },
+        "validation": {
+          "samples": 35,
+          "mean_forward_return": 0.019043778774320848,
+          "median_forward_return": 0.020674977196716293,
+          "directional_hit_rate": 0.6
+        },
+        "oos": {
+          "samples": 44,
+          "mean_forward_return": 0.10079736736738974,
+          "median_forward_return": 0.019529057803828687,
+          "directional_hit_rate": 0.6590909090909091
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "6a3ce99368642386",
+      "scope": {
+        "symbol": "NEARUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "ema_cross_fast_10_slow_30",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 281,
+          "mean_forward_return": 0.0032433798704668074,
+          "median_forward_return": -0.02789832610043408,
+          "directional_hit_rate": 0.4234875444839858
+        },
+        "validation": {
+          "samples": 75,
+          "mean_forward_return": -0.04949652751381568,
+          "median_forward_return": -0.05102040816326525,
+          "directional_hit_rate": 0.3466666666666667
+        },
+        "oos": {
+          "samples": 102,
+          "mean_forward_return": 0.10048720242523343,
+          "median_forward_return": 0.023852939365083925,
+          "directional_hit_rate": 0.5098039215686274
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "36e4ec7ed96ccadd",
+      "scope": {
+        "symbol": "IOSTUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "ema_cross_fast_5_slow_20",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 200,
+          "mean_forward_return": -0.012161461534500748,
+          "median_forward_return": -0.07708676092593242,
+          "directional_hit_rate": 0.35
+        },
+        "validation": {
+          "samples": 30,
+          "mean_forward_return": -0.11704562496772429,
+          "median_forward_return": -0.09995907400487547,
+          "directional_hit_rate": 0.0
+        },
+        "oos": {
+          "samples": 42,
+          "mean_forward_return": 0.09837009209784038,
+          "median_forward_return": -0.0008964459982426232,
+          "directional_hit_rate": 0.5
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "54f5eb42ee52f34d",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "8h",
+        "direction": "BUY",
+        "tool": "ema_cross_fast_10_slow_30",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 769,
+          "mean_forward_return": 0.0056486006384584815,
+          "median_forward_return": -0.010556820534051048,
+          "directional_hit_rate": 0.4447334200260078
+        },
+        "validation": {
+          "samples": 268,
+          "mean_forward_return": -0.007274323402941111,
+          "median_forward_return": -0.018668103221864407,
+          "directional_hit_rate": 0.3582089552238806
+        },
+        "oos": {
+          "samples": 217,
+          "mean_forward_return": 0.0947047398228849,
+          "median_forward_return": -0.021283255086071984,
+          "directional_hit_rate": 0.35023041474654376
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "c64e9542d69bd7d8",
+      "scope": {
+        "symbol": "STXUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "rsi_21_oversold_40",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 134,
+          "mean_forward_return": 0.02971427607962388,
+          "median_forward_return": 0.004079163121664564,
+          "directional_hit_rate": 0.5223880597014925
+        },
+        "validation": {
+          "samples": 79,
+          "mean_forward_return": 0.009644870831514498,
+          "median_forward_return": -0.024965955515206528,
+          "directional_hit_rate": 0.4050632911392405
+        },
+        "oos": {
+          "samples": 76,
+          "mean_forward_return": 0.09424946597968988,
+          "median_forward_return": -0.028531728540994616,
+          "directional_hit_rate": 0.35526315789473684
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "53a4420cd686eb05",
+      "scope": {
+        "symbol": "ONEUSDT",
+        "timeframe": "12h",
+        "direction": "BUY",
+        "tool": "bollinger_50_z_1.5",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 182,
+          "mean_forward_return": 0.010794010039079814,
+          "median_forward_return": 0.0024408447589561177,
+          "directional_hit_rate": 0.5054945054945055
+        },
+        "validation": {
+          "samples": 90,
+          "mean_forward_return": -0.0006248667433791031,
+          "median_forward_return": 0.012260765550239139,
+          "directional_hit_rate": 0.5333333333333333
+        },
+        "oos": {
+          "samples": 90,
+          "mean_forward_return": 0.09392201567909181,
+          "median_forward_return": 0.020798807403391906,
+          "directional_hit_rate": 0.5555555555555556
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    },
+    {
+      "proposal_id": "25e5f2ffde2ff4bd",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "8h",
+        "direction": "BUY",
+        "tool": "ema_cross_fast_5_slow_20",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 798,
+          "mean_forward_return": 0.003176859842959011,
+          "median_forward_return": -0.009576384873770494,
+          "directional_hit_rate": 0.44611528822055135
+        },
+        "validation": {
+          "samples": 257,
+          "mean_forward_return": -0.0016126320798455027,
+          "median_forward_return": -0.015913008884763324,
+          "directional_hit_rate": 0.4163424124513619
+        },
+        "oos": {
+          "samples": 224,
+          "mean_forward_return": 0.09384487587148248,
+          "median_forward_return": -0.019605762292411733,
+          "directional_hit_rate": 0.36607142857142855
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule."
+    }
+  ],
+  "review_notice": "These are candidates for human review, not confirmed conclusions. No candidate enters research DNA until its proposal_id is explicitly approved by the owner. Approval transfers evidence to research DNA only; it never activates production DNA or changes live scores.",
+  "report_artifact": "candle-baseline-20261225T210927Z.json.gz"
 }
