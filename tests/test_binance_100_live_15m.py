@@ -3,6 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from RnD.binance_100_live_timeframes import aggregate_candles
 from RnD.binance_100_live_15m import (
     archive_last_timestamp,
     latest_raw_file,
@@ -55,6 +56,19 @@ class BinanceLive15mStorageTests(unittest.TestCase):
     def test_validate_row_rejects_invalid_ohlc(self):
         with self.assertRaisesRegex(RuntimeError, "inconsistent OHLC"):
             validate_row("BTCUSDT", [1800, 2, 1, 1, 2, 3])
+
+    def test_aggregate_30m_from_two_complete_15m_candles(self):
+        result = aggregate_candles("BTCUSDT", "30m", 1800, [
+            [1800, 10, 12, 9, 11, 5],
+            [2700, 11, 14, 10, 13, 7],
+        ])
+        self.assertEqual(result, [1800, 10.0, 14.0, 9.0, 13.0, 12.0])
+
+    def test_aggregate_rejects_missing_source_candle(self):
+        with self.assertRaisesRegex(RuntimeError, "expected 2 source candles"):
+            aggregate_candles("BTCUSDT", "30m", 1800, [
+                [1800, 10, 12, 9, 11, 5],
+            ])
 
 
 if __name__ == "__main__":
