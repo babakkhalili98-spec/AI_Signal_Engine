@@ -89,6 +89,34 @@ class ResearchEngine:
             symbol, timeframe, start=start, end=end, validate_gaps=True
         )
 
+    def run_full_backtest_from_archive(
+        self,
+        symbol: str,
+        market: str,
+        asset_class: str,
+        timeframe: str,
+        signal_generator: Callable,
+        *,
+        start: int | str | None = None,
+        end: int | str | None = None,
+        update_dna: bool = True,
+    ) -> BacktestResult:
+        """Run R&D against validated canonical base + live-delta candles."""
+        candles = self.load_canonical_candles(
+            symbol, timeframe, start=start, end=end
+        )
+        if not candles:
+            raise ValueError(f"No validated candles available for {symbol} {timeframe}")
+        return self.run_full_backtest(
+            candles=candles,
+            symbol=symbol,
+            market=market,
+            asset_class=asset_class,
+            timeframe=timeframe,
+            signal_generator=signal_generator,
+            update_dna=update_dna,
+        )
+
     def run_full_backtest(
         self,
         candles: List[Dict[str, Any]],
