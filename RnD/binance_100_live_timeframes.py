@@ -62,8 +62,22 @@ def aggregate_candles(symbol: str, timeframe: str, start: int, rows):
 
 
 def last_timestamp(path: Path):
-    rows = read_rows(path)
-    return int(rows[-1][0]) if rows else None
+    if not path.exists():
+        return None
+    with gzip.open(path, "rt", encoding="utf-8", newline="") as stream:
+        last = None
+        for row in csv.DictReader(stream):
+            value = row["timestamp"]
+            try:
+                last = int(value)
+            except ValueError:
+                # The historical builder writes pandas UTC timestamps as ISO text;
+                # the incremental delta files use Unix seconds.
+                parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+                if parsed.tzinfo is None:
+                    parsed = parsed.replace(tzinfo=timezone.utc)
+                last = int(parsed.timestamp())
+        return last
 
 
 def read_source_window(raw_dir: Path, symbol: str, start: int, end: int):
