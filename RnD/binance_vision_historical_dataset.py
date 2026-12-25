@@ -118,7 +118,18 @@ def build(root,m,symbols,start_ts,end_ts):
     for sym in symbols:
         paths=sorted((root/"raw"/sym).glob("*.csv.gz"))
         frames=[pd.read_csv(p,compression="gzip") for p in paths]
-        if not frames: continue
+        if not frames:
+            history_coverage[sym]={
+                "history_start_utc": None,
+                "history_start_date": None,
+                "history_end_utc": None,
+                "history_end_date": None,
+                "actual_15m_rows": 0,
+                "expected_15m_rows_from_listing": 0,
+                "history_type": "INCOMPLETE",
+                "source_coverage_ok": False,
+            }
+            continue
         raw=pd.concat(frames,ignore_index=True)
         duplicate_rows=int(raw.duplicated("timestamp").sum())
         total_duplicates_removed+=duplicate_rows
@@ -188,7 +199,7 @@ def build(root,m,symbols,start_ts,end_ts):
     )
     expected_keys={f"{s}_{t}" for s in symbols for t in TF}
     complete=expected_keys.issubset(quality)
-    quality_failure=any(
+    quality_failure=bool(m["incomplete_history_symbols"]) or any(
         v["source_15m_gaps"]
         or not v["source_coverage_ok"]
         or not v.get("timestamp_alignment_ok",True)
