@@ -6,7 +6,9 @@ from __future__ import annotations
 
 import json
 from datetime import datetime, timezone
-from pathlib import Path\n\nfrom RnD.dna_conflict_checker import compare_candidate
+from pathlib import Path
+
+from RnD.dna_conflict_checker import compare_candidate
 
 
 def main() -> None:
@@ -36,6 +38,10 @@ def main() -> None:
             print(f"STALE_APPROVAL_SKIPPED: {approval_path.name}")
             continue
         candidate = candidates[proposal_id]
+        matches = compare_candidate(candidate, evidence_dir)
+        if matches:
+            print(json.dumps({"DNA_MATCH_REQUIRES_REVIEW": proposal_id, "matches": matches}, indent=2))
+            continue
         destination = evidence_dir / f"{proposal_id}.json"
         record = {
             "schema_version": 1,
