@@ -1,6 +1,6 @@
 {
-  "run_id": "candle-baseline-20261225T210927Z",
-  "created_at": "2026-12-25T21:09:27.040361+00:00",
+  "run_id": "candle-baseline-20261225T212904Z",
+  "created_at": "2026-12-25T21:29:04.015398+00:00",
   "scope": {
     "symbols": [
       "BTCUSDT",
@@ -105,6 +105,7 @@
       "PAXGUSDT"
     ],
     "timeframes": [
+      "15m",
       "30m",
       "1h",
       "2h",
@@ -130,14 +131,20 @@
   "dna_state": "RESEARCH_ONLY_AWAITING_USER_APPROVAL",
   "dna_transfer_policy": "EACH_FINDING_REQUIRES_EXPLICIT_USER_APPROVAL",
   "summary": {
-    "asset_timeframe_pairs": 800,
-    "valid_pairs": 800,
+    "asset_timeframe_pairs": 900,
+    "valid_pairs": 900,
     "rejected_pairs": 0,
-    "evaluations": 364800
+    "evaluations": 410400
   },
   "coverage": [
     {
       "symbol": "BTCUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "BTCUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -186,6 +193,12 @@
     },
     {
       "symbol": "ETHUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "ETHUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -234,6 +247,12 @@
     },
     {
       "symbol": "SOLUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "SOLUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -282,6 +301,12 @@
     },
     {
       "symbol": "XRPUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "XRPUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -330,6 +355,12 @@
     },
     {
       "symbol": "ZECUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "ZECUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -378,6 +409,12 @@
     },
     {
       "symbol": "BNBUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "BNBUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -426,6 +463,12 @@
     },
     {
       "symbol": "DOGEUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "DOGEUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -474,6 +517,12 @@
     },
     {
       "symbol": "NEARUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "NEARUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -522,6 +571,12 @@
     },
     {
       "symbol": "TRXUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "TRXUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -570,6 +625,12 @@
     },
     {
       "symbol": "UNIUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "UNIUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -618,6 +679,12 @@
     },
     {
       "symbol": "ADAUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "ADAUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -666,6 +733,12 @@
     },
     {
       "symbol": "LTCUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "LTCUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -714,6 +787,12 @@
     },
     {
       "symbol": "SUIUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "SUIUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -762,6 +841,12 @@
     },
     {
       "symbol": "LINKUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "LINKUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -810,6 +895,12 @@
     },
     {
       "symbol": "ARBUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "ARBUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -858,6 +949,12 @@
     },
     {
       "symbol": "ZILUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "ZILUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -906,6 +1003,12 @@
     },
     {
       "symbol": "INJUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "INJUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -954,6 +1057,12 @@
     },
     {
       "symbol": "AVAXUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "AVAXUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -1002,6 +1111,12 @@
     },
     {
       "symbol": "AAVEUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "AAVEUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -1050,6 +1165,12 @@
     },
     {
       "symbol": "BCHUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "BCHUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -1098,6 +1219,12 @@
     },
     {
       "symbol": "XLMUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "XLMUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -1146,6 +1273,12 @@
     },
     {
       "symbol": "HBARUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "HBARUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -1194,6 +1327,12 @@
     },
     {
       "symbol": "ALGOUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "ALGOUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -1242,6 +1381,12 @@
     },
     {
       "symbol": "FETUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "FETUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -1290,6 +1435,12 @@
     },
     {
       "symbol": "RVNUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "RVNUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -1338,6 +1489,12 @@
     },
     {
       "symbol": "BLURUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "BLURUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -1386,6 +1543,12 @@
     },
     {
       "symbol": "DASHUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "DASHUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -1434,6 +1597,12 @@
     },
     {
       "symbol": "ICPUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "ICPUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -1482,6 +1651,12 @@
     },
     {
       "symbol": "DOTUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "DOTUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -1530,6 +1705,12 @@
     },
     {
       "symbol": "FILUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "FILUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -1578,6 +1759,12 @@
     },
     {
       "symbol": "OPUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "OPUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -1626,6 +1813,12 @@
     },
     {
       "symbol": "LDOUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "LDOUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -1674,6 +1867,12 @@
     },
     {
       "symbol": "APTUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "APTUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -1722,6 +1921,12 @@
     },
     {
       "symbol": "TIAUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "TIAUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -1770,6 +1975,12 @@
     },
     {
       "symbol": "CHZUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "CHZUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -1818,6 +2029,12 @@
     },
     {
       "symbol": "CRVUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "CRVUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -1866,6 +2083,12 @@
     },
     {
       "symbol": "CELOUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "CELOUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -1914,6 +2137,12 @@
     },
     {
       "symbol": "ETCUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "ETCUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -1962,6 +2191,12 @@
     },
     {
       "symbol": "JTOUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "JTOUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -2010,6 +2245,12 @@
     },
     {
       "symbol": "XECUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "XECUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -2058,6 +2299,12 @@
     },
     {
       "symbol": "SEIUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "SEIUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -2106,6 +2353,12 @@
     },
     {
       "symbol": "STXUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "STXUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -2154,6 +2407,12 @@
     },
     {
       "symbol": "ATOMUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "ATOMUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -2202,6 +2461,12 @@
     },
     {
       "symbol": "CAKEUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "CAKEUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -2250,6 +2515,12 @@
     },
     {
       "symbol": "PENDLEUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "PENDLEUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -2298,6 +2569,12 @@
     },
     {
       "symbol": "KAVAUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "KAVAUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -2346,6 +2623,12 @@
     },
     {
       "symbol": "ARUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "ARUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -2394,6 +2677,12 @@
     },
     {
       "symbol": "VETUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "VETUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -2442,6 +2731,12 @@
     },
     {
       "symbol": "GMXUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "GMXUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -2490,6 +2785,12 @@
     },
     {
       "symbol": "EGLDUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "EGLDUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -2538,6 +2839,12 @@
     },
     {
       "symbol": "APEUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "APEUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -2586,6 +2893,12 @@
     },
     {
       "symbol": "FLOWUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "FLOWUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -2634,6 +2947,12 @@
     },
     {
       "symbol": "ZENUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "ZENUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -2682,6 +3001,12 @@
     },
     {
       "symbol": "SANDUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "SANDUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -2730,6 +3055,12 @@
     },
     {
       "symbol": "IMXUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "IMXUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -2778,6 +3109,12 @@
     },
     {
       "symbol": "TWTUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "TWTUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -2826,6 +3163,12 @@
     },
     {
       "symbol": "COMPUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "COMPUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -2874,6 +3217,12 @@
     },
     {
       "symbol": "ONTUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "ONTUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -2922,6 +3271,12 @@
     },
     {
       "symbol": "GRTUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "GRTUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -2970,6 +3325,12 @@
     },
     {
       "symbol": "ANKRUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "ANKRUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -3018,6 +3379,12 @@
     },
     {
       "symbol": "BICOUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "BICOUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -3066,6 +3433,12 @@
     },
     {
       "symbol": "CTSIUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "CTSIUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -3114,6 +3487,12 @@
     },
     {
       "symbol": "SUSHIUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "SUSHIUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -3162,6 +3541,12 @@
     },
     {
       "symbol": "COTIUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "COTIUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -3210,6 +3595,12 @@
     },
     {
       "symbol": "API3USDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "API3USDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -3258,6 +3649,12 @@
     },
     {
       "symbol": "ONEUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "ONEUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -3306,6 +3703,12 @@
     },
     {
       "symbol": "IOTAUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "IOTAUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -3354,6 +3757,12 @@
     },
     {
       "symbol": "RUNEUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "RUNEUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -3402,6 +3811,12 @@
     },
     {
       "symbol": "NMRUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "NMRUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -3450,6 +3865,12 @@
     },
     {
       "symbol": "ROSEUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "ROSEUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -3498,6 +3919,12 @@
     },
     {
       "symbol": "NEOUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "NEOUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -3546,6 +3973,12 @@
     },
     {
       "symbol": "THETAUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "THETAUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -3594,6 +4027,12 @@
     },
     {
       "symbol": "MINAUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "MINAUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -3642,6 +4081,12 @@
     },
     {
       "symbol": "RSRUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "RSRUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -3690,6 +4135,12 @@
     },
     {
       "symbol": "ENSUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "ENSUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -3738,6 +4189,12 @@
     },
     {
       "symbol": "BATUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "BATUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -3786,6 +4243,12 @@
     },
     {
       "symbol": "HOTUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "HOTUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -3834,6 +4297,12 @@
     },
     {
       "symbol": "SNXUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "SNXUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -3882,6 +4351,12 @@
     },
     {
       "symbol": "CELRUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "CELRUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -3930,6 +4405,12 @@
     },
     {
       "symbol": "DYDXUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "DYDXUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -3978,6 +4459,12 @@
     },
     {
       "symbol": "LPTUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "LPTUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -4026,6 +4513,12 @@
     },
     {
       "symbol": "MASKUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "MASKUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -4074,6 +4567,12 @@
     },
     {
       "symbol": "MANAUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "MANAUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -4122,6 +4621,12 @@
     },
     {
       "symbol": "BANDUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "BANDUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -4170,6 +4675,12 @@
     },
     {
       "symbol": "SKLUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "SKLUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -4218,6 +4729,12 @@
     },
     {
       "symbol": "JASMYUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "JASMYUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -4266,6 +4783,12 @@
     },
     {
       "symbol": "KSMUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "KSMUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -4314,6 +4837,12 @@
     },
     {
       "symbol": "1INCHUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "1INCHUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -4362,6 +4891,12 @@
     },
     {
       "symbol": "YFIUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "YFIUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -4410,6 +4945,12 @@
     },
     {
       "symbol": "IOSTUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "IOSTUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -4458,6 +4999,12 @@
     },
     {
       "symbol": "QTUMUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "QTUMUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -4506,6 +5053,12 @@
     },
     {
       "symbol": "UMAUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "UMAUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -4554,6 +5107,12 @@
     },
     {
       "symbol": "ZRXUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "ZRXUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -4602,6 +5161,12 @@
     },
     {
       "symbol": "XNOUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "XNOUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -4650,6 +5215,12 @@
     },
     {
       "symbol": "CVCUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "CVCUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -4698,6 +5269,12 @@
     },
     {
       "symbol": "KNCUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "KNCUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -4746,6 +5323,12 @@
     },
     {
       "symbol": "XTZUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "XTZUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -4794,6 +5377,12 @@
     },
     {
       "symbol": "WLDUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "WLDUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -4842,6 +5431,12 @@
     },
     {
       "symbol": "QNTUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
+      "status": "VALID"
+    },
+    {
+      "symbol": "QNTUSDT",
       "timeframe": "30m",
       "candles": 52314,
       "status": "VALID"
@@ -4886,6 +5481,12 @@
       "symbol": "QNTUSDT",
       "timeframe": "1d",
       "candles": 1089,
+      "status": "VALID"
+    },
+    {
+      "symbol": "PAXGUSDT",
+      "timeframe": "15m",
+      "candles": 104628,
       "status": "VALID"
     },
     {
@@ -4937,7 +5538,7 @@
       "status": "VALID"
     }
   ],
-  "review_candidate_count": 68899,
+  "review_candidate_count": 79299,
   "review_candidates": [
     {
       "proposal_id": "124caba27c0a7959",
@@ -6591,5 +7192,5 @@
     }
   ],
   "review_notice": "These are candidates for human review, not confirmed conclusions. No candidate enters research DNA until its proposal_id is explicitly approved by the owner. Approval transfers evidence to research DNA only; it never activates production DNA or changes live scores.",
-  "report_artifact": "candle-baseline-20261225T210927Z.json.gz"
+  "report_artifact": "candle-baseline-20261225T212904Z.json.gz"
 }
