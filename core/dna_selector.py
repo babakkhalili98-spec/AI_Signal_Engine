@@ -274,6 +274,7 @@ class DNASelector:
             scope = record.get("scope") or {}
             if (
                 record.get("record_type") == "APPROVED_RESEARCH_DNA_EVIDENCE"
+                and record.get("dna_status", "ACTIVE") != "SUPERSEDED"
                 and str(scope.get("symbol", "")).upper() == symbol
                 and str(scope.get("direction", "")).upper() == direction
                 and str(scope.get("timeframe", "")).lower() == timeframe_alias
