@@ -186,6 +186,28 @@ def main() -> None:
         ), reverse=True,
     )
 
+    evidence_dir = Path("data/research/dna_evidence")
+    research_dna_registry = []
+    if evidence_dir.exists():
+        for evidence_path in sorted(evidence_dir.glob("*.json")):
+            try:
+                evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            if evidence.get("record_type") == "APPROVED_RESEARCH_DNA_EVIDENCE":
+                research_dna_registry.append({
+                    "proposal_id": evidence.get("proposal_id", evidence_path.stem),
+                    "approved_by": evidence.get("approved_by"),
+                    "approved_at": evidence.get("approved_at"),
+                    "imported_at": evidence.get("imported_at"),
+                    "scope": evidence.get("scope", {}),
+                    "metrics": evidence.get("metrics", {}),
+                    "production_activation": evidence.get(
+                        "production_activation",
+                        "PROHIBITED_WITHOUT_SEPARATE_EXPLICIT_APPROVAL",
+                    ),
+                })
+
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -223,6 +245,8 @@ def main() -> None:
         "coverage": coverage,
         "review_candidate_count": len(review_candidates),
         "dna_conflict_report": dna_conflict_report,
+        "research_dna_registry_count": len(research_dna_registry),
+        "research_dna_registry": research_dna_registry,
         "review_candidates": review_candidates[:50],
         "review_notice": (
             "These are candidates for human review, not confirmed conclusions. "
