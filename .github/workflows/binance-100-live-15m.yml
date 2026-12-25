@@ -97,6 +97,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/historical/binance_vision_100_all/raw
           git add data/historical/binance_vision_100_all/datasets_live
+          git add data/historical/binance_vision_100_all/CANONICAL_DATA_CATALOG.json
           git add data/live/binance_100_15m_status.json
           git add data/live/binance_100_timeframes_status.json
           if [ -d data/live/binance_100_15m ]; then
