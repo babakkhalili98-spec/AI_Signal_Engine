@@ -1,0 +1,73 @@
+name: R&D canonical candle research
+
+on:
+  push:
+    branches:
+      - development
+    paths:
+      - 'RnD/candle_research_runner.py'
+      - 'RnD/canonical_candle_reader.py'
+      - 'RnD/binance_100_live_timeframes.py'
+      - '.github/workflows/rnd-candle-research.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rnd-canonical-candle-research
+  cancel-in-progress: false
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout development
+        uses: actions/checkout@v4
+        with:
+          ref: development
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install research dependencies
+        run: |
+          python -m pip install --disable-pip-version-check pandas
+          python -m py_compile RnD/canonical_candle_reader.py RnD/candle_research_runner.py
+
+      - name: Run R&D tests
+        run: |
+          python -m unittest tests.test_canonical_candle_reader tests.test_candle_research_runner
+
+      - name: Run full 100-asset, 8-timeframe forecast research
+        run: |
+          python -m RnD.candle_research_runner
+
+      - name: Persist compact research report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/research/candle_baseline/latest_summary.json
+          git commit -m "research: publish latest candle baseline summary" || echo "No summary changes"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin development
+            git rebase origin/development
+            if git push origin HEAD:development; then
+              echo "R&D summary published on development."
+              exit 0
+            fi
+            sleep $((attempt * 2))
+          done
+          exit 1
+
+      - name: Upload full research report
+        if: always() && hashFiles('data/research/candle_baseline/*.json.gz') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: rnd-canonical-candle-research-${{ github.run_id }}
+          path: data/research/candle_baseline/
+          retention-days: 90
