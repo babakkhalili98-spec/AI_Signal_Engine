@@ -67,6 +67,14 @@ class ScoreEngine:
             rr = self._number(signal.get("rr", 0))
         dna = self.get_dna(symbol, direction, timeframe, signal)
         dna_status = str(dna.get("status", dna.get("dna_status", "DATA_NOT_ENOUGH"))).upper()
+        research_evidence = []
+        if self.dna_selector is not None and hasattr(self.dna_selector, "get_research_evidence"):
+            try:
+                research_evidence = self.dna_selector.get_research_evidence(
+                    symbol=symbol, direction=direction, timeframe=timeframe
+                )
+            except Exception:
+                self.logger.exception("Research DNA evidence lookup failed: %s %s %s", symbol, direction, timeframe)
         return {
             "final_score": round(score, 2),
             "score": round(score, 2),
