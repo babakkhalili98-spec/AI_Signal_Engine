@@ -1,6 +1,6 @@
 {
-  "run_id": "candle-baseline-20261225T230304Z",
-  "created_at": "2026-12-25T23:03:04.958854+00:00",
+  "run_id": "candle-baseline-20261225T235401Z",
+  "created_at": "2026-12-25T23:54:01.804684+00:00",
   "scope": {
     "symbols": [
       "BTCUSDT",
@@ -134,7 +134,7 @@
     "asset_timeframe_pairs": 900,
     "valid_pairs": 900,
     "rejected_pairs": 0,
-    "evaluations": 410400
+    "evaluations": 1015200
   },
   "coverage": [
     {
@@ -21742,9 +21742,9 @@
       "live_score_affected": false
     }
   ],
-  "review_candidate_count": 79299,
+  "review_candidate_count": 267208,
   "dna_conflict_report": {
-    "checked_candidates": 79299,
+    "checked_candidates": 267208,
     "matched_candidates": 0,
     "matches": [],
     "policy": "No automatic overwrite, selection, or production activation."
@@ -21787,6 +21787,40 @@
       "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
+      "proposal_id": "c3a84c9bb259f0ec",
+      "scope": {
+        "symbol": "ONEUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "cci_20_100",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 145,
+          "mean_forward_return": -0.008615003999845834,
+          "median_forward_return": 0.0026954177897573484,
+          "directional_hit_rate": 0.503448275862069
+        },
+        "validation": {
+          "samples": 63,
+          "mean_forward_return": -0.051807990455223094,
+          "median_forward_return": -0.03111111111111098,
+          "directional_hit_rate": 0.3492063492063492
+        },
+        "oos": {
+          "samples": 64,
+          "mean_forward_return": 0.3697928346931679,
+          "median_forward_return": -0.017597796143250632,
+          "directional_hit_rate": 0.453125
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
       "proposal_id": "c3b30afc36d566d0",
       "scope": {
         "symbol": "BICOUSDT",
@@ -21813,6 +21847,74 @@
           "mean_forward_return": 0.33316988028882183,
           "median_forward_return": -0.042453937635191896,
           "directional_hit_rate": 0.2692307692307692
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "716f12b3a07dd19a",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "momentum_roc_20_threshold_0.0",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 234,
+          "mean_forward_return": 0.02451565565599386,
+          "median_forward_return": 0.0009519944292351035,
+          "directional_hit_rate": 0.5
+        },
+        "validation": {
+          "samples": 86,
+          "mean_forward_return": -0.04723499494902602,
+          "median_forward_return": -0.05687618264088856,
+          "directional_hit_rate": 0.3023255813953488
+        },
+        "oos": {
+          "samples": 66,
+          "mean_forward_return": 0.328953063567463,
+          "median_forward_return": -0.029022841348007977,
+          "directional_hit_rate": 0.3787878787878788
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "00920adf956d4da6",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "sma_cross_fast_20_slow_50",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 211,
+          "mean_forward_return": 0.0048110402333771006,
+          "median_forward_return": -0.02472527472527475,
+          "directional_hit_rate": 0.41706161137440756
+        },
+        "validation": {
+          "samples": 74,
+          "mean_forward_return": -0.04283347003823729,
+          "median_forward_return": -0.03841352889454097,
+          "directional_hit_rate": 0.32432432432432434
+        },
+        "oos": {
+          "samples": 85,
+          "mean_forward_return": 0.3288671703535617,
+          "median_forward_return": -0.03874667785704289,
+          "directional_hit_rate": 0.38823529411764707
         }
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
@@ -21889,6 +21991,74 @@
       "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
+      "proposal_id": "82c99e1ce8cd1238",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "momentum_roc_20_threshold_1.0",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 221,
+          "mean_forward_return": 0.02622866823720424,
+          "median_forward_return": 0.0031909901454716394,
+          "directional_hit_rate": 0.502262443438914
+        },
+        "validation": {
+          "samples": 80,
+          "mean_forward_return": -0.05171129138015751,
+          "median_forward_return": -0.05687618264088856,
+          "directional_hit_rate": 0.2875
+        },
+        "oos": {
+          "samples": 59,
+          "mean_forward_return": 0.31886628209044066,
+          "median_forward_return": -0.025155371411660243,
+          "directional_hit_rate": 0.3898305084745763
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "6a9792aecd137db8",
+      "scope": {
+        "symbol": "ONEUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "cci_14_100",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 148,
+          "mean_forward_return": -8.208479752471772e-06,
+          "median_forward_return": 0.003512211059380821,
+          "directional_hit_rate": 0.5067567567567568
+        },
+        "validation": {
+          "samples": 49,
+          "mean_forward_return": -0.03606889546909625,
+          "median_forward_return": -0.027667984189723382,
+          "directional_hit_rate": 0.40816326530612246
+        },
+        "oos": {
+          "samples": 67,
+          "mean_forward_return": 0.31826942096946426,
+          "median_forward_return": -0.023076923076923106,
+          "directional_hit_rate": 0.44776119402985076
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
       "proposal_id": "e8e3e8824f42be47",
       "scope": {
         "symbol": "QNTUSDT",
@@ -21915,6 +22085,176 @@
           "mean_forward_return": 0.3043288367807849,
           "median_forward_return": -0.06540957637079059,
           "directional_hit_rate": 0.3333333333333333
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "266da17e2d55fdbc",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "momentum_roc_20_threshold_0.5",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 224,
+          "mean_forward_return": 0.025240228352499283,
+          "median_forward_return": 0.0009519944292351035,
+          "directional_hit_rate": 0.5
+        },
+        "validation": {
+          "samples": 82,
+          "mean_forward_return": -0.04839291925702614,
+          "median_forward_return": -0.05546588655620566,
+          "directional_hit_rate": 0.3048780487804878
+        },
+        "oos": {
+          "samples": 63,
+          "mean_forward_return": 0.294018947830289,
+          "median_forward_return": -0.03253373313343333,
+          "directional_hit_rate": 0.36507936507936506
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "93a3e72cf70c8205",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "adx_dmi_20_strength_15",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 173,
+          "mean_forward_return": 0.031365145854184685,
+          "median_forward_return": -0.002483443708609201,
+          "directional_hit_rate": 0.4913294797687861
+        },
+        "validation": {
+          "samples": 48,
+          "mean_forward_return": -0.0619893802277722,
+          "median_forward_return": -0.06274679220169999,
+          "directional_hit_rate": 0.3125
+        },
+        "oos": {
+          "samples": 99,
+          "mean_forward_return": 0.2732511973310106,
+          "median_forward_return": -0.03453401377396814,
+          "directional_hit_rate": 0.3838383838383838
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "7d740c4e05fa3a14",
+      "scope": {
+        "symbol": "BICOUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "cci_14_100",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 138,
+          "mean_forward_return": 0.01641737717446691,
+          "median_forward_return": -0.006787914795784222,
+          "directional_hit_rate": 0.4782608695652174
+        },
+        "validation": {
+          "samples": 60,
+          "mean_forward_return": -0.05795512733128253,
+          "median_forward_return": -0.07622394053315096,
+          "directional_hit_rate": 0.3
+        },
+        "oos": {
+          "samples": 56,
+          "mean_forward_return": 0.2726049100756652,
+          "median_forward_return": -0.042453937635191896,
+          "directional_hit_rate": 0.375
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "4ffe53d0ae269009",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "adx_dmi_14_strength_20",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 148,
+          "mean_forward_return": 0.05438181367717519,
+          "median_forward_return": 0.031020415286813208,
+          "directional_hit_rate": 0.5608108108108109
+        },
+        "validation": {
+          "samples": 46,
+          "mean_forward_return": -0.059712468788035655,
+          "median_forward_return": -0.09958899775638125,
+          "directional_hit_rate": 0.2826086956521739
+        },
+        "oos": {
+          "samples": 87,
+          "mean_forward_return": 0.2571276817718081,
+          "median_forward_return": -0.025511949562582625,
+          "directional_hit_rate": 0.39080459770114945
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "79fbaf821dca12b0",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "sma_cross_fast_10_slow_30",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 226,
+          "mean_forward_return": 0.025788952271458575,
+          "median_forward_return": 0.008600012331976825,
+          "directional_hit_rate": 0.5088495575221239
+        },
+        "validation": {
+          "samples": 83,
+          "mean_forward_return": -0.03919270595260463,
+          "median_forward_return": -0.048531642079139625,
+          "directional_hit_rate": 0.30120481927710846
+        },
+        "oos": {
+          "samples": 69,
+          "mean_forward_return": 0.25543614779712503,
+          "median_forward_return": -0.03583916083916072,
+          "directional_hit_rate": 0.391304347826087
         }
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
@@ -21957,6 +22297,40 @@
       "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
+      "proposal_id": "0c87de6dfb88e545",
+      "scope": {
+        "symbol": "BICOUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "cci_30_100",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 139,
+          "mean_forward_return": 0.01363709709258966,
+          "median_forward_return": 0.01139601139601143,
+          "directional_hit_rate": 0.539568345323741
+        },
+        "validation": {
+          "samples": 66,
+          "mean_forward_return": -0.08274228002536409,
+          "median_forward_return": -0.12730222589037182,
+          "directional_hit_rate": 0.2727272727272727
+        },
+        "oos": {
+          "samples": 65,
+          "mean_forward_return": 0.24226543884433382,
+          "median_forward_return": -0.05408805031446551,
+          "directional_hit_rate": 0.24615384615384617
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
       "proposal_id": "ba9b60fb12dd1b4f",
       "scope": {
         "symbol": "QNTUSDT",
@@ -21983,6 +22357,74 @@
           "mean_forward_return": 0.2403267488107405,
           "median_forward_return": -0.036481751262259776,
           "directional_hit_rate": 0.38372093023255816
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "d5a04b0d48a2865a",
+      "scope": {
+        "symbol": "BICOUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "cci_20_100",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 147,
+          "mean_forward_return": -0.0035869386676300502,
+          "median_forward_return": -0.010491177873152124,
+          "directional_hit_rate": 0.46258503401360546
+        },
+        "validation": {
+          "samples": 64,
+          "mean_forward_return": -0.07659312886507359,
+          "median_forward_return": -0.07845608339029381,
+          "directional_hit_rate": 0.28125
+        },
+        "oos": {
+          "samples": 67,
+          "mean_forward_return": 0.23006480950381436,
+          "median_forward_return": -0.055688622754491046,
+          "directional_hit_rate": 0.2835820895522388
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "acbe6584cf1f1bf8",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "adx_dmi_14_strength_15",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 186,
+          "mean_forward_return": 0.038229462159361446,
+          "median_forward_return": 0.01553635149412913,
+          "directional_hit_rate": 0.5376344086021505
+        },
+        "validation": {
+          "samples": 73,
+          "mean_forward_return": -0.04365258244011314,
+          "median_forward_return": -0.042348802597753976,
+          "directional_hit_rate": 0.3287671232876712
+        },
+        "oos": {
+          "samples": 94,
+          "mean_forward_return": 0.22342505188037612,
+          "median_forward_return": -0.036481751262259776,
+          "directional_hit_rate": 0.3723404255319149
         }
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
@@ -22025,6 +22467,108 @@
       "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
+      "proposal_id": "2ef52754f7c8d225",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "momentum_roc_5_threshold_0.0",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 284,
+          "mean_forward_return": 0.00750260981453423,
+          "median_forward_return": -0.026089166398685193,
+          "directional_hit_rate": 0.4225352112676056
+        },
+        "validation": {
+          "samples": 78,
+          "mean_forward_return": -0.03819726304944029,
+          "median_forward_return": -0.03858555499853117,
+          "directional_hit_rate": 0.358974358974359
+        },
+        "oos": {
+          "samples": 74,
+          "mean_forward_return": 0.21562364701290296,
+          "median_forward_return": -0.04929456067633037,
+          "directional_hit_rate": 0.22972972972972974
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "2b2ae7ba152a3e23",
+      "scope": {
+        "symbol": "ONEUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "cci_30_100",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 136,
+          "mean_forward_return": -0.03657854939949588,
+          "median_forward_return": -0.05244434850698049,
+          "directional_hit_rate": 0.41911764705882354
+        },
+        "validation": {
+          "samples": 66,
+          "mean_forward_return": -0.05236322517522493,
+          "median_forward_return": -0.0322919572291957,
+          "directional_hit_rate": 0.36363636363636365
+        },
+        "oos": {
+          "samples": 65,
+          "mean_forward_return": 0.21239873174767487,
+          "median_forward_return": -0.0482758620689655,
+          "directional_hit_rate": 0.3076923076923077
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "e1fcf9cb38eb0db7",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "momentum_roc_20_threshold_1.0",
+        "horizon_bars": 6
+      },
+      "metrics": {
+        "train": {
+          "samples": 224,
+          "mean_forward_return": 0.013577281988064452,
+          "median_forward_return": 0.0005192107995847239,
+          "directional_hit_rate": 0.5
+        },
+        "validation": {
+          "samples": 83,
+          "mean_forward_return": -0.017504184328751202,
+          "median_forward_return": -0.03248652809853736,
+          "directional_hit_rate": 0.3493975903614458
+        },
+        "oos": {
+          "samples": 59,
+          "mean_forward_return": 0.2115865690205406,
+          "median_forward_return": -0.033741973146526494,
+          "directional_hit_rate": 0.3898305084745763
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
       "proposal_id": "f330cea11279e4e0",
       "scope": {
         "symbol": "ONEUSDT",
@@ -22051,6 +22595,74 @@
           "mean_forward_return": 0.20156307310954844,
           "median_forward_return": -0.020618556701030966,
           "directional_hit_rate": 0.4174757281553398
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "ffb20eefd6985df0",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "12h",
+        "direction": "BUY",
+        "tool": "adx_dmi_14_strength_20",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 308,
+          "mean_forward_return": 0.02434637878106897,
+          "median_forward_return": 0.004611338369008289,
+          "directional_hit_rate": 0.5064935064935064
+        },
+        "validation": {
+          "samples": 118,
+          "mean_forward_return": -0.045251721454593344,
+          "median_forward_return": -0.052513833506858565,
+          "directional_hit_rate": 0.19491525423728814
+        },
+        "oos": {
+          "samples": 128,
+          "mean_forward_return": 0.19539642518070566,
+          "median_forward_return": -0.022434403667897507,
+          "directional_hit_rate": 0.390625
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "4b6f5a52bdf7fbac",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "momentum_roc_20_threshold_0.5",
+        "horizon_bars": 6
+      },
+      "metrics": {
+        "train": {
+          "samples": 228,
+          "mean_forward_return": 0.012237842635413172,
+          "median_forward_return": -0.0037644403396693282,
+          "directional_hit_rate": 0.49122807017543857
+        },
+        "validation": {
+          "samples": 87,
+          "mean_forward_return": -0.01655119882760937,
+          "median_forward_return": -0.03174388761312974,
+          "directional_hit_rate": 0.3563218390804598
+        },
+        "oos": {
+          "samples": 63,
+          "mean_forward_return": 0.19512394400170882,
+          "median_forward_return": -0.033741973146526494,
+          "directional_hit_rate": 0.38095238095238093
         }
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
@@ -22093,6 +22705,142 @@
       "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
+      "proposal_id": "c608bf1c8acabc76",
+      "scope": {
+        "symbol": "JTOUSDT",
+        "timeframe": "1d",
+        "direction": "SELL",
+        "tool": "adx_dmi_20_strength_20",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 47,
+          "mean_forward_return": -0.07746800630423363,
+          "median_forward_return": -0.0747663551401867,
+          "directional_hit_rate": 0.3617021276595745
+        },
+        "validation": {
+          "samples": 96,
+          "mean_forward_return": 0.11358498694219347,
+          "median_forward_return": 0.14470968442778775,
+          "directional_hit_rate": 0.78125
+        },
+        "oos": {
+          "samples": 39,
+          "mean_forward_return": 0.19117630665660096,
+          "median_forward_return": 0.2538286086673184,
+          "directional_hit_rate": 0.9230769230769231
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "4c33edc4fcbd915a",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "12h",
+        "direction": "BUY",
+        "tool": "adx_dmi_20_strength_20",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 231,
+          "mean_forward_return": 0.03359596135835744,
+          "median_forward_return": 0.016989596258470963,
+          "directional_hit_rate": 0.5497835497835498
+        },
+        "validation": {
+          "samples": 83,
+          "mean_forward_return": -0.05274204239362277,
+          "median_forward_return": -0.06621519939804366,
+          "directional_hit_rate": 0.18072289156626506
+        },
+        "oos": {
+          "samples": 132,
+          "mean_forward_return": 0.1902008477882112,
+          "median_forward_return": -0.023513323152213217,
+          "directional_hit_rate": 0.4166666666666667
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "fb0d91a84d2d5b62",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "momentum_roc_5_threshold_1.0",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 244,
+          "mean_forward_return": 0.010109728288523051,
+          "median_forward_return": -0.023366322066143308,
+          "directional_hit_rate": 0.4426229508196721
+        },
+        "validation": {
+          "samples": 72,
+          "mean_forward_return": -0.037233898804589195,
+          "median_forward_return": -0.046881393007434824,
+          "directional_hit_rate": 0.3472222222222222
+        },
+        "oos": {
+          "samples": 67,
+          "mean_forward_return": 0.18873272655517576,
+          "median_forward_return": -0.05228471001757473,
+          "directional_hit_rate": 0.22388059701492538
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "3147f53a6dd6733b",
+      "scope": {
+        "symbol": "JTOUSDT",
+        "timeframe": "1d",
+        "direction": "SELL",
+        "tool": "adx_dmi_14_strength_25",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 52,
+          "mean_forward_return": -0.03285318579111559,
+          "median_forward_return": -0.004447732635825541,
+          "directional_hit_rate": 0.4807692307692308
+        },
+        "validation": {
+          "samples": 79,
+          "mean_forward_return": 0.11278802498932762,
+          "median_forward_return": 0.14797136038186154,
+          "directional_hit_rate": 0.7721518987341772
+        },
+        "oos": {
+          "samples": 44,
+          "mean_forward_return": 0.1874547913071777,
+          "median_forward_return": 0.234310835873634,
+          "directional_hit_rate": 0.9090909090909091
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
       "proposal_id": "3842b9322ff774a1",
       "scope": {
         "symbol": "ONEUSDT",
@@ -22119,6 +22867,40 @@
           "mean_forward_return": 0.18634597493114038,
           "median_forward_return": -0.0437267531524993,
           "directional_hit_rate": 0.35714285714285715
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "cc207543a60afd2f",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "12h",
+        "direction": "BUY",
+        "tool": "momentum_roc_10_threshold_1.0",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 490,
+          "mean_forward_return": -0.0032971684562954962,
+          "median_forward_return": -0.017602107953001933,
+          "directional_hit_rate": 0.4061224489795918
+        },
+        "validation": {
+          "samples": 149,
+          "mean_forward_return": -0.004913981153603587,
+          "median_forward_return": -0.01863427290954134,
+          "directional_hit_rate": 0.4161073825503356
+        },
+        "oos": {
+          "samples": 132,
+          "mean_forward_return": 0.1851718158209116,
+          "median_forward_return": -0.0249404300904561,
+          "directional_hit_rate": 0.3333333333333333
         }
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
@@ -22195,6 +22977,74 @@
       "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     },
     {
+      "proposal_id": "dee06199fcaaeb1c",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "momentum_roc_20_threshold_0.0",
+        "horizon_bars": 6
+      },
+      "metrics": {
+        "train": {
+          "samples": 239,
+          "mean_forward_return": 0.01165304341833371,
+          "median_forward_return": -0.0013315579227695107,
+          "directional_hit_rate": 0.49372384937238495
+        },
+        "validation": {
+          "samples": 91,
+          "mean_forward_return": -0.018167754868458334,
+          "median_forward_return": -0.03248652809853736,
+          "directional_hit_rate": 0.34065934065934067
+        },
+        "oos": {
+          "samples": 66,
+          "mean_forward_return": 0.18408067592996052,
+          "median_forward_return": -0.03391644111871778,
+          "directional_hit_rate": 0.3787878787878788
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "d702b51946f7f271",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "adx_dmi_14_strength_25",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 98,
+          "mean_forward_return": 0.07192257288320895,
+          "median_forward_return": 0.04679811475507745,
+          "directional_hit_rate": 0.6020408163265306
+        },
+        "validation": {
+          "samples": 32,
+          "mean_forward_return": -0.06725850225518684,
+          "median_forward_return": -0.10591711950909821,
+          "directional_hit_rate": 0.25
+        },
+        "oos": {
+          "samples": 65,
+          "mean_forward_return": 0.18330624600819245,
+          "median_forward_return": -0.022518681980039035,
+          "directional_hit_rate": 0.4153846153846154
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
       "proposal_id": "34832896002210b1",
       "scope": {
         "symbol": "QNTUSDT",
@@ -22221,6 +23071,346 @@
           "mean_forward_return": 0.18321543424624812,
           "median_forward_return": -0.03686927279727542,
           "directional_hit_rate": 0.34375
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "a8d58b0dabdd3d82",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "12h",
+        "direction": "BUY",
+        "tool": "sma_cross_fast_5_slow_20",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 559,
+          "mean_forward_return": 0.005536071050617332,
+          "median_forward_return": -0.012956874879133662,
+          "directional_hit_rate": 0.4329159212880143
+        },
+        "validation": {
+          "samples": 173,
+          "mean_forward_return": -0.014750362513000116,
+          "median_forward_return": -0.02400640170712187,
+          "directional_hit_rate": 0.35260115606936415
+        },
+        "oos": {
+          "samples": 136,
+          "mean_forward_return": 0.17954687509143688,
+          "median_forward_return": -0.022268536916519477,
+          "directional_hit_rate": 0.34558823529411764
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "378883f110abbf21",
+      "scope": {
+        "symbol": "JTOUSDT",
+        "timeframe": "1d",
+        "direction": "SELL",
+        "tool": "adx_dmi_20_strength_25",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 31,
+          "mean_forward_return": -0.09868823363052877,
+          "median_forward_return": -0.13989637305699487,
+          "directional_hit_rate": 0.3870967741935484
+        },
+        "validation": {
+          "samples": 79,
+          "mean_forward_return": 0.1079081117185451,
+          "median_forward_return": 0.14556962025316444,
+          "directional_hit_rate": 0.7468354430379747
+        },
+        "oos": {
+          "samples": 33,
+          "mean_forward_return": 0.1761074074748542,
+          "median_forward_return": 0.15245283018867928,
+          "directional_hit_rate": 0.9090909090909091
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "7ff84468ea748c45",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "momentum_roc_5_threshold_1.0",
+        "horizon_bars": 6
+      },
+      "metrics": {
+        "train": {
+          "samples": 246,
+          "mean_forward_return": -0.0027900603564008143,
+          "median_forward_return": -0.014856742438864257,
+          "directional_hit_rate": 0.4146341463414634
+        },
+        "validation": {
+          "samples": 77,
+          "mean_forward_return": -0.004793061354821726,
+          "median_forward_return": -0.009475510476444793,
+          "directional_hit_rate": 0.44155844155844154
+        },
+        "oos": {
+          "samples": 68,
+          "mean_forward_return": 0.17578329746821397,
+          "median_forward_return": -0.026600938147885167,
+          "directional_hit_rate": 0.29411764705882354
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "fc10f95eeaec5fb7",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "1d",
+        "direction": "BUY",
+        "tool": "momentum_roc_5_threshold_0.5",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 272,
+          "mean_forward_return": 0.009158499284375269,
+          "median_forward_return": -0.02497208931419459,
+          "directional_hit_rate": 0.43014705882352944
+        },
+        "validation": {
+          "samples": 73,
+          "mean_forward_return": -0.03619678070879926,
+          "median_forward_return": -0.04639709694142036,
+          "directional_hit_rate": 0.3561643835616438
+        },
+        "oos": {
+          "samples": 71,
+          "mean_forward_return": 0.17523187778880617,
+          "median_forward_return": -0.055945099209309235,
+          "directional_hit_rate": 0.2112676056338028
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "a96ac2ee01d34468",
+      "scope": {
+        "symbol": "ONEUSDT",
+        "timeframe": "12h",
+        "direction": "BUY",
+        "tool": "momentum_roc_5_threshold_0.5",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 597,
+          "mean_forward_return": 0.001284693274460211,
+          "median_forward_return": -0.012499999999999956,
+          "directional_hit_rate": 0.46063651591289784
+        },
+        "validation": {
+          "samples": 163,
+          "mean_forward_return": -0.04036330175907951,
+          "median_forward_return": -0.031746031746031855,
+          "directional_hit_rate": 0.31901840490797545
+        },
+        "oos": {
+          "samples": 139,
+          "mean_forward_return": 0.17507970574685164,
+          "median_forward_return": -0.05599999999999994,
+          "directional_hit_rate": 0.302158273381295
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "9374d860c4259d83",
+      "scope": {
+        "symbol": "JTOUSDT",
+        "timeframe": "1d",
+        "direction": "SELL",
+        "tool": "adx_dmi_14_strength_20",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 102,
+          "mean_forward_return": -0.053460726867402004,
+          "median_forward_return": -0.07497267637677596,
+          "directional_hit_rate": 0.37254901960784315
+        },
+        "validation": {
+          "samples": 93,
+          "mean_forward_return": 0.1155465578244641,
+          "median_forward_return": 0.14509803921568631,
+          "directional_hit_rate": 0.7956989247311828
+        },
+        "oos": {
+          "samples": 52,
+          "mean_forward_return": 0.16974987467980807,
+          "median_forward_return": 0.15539151475586654,
+          "directional_hit_rate": 0.9038461538461539
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "8e0a87e6e1b08f4a",
+      "scope": {
+        "symbol": "ONEUSDT",
+        "timeframe": "12h",
+        "direction": "BUY",
+        "tool": "momentum_roc_5_threshold_0.0",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 632,
+          "mean_forward_return": 0.0026812220240578838,
+          "median_forward_return": -0.01169646224636045,
+          "directional_hit_rate": 0.46360759493670883
+        },
+        "validation": {
+          "samples": 172,
+          "mean_forward_return": -0.03995370702063916,
+          "median_forward_return": -0.03240194149285064,
+          "directional_hit_rate": 0.32558139534883723
+        },
+        "oos": {
+          "samples": 143,
+          "mean_forward_return": 0.1695950707777384,
+          "median_forward_return": -0.0551181102362206,
+          "directional_hit_rate": 0.3146853146853147
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "b43d295373fbf413",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "12h",
+        "direction": "BUY",
+        "tool": "momentum_roc_10_threshold_0.5",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 537,
+          "mean_forward_return": -0.0038224345457666463,
+          "median_forward_return": -0.018258426966292096,
+          "directional_hit_rate": 0.40782122905027934
+        },
+        "validation": {
+          "samples": 158,
+          "mean_forward_return": -0.005699148242163972,
+          "median_forward_return": -0.018217112470867547,
+          "directional_hit_rate": 0.4050632911392405
+        },
+        "oos": {
+          "samples": 142,
+          "mean_forward_return": 0.16924480640108328,
+          "median_forward_return": -0.02501668315532929,
+          "directional_hit_rate": 0.323943661971831
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "6d4b399642174129",
+      "scope": {
+        "symbol": "ONEUSDT",
+        "timeframe": "12h",
+        "direction": "BUY",
+        "tool": "momentum_roc_5_threshold_1.0",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 557,
+          "mean_forward_return": 0.002211695764466762,
+          "median_forward_return": -0.011538461538461608,
+          "directional_hit_rate": 0.466786355475763
+        },
+        "validation": {
+          "samples": 150,
+          "mean_forward_return": -0.04159139088788164,
+          "median_forward_return": -0.03240194149285064,
+          "directional_hit_rate": 0.31333333333333335
+        },
+        "oos": {
+          "samples": 120,
+          "mean_forward_return": 0.1691879834070231,
+          "median_forward_return": -0.059354575163398704,
+          "directional_hit_rate": 0.2916666666666667
+        }
+      },
+      "review_status": "CANDIDATE_FOR_USER_REVIEW",
+      "dna_status": "NOT_TRANSFERRED",
+      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
+      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
+    },
+    {
+      "proposal_id": "da3cc34a039603d5",
+      "scope": {
+        "symbol": "QNTUSDT",
+        "timeframe": "12h",
+        "direction": "BUY",
+        "tool": "adx_dmi_20_strength_15",
+        "horizon_bars": 12
+      },
+      "metrics": {
+        "train": {
+          "samples": 338,
+          "mean_forward_return": 0.01884210555041981,
+          "median_forward_return": 0.003223239055071936,
+          "directional_hit_rate": 0.5029585798816568
+        },
+        "validation": {
+          "samples": 137,
+          "mean_forward_return": -0.03894105312379281,
+          "median_forward_return": -0.053315177542683556,
+          "directional_hit_rate": 0.22627737226277372
+        },
+        "oos": {
+          "samples": 147,
+          "mean_forward_return": 0.16822758417872036,
+          "median_forward_return": -0.02387921737790788,
+          "directional_hit_rate": 0.3945578231292517
         }
       },
       "review_status": "CANDIDATE_FOR_USER_REVIEW",
@@ -22261,1198 +23451,8 @@
       "dna_status": "NOT_TRANSFERRED",
       "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
       "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "d2266577404e0e7f",
-      "scope": {
-        "symbol": "QNTUSDT",
-        "timeframe": "12h",
-        "direction": "BUY",
-        "tool": "ema_cross_fast_5_slow_20",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 513,
-          "mean_forward_return": 0.006135269825242484,
-          "median_forward_return": -0.011683254002596177,
-          "directional_hit_rate": 0.4502923976608187
-        },
-        "validation": {
-          "samples": 171,
-          "mean_forward_return": -0.015924694315184215,
-          "median_forward_return": -0.02482686528158895,
-          "directional_hit_rate": 0.34502923976608185
-        },
-        "oos": {
-          "samples": 139,
-          "mean_forward_return": 0.1636117930206271,
-          "median_forward_return": -0.03367056591843176,
-          "directional_hit_rate": 0.30935251798561153
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "cb70346f8781f872",
-      "scope": {
-        "symbol": "QNTUSDT",
-        "timeframe": "12h",
-        "direction": "BUY",
-        "tool": "ema_cross_fast_20_slow_50",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 405,
-          "mean_forward_return": 0.019445245609633146,
-          "median_forward_return": 0.006962025316455733,
-          "directional_hit_rate": 0.5135802469135803
-        },
-        "validation": {
-          "samples": 139,
-          "mean_forward_return": -0.034263969037809025,
-          "median_forward_return": -0.03777442961687483,
-          "directional_hit_rate": 0.2805755395683453
-        },
-        "oos": {
-          "samples": 154,
-          "mean_forward_return": 0.15352403713515347,
-          "median_forward_return": -0.023989639195360346,
-          "directional_hit_rate": 0.4025974025974026
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "fd07ec54b1618502",
-      "scope": {
-        "symbol": "ARBUSDT",
-        "timeframe": "1d",
-        "direction": "BUY",
-        "tool": "ema_cross_fast_5_slow_20",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 225,
-          "mean_forward_return": -0.019954228882990508,
-          "median_forward_return": -0.0791479043990303,
-          "directional_hit_rate": 0.3511111111111111
-        },
-        "validation": {
-          "samples": 50,
-          "mean_forward_return": -0.025433503204494085,
-          "median_forward_return": -0.034764695110785615,
-          "directional_hit_rate": 0.4
-        },
-        "oos": {
-          "samples": 65,
-          "mean_forward_return": 0.15296392224088168,
-          "median_forward_return": -0.019656019656019486,
-          "directional_hit_rate": 0.49230769230769234
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "0e5b68dc991656ac",
-      "scope": {
-        "symbol": "STXUSDT",
-        "timeframe": "1d",
-        "direction": "BUY",
-        "tool": "rsi_7_oversold_30",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 81,
-          "mean_forward_return": 0.015500476372154834,
-          "median_forward_return": 0.014662756598240456,
-          "directional_hit_rate": 0.5802469135802469
-        },
-        "validation": {
-          "samples": 36,
-          "mean_forward_return": 0.014757055820696634,
-          "median_forward_return": 0.005603384499981101,
-          "directional_hit_rate": 0.5555555555555556
-        },
-        "oos": {
-          "samples": 47,
-          "mean_forward_return": 0.15176307517176507,
-          "median_forward_return": 0.006076718571971229,
-          "directional_hit_rate": 0.5319148936170213
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "9d31fde7a94f163e",
-      "scope": {
-        "symbol": "STXUSDT",
-        "timeframe": "1d",
-        "direction": "BUY",
-        "tool": "bollinger_20_z_1.5",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 100,
-          "mean_forward_return": 0.013572402144118083,
-          "median_forward_return": -0.0007650431645406242,
-          "directional_hit_rate": 0.5
-        },
-        "validation": {
-          "samples": 41,
-          "mean_forward_return": -0.025162113332569132,
-          "median_forward_return": -0.01757867876382202,
-          "directional_hit_rate": 0.4146341463414634
-        },
-        "oos": {
-          "samples": 40,
-          "mean_forward_return": 0.1425766563392752,
-          "median_forward_return": 0.006609787857414173,
-          "directional_hit_rate": 0.55
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "0b3a3e7886b87114",
-      "scope": {
-        "symbol": "BATUSDT",
-        "timeframe": "1d",
-        "direction": "BUY",
-        "tool": "ema_cross_fast_5_slow_20",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 234,
-          "mean_forward_return": 0.0062116961137848115,
-          "median_forward_return": -0.04140463941303657,
-          "directional_hit_rate": 0.3803418803418803
-        },
-        "validation": {
-          "samples": 74,
-          "mean_forward_return": -0.03979935693952629,
-          "median_forward_return": -0.05882285199988663,
-          "directional_hit_rate": 0.3918918918918919
-        },
-        "oos": {
-          "samples": 75,
-          "mean_forward_return": 0.13572563455978512,
-          "median_forward_return": 0.08771929824561386,
-          "directional_hit_rate": 0.6533333333333333
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "de05ee40a6e77704",
-      "scope": {
-        "symbol": "QNTUSDT",
-        "timeframe": "1d",
-        "direction": "BUY",
-        "tool": "ema_cross_fast_10_slow_30",
-        "horizon_bars": 6
-      },
-      "metrics": {
-        "train": {
-          "samples": 203,
-          "mean_forward_return": 0.01906810640585237,
-          "median_forward_return": 0.014721345951629994,
-          "directional_hit_rate": 0.5320197044334976
-        },
-        "validation": {
-          "samples": 68,
-          "mean_forward_return": -0.03380308872823143,
-          "median_forward_return": -0.03562038805062895,
-          "directional_hit_rate": 0.27941176470588236
-        },
-        "oos": {
-          "samples": 86,
-          "mean_forward_return": 0.13510271597209556,
-          "median_forward_return": -0.026476943488829785,
-          "directional_hit_rate": 0.38372093023255816
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "93586e4ae367bd09",
-      "scope": {
-        "symbol": "BICOUSDT",
-        "timeframe": "1d",
-        "direction": "BUY",
-        "tool": "rsi_7_oversold_30",
-        "horizon_bars": 6
-      },
-      "metrics": {
-        "train": {
-          "samples": 71,
-          "mean_forward_return": 0.04295473314932149,
-          "median_forward_return": 0.02881944444444451,
-          "directional_hit_rate": 0.6901408450704225
-        },
-        "validation": {
-          "samples": 59,
-          "mean_forward_return": -0.02968040914412238,
-          "median_forward_return": -0.04017857142857151,
-          "directional_hit_rate": 0.3220338983050847
-        },
-        "oos": {
-          "samples": 56,
-          "mean_forward_return": 0.1349668934708123,
-          "median_forward_return": 0.005464480874316946,
-          "directional_hit_rate": 0.5
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "058d8ce10a90a7fd",
-      "scope": {
-        "symbol": "BATUSDT",
-        "timeframe": "1d",
-        "direction": "BUY",
-        "tool": "ema_cross_fast_10_slow_30",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 222,
-          "mean_forward_return": -0.00010000395837770468,
-          "median_forward_return": -0.04543154017056822,
-          "directional_hit_rate": 0.38738738738738737
-        },
-        "validation": {
-          "samples": 76,
-          "mean_forward_return": 0.012156216574555767,
-          "median_forward_return": -0.027041739757550254,
-          "directional_hit_rate": 0.47368421052631576
-        },
-        "oos": {
-          "samples": 71,
-          "mean_forward_return": 0.12947324982937924,
-          "median_forward_return": 0.08152173913043481,
-          "directional_hit_rate": 0.6056338028169014
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "82694a15b60712cf",
-      "scope": {
-        "symbol": "BICOUSDT",
-        "timeframe": "12h",
-        "direction": "BUY",
-        "tool": "bollinger_50_z_1.5",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 179,
-          "mean_forward_return": 0.012404952999738766,
-          "median_forward_return": 0.025099075297225992,
-          "directional_hit_rate": 0.5698324022346368
-        },
-        "validation": {
-          "samples": 91,
-          "mean_forward_return": -0.05528301875083099,
-          "median_forward_return": -0.05504587155963303,
-          "directional_hit_rate": 0.24175824175824176
-        },
-        "oos": {
-          "samples": 108,
-          "mean_forward_return": 0.1294677595145886,
-          "median_forward_return": -0.06337139284282178,
-          "directional_hit_rate": 0.3333333333333333
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "42d5af314d39d258",
-      "scope": {
-        "symbol": "BICOUSDT",
-        "timeframe": "1d",
-        "direction": "BUY",
-        "tool": "rsi_7_oversold_40",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 227,
-          "mean_forward_return": 0.0035453768157869504,
-          "median_forward_return": -0.015578190533253378,
-          "directional_hit_rate": 0.4669603524229075
-        },
-        "validation": {
-          "samples": 111,
-          "mean_forward_return": -0.049937748923354716,
-          "median_forward_return": -0.0758928571428571,
-          "directional_hit_rate": 0.32432432432432434
-        },
-        "oos": {
-          "samples": 120,
-          "mean_forward_return": 0.12691957655176694,
-          "median_forward_return": -0.06110877790973679,
-          "directional_hit_rate": 0.3
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "601724a4d41cd7a8",
-      "scope": {
-        "symbol": "QNTUSDT",
-        "timeframe": "1d",
-        "direction": "BUY",
-        "tool": "ema_cross_fast_20_slow_50",
-        "horizon_bars": 6
-      },
-      "metrics": {
-        "train": {
-          "samples": 241,
-          "mean_forward_return": 0.008408041662154241,
-          "median_forward_return": 0.0031149793861657837,
-          "directional_hit_rate": 0.5062240663900415
-        },
-        "validation": {
-          "samples": 55,
-          "mean_forward_return": -0.03083592776773601,
-          "median_forward_return": -0.030093246679853025,
-          "directional_hit_rate": 0.23636363636363636
-        },
-        "oos": {
-          "samples": 87,
-          "mean_forward_return": 0.1265028737350349,
-          "median_forward_return": -0.03774992539540434,
-          "directional_hit_rate": 0.28735632183908044
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "df2574662280f2a1",
-      "scope": {
-        "symbol": "STXUSDT",
-        "timeframe": "1d",
-        "direction": "BUY",
-        "tool": "bollinger_50_z_1.5",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 86,
-          "mean_forward_return": 0.04312238851492103,
-          "median_forward_return": 0.026562032411817982,
-          "directional_hit_rate": 0.627906976744186
-        },
-        "validation": {
-          "samples": 44,
-          "mean_forward_return": 0.007936338978564706,
-          "median_forward_return": -0.001271512076434722,
-          "directional_hit_rate": 0.5
-        },
-        "oos": {
-          "samples": 57,
-          "mean_forward_return": 0.12410143928737329,
-          "median_forward_return": -0.03377036154151758,
-          "directional_hit_rate": 0.3333333333333333
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "238b752edfb9f78b",
-      "scope": {
-        "symbol": "NEARUSDT",
-        "timeframe": "1d",
-        "direction": "BUY",
-        "tool": "ema_cross_fast_5_slow_20",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 282,
-          "mean_forward_return": 0.015597475929780731,
-          "median_forward_return": -0.02181509202643067,
-          "directional_hit_rate": 0.44680851063829785
-        },
-        "validation": {
-          "samples": 76,
-          "mean_forward_return": -0.05218370407977999,
-          "median_forward_return": -0.04411838829020459,
-          "directional_hit_rate": 0.35526315789473684
-        },
-        "oos": {
-          "samples": 91,
-          "mean_forward_return": 0.1185515547124444,
-          "median_forward_return": 0.04155567394778914,
-          "directional_hit_rate": 0.5274725274725275
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "5e850fc07ede157c",
-      "scope": {
-        "symbol": "ARUSDT",
-        "timeframe": "1d",
-        "direction": "BUY",
-        "tool": "ema_cross_fast_5_slow_20",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 245,
-          "mean_forward_return": 0.03763462053770278,
-          "median_forward_return": -0.05069708491761715,
-          "directional_hit_rate": 0.4204081632653061
-        },
-        "validation": {
-          "samples": 59,
-          "mean_forward_return": -0.05286196639339387,
-          "median_forward_return": -0.05526315789473679,
-          "directional_hit_rate": 0.3389830508474576
-        },
-        "oos": {
-          "samples": 68,
-          "mean_forward_return": 0.1153430559863241,
-          "median_forward_return": -0.020996845102452533,
-          "directional_hit_rate": 0.45588235294117646
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "8faeff195d39c136",
-      "scope": {
-        "symbol": "RVNUSDT",
-        "timeframe": "1d",
-        "direction": "SELL",
-        "tool": "ema_cross_fast_5_slow_20",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 393,
-          "mean_forward_return": -0.023570776673832745,
-          "median_forward_return": 0.007523939808481428,
-          "directional_hit_rate": 0.5368956743002544
-        },
-        "validation": {
-          "samples": 144,
-          "mean_forward_return": 0.0181894119291478,
-          "median_forward_return": 0.024565500423650022,
-          "directional_hit_rate": 0.5625
-        },
-        "oos": {
-          "samples": 200,
-          "mean_forward_return": 0.11403929200754702,
-          "median_forward_return": 0.09332332710808633,
-          "directional_hit_rate": 0.83
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "15f39d652d62527a",
-      "scope": {
-        "symbol": "ONEUSDT",
-        "timeframe": "1d",
-        "direction": "BUY",
-        "tool": "rsi_14_oversold_40",
-        "horizon_bars": 6
-      },
-      "metrics": {
-        "train": {
-          "samples": 176,
-          "mean_forward_return": 0.009738543361478487,
-          "median_forward_return": 0.00012399296717141572,
-          "directional_hit_rate": 0.5
-        },
-        "validation": {
-          "samples": 98,
-          "mean_forward_return": -0.03100440985859296,
-          "median_forward_return": -0.029814527659745904,
-          "directional_hit_rate": 0.35714285714285715
-        },
-        "oos": {
-          "samples": 126,
-          "mean_forward_return": 0.1138309413188136,
-          "median_forward_return": -0.026077791377668857,
-          "directional_hit_rate": 0.35714285714285715
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "822e14f5fd1d5cab",
-      "scope": {
-        "symbol": "CHZUSDT",
-        "timeframe": "1d",
-        "direction": "SELL",
-        "tool": "ema_cross_fast_5_slow_20",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 365,
-          "mean_forward_return": 0.011162741453004376,
-          "median_forward_return": 0.011605415860735047,
-          "directional_hit_rate": 0.536986301369863
-        },
-        "validation": {
-          "samples": 105,
-          "mean_forward_return": -0.02526556299690049,
-          "median_forward_return": -0.04055555555555568,
-          "directional_hit_rate": 0.4
-        },
-        "oos": {
-          "samples": 161,
-          "mean_forward_return": 0.11339409936018209,
-          "median_forward_return": 0.11768754301445283,
-          "directional_hit_rate": 0.8944099378881988
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "f982fe0e0a5bb159",
-      "scope": {
-        "symbol": "RVNUSDT",
-        "timeframe": "1d",
-        "direction": "SELL",
-        "tool": "ema_cross_fast_10_slow_30",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 403,
-          "mean_forward_return": 0.001721310948050931,
-          "median_forward_return": 0.020523708421797626,
-          "directional_hit_rate": 0.5682382133995038
-        },
-        "validation": {
-          "samples": 153,
-          "mean_forward_return": 0.022508988802325307,
-          "median_forward_return": 0.02933985330073352,
-          "directional_hit_rate": 0.5816993464052288
-        },
-        "oos": {
-          "samples": 206,
-          "mean_forward_return": 0.11248415368132796,
-          "median_forward_return": 0.08355848249465264,
-          "directional_hit_rate": 0.8349514563106796
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "24eceb09e815f7c9",
-      "scope": {
-        "symbol": "RVNUSDT",
-        "timeframe": "1d",
-        "direction": "SELL",
-        "tool": "ema_cross_fast_20_slow_50",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 384,
-          "mean_forward_return": 0.010046670939855633,
-          "median_forward_return": 0.030725421226785843,
-          "directional_hit_rate": 0.59375
-        },
-        "validation": {
-          "samples": 190,
-          "mean_forward_return": 0.027902108428105653,
-          "median_forward_return": 0.02479538076272353,
-          "directional_hit_rate": 0.6052631578947368
-        },
-        "oos": {
-          "samples": 206,
-          "mean_forward_return": 0.11248415368132796,
-          "median_forward_return": 0.08355848249465264,
-          "directional_hit_rate": 0.8349514563106796
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "cd4101793c54556d",
-      "scope": {
-        "symbol": "BICOUSDT",
-        "timeframe": "12h",
-        "direction": "BUY",
-        "tool": "rsi_21_oversold_40",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 192,
-          "mean_forward_return": 0.03534233202157667,
-          "median_forward_return": 0.029350119220804216,
-          "directional_hit_rate": 0.6354166666666666
-        },
-        "validation": {
-          "samples": 165,
-          "mean_forward_return": -0.03770043172483723,
-          "median_forward_return": -0.04017857142857151,
-          "directional_hit_rate": 0.2909090909090909
-        },
-        "oos": {
-          "samples": 151,
-          "mean_forward_return": 0.10841862311422272,
-          "median_forward_return": -0.015789473684210464,
-          "directional_hit_rate": 0.4370860927152318
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "038ae5c0dc2c7c4e",
-      "scope": {
-        "symbol": "CHZUSDT",
-        "timeframe": "1d",
-        "direction": "SELL",
-        "tool": "ema_cross_fast_10_slow_30",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 363,
-          "mean_forward_return": 0.007803060922794954,
-          "median_forward_return": 0.00975609756097573,
-          "directional_hit_rate": 0.5316804407713499
-        },
-        "validation": {
-          "samples": 112,
-          "mean_forward_return": -0.00867197521782083,
-          "median_forward_return": -0.013886719154513671,
-          "directional_hit_rate": 0.4642857142857143
-        },
-        "oos": {
-          "samples": 164,
-          "mean_forward_return": 0.10720305028114749,
-          "median_forward_return": 0.11326056886265756,
-          "directional_hit_rate": 0.8719512195121951
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "84f39ba5767a2133",
-      "scope": {
-        "symbol": "BICOUSDT",
-        "timeframe": "1d",
-        "direction": "BUY",
-        "tool": "rsi_14_oversold_40",
-        "horizon_bars": 6
-      },
-      "metrics": {
-        "train": {
-          "samples": 180,
-          "mean_forward_return": 0.005255364794794431,
-          "median_forward_return": 0.004411439545217499,
-          "directional_hit_rate": 0.5055555555555555
-        },
-        "validation": {
-          "samples": 109,
-          "mean_forward_return": -0.019602178015749795,
-          "median_forward_return": -0.031192660550458773,
-          "directional_hit_rate": 0.3669724770642202
-        },
-        "oos": {
-          "samples": 82,
-          "mean_forward_return": 0.10698446719515714,
-          "median_forward_return": -0.0333117723156533,
-          "directional_hit_rate": 0.43902439024390244
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "c7ed5fce0ba31af8",
-      "scope": {
-        "symbol": "ARBUSDT",
-        "timeframe": "1d",
-        "direction": "BUY",
-        "tool": "ema_cross_fast_10_slow_30",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 209,
-          "mean_forward_return": -0.012607377092296422,
-          "median_forward_return": -0.06503690036900367,
-          "directional_hit_rate": 0.37799043062200954
-        },
-        "validation": {
-          "samples": 45,
-          "mean_forward_return": -0.03284318005008167,
-          "median_forward_return": -0.03488372093023262,
-          "directional_hit_rate": 0.37777777777777777
-        },
-        "oos": {
-          "samples": 79,
-          "mean_forward_return": 0.10405043705506073,
-          "median_forward_return": -0.04988399071925753,
-          "directional_hit_rate": 0.4050632911392405
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "2860ca2735a45cc5",
-      "scope": {
-        "symbol": "ONEUSDT",
-        "timeframe": "1d",
-        "direction": "BUY",
-        "tool": "bollinger_20_z_1.5",
-        "horizon_bars": 6
-      },
-      "metrics": {
-        "train": {
-          "samples": 97,
-          "mean_forward_return": 0.014600963835022438,
-          "median_forward_return": 0.004608294930875445,
-          "directional_hit_rate": 0.5360824742268041
-        },
-        "validation": {
-          "samples": 37,
-          "mean_forward_return": 0.007218095805890555,
-          "median_forward_return": 0.013157894736842035,
-          "directional_hit_rate": 0.5405405405405406
-        },
-        "oos": {
-          "samples": 45,
-          "mean_forward_return": 0.1026486684825953,
-          "median_forward_return": 0.016000000000000014,
-          "directional_hit_rate": 0.5111111111111111
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "d641f50a39756630",
-      "scope": {
-        "symbol": "ZENUSDT",
-        "timeframe": "1d",
-        "direction": "BUY",
-        "tool": "ema_cross_fast_5_slow_20",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 268,
-          "mean_forward_return": 0.049009456425036124,
-          "median_forward_return": -0.02603153137409364,
-          "directional_hit_rate": 0.4291044776119403
-        },
-        "validation": {
-          "samples": 89,
-          "mean_forward_return": 0.01462680337588847,
-          "median_forward_return": -0.004105371193978802,
-          "directional_hit_rate": 0.48314606741573035
-        },
-        "oos": {
-          "samples": 50,
-          "mean_forward_return": 0.1025000675845476,
-          "median_forward_return": 0.10480317022476349,
-          "directional_hit_rate": 0.66
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "b8c15d247fbc1c99",
-      "scope": {
-        "symbol": "QNTUSDT",
-        "timeframe": "8h",
-        "direction": "BUY",
-        "tool": "ema_cross_fast_20_slow_50",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 680,
-          "mean_forward_return": 0.011380533512572047,
-          "median_forward_return": -0.008209597263958812,
-          "directional_hit_rate": 0.4647058823529412
-        },
-        "validation": {
-          "samples": 273,
-          "mean_forward_return": -0.012883500379955257,
-          "median_forward_return": -0.025009977384594873,
-          "directional_hit_rate": 0.32967032967032966
-        },
-        "oos": {
-          "samples": 196,
-          "mean_forward_return": 0.10244530456220714,
-          "median_forward_return": -0.027105656201590167,
-          "directional_hit_rate": 0.33163265306122447
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "07b0949d720dd0a5",
-      "scope": {
-        "symbol": "SANDUSDT",
-        "timeframe": "1d",
-        "direction": "BUY",
-        "tool": "ema_cross_fast_5_slow_20",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 233,
-          "mean_forward_return": 0.023830226970692293,
-          "median_forward_return": -0.06479296288350145,
-          "directional_hit_rate": 0.351931330472103
-        },
-        "validation": {
-          "samples": 33,
-          "mean_forward_return": -0.12226143262276808,
-          "median_forward_return": -0.09850374064837897,
-          "directional_hit_rate": 0.24242424242424243
-        },
-        "oos": {
-          "samples": 35,
-          "mean_forward_return": 0.10147470538529083,
-          "median_forward_return": -0.11821995804614915,
-          "directional_hit_rate": 0.37142857142857144
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "424fb5f7f670ff8f",
-      "scope": {
-        "symbol": "BLURUSDT",
-        "timeframe": "8h",
-        "direction": "SELL",
-        "tool": "bollinger_50_z_2.0",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 127,
-          "mean_forward_return": 0.009842032613944712,
-          "median_forward_return": 0.010666666666666713,
-          "directional_hit_rate": 0.5275590551181102
-        },
-        "validation": {
-          "samples": 35,
-          "mean_forward_return": 0.019043778774320848,
-          "median_forward_return": 0.020674977196716293,
-          "directional_hit_rate": 0.6
-        },
-        "oos": {
-          "samples": 44,
-          "mean_forward_return": 0.10079736736738974,
-          "median_forward_return": 0.019529057803828687,
-          "directional_hit_rate": 0.6590909090909091
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "6a3ce99368642386",
-      "scope": {
-        "symbol": "NEARUSDT",
-        "timeframe": "1d",
-        "direction": "BUY",
-        "tool": "ema_cross_fast_10_slow_30",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 281,
-          "mean_forward_return": 0.0032433798704668074,
-          "median_forward_return": -0.02789832610043408,
-          "directional_hit_rate": 0.4234875444839858
-        },
-        "validation": {
-          "samples": 75,
-          "mean_forward_return": -0.04949652751381568,
-          "median_forward_return": -0.05102040816326525,
-          "directional_hit_rate": 0.3466666666666667
-        },
-        "oos": {
-          "samples": 102,
-          "mean_forward_return": 0.10048720242523343,
-          "median_forward_return": 0.023852939365083925,
-          "directional_hit_rate": 0.5098039215686274
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "36e4ec7ed96ccadd",
-      "scope": {
-        "symbol": "IOSTUSDT",
-        "timeframe": "1d",
-        "direction": "BUY",
-        "tool": "ema_cross_fast_5_slow_20",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 200,
-          "mean_forward_return": -0.012161461534500748,
-          "median_forward_return": -0.07708676092593242,
-          "directional_hit_rate": 0.35
-        },
-        "validation": {
-          "samples": 30,
-          "mean_forward_return": -0.11704562496772429,
-          "median_forward_return": -0.09995907400487547,
-          "directional_hit_rate": 0.0
-        },
-        "oos": {
-          "samples": 42,
-          "mean_forward_return": 0.09837009209784038,
-          "median_forward_return": -0.0008964459982426232,
-          "directional_hit_rate": 0.5
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "54f5eb42ee52f34d",
-      "scope": {
-        "symbol": "QNTUSDT",
-        "timeframe": "8h",
-        "direction": "BUY",
-        "tool": "ema_cross_fast_10_slow_30",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 769,
-          "mean_forward_return": 0.0056486006384584815,
-          "median_forward_return": -0.010556820534051048,
-          "directional_hit_rate": 0.4447334200260078
-        },
-        "validation": {
-          "samples": 268,
-          "mean_forward_return": -0.007274323402941111,
-          "median_forward_return": -0.018668103221864407,
-          "directional_hit_rate": 0.3582089552238806
-        },
-        "oos": {
-          "samples": 217,
-          "mean_forward_return": 0.0947047398228849,
-          "median_forward_return": -0.021283255086071984,
-          "directional_hit_rate": 0.35023041474654376
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "c64e9542d69bd7d8",
-      "scope": {
-        "symbol": "STXUSDT",
-        "timeframe": "1d",
-        "direction": "BUY",
-        "tool": "rsi_21_oversold_40",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 134,
-          "mean_forward_return": 0.02971427607962388,
-          "median_forward_return": 0.004079163121664564,
-          "directional_hit_rate": 0.5223880597014925
-        },
-        "validation": {
-          "samples": 79,
-          "mean_forward_return": 0.009644870831514498,
-          "median_forward_return": -0.024965955515206528,
-          "directional_hit_rate": 0.4050632911392405
-        },
-        "oos": {
-          "samples": 76,
-          "mean_forward_return": 0.09424946597968988,
-          "median_forward_return": -0.028531728540994616,
-          "directional_hit_rate": 0.35526315789473684
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "53a4420cd686eb05",
-      "scope": {
-        "symbol": "ONEUSDT",
-        "timeframe": "12h",
-        "direction": "BUY",
-        "tool": "bollinger_50_z_1.5",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 182,
-          "mean_forward_return": 0.010794010039079814,
-          "median_forward_return": 0.0024408447589561177,
-          "directional_hit_rate": 0.5054945054945055
-        },
-        "validation": {
-          "samples": 90,
-          "mean_forward_return": -0.0006248667433791031,
-          "median_forward_return": 0.012260765550239139,
-          "directional_hit_rate": 0.5333333333333333
-        },
-        "oos": {
-          "samples": 90,
-          "mean_forward_return": 0.09392201567909181,
-          "median_forward_return": 0.020798807403391906,
-          "directional_hit_rate": 0.5555555555555556
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
-    },
-    {
-      "proposal_id": "25e5f2ffde2ff4bd",
-      "scope": {
-        "symbol": "QNTUSDT",
-        "timeframe": "8h",
-        "direction": "BUY",
-        "tool": "ema_cross_fast_5_slow_20",
-        "horizon_bars": 12
-      },
-      "metrics": {
-        "train": {
-          "samples": 798,
-          "mean_forward_return": 0.003176859842959011,
-          "median_forward_return": -0.009576384873770494,
-          "directional_hit_rate": 0.44611528822055135
-        },
-        "validation": {
-          "samples": 257,
-          "mean_forward_return": -0.0016126320798455027,
-          "median_forward_return": -0.015913008884763324,
-          "directional_hit_rate": 0.4163424124513619
-        },
-        "oos": {
-          "samples": 224,
-          "mean_forward_return": 0.09384487587148248,
-          "median_forward_return": -0.019605762292411733,
-          "directional_hit_rate": 0.36607142857142855
-        }
-      },
-      "review_status": "CANDIDATE_FOR_USER_REVIEW",
-      "dna_status": "NOT_TRANSFERRED",
-      "interpretation": "Candidate only: split metrics are descriptive forward-return statistics, not proof of predictive edge or a trading rule.",
-      "dna_match_status": "NO_EXACT_SCOPE_MATCH"
     }
   ],
   "review_notice": "These are candidates for human review, not confirmed conclusions. No candidate enters research DNA until its proposal_id is explicitly approved by the owner. Approval transfers evidence to research DNA only; it never activates production DNA or changes live scores.",
-  "report_artifact": "candle-baseline-20261225T230304Z.json.gz"
+  "report_artifact": "candle-baseline-20261225T235401Z.json.gz"
 }
