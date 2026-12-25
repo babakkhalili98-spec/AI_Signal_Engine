@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import json
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path\n\nfrom RnD.dna_conflict_checker import compare_candidate
 
 
 def main() -> None:
