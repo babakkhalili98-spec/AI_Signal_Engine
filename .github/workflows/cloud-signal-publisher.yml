@@ -66,11 +66,11 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull --rebase origin development
           git add published/
           if git diff --cached --quiet; then
             echo "No publication changes to commit."
-          else
-            git commit -m "Publish cloud signal snapshot"
-            git push origin HEAD:development
+            exit 0
           fi
+          git commit -m "Publish cloud signal snapshot"
+          git pull --rebase origin development
+          git push origin HEAD:development
