@@ -75,8 +75,8 @@ def append_scan_record(record: dict[str, Any]) -> None:
                 continue
             if str(existing.get("scan_id") or "") == scan_id:
                 return
-    with history_file.open("a", encoding="utf-8", newline="\\n") as stream:
-        stream.write(json.dumps(json_safe(record), ensure_ascii=False, allow_nan=False) + "\\n")
+    with history_file.open("a", encoding="utf-8", newline="\n") as stream:
+        stream.write(json.dumps(json_safe(record), ensure_ascii=False, allow_nan=False) + "\n")
 
 
 def make_scan_id(generated_at: str) -> str:
