@@ -46,7 +46,7 @@ def json_safe(value: Any) -> Any:
 
 def public_signal(signal: dict[str, Any]) -> dict[str, Any]:
     allowed = (
-        "signal_id", "report_id", "symbol", "timeframe", "signal", "direction",
+        "signal_id", "report_id", "market", "symbol", "timeframe", "signal", "direction",
         "final_score", "score", "score_result", "confidence", "entry", "entry_price",
         "sl", "stop_loss", "tp1", "tp2", "tp3", "targets", "risk_reward",
         "created_at", "market_timestamp", "data_source", "analysis_text",
