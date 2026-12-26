@@ -50,6 +50,19 @@ Missing values must be labelled unavailable; never calculate or invent entry, st
 - The daily JSONL file is a publication history, not a canonical durable lifecycle journal. Duplicate signal IDs are currently written once per day; status-event history requires a separate durable engine journal/API.
 - The repository being public means published signal data is publicly readable. Do not put credentials, private user data, or secrets in publication artifacts.
 - The assistant must disclose source age and publication cadence when reporting signals.
+## Frozen scoring policy during indicator R&D
+
+Until the currently planned indicator experiments are completed, reviewed out of sample, and the user explicitly approves a scoring change:
+
+- Keep the existing provisional 100-point scoring model and its current acceptance threshold unchanged.
+- The current configured minimum score is 70/100. Do not silently raise, lower, or replace it in the scanner, publisher, Bot_Bale, or ChatGPT screening.
+- Do not tune scoring weights, confirmation requirements, confluence thresholds, or BUY/SELL score limits as a side effect of indicator experiments.
+- Indicator experiments may produce research results, but those results must remain isolated from operational scoring and signal eligibility until the validation and approval gate is passed.
+- Preserve the engine-provided score exactly in reports. It is an analysis-quality score, not a win probability.
+- ChatGPT must not invent a second numerical cutoff. Its screening may flag missing/stale data, incomplete levels, weak or absent evidence, and uncertain status, while clearly separating those checks from the engine's score and eligibility decision.
+
+A scoring change requires a documented before/after comparison, experiment completion evidence, out-of-sample validation, and explicit user approval. Until then, the current 70/100 minimum and current scoring configuration are frozen.
+
 ## Interval-based signal review
 
 Every cloud scan now appends one record to `published/scans/YYYY-MM-DD.jsonl`, including scans that return zero candidates and scans that fail. Each record contains a stable GitHub run/attempt identifier (or a local fallback), UTC generation time, scan status, signal count, signal IDs, source commit, mode, and the execution-disabled flag. Repeated persistence of the same run/attempt is idempotent.
