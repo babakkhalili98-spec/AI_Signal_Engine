@@ -50,3 +50,20 @@ Missing values must be labelled unavailable; never calculate or invent entry, st
 - The daily JSONL file is a publication history, not a canonical durable lifecycle journal. Duplicate signal IDs are currently written once per day; status-event history requires a separate durable engine journal/API.
 - The repository being public means published signal data is publicly readable. Do not put credentials, private user data, or secrets in publication artifacts.
 - The assistant must disclose source age and publication cadence when reporting signals.
+## Interval-based signal review
+
+Every cloud scan now appends one record to `published/scans/YYYY-MM-DD.jsonl`, including scans that return zero candidates and scans that fail. Each record contains a stable GitHub run/attempt identifier (or a local fallback), UTC generation time, scan status, signal count, signal IDs, source commit, mode, and the execution-disabled flag. Repeated persistence of the same run/attempt is idempotent.
+
+When the user asks for new signals, the assistant should:
+
+1. Use the timestamp of the last reported review as the interval start; if no prior checkpoint is available, state the actual history coverage rather than inventing one.
+2. Fetch the latest snapshot and scan-history JSONL files covering the interval, plus daily signal-history JSONL files for emitted signals.
+3. Count unique newly published signal IDs in the interval. Report scan totals separately: successful scans, zero-candidate scans, and failed scans.
+4. Match signal-history entries to the interval and deduplicate by permanent signal ID. Do not treat repeated appearances of an existing signal as a new signal.
+5. Assess candidate quality using only published engine fields and explicit validation checks. Missing evidence, stale market data, invalid schema, missing entry/SL/targets, or uncertain current status must be disclosed and must not be silently filled in.
+6. Separate engine-produced signal fields from the assistant's screening assessment. Screening is not a new engine signal and must never be represented as a proven win probability.
+7. If scan-history coverage has a gap, report the gap. A successful latest snapshot does not prove that every hourly scan in the interval succeeded.
+
+## Availability boundary
+
+The hourly GitHub Actions publisher is the source's scan cadence, not a guarantee of exact hourly completion. ChatGPT reads these public artifacts only when the user asks; it does not continuously poll or send unsolicited messages. The repository and publication artifacts are public, and all published records must remain free of secrets and private user data.
