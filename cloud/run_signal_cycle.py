@@ -47,10 +47,10 @@ def json_safe(value: Any) -> Any:
 def public_signal(signal: dict[str, Any]) -> dict[str, Any]:
     allowed = (
         "signal_id", "report_id", "market", "symbol", "timeframe", "signal", "direction",
-        "final_score", "score", "score_result", "confidence", "entry", "entry_price",
-        "sl", "stop_loss", "tp1", "tp2", "tp3", "targets", "risk_reward",
-        "created_at", "market_timestamp", "data_source", "analysis_text",
-        "analysis_report", "risk", "status", "grade",
+        "final_score", "score", "score_result", "score_breakdown", "confidence", "confluence",
+        "entry", "entry_price", "sl", "stop_loss", "tp1", "tp2", "tp3", "targets", "risk_reward",
+        "created_at", "market_timestamp", "data_source", "analysis_text", "analysis_report",
+        "data_quality", "market_type", "market_classification", "asset_class", "risk", "status", "grade",
     )
     result = {key: json_safe(signal[key]) for key in allowed if key in signal}
     result["publication_status"] = "RESEARCH_ONLY"
