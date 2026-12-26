@@ -6,6 +6,16 @@ The Windows application, browser panel and mobile client must use the same appli
 
 This is an internal project API. It is not an exchange API, does not require an exchange API key for public read-only market data, and does not authorize order execution.
 
+## Interim Bot publication bridge
+
+A limited snapshot file is now consumed by Bot_Bale:
+- Source: `published/latest_signals.json`
+- Contract: `docs/BOT_PUBLICATION_SNAPSHOT_V1.md`
+- Scope: publication status and latest published signal records only.
+- Refresh: scheduled GitHub Actions publisher, hourly at minute 17, plus selected push/manual runs.
+
+This does **not** change the status of the operational API described below: there is still no deployed HTTP API, no durable lifecycle read service, and no Bot access to full analysis, DNA, R&D or performance endpoints. The snapshot is not a real-time feed and its GitHub Actions scan uses temporary database storage.
+
 ## Architecture
 
 `Market providers -> normalized market data -> analysis/scoring/risk -> application services -> versioned API -> Windows/web/mobile clients`
