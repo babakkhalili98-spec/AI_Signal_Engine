@@ -16,6 +16,7 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PUBLISH_DIR = REPO_ROOT / "published"
 LATEST_FILE = PUBLISH_DIR / "latest_signals.json"
+SCAN_HISTORY_DIR = PUBLISH_DIR / "scans"
 
 
 def utc_now() -> str:
@@ -57,6 +58,34 @@ def public_signal(signal: dict[str, Any]) -> dict[str, Any]:
     result["execution_allowed"] = False
     return result
 
+
+def append_scan_record(record: dict[str, Any]) -> None:
+    """Persist one append-only record for every completed or failed scan."""
+    SCAN_HISTORY_DIR.mkdir(parents=True, exist_ok=True)
+    generated_at = str(record.get("generated_at_utc") or utc_now())
+    history_file = SCAN_HISTORY_DIR / f"{generated_at[:10]}.jsonl"
+    scan_id = str(record.get("scan_id") or "")
+    if not scan_id:
+        raise ValueError("scan record requires a stable scan_id")
+    if history_file.exists():
+        for line in history_file.read_text(encoding="utf-8").splitlines():
+            try:
+                existing = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if str(existing.get("scan_id") or "") == scan_id:
+                return
+    with history_file.open("a", encoding="utf-8", newline="\\n") as stream:
+        stream.write(json.dumps(json_safe(record), ensure_ascii=False, allow_nan=False) + "\\n")
+
+
+def make_scan_id(generated_at: str) -> str:
+    run_id = os.getenv("GITHUB_RUN_ID", "").strip()
+    run_attempt = os.getenv("GITHUB_RUN_ATTEMPT", "1").strip()
+    if run_id:
+        return f"github:{run_id}:{run_attempt}"
+    source_commit = os.getenv("SOURCE_COMMIT", "local").strip() or "local"
+    return f"manual:{generated_at}:{source_commit}"
 
 def write_publication(signals: list[dict[str, Any]], generated_at: str) -> None:
     PUBLISH_DIR.mkdir(parents=True, exist_ok=True)
@@ -119,8 +148,22 @@ def main() -> int:
             raise RuntimeError("Cloud scan has no configured or exchange-listed symbols; refusing to publish an empty scan.")
         engine.dispatch_signal = lambda _signal: False
         signals = engine.run_cycle()
-        write_publication(signals or [], utc_now())
-        print(f"Cloud signal cycle completed; published {len(signals or [])} signal(s).")
+        generated_at = utc_now()
+        normalized = [public_signal(item) for item in (signals or []) if isinstance(item, dict)]
+        write_publication(signals or [], generated_at)
+        append_scan_record({
+            "schema_version": 1,
+            "scan_id": make_scan_id(generated_at),
+            "generated_at_utc": generated_at,
+            "engine": "AI_Signal_Engine",
+            "source_commit": os.getenv("SOURCE_COMMIT", ""),
+            "mode": "signal_only",
+            "execution_allowed": False,
+            "scan_status": "signals_found" if normalized else "no_candidates_returned",
+            "signal_count": len(normalized),
+            "signal_ids": [str(item.get("signal_id") or item.get("report_id") or "") for item in normalized],
+        })
+        print(f"Cloud signal cycle completed; published {len(normalized)} signal(s).")
         return 0
     except Exception as exc:
         PUBLISH_DIR.mkdir(parents=True, exist_ok=True)
@@ -140,6 +183,21 @@ def main() -> int:
         temporary = LATEST_FILE.with_suffix(".json.tmp")
         temporary.write_text(json.dumps(failure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         temporary.replace(LATEST_FILE)
+        failed_at = failure["generated_at_utc"]
+        append_scan_record({
+            "schema_version": 1,
+            "scan_id": make_scan_id(failed_at),
+            "generated_at_utc": failed_at,
+            "started_at_utc": started_at,
+            "engine": "AI_Signal_Engine",
+            "source_commit": os.getenv("SOURCE_COMMIT", ""),
+            "mode": "signal_only",
+            "execution_allowed": False,
+            "scan_status": "error",
+            "signal_count": 0,
+            "signal_ids": [],
+            "error_type": type(exc).__name__,
+        })
         raise
     finally:
         if engine is not None:
