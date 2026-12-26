@@ -1,14 +1,21 @@
-name: R&D pair indicator screening
+name: R&D independent indicator combination stages
 on:
+  push:
+    branches: [development]
+    paths:
+      - 'RnD/pair_indicator_screen.py'
+      - 'RnD/multi_stage_indicator_screen.py'
+      - '.github/workflows/rnd-pair-screen.yml'
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: rnd-pair-screen
+  group: rnd-independent-stage-screen
   cancel-in-progress: false
 jobs:
   screen:
+    name: Stage 2 - pairs and independent helpers
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -24,10 +31,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: rnd-pair-screen-${{ github.run_id }}
+          name: rnd-stage2-${{ github.run_id }}
           path: data/research/pair_screen/
           retention-days: 90
-  stages-3-to-8:
+  stage3:
+    name: Stage 3 - independent combination run
     needs: screen
     if: needs.screen.result == 'success'
     runs-on: ubuntu-latest
@@ -42,17 +50,167 @@ jobs:
       - run: python -m pip install pandas
       - uses: actions/download-artifact@v4
         with:
-          name: rnd-pair-screen-${{ github.run_id }}
-          path: data/research/stage2
-      - name: Validate inputs and compile
+          name: ${{ format('rnd-stage2-{0}', github.run_id) }}
+          path: data/research/input
+      - name: Validate input and compile
         run: |
-          test -f data/research/stage2/summary.json
+          test -f data/research/input/summary.json
           python -m py_compile RnD/multi_stage_indicator_screen.py
-      - name: Run stages 3 through 8 sequentially
-        run: python -m RnD.multi_stage_indicator_screen
+      - name: Run only stage 3
+        run: python -m RnD.multi_stage_indicator_screen --stage 3 --input data/research/input --output data/research/stage3
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: rnd-multi-stage-3-to-8-${{ github.run_id }}
-          path: data/research/multi_stage/
+          name: rnd-stage3-${{ github.run_id }}
+          path: data/research/stage3/
+          retention-days: 90
+  stage4:
+    name: Stage 4 - independent combination run
+    needs: stage3
+    if: needs.stage3.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: development
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pandas
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ format('rnd-stage3-{0}', github.run_id) }}
+          path: data/research/input
+      - name: Validate input and compile
+        run: |
+          test -f data/research/input/summary.json
+          python -m py_compile RnD/multi_stage_indicator_screen.py
+      - name: Run only stage 4
+        run: python -m RnD.multi_stage_indicator_screen --stage 4 --input data/research/input --output data/research/stage4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rnd-stage4-${{ github.run_id }}
+          path: data/research/stage4/
+          retention-days: 90
+  stage5:
+    name: Stage 5 - independent combination run
+    needs: stage4
+    if: needs.stage4.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: development
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pandas
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ format('rnd-stage4-{0}', github.run_id) }}
+          path: data/research/input
+      - name: Validate input and compile
+        run: |
+          test -f data/research/input/summary.json
+          python -m py_compile RnD/multi_stage_indicator_screen.py
+      - name: Run only stage 5
+        run: python -m RnD.multi_stage_indicator_screen --stage 5 --input data/research/input --output data/research/stage5
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rnd-stage5-${{ github.run_id }}
+          path: data/research/stage5/
+          retention-days: 90
+  stage6:
+    name: Stage 6 - independent combination run
+    needs: stage5
+    if: needs.stage5.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: development
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pandas
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ format('rnd-stage5-{0}', github.run_id) }}
+          path: data/research/input
+      - name: Validate input and compile
+        run: |
+          test -f data/research/input/summary.json
+          python -m py_compile RnD/multi_stage_indicator_screen.py
+      - name: Run only stage 6
+        run: python -m RnD.multi_stage_indicator_screen --stage 6 --input data/research/input --output data/research/stage6
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rnd-stage6-${{ github.run_id }}
+          path: data/research/stage6/
+          retention-days: 90
+  stage7:
+    name: Stage 7 - independent combination run
+    needs: stage6
+    if: needs.stage6.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: development
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pandas
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ format('rnd-stage6-{0}', github.run_id) }}
+          path: data/research/input
+      - name: Validate input and compile
+        run: |
+          test -f data/research/input/summary.json
+          python -m py_compile RnD/multi_stage_indicator_screen.py
+      - name: Run only stage 7
+        run: python -m RnD.multi_stage_indicator_screen --stage 7 --input data/research/input --output data/research/stage7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rnd-stage7-${{ github.run_id }}
+          path: data/research/stage7/
+          retention-days: 90
+  stage8:
+    name: Stage 8 - independent combination run
+    needs: stage7
+    if: needs.stage7.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: development
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pandas
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ format('rnd-stage7-{0}', github.run_id) }}
+          path: data/research/input
+      - name: Validate input and compile
+        run: |
+          test -f data/research/input/summary.json
+          python -m py_compile RnD/multi_stage_indicator_screen.py
+      - name: Run only stage 8
+        run: python -m RnD.multi_stage_indicator_screen --stage 8 --input data/research/input --output data/research/stage8
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rnd-stage8-${{ github.run_id }}
+          path: data/research/stage8/
           retention-days: 90
