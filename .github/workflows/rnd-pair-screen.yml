@@ -1,11 +1,5 @@
 name: R&D pair indicator screening
 on:
-  push:
-    branches: [development]
-    paths:
-      - 'RnD/pair_indicator_screen.py'
-      - 'RnD/multi_stage_indicator_screen.py'
-      - '.github/workflows/rnd-pair-screen.yml'
   workflow_dispatch:
 permissions:
   contents: read
