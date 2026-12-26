@@ -4,10 +4,12 @@ on:
     branches: [development]
     paths:
       - 'RnD/pair_indicator_screen.py'
+      - 'RnD/multi_stage_indicator_screen.py'
       - '.github/workflows/rnd-pair-screen.yml'
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: rnd-pair-screen
   cancel-in-progress: false
@@ -30,4 +32,33 @@ jobs:
         with:
           name: rnd-pair-screen-${{ github.run_id }}
           path: data/research/pair_screen/
+          retention-days: 90
+  stages-3-to-8:
+    needs: screen
+    if: needs.screen.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: development
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pandas
+      - uses: actions/download-artifact@v4
+        with:
+          name: rnd-pair-screen-${{ github.run_id }}
+          path: data/research/stage2
+      - name: Validate inputs and compile
+        run: |
+          test -f data/research/stage2/summary.json
+          python -m py_compile RnD/multi_stage_indicator_screen.py
+      - name: Run stages 3 through 8 sequentially
+        run: python -m RnD.multi_stage_indicator_screen
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rnd-multi-stage-3-to-8-${{ github.run_id }}
+          path: data/research/multi_stage/
           retention-days: 90
