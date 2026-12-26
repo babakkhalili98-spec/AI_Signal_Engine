@@ -1,0 +1,294 @@
+{
+  "updated_at": "2026-12-26T10:06:11.825418+00:00",
+  "closed_before_utc": 1798279200,
+  "results": [
+    {
+      "instrument": "audusd",
+      "category": "forex",
+      "status": "OK",
+      "rows": 124
+    },
+    {
+      "instrument": "eurusd",
+      "category": "forex",
+      "status": "OK",
+      "rows": 127
+    },
+    {
+      "instrument": "gbpusd",
+      "category": "forex",
+      "status": "OK",
+      "rows": 127
+    },
+    {
+      "instrument": "nzdusd",
+      "category": "forex",
+      "status": "OK",
+      "rows": 124
+    },
+    {
+      "instrument": "usdcad",
+      "category": "forex",
+      "status": "OK",
+      "rows": 122
+    },
+    {
+      "instrument": "usdchf",
+      "category": "forex",
+      "status": "OK",
+      "rows": 122
+    },
+    {
+      "instrument": "usdjpy",
+      "category": "forex",
+      "status": "OK",
+      "rows": 126
+    },
+    {
+      "instrument": "audcad",
+      "category": "forex",
+      "status": "OK",
+      "rows": 122
+    },
+    {
+      "instrument": "audjpy",
+      "category": "forex",
+      "status": "OK",
+      "rows": 125
+    },
+    {
+      "instrument": "audnzd",
+      "category": "forex",
+      "status": "OK",
+      "rows": 125
+    },
+    {
+      "instrument": "euraud",
+      "category": "forex",
+      "status": "OK",
+      "rows": 121
+    },
+    {
+      "instrument": "eurcad",
+      "category": "forex",
+      "status": "OK",
+      "rows": 120
+    },
+    {
+      "instrument": "eurchf",
+      "category": "forex",
+      "status": "OK",
+      "rows": 127
+    },
+    {
+      "instrument": "eurgbp",
+      "category": "forex",
+      "status": "OK",
+      "rows": 127
+    },
+    {
+      "instrument": "eurjpy",
+      "category": "forex",
+      "status": "OK",
+      "rows": 126
+    },
+    {
+      "instrument": "eurnzd",
+      "category": "forex",
+      "status": "OK",
+      "rows": 110
+    },
+    {
+      "instrument": "gbpchf",
+      "category": "forex",
+      "status": "OK",
+      "rows": 117
+    },
+    {
+      "instrument": "gbpjpy",
+      "category": "forex",
+      "status": "OK",
+      "rows": 125
+    },
+    {
+      "instrument": "nzdjpy",
+      "category": "forex",
+      "status": "OK",
+      "rows": 127
+    },
+    {
+      "instrument": "xauusd",
+      "category": "metals",
+      "status": "OK",
+      "rows": 75
+    },
+    {
+      "instrument": "xagusd",
+      "category": "metals",
+      "status": "OK",
+      "rows": 75
+    },
+    {
+      "instrument": "xptcmdusd",
+      "category": "metals",
+      "status": "OK",
+      "rows": 75
+    },
+    {
+      "instrument": "xpdcmdusd",
+      "category": "metals",
+      "status": "OK",
+      "rows": 75
+    },
+    {
+      "instrument": "coppercmdusd",
+      "category": "metals",
+      "status": "OK",
+      "rows": 75
+    },
+    {
+      "instrument": "brentcmdusd",
+      "category": "energy",
+      "status": "OK",
+      "rows": 70
+    },
+    {
+      "instrument": "lightcmdusd",
+      "category": "energy",
+      "status": "OK",
+      "rows": 75
+    },
+    {
+      "instrument": "gascmdusd",
+      "category": "energy",
+      "status": "OK",
+      "rows": 75
+    },
+    {
+      "instrument": "dieselcmdusd",
+      "category": "energy",
+      "status": "OK",
+      "rows": 46
+    },
+    {
+      "instrument": "dollaridxusd",
+      "category": "indices",
+      "status": "OK",
+      "rows": 69
+    },
+    {
+      "instrument": "usa30idxusd",
+      "category": "indices",
+      "status": "OK",
+      "rows": 73
+    },
+    {
+      "instrument": "usa500idxusd",
+      "category": "indices",
+      "status": "OK",
+      "rows": 73
+    },
+    {
+      "instrument": "usatechidxusd",
+      "category": "indices",
+      "status": "OK",
+      "rows": 73
+    },
+    {
+      "instrument": "ussc2000idxusd",
+      "category": "indices",
+      "status": "OK",
+      "rows": 73
+    },
+    {
+      "instrument": "volidxusd",
+      "category": "indices",
+      "status": "OK",
+      "rows": 53
+    },
+    {
+      "instrument": "deuidxeur",
+      "category": "indices",
+      "status": "OK",
+      "rows": 73
+    },
+    {
+      "instrument": "gbridxgbp",
+      "category": "indices",
+      "status": "OK",
+      "rows": 73
+    },
+    {
+      "instrument": "jpnidxjpy",
+      "category": "indices",
+      "status": "OK",
+      "rows": 73
+    },
+    {
+      "instrument": "ausidxaud",
+      "category": "indices",
+      "status": "OK",
+      "rows": 14
+    },
+    {
+      "instrument": "aaplususd",
+      "category": "equities",
+      "status": "OK",
+      "rows": 14
+    },
+    {
+      "instrument": "msftususd",
+      "category": "equities",
+      "status": "OK",
+      "rows": 14
+    },
+    {
+      "instrument": "nvdaususd",
+      "category": "equities",
+      "status": "OK",
+      "rows": 14
+    },
+    {
+      "instrument": "amznususd",
+      "category": "equities",
+      "status": "OK",
+      "rows": 14
+    },
+    {
+      "instrument": "googususd",
+      "category": "equities",
+      "status": "OK",
+      "rows": 14
+    },
+    {
+      "instrument": "jpmususd",
+      "category": "equities",
+      "status": "OK",
+      "rows": 14
+    },
+    {
+      "instrument": "brkbususd",
+      "category": "equities",
+      "status": "OK",
+      "rows": 14
+    },
+    {
+      "instrument": "avgoususd",
+      "category": "equities",
+      "status": "OK",
+      "rows": 14
+    },
+    {
+      "instrument": "nflxususd",
+      "category": "equities",
+      "status": "OK",
+      "rows": 14
+    },
+    {
+      "instrument": "orclususd",
+      "category": "equities",
+      "status": "OK",
+      "rows": 14
+    }
+  ]
+}
