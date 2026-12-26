@@ -131,7 +131,7 @@ def main():
               beam=base+helper
               totals["eligible_candidates"]+=len(ranked)
               results[sk]={"status":"DONE" if ranked else "NO_ELIGIBLE_CANDIDATES",
-                "stage":args.stage,"input_candidate_count":len(seeds),"candidate_count":len(ranked),
+                "stage":args.stage,"selected_single_variants_by_family":selected,\n                "input_candidate_count":len(seeds),"candidate_count":len(ranked),
                 "top_candidates":beam,"selection":"VALIDATION_ONLY; OOS_REPORT_ONLY",
                 "minimum_events_each_train_validation":MIN_EVENTS}
           with gzip.open(outdir/filename,"wt",encoding="utf-8") as f:
