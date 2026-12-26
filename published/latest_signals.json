@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at_utc": "2026-12-26T14:13:54Z",
+  "generated_at_utc": "2026-12-26T14:16:54Z",
   "engine": "AI_Signal_Engine",
-  "source_commit": "99605e3d811cc3339ab523e6e58aa3f2a141ace0",
+  "source_commit": "968f50507b3c9875b3a010724af2f5255c26f69d",
   "mode": "signal_only",
   "execution_allowed": false,
   "scan_status": "no_candidates_returned",
