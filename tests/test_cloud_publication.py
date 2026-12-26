@@ -63,3 +63,43 @@ def test_publication_writes_latest_and_daily_history_without_secrets(tmp_path, m
     assert latest["execution_allowed"] is False
     assert history[0]["generated_at_utc"] == generated
     assert history[0]["signal_id"] == "SIG-TEST-2"
+
+def test_scan_history_records_zero_signal_scans_and_is_idempotent(tmp_path, monkeypatch):
+    monkeypatch.setattr(publisher, "SCAN_HISTORY_DIR", tmp_path / "scans")
+    record = {
+        "schema_version": 1,
+        "scan_id": "github:123:1",
+        "generated_at_utc": "2026-12-26T14:00:00Z",
+        "engine": "AI_Signal_Engine",
+        "mode": "signal_only",
+        "execution_allowed": False,
+        "scan_status": "no_candidates_returned",
+        "signal_count": 0,
+        "signal_ids": [],
+    }
+    publisher.append_scan_record(record)
+    publisher.append_scan_record(record)
+    path = tmp_path / "scans" / "2026-12-26.jsonl"
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    assert len(rows) == 1
+    assert rows[0]["scan_id"] == "github:123:1"
+    assert rows[0]["scan_status"] == "no_candidates_returned"
+    assert rows[0]["signal_count"] == 0
+
+
+def test_scan_history_keeps_failed_scans_distinct(tmp_path, monkeypatch):
+    monkeypatch.setattr(publisher, "SCAN_HISTORY_DIR", tmp_path / "scans")
+    base = {
+        "schema_version": 1,
+        "generated_at_utc": "2026-12-26T14:00:00Z",
+        "engine": "AI_Signal_Engine",
+        "mode": "signal_only",
+        "execution_allowed": False,
+        "signal_count": 0,
+        "signal_ids": [],
+    }
+    publisher.append_scan_record({**base, "scan_id": "run:1", "scan_status": "error", "error_type": "TimeoutError"})
+    publisher.append_scan_record({**base, "scan_id": "run:2", "scan_status": "no_candidates_returned"})
+    path = tmp_path / "scans" / "2026-12-26.jsonl"
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    assert [row["scan_status"] for row in rows] == ["error", "no_candidates_returned"]
