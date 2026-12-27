@@ -130,7 +130,7 @@ def screen(reader, symbol, tf, start=None, end=None):
                 if tr["median_forward_return"] <= 0:
                     continue
                 selected_by_family.setdefault(family(name), []).append(
-                    (va["median_forward_return"], name)
+                    (tr["median_forward_return"], name)
                 )
             selected = {}
             for fam, candidates in selected_by_family.items():
