@@ -1,0 +1,88 @@
+name: AI Signal Engine live scan
+
+on:
+  schedule:
+    # Run five minutes after the 15m market-data synchronization.
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ai-signal-engine-live-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout development engine and persistent journal
+        uses: actions/checkout@v4
+        with:
+          ref: development
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install engine dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Run one complete signal scan
+        id: scan
+        continue-on-error: true
+        run: python tools/run_github_signal_scan.py
+
+      - name: Persist signal database and latest scan report on development
+        id: persist
+        if: always() && hashFiles('data/live/latest_signal_scan.json') != ''
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -f database/ai_signal_engine.db ]; then
+            git add -f database/ai_signal_engine.db
+          fi
+          git add -f data/live/latest_signal_scan.json
+          if git diff --cached --quiet; then
+            echo "No persistent changes to commit."
+            exit 0
+          fi
+          git commit -m "Persist latest GitHub Actions signal scan"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin development
+            git rebase origin/development
+            if git push origin HEAD:development; then
+              echo "Signal scan report and journal state persisted."
+              exit 0
+            fi
+            echo "Push race; retry $attempt/5."
+            sleep $((attempt * 2))
+          done
+          echo "Unable to persist scan state after five attempts."
+          exit 1
+
+      - name: Upload scan report as a fallback artifact
+        if: always() && hashFiles('data/live/latest_signal_scan.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-signal-scan-${{ github.run_id }}
+          path: |
+            data/live/latest_signal_scan.json
+            database/ai_signal_engine.db
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Mark run failed if scanning or persistence failed
+        if: always() && (steps.scan.outcome == 'failure' || steps.persist.outcome == 'failure')
+        run: |
+          echo "Signal scan or persistence failed. Check the job log and uploaded artifact."
+          exit 1
