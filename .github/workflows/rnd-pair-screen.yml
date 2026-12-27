@@ -26,7 +26,8 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install pandas
-      - run: python -m py_compile RnD/pair_indicator_screen.py
+      - run: python -m py_compile RnD/pair_indicator_screen.py RnD/multi_stage_indicator_screen.py
+      - run: python -m unittest RnD.test_multi_stage_indicator_screen
       - run: python -m RnD.pair_indicator_screen --start 2024-01-01 --symbols BTCUSDT ETHUSDT SOLUSDT XRPUSDT ZECUSDT BNBUSDT DOGEUSDT NEARUSDT TRXUSDT UNIUSDT
       - uses: actions/upload-artifact@v4
         if: always()
