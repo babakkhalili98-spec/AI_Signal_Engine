@@ -1,7 +1,7 @@
 name: R&D independent indicator combination stages
 on:
   push:
-    branches: [development]
+    branches: [research-diagnostic-first10]
     paths:
       - 'RnD/pair_indicator_screen.py'
       - 'RnD/multi_stage_indicator_screen.py'
@@ -11,7 +11,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: rnd-independent-stage-screen
+  group: rnd-independent-stage-screen-first10
   cancel-in-progress: false
 jobs:
   screen:
@@ -21,13 +21,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: development
+          ref: research-diagnostic-first10
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: python -m pip install pandas
       - run: python -m py_compile RnD/pair_indicator_screen.py
-      - run: python -m RnD.pair_indicator_screen
+      - run: python -m RnD.pair_indicator_screen --symbols BTCUSDT ETHUSDT SOLUSDT XRPUSDT ZECUSDT BNBUSDT DOGEUSDT NEARUSDT TRXUSDT UNIUSDT
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -43,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: development
+          ref: research-diagnostic-first10
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -57,7 +57,7 @@ jobs:
           test -f data/research/input/summary.json
           python -m py_compile RnD/multi_stage_indicator_screen.py
       - name: Run only stage 3
-        run: python -m RnD.multi_stage_indicator_screen --stage 3 --input data/research/input --output data/research/stage3
+        run: python -m RnD.multi_stage_indicator_screen --stage 3 --input data/research/input --output data/research/stage3 --symbols BTCUSDT ETHUSDT SOLUSDT XRPUSDT ZECUSDT BNBUSDT DOGEUSDT NEARUSDT TRXUSDT UNIUSDT
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -73,7 +73,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: development
+          ref: research-diagnostic-first10
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -87,7 +87,7 @@ jobs:
           test -f data/research/input/summary.json
           python -m py_compile RnD/multi_stage_indicator_screen.py
       - name: Run only stage 4
-        run: python -m RnD.multi_stage_indicator_screen --stage 4 --input data/research/input --output data/research/stage4
+        run: python -m RnD.multi_stage_indicator_screen --stage 4 --input data/research/input --output data/research/stage4 --symbols BTCUSDT ETHUSDT SOLUSDT XRPUSDT ZECUSDT BNBUSDT DOGEUSDT NEARUSDT TRXUSDT UNIUSDT
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -103,7 +103,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: development
+          ref: research-diagnostic-first10
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -117,7 +117,7 @@ jobs:
           test -f data/research/input/summary.json
           python -m py_compile RnD/multi_stage_indicator_screen.py
       - name: Run only stage 5
-        run: python -m RnD.multi_stage_indicator_screen --stage 5 --input data/research/input --output data/research/stage5
+        run: python -m RnD.multi_stage_indicator_screen --stage 5 --input data/research/input --output data/research/stage5 --symbols BTCUSDT ETHUSDT SOLUSDT XRPUSDT ZECUSDT BNBUSDT DOGEUSDT NEARUSDT TRXUSDT UNIUSDT
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -133,7 +133,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: development
+          ref: research-diagnostic-first10
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -147,7 +147,7 @@ jobs:
           test -f data/research/input/summary.json
           python -m py_compile RnD/multi_stage_indicator_screen.py
       - name: Run only stage 6
-        run: python -m RnD.multi_stage_indicator_screen --stage 6 --input data/research/input --output data/research/stage6
+        run: python -m RnD.multi_stage_indicator_screen --stage 6 --input data/research/input --output data/research/stage6 --symbols BTCUSDT ETHUSDT SOLUSDT XRPUSDT ZECUSDT BNBUSDT DOGEUSDT NEARUSDT TRXUSDT UNIUSDT
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -163,7 +163,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: development
+          ref: research-diagnostic-first10
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -177,7 +177,7 @@ jobs:
           test -f data/research/input/summary.json
           python -m py_compile RnD/multi_stage_indicator_screen.py
       - name: Run only stage 7
-        run: python -m RnD.multi_stage_indicator_screen --stage 7 --input data/research/input --output data/research/stage7
+        run: python -m RnD.multi_stage_indicator_screen --stage 7 --input data/research/input --output data/research/stage7 --symbols BTCUSDT ETHUSDT SOLUSDT XRPUSDT ZECUSDT BNBUSDT DOGEUSDT NEARUSDT TRXUSDT UNIUSDT
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -193,7 +193,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: development
+          ref: research-diagnostic-first10
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -207,7 +207,7 @@ jobs:
           test -f data/research/input/summary.json
           python -m py_compile RnD/multi_stage_indicator_screen.py
       - name: Run only stage 8
-        run: python -m RnD.multi_stage_indicator_screen --stage 8 --input data/research/input --output data/research/stage8
+        run: python -m RnD.multi_stage_indicator_screen --stage 8 --input data/research/input --output data/research/stage8 --symbols BTCUSDT ETHUSDT SOLUSDT XRPUSDT ZECUSDT BNBUSDT DOGEUSDT NEARUSDT TRXUSDT UNIUSDT
       - uses: actions/upload-artifact@v4
         if: always()
         with:
