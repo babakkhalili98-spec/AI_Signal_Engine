@@ -165,7 +165,7 @@ def metric(mask,ret,lo,hi):
     pos=x[x>0].sum(); neg=-x[x<0].sum()
     return {"n":int(len(x)),"mean_pct":float(x.mean()),"median_pct":float(np.median(x)),
             "win_rate_pct":float((x>0).mean()*100),
-            "profit_factor":float(pos/neg) if neg>0 else (None if pos==0 else float("inf"))}
+            "profit_factor":float(pos/neg) if neg>0 else None}
 
 def rank_metric(m):
     if m["median_pct"] is None: return -1e9
@@ -246,7 +246,7 @@ def main():
     ap.add_argument("--timeframes",nargs="*",default=list(TFS),choices=TFS)
     ap.add_argument("--smoke",action="store_true",help="limit archive retrieval to one month and one timeframe")
     args=ap.parse_args()
-    end=args.end or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    end=args.end or (datetime.now(timezone.utc).date()+timedelta(days=1)).strftime("%Y-%m-%d")
     start=args.start
     tfs=args.timeframes
     if args.smoke:
