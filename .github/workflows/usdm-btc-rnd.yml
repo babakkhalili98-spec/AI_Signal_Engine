@@ -1,0 +1,39 @@
+name: BTCUSDT USD-M Futures R&D
+on:
+  push:
+    branches: [research-diagnostic-first10]
+    paths:
+      - 'RnD/usdm_futures_btc_research.py'
+      - '.github/workflows/usdm-btc-rnd.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: usdm-btcusdt-rnd
+  cancel-in-progress: false
+jobs:
+  stage2:
+    name: BTCUSDT — 2 indicators + independent helper filters
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research-diagnostic-first10
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install --upgrade pandas numpy requests
+      - name: Compile research runner
+        run: python -m py_compile RnD/usdm_futures_btc_research.py
+      - name: Fetch Binance USD-M Futures and run Stage 2
+        run: python -m RnD.usdm_futures_btc_research --stage 2 --start 2024-01-01
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: usdm-btcusdt-stage2-${{ github.run_id }}
+          path: |
+            data/research/usdm_btc/
+            data/usdm_futures/BTCUSDT/
+          retention-days: 90
