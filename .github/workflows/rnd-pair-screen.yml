@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: development
+          ref: research-diagnostic-first10
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -43,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: development
+          ref: research-diagnostic-first10
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -73,7 +73,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: development
+          ref: research-diagnostic-first10
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -103,7 +103,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: development
+          ref: research-diagnostic-first10
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -133,7 +133,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: development
+          ref: research-diagnostic-first10
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -163,7 +163,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: development
+          ref: research-diagnostic-first10
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -193,7 +193,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: development
+          ref: research-diagnostic-first10
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
