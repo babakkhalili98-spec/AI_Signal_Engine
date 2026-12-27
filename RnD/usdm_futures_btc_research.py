@@ -83,8 +83,12 @@ def load_candles(tf,start,end,cache):
     d.to_csv(path,index=False)
     return d
 
-def cross_up(a,b): return (a>b)&(a.shift(1)<=b.shift(1))
-def cross_dn(a,b): return (a<b)&(a.shift(1)>=b.shift(1))
+def cross_up(a,b):
+    bp=b.shift(1) if hasattr(b,"shift") else b
+    return (a>b)&(a.shift(1)<=bp)
+def cross_dn(a,b):
+    bp=b.shift(1) if hasattr(b,"shift") else b
+    return (a<b)&(a.shift(1)>=bp)
 
 def indicators(d):
     c,h,l,v=d.close,d.high,d.low,d.volume
