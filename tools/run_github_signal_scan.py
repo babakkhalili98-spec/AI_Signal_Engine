@@ -35,7 +35,7 @@ def main() -> int:
     start_clock = time.monotonic()
     capture = StringIO()
     handler = logging.StreamHandler(capture)
-    handler.setLevel(logging.WARNING)
+    handler.setLevel(logging.ERROR)
     root_logger = logging.getLogger()
     root_logger.addHandler(handler)
 
@@ -85,17 +85,17 @@ def main() -> int:
         candidates = engine.scanner.sort_signals(candidates or [])
         processed = engine.process_selected_signals(candidates)
 
-        warning_lines = [
+        error_lines = [
             line.strip()
             for line in capture.getvalue().splitlines()
             if line.strip()
         ]
-        report["warnings"] = warning_lines[-100:]
+        report["warnings"] = error_lines[-100:]
         report["candidate_count"] = len(candidates)
         report["issued_count"] = len(processed)
         report["new_signals"] = json_safe(processed)
 
-        if warning_lines or len(processed) != len(candidates):
+        if error_lines or len(processed) != len(candidates):
             report["status"] = "PARTIAL_FAILURE"
             report["error"] = (
                 "Warnings occurred during scanning or not all candidates "
