@@ -22,14 +22,17 @@ def split_stats(mask, signed, bounds):
           "hit_rate":float((vals>0).mean()) if len(vals) else None}
     return out
 
-def rank_key(row):
-    m=row["metrics"]["validation"]
+def rank_key(row, stage):
+    # Validation is touched only once, at the final stage.
+    m=row["metrics"]["validation" if stage == 8 else "train"]
     return (m["median_forward_return"] is not None,
       m["median_forward_return"] if m["median_forward_return"] is not None else -1,
       m["samples"])
 
-def eligible(metrics):
-    return min(metrics["train"]["samples"],metrics["validation"]["samples"])>=MIN_EVENTS
+def eligible(metrics, stage):
+    if metrics["train"]["samples"] < MIN_EVENTS:
+        return False
+    return stage != 8 or metrics["validation"]["samples"] >= MIN_EVENTS
 
 def read_inputs(root):
     data={}
@@ -45,6 +48,8 @@ def main():
     ap.add_argument("--input",required=True)
     ap.add_argument("--output",required=True)
     ap.add_argument("--symbols",nargs="*")
+    ap.add_argument("--start",default="2024-01-01")
+    ap.add_argument("--end",default=None)
     args=ap.parse_args()
     inputs=read_inputs(args.input)
     manifest=json.loads(Path("RnD/binance_vision_universe_100.json").read_text())
@@ -59,7 +64,7 @@ def main():
           if filename not in inputs: raise RuntimeError("Missing previous-stage scope artifact")
           prev=inputs[filename]
           if prev.get("status")!="DONE": raise RuntimeError("Previous-stage scope not DONE")
-          frame=pd.DataFrame(reader.load_candles(symbol,tf,validate_gaps=True))
+          frame=pd.DataFrame(reader.load_candles(symbol,tf,start=args.start,end=args.end,validate_gaps=True))
           frame=frame.sort_values("timestamp",kind="stable").reset_index(drop=True); n=len(frame)
           if n<250: raise RuntimeError("Insufficient candles")
           a,b=int(n*.6),int(n*.8)
@@ -108,7 +113,7 @@ def main():
                   if helper not in helpers: return None
                   mask &= helpers[helper].fillna(False).astype(bool)
                 m=split_stats(mask,signed,bounds)
-                if not eligible(m):
+                if not eligible(m,args.stage):
                   totals["insufficient_sample_candidates"]+=1
                   return None
                 return {**c,"indicators":sorted(inds),"stage":args.stage,"families":[family(x) for x in sorted(inds)],"metrics":m}
@@ -135,8 +140,8 @@ def main():
               unique={}
               for row in expanded:
                 sig=(tuple(row["indicators"]),row.get("helper_filter"))
-                if sig not in unique or rank_key(row)>rank_key(unique[sig]): unique[sig]=row
-              ranked=sorted(unique.values(),key=rank_key,reverse=True)
+                if sig not in unique or rank_key(row,args.stage)>rank_key(unique[sig],args.stage): unique[sig]=row
+              ranked=sorted(unique.values(),key=lambda row:rank_key(row,args.stage),reverse=True)
               base=[x for x in ranked if not x.get("helper_filter")][:BEAM_WIDTH]
               helper=[x for x in ranked if x.get("helper_filter")][:HELPER_BEAM]
               beam=base+helper
@@ -148,7 +153,7 @@ def main():
                 "minimum_events_each_train_validation":MIN_EVENTS}
           with gzip.open(outdir/filename,"wt",encoding="utf-8") as f:
             json.dump({"status":"DONE","stage":args.stage,"symbol":symbol,"timeframe":tf,
-              "candle_count":n,"results":results},f,allow_nan=False)
+              "candle_count":n,"first_timestamp":int(frame["timestamp"].iloc[0]),"last_timestamp":int(frame["timestamp"].iloc[-1]),"date_range":{"start_inclusive":args.start,"end_exclusive":args.end},"results":results},f,allow_nan=False)
           statuses.append({"symbol":symbol,"timeframe":tf,"status":"DONE","candles":n})
         except Exception as e:
           statuses.append({"symbol":symbol,"timeframe":tf,"status":"ERROR","error":f"{type(e).__name__}: {e}"})
@@ -157,7 +162,8 @@ def main():
       "scopes_processed":sum(x["status"]=="DONE" for x in statuses),"scope_errors":sum(x["status"]!="DONE" for x in statuses),
       **totals,"beam_width":BEAM_WIDTH,"helper_beam":HELPER_BEAM,
       "helpers":"10 helper filters tested independently; max one helper per candidate",
-      "selection_policy":"Train/validation minimum event gate; validation-only ranking; OOS held out",
+      "selection_policy":"Train-only screening/ranking in stages 3-7; validation gate/ranking only at stage 8; OOS held out", 
+      "date_range":{"start_inclusive":args.start,"end_exclusive":args.end},
       "indicator_variants":"Only Stage-2 selected single-indicator variants (from standalone-qualified families) are expanded",
       "research_only":True,"dna_transfer":"Requires explicit user approval; none performed",
       "orders_or_production_changes":False,"data_source":"Canonical Binance Spot archive only"}
