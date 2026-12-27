@@ -13,8 +13,8 @@ concurrency:
   group: usdm-btcusdt-rnd
   cancel-in-progress: false
 jobs:
-  stage2:
-    name: BTCUSDT — 2 indicators + independent helper filters
+  btc-usdm-stages-2-to-8:
+    name: BTCUSDT — 2 to 8 indicators, 9 timeframes, BUY/SELL
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -24,15 +24,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install --upgrade pandas numpy requests
-      - name: Compile research runner
+      - name: Install research dependencies
+        run: python -m pip install --upgrade pandas numpy requests
+      - name: Compile
         run: python -m py_compile RnD/usdm_futures_btc_research.py
-      - name: Fetch Binance USD-M Futures and run Stage 2
-        run: python -m RnD.usdm_futures_btc_research --stage 2 --start 2024-01-01
-      - uses: actions/upload-artifact@v4
+      - name: Archive and logic smoke test (one timeframe, one month)
+        run: python -m RnD.usdm_futures_btc_research --smoke --start 2024-01-01 --timeframes 15m
+      - name: Full BTCUSDT USD-M Futures research — stages 2 through 8
+        run: python -m RnD.usdm_futures_btc_research --start 2024-01-01
+      - name: Upload full results and source data
+        uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: usdm-btcusdt-stage2-${{ github.run_id }}
+          name: btcusdt-usdm-stages2to8-${{ github.run_id }}
           path: |
             data/research/usdm_btc/
             data/usdm_futures/BTCUSDT/
