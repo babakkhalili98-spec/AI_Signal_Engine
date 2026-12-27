@@ -52,7 +52,7 @@ def main() -> int:
         "candidate_count": 0,
         "issued_count": 0,
         "new_signals": [],
-        "warnings": [],
+        "errors": [],
         "error": None,
         "live_trading_enabled": False,
     }
@@ -90,7 +90,7 @@ def main() -> int:
             for line in capture.getvalue().splitlines()
             if line.strip()
         ]
-        report["warnings"] = error_lines[-100:]
+        report["errors"] = error_lines[-100:]
         report["candidate_count"] = len(candidates)
         report["issued_count"] = len(processed)
         report["new_signals"] = json_safe(processed)
@@ -98,7 +98,7 @@ def main() -> int:
         if error_lines or len(processed) != len(candidates):
             report["status"] = "PARTIAL_FAILURE"
             report["error"] = (
-                "Warnings occurred during scanning or not all candidates "
+                "Errors occurred during scanning or not all candidates "
                 "were successfully saved to the signal journal."
             )
         elif processed:
@@ -111,7 +111,7 @@ def main() -> int:
     except Exception as exc:
         report["status"] = "ERROR"
         report["error"] = f"{type(exc).__name__}: {exc}"
-        report["warnings"] = [
+        report["errors"] = [
             line.strip()
             for line in capture.getvalue().splitlines()
             if line.strip()
