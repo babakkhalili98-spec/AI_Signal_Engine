@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import json
 import time
 import zipfile
 from datetime import date, datetime, timedelta, timezone
@@ -132,8 +133,8 @@ def download_one(session, symbol, interval, start, end_exclusive, out_dir):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--symbols", default="BTCUSDT",
-                        help="Comma-separated Binance USD-M symbols, e.g. BTCUSDT,ETHUSDT")
+    parser.add_argument("--symbols", default="",
+                        help="Comma-separated override; blank uses the checked-in top-100 universe")
     parser.add_argument("--start", default="2024-01-01")
     parser.add_argument("--end", default=None, help="Exclusive UTC date; defaults to tomorrow")
     parser.add_argument("--out", default="data/binance_usdm_klines")
@@ -146,7 +147,16 @@ def main():
     if end_exclusive <= start:
         raise SystemExit("--end must be later than --start")
 
-    symbols = sorted({item.strip().upper() for item in args.symbols.split(",") if item.strip()})
+    if args.symbols.strip():
+        symbols = sorted({item.strip().upper() for item in args.symbols.split(",") if item.strip()})
+    else:
+        universe_path = Path("RnD/config/usdm_top100_symbols.json")
+        if not universe_path.exists():
+            raise SystemExit(f"Missing symbol universe file: {universe_path}")
+        universe = json.loads(universe_path.read_text(encoding="utf-8"))
+        symbols = [item["symbol"] for item in universe["symbols"]]
+        if len(symbols) != 100:
+            raise SystemExit(f"Expected 100 symbols in default universe, found {len(symbols)}")
     if not symbols:
         raise SystemExit("At least one symbol is required")
 
