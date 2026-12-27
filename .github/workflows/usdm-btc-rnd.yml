@@ -11,7 +11,7 @@ permissions:
   actions: read
 concurrency:
   group: usdm-btcusdt-rnd
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   btc-usdm-stages-2-to-8:
     name: BTCUSDT — 2 to 8 indicators, 9 timeframes, BUY/SELL
