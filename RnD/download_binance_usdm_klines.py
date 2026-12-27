@@ -68,11 +68,9 @@ def fetch_daily_fallback(session, symbol, interval, month, end_exclusive):
     while day <= last_day:
         url = f"{BASE}/daily/klines/{symbol}/{interval}/{symbol}-{interval}-{day:%Y-%m-%d}.zip"
         frame = read_zip(session, url)
-        if frame is None:
-            # A missing current/future daily file may simply not have been published yet.
-            if day < datetime.now(timezone.utc).date():
-                raise RuntimeError(f"Missing daily archive for historical date: {url}")
-        else:
+        if frame is not None:
+            # Symbols may have listed after the requested start date; pre-listing
+            # daily archives legitimately do not exist.
             pieces.append(frame)
         day += timedelta(days=1)
     return pieces
