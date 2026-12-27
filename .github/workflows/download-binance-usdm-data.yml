@@ -50,8 +50,8 @@ jobs:
 
       - name: Download historical data
         env:
-          SYMBOLS: \${{ github.event.inputs.symbols || 'BTCUSDT' }}
-          START_DATE: \${{ github.event.inputs.start_date || '2024-01-01' }}
+          SYMBOLS: ${{ github.event.inputs.symbols }}
+          START_DATE: ${{ github.event.inputs.start_date || '2024-01-01' }}
         run: |
           python RnD/download_binance_usdm_klines.py \
             --symbols "$SYMBOLS" \
@@ -62,7 +62,7 @@ jobs:
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: binance-usdm-klines-\${{ github.run_id }}
+          name: binance-usdm-klines-${{ github.run_id }}
           path: data/binance_usdm_klines/
           if-no-files-found: error
           retention-days: 90
