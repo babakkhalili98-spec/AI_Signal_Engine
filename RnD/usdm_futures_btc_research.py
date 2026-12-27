@@ -1,161 +1,267 @@
-"""Isolated BTCUSDT USD-M Futures R&D. No production imports, orders, or DNA writes."""
-import argparse, itertools, json, time
+"""BTCUSDT Binance USD-M Futures staged indicator R&D. Research only; never trades or edits production DNA."""
+from __future__ import annotations
+import argparse, itertools, json, time, zipfile, io, hashlib
 from pathlib import Path
+from datetime import datetime, timezone, timedelta
+import requests
 import numpy as np
 import pandas as pd
-import requests
 
-BASE="https://fapi.binance.com/fapi/v1/klines"
-TFS={"15m":"15m","30m":"30m","1h":"1h","2h":"2h","4h":"4h","6h":"6h","8h":"8h","12h":"12h","1d":"1d"}
+BASE="https://data.binance.vision/data/futures/um"
+TFS=("15m","30m","1h","2h","4h","6h","8h","12h","1d")
 HORIZONS=(1,3,6,12)
-FEE_SLIPPAGE_PCT=0.12
 MIN_EVENTS=30
-FAMILIES=("EMA","SMA","RSI","MACD","ROC","CCI","BOLL","ADX")
-def candles(tf,start,end):
-    p=Path("data/usdm_futures/BTCUSDT"); p.mkdir(parents=True,exist_ok=True)
-    f=p/(tf+".csv")
-    if f.exists():
-        d=pd.read_csv(f)
-        if len(d) and int(d.open_time.iloc[0])<=start and int(d.open_time.iloc[-1])>=end-1:
-            return d
-    rows=[]; cur=start; sess=requests.Session()
-    while cur<end:
-        r=sess.get(BASE,params={"symbol":"BTCUSDT","interval":tf,"startTime":cur,"endTime":end,"limit":1500},timeout=30)
-        r.raise_for_status(); a=r.json()
-        if not a: break
-        rows.extend(a); nxt=int(a[-1][0])+1
-        if nxt<=cur: raise RuntimeError("Pagination did not advance")
-        cur=nxt
-        if len(a)<1500: break
-        time.sleep(.08)
-    cols=["open_time","open","high","low","close","volume","close_time","quote_volume","trades","taker_base","taker_quote","ignore"]
-    d=pd.DataFrame(rows,columns=cols)
-    if d.empty: raise RuntimeError("No futures candles returned")
-    for c in ("open","high","low","close","volume"): d[c]=pd.to_numeric(d[c],errors="coerce")
-    now=int(time.time()*1000); d=d[d.close_time<now].drop_duplicates("open_time").sort_values("open_time")
-    d.to_csv(f,index=False); return d
-def catalog(d):
+FEE_SLIPPAGE_PCT=0.12
+BEAM=60
+COLS=["open_time","open","high","low","close","volume","close_time","quote_volume","trades","taker_base","taker_quote","ignore"]
+
+def month_iter(start,end):
+    x=pd.Timestamp(start).replace(day=1)
+    z=pd.Timestamp(end).replace(day=1)
+    while x<=z:
+        yield x
+        x=x+pd.offsets.MonthBegin(1)
+
+def fetch_zip(url, session):
+    r=session.get(url,timeout=60)
+    if r.status_code==404: return None
+    r.raise_for_status()
+    with zipfile.ZipFile(io.BytesIO(r.content)) as z:
+        names=[n for n in z.namelist() if n.lower().endswith(".csv")]
+        if not names: raise RuntimeError(f"No CSV in archive {url}")
+        with z.open(names[0]) as f:
+            d=pd.read_csv(f,header=None)
+    if d.shape[1] < 6: raise RuntimeError(f"Malformed archive: {url}")
+    if d.shape[1] >= 12: d=d.iloc[:,:12]; d.columns=COLS
+    else:
+        d=d.iloc[:,:6]; d.columns=COLS[:6]
+    return d
+
+def load_candles(tf,start,end,cache):
+    cache.mkdir(parents=True,exist_ok=True)
+    path=cache/f"{tf}.csv"
+    start_ms=int(pd.Timestamp(start,tz="UTC").timestamp()*1000)
+    end_ms=int(pd.Timestamp(end,tz="UTC").timestamp()*1000)
+    if path.exists():
+        d=pd.read_csv(path)
+        if len(d) and int(d.open_time.min())<=start_ms and int(d.open_time.max())>=end_ms-1:
+            return d[(d.open_time>=start_ms)&(d.open_time<end_ms)].copy()
+    s=requests.Session(); s.headers.update({"User-Agent":"AI_Signal_Engine-RnD/1.0"})
+    pieces=[]
+    months=list(month_iter(start,end))
+    current=pd.Timestamp.now(tz="UTC").replace(day=1).tz_localize(None)
+    for m in months:
+        monthly_url=f"{BASE}/monthly/klines/BTCUSDT/{tf}/BTCUSDT-{tf}-{m:%Y-%m}.zip"
+        d=fetch_zip(monthly_url,s)
+        if d is None and m>=current:
+            # Current month is published as daily archives.
+            day=m
+            last=min(pd.Timestamp(end).normalize(),pd.Timestamp.now(tz="UTC").tz_localize(None).normalize())
+            while day<=last:
+                u=f"{BASE}/daily/klines/BTCUSDT/{tf}/BTCUSDT-{tf}-{day:%Y-%m-%d}.zip"
+                q=fetch_zip(u,s)
+                if q is not None: pieces.append(q)
+                day+=pd.Timedelta(days=1)
+        elif d is None:
+            raise RuntimeError(f"Missing monthly archive: {monthly_url}")
+        else: pieces.append(d)
+    if not pieces: raise RuntimeError(f"No archive candles for {tf}")
+    d=pd.concat(pieces,ignore_index=True)
+    for c in ("open_time","close_time","trades"):
+        if c in d: d[c]=pd.to_numeric(d[c],errors="coerce")
+    for c in ("open","high","low","close","volume"):
+        d[c]=pd.to_numeric(d[c],errors="coerce")
+    d=d.dropna(subset=["open_time","open","high","low","close"]).drop_duplicates("open_time").sort_values("open_time")
+    now=int(time.time()*1000)
+    d=d[(d.open_time>=start_ms)&(d.open_time<end_ms)&(d.close_time<now)].reset_index(drop=True)
+    # Strict timestamp continuity check for fixed-duration intervals.
+    ms={"15m":900000,"30m":1800000,"1h":3600000,"2h":7200000,"4h":14400000,"6h":21600000,"8h":28800000,"12h":43200000,"1d":86400000}[tf]
+    gaps=np.diff(d.open_time.to_numpy(dtype=np.int64))
+    if len(gaps) and np.any(gaps!=ms):
+        bad=int(np.sum(gaps!=ms))
+        raise RuntimeError(f"{tf}: {bad} missing/irregular candle intervals; refusing silent gap fill")
+    d.to_csv(path,index=False)
+    return d
+
+def cross_up(a,b): return (a>b)&(a.shift(1)<=b.shift(1))
+def cross_dn(a,b): return (a<b)&(a.shift(1)>=b.shift(1))
+
+def indicators(d):
     c,h,l,v=d.close,d.high,d.low,d.volume
     out={}
-    def cross(a,b,up=True):
-        return (a>b)&(a.shift(1)<=b.shift(1)) if up else (a<b)&(a.shift(1)>=b.shift(1))
-    for fast,slow in ((5,20),(10,30),(20,50)):
-        a=c.ewm(span=fast,adjust=False).mean(); b=c.ewm(span=slow,adjust=False).mean()
-        out[f"EMA_{fast}_{slow}"]=(cross(a,b),cross(a,b,False))
-    for fast,slow in ((10,30),(20,50)):
-        a=c.rolling(fast).mean(); b=c.rolling(slow).mean()
-        out[f"SMA_{fast}_{slow}"]=(cross(a,b),cross(a,b,False))
-    delta=c.diff(); gain=delta.clip(lower=0).ewm(alpha=1/14,adjust=False).mean(); loss=(-delta.clip(upper=0)).ewm(alpha=1/14,adjust=False).mean()
+    for f,s in ((5,20),(10,30),(20,50)):
+        a=c.ewm(span=f,adjust=False).mean(); b=c.ewm(span=s,adjust=False).mean()
+        out[f"EMA{f}_{s}"]=(cross_up(a,b),cross_dn(a,b))
+    for f,s in ((10,30),(20,50)):
+        a=c.rolling(f).mean(); b=c.rolling(s).mean()
+        out[f"SMA{f}_{s}"]=(cross_up(a,b),cross_dn(a,b))
+    delta=c.diff(); gain=delta.clip(lower=0).ewm(alpha=1/14,adjust=False).mean()
+    loss=(-delta.clip(upper=0)).ewm(alpha=1/14,adjust=False).mean()
     rsi=100-100/(1+gain/loss.replace(0,np.nan))
-    out["RSI_cross30"]=(cross(rsi,30),cross(rsi,70,False))
-    for fast,slow,sig in ((12,26,9),(8,21,5)):
-        m=c.ewm(span=fast,adjust=False).mean()-c.ewm(span=slow,adjust=False).mean(); s=m.ewm(span=sig,adjust=False).mean()
-        out[f"MACD_{fast}_{slow}_{sig}"]=(cross(m,s),cross(m,s,False))
+    out["RSI14_30_70"]=(cross_up(rsi,30),cross_dn(rsi,70))
+    for f,s,g in ((12,26,9),(8,21,5)):
+        m=c.ewm(span=f,adjust=False).mean()-c.ewm(span=s,adjust=False).mean()
+        sig=m.ewm(span=g,adjust=False).mean()
+        out[f"MACD{f}_{s}_{g}"]=(cross_up(m,sig),cross_dn(m,sig))
     for n in (10,20,40):
-        roc=c.pct_change(n)
-        out[f"ROC_{n}"]=(cross(roc,0),cross(roc,0,False))
+        r=c.pct_change(n)
+        out[f"ROC{n}"]=(cross_up(r,0),cross_dn(r,0))
     tp=(h+l+c)/3
     for n in (14,20):
-        ma=tp.rolling(n).mean(); md=(tp-ma).abs().rolling(n).mean(); cci=(tp-ma)/(0.015*md.replace(0,np.nan))
-        out[f"CCI_{n}"]=(cross(cci,-100),cross(cci,100,False))
+        ma=tp.rolling(n).mean(); md=(tp-ma).abs().rolling(n).mean()
+        z=(tp-ma)/(0.015*md.replace(0,np.nan))
+        out[f"CCI{n}"]=(cross_up(z,-100),cross_dn(z,100))
     for n,k in ((20,2.0),(20,2.5)):
         ma=c.rolling(n).mean(); sd=c.rolling(n).std()
-        out[f"BOLL_{n}_{k}"]=(cross(c,ma-k*sd),cross(c,ma+k*sd,False))
+        out[f"BB{n}_{k}"]=(cross_up(c,ma-k*sd),cross_dn(c,ma+k*sd))
     tr=pd.concat([h-l,(h-c.shift()).abs(),(l-c.shift()).abs()],axis=1).max(axis=1)
     atr=tr.ewm(alpha=1/14,adjust=False).mean()
-    up=h.diff(); dn=-l.diff(); pdm=up.where((up>dn)&(up>0),0); mdm=dn.where((dn>up)&(dn>0),0)
-    pdi=100*pdm.ewm(alpha=1/14,adjust=False).mean()/atr
-    mdi=100*mdm.ewm(alpha=1/14,adjust=False).mean()/atr
-    dx=100*(pdi-mdi).abs()/(pdi+mdi).replace(0,np.nan); adx=dx.ewm(alpha=1/14,adjust=False).mean()
-    out["ADX20"]=(cross(adx,20)&(pdi>mdi),cross(adx,20)&(mdi>pdi))
+    up=h.diff(); dn=-l.diff()
+    p=100*up.where((up>dn)&(up>0),0).ewm(alpha=1/14,adjust=False).mean()/atr
+    m=100*dn.where((dn>up)&(dn>0),0).ewm(alpha=1/14,adjust=False).mean()/atr
+    dx=100*(p-m).abs()/(p+m).replace(0,np.nan)
+    adx=dx.ewm(alpha=1/14,adjust=False).mean()
+    out["ADX20"]=(cross_up(adx,20)&(p>m),cross_up(adx,20)&(m>p))
     return {k:(a.fillna(False).to_numpy(bool),b.fillna(False).to_numpy(bool)) for k,(a,b) in out.items()}
-def helpers(d):
+
+def helper_filters(d):
     c,h,l,v=d.close,d.high,d.low,d.volume
     tr=pd.concat([h-l,(h-c.shift()).abs(),(l-c.shift()).abs()],axis=1).max(axis=1)
     atr=tr.ewm(alpha=1/14,adjust=False).mean()/c
-    rank=atr.rolling(100,min_periods=50).rank(pct=True)
+    ar=atr.rolling(100,min_periods=50).rank(pct=True)
     e=c.ewm(span=50,adjust=False).mean(); slope=e.pct_change(5)
     vm=v/v.rolling(20).mean()
-    return {
-      "EMA50_uptrend":((c>e)&(slope>0)).to_numpy(bool),
-      "EMA50_downtrend":((c<e)&(slope<0)).to_numpy(bool),
-      "ATR_top30pct":(rank>=.70).to_numpy(bool),
-      "ATR_bottom30pct":(rank<=.30).to_numpy(bool),
-      "Volume_1p5x":(vm>=1.5).to_numpy(bool),
-      "Volume_2x":(vm>=2).to_numpy(bool),
-      "ADX_regime_20":(adx_calc(h,l,c)>=20).to_numpy(bool),
+    adx=indicators(d)["ADX20"]
+    # Regime helper uses ADX level, not the ADX entry signal.
+    up=h.diff(); dn=-l.diff()
+    p=up.where((up>dn)&(up>0),0).ewm(alpha=1/14,adjust=False).mean()
+    m=dn.where((dn>up)&(dn>0),0).ewm(alpha=1/14,adjust=False).mean()
+    dx=100*(p-m).abs()/(p+m).replace(0,np.nan)
+    adx_level=dx.ewm(alpha=1/14,adjust=False).mean()
+    raw={
+      "EMA50_uptrend":(c>e)&(slope>0),
+      "EMA50_downtrend":(c<e)&(slope<0),
+      "ATR_high_volatility":ar>=.70,
+      "ATR_low_volatility":ar<=.30,
+      "Volume_1p5x":vm>=1.5,
+      "Volume_2x":vm>=2.0,
+      "ADX_regime_ge20":adx_level>=20,
+      "ADX_regime_lt20":adx_level<20,
     }
-def adx_calc(h,l,c):
-    tr=pd.concat([h-l,(h-c.shift()).abs(),(l-c.shift()).abs()],axis=1).max(axis=1)
-    atr=tr.ewm(alpha=1/14,adjust=False).mean(); u=h.diff(); dn=-l.diff()
-    p=100*u.where((u>dn)&(u>0),0).ewm(alpha=1/14,adjust=False).mean()/atr
-    m=100*dn.where((dn>u)&(dn>0),0).ewm(alpha=1/14,adjust=False).mean()/atr
-    return (100*(p-m).abs()/(p+m).replace(0,np.nan)).ewm(alpha=1/14,adjust=False).mean()
-def stat(mask,ret,lo,hi):
-    x=ret[lo:hi][mask[lo:hi]]; x=x[np.isfinite(x)]
-    return {"n":int(len(x)),"mean":float(x.mean()) if len(x) else None,"median":float(np.median(x)) if len(x) else None,"win":float((x>0).mean()) if len(x) else None}
-def run_scope(d,tf,stage):
-    n=len(d); a=int(n*.6); b=int(n*.8); sig=catalog(d); helpm=helpers(d)
-    fam={k:k.split("_")[0] for k in sig}
-    close=d.close.to_numpy(float); out=[]
-    prev=[]
-    # Stage 2 generates pairs; later stages expand the prior-stage train-ranked beam.
-    for direction,di in (("BUY",0),("SELL",1)):
-      for horizon in HORIZONS:
-        ret=np.full(n,np.nan); ret[:-horizon]=(close[horizon:]/close[:-horizon]-1)*(1 if di==0 else -1)*100-FEE_SLIPPAGE_PCT
-        if stage==2:
-          parents=[]
-          for x,y in itertools.combinations(sig,2):
-            if fam[x]==fam[y]: continue
-            mask=sig[x][di]&sig[y][di]
-            tr=stat(mask,ret,0,a-horizon)
-            if tr["n"]>=MIN_EVENTS and tr["median"] is not None and tr["median"]>0:
-              parents.append({"inds":[x,y],"helper":None,"train":tr["median"]})
-              for hn,hm in helpm.items():
-                m=mask&hm; z=stat(m,ret,0,a-horizon)
-                if z["n"]>=MIN_EVENTS and z["median"] is not None and z["median"]>0:
-                  parents.append({"inds":[x,y],"helper":hn,"train":z["median"]})
-        else:
-          parents=prev.get((direction,horizon),[])
-        expanded=[]; seen=set()
-        for p in parents:
-          used={fam[x] for x in p["inds"]}
-          for x in sig:
-            if fam[x] in used: continue
-            inds=sorted(p["inds"]+[x]); key=(tuple(inds),p["helper"])
+    return {k:x.fillna(False).to_numpy(bool) for k,x in raw.items()}
+
+def make_returns(d,h):
+    # Signal is known at candle i close; enter at candle i+1 open; exit at close of i+h.
+    o=d.open.to_numpy(float); c=d.close.to_numpy(float); n=len(d)
+    r=np.full(n,np.nan)
+    valid=np.arange(n-h)>=0
+    idx=np.arange(n-h)
+    r[idx]=(c[idx+h]/o[idx+1]-1)*100
+    return r-FEE_SLIPPAGE_PCT
+
+def metric(mask,ret,lo,hi):
+    m=mask[lo:hi]&np.isfinite(ret[lo:hi]); x=ret[lo:hi][m]
+    if not len(x): return {"n":0,"mean":None,"median":None,"win_rate":None,"profit_factor":None}
+    pos=x[x>0].sum(); neg=-x[x<0].sum()
+    return {"n":int(len(x)),"mean_pct":float(x.mean()),"median_pct":float(np.median(x)),
+            "win_rate_pct":float((x>0).mean()*100),
+            "profit_factor":float(pos/neg) if neg>0 else (None if pos==0 else float("inf"))}
+
+def rank_metric(m):
+    if m["median_pct"] is None: return -1e9
+    return m["median_pct"]
+
+def evaluate(mask,ret,a,b,h):
+    # Purge horizon-adjacent observations at both split boundaries.
+    tr=metric(mask,ret,0,max(0,a-h))
+    va=metric(mask,ret,min(len(mask),a+h),max(min(len(mask),a+h),b-h))
+    oo=metric(mask,ret,min(len(mask),b+h),max(min(len(mask),b+h),len(mask)-h))
+    return tr,va,oo
+
+def run_tf(d,tf):
+    n=len(d); a=int(n*.6); b=int(n*.8)
+    sig=indicators(d); helpers=helper_filters(d)
+    family={k:k.split("_")[0].split("0")[0] for k in sig}
+    # Explicit family map to ensure parameter variants from the same family never stack.
+    family={k:("EMA" if k.startswith("EMA") else "SMA" if k.startswith("SMA") else "RSI" if k.startswith("RSI") else "MACD" if k.startswith("MACD") else "ROC" if k.startswith("ROC") else "CCI" if k.startswith("CCI") else "BB" if k.startswith("BB") else "ADX") for k in sig}
+    scopes=[]
+    for di,direction in enumerate(("BUY","SELL")):
+      for h in HORIZONS:
+        ret=make_returns(d,h)
+        # Each seed is 2 distinct indicator families; helper is an independent optional filter.
+        seed_candidates=[]; seen=set(); evaluated2=0
+        names=list(sig)
+        for x,y in itertools.combinations(names,2):
+          if family[x]==family[y]: continue
+          base=sig[x][di]&sig[y][di]; evaluated2+=1
+          variants=[(None,base)]+[(hn,base&hm) for hn,hm in helpers.items()]
+          for hn,mask in variants:
+            key=((x,y),hn)
             if key in seen: continue
-            seen.add(key); mask=np.ones(n,dtype=bool)
-            for z in inds: mask &= sig[z][di]
-            if p["helper"]: mask &= helpm[p["helper"]]
-            tr=stat(mask,ret,0,a-horizon)
-            if tr["n"]<MIN_EVENTS or tr["median"] is None or tr["median"]<=0: continue
-            expanded.append({"inds":inds,"helper":p["helper"],"train":tr["median"]})
-            if p["helper"] is None:
-              for hn,hm in helpm.items():
-                mk=mask&hm; st=stat(mk,ret,0,a-horizon)
-                k2=(tuple(inds),hn)
-                if k2 not in seen and st["n"]>=MIN_EVENTS and st["median"] is not None and st["median"]>0:
-                  seen.add(k2); expanded.append({"inds":inds,"helper":hn,"train":st["median"]})
-        expanded.sort(key=lambda z:z["train"],reverse=True)
-        beam=expanded[:80]
-        prev[(direction,horizon)]=beam
+            seen.add(key); tr,va,oo=evaluate(mask,ret,a,b,h)
+            if tr["n"]>=MIN_EVENTS and rank_metric(tr)>0:
+              seed_candidates.append({"indicators":[x,y],"helper":hn,"train_score":rank_metric(tr)})
+        seed_candidates.sort(key=lambda z:z["train_score"],reverse=True)
+        beam=seed_candidates[:BEAM]
+        stage_summaries=[{"stage":2,"evaluated":evaluated2,"eligible":len(seed_candidates),"retained":len(beam)}]
+        stage_beams={2:beam}
+        for stage in range(3,9):
+          expanded=[]; dedup=set(); eval_count=0
+          for p in beam:
+            used={family[z] for z in p["indicators"]}
+            for x in names:
+              if family[x] in used: continue
+              inds=tuple(sorted(p["indicators"]+[x]))
+              key=(inds,p["helper"])
+              if key in dedup: continue
+              dedup.add(key); eval_count+=1
+              mask=np.ones(n,dtype=bool)
+              for z in inds: mask &= sig[z][di]
+              if p["helper"]: mask &= helpers[p["helper"]]
+              tr,va,oo=evaluate(mask,ret,a,b,h)
+              if tr["n"]>=MIN_EVENTS and rank_metric(tr)>0:
+                expanded.append({"indicators":list(inds),"helper":p["helper"],"train_score":rank_metric(tr)})
+          expanded.sort(key=lambda z:z["train_score"],reverse=True)
+          beam=expanded[:BEAM]; stage_beams[stage]=beam
+          stage_summaries.append({"stage":stage,"evaluated":eval_count,"eligible":len(expanded),"retained":len(beam)})
+          if not beam: break
+        # Final selection is validation-only among stage-8 train beam; OOS remains untouched.
         final=[]
-        for p in beam:
+        for p in stage_beams.get(8,[]):
           mask=np.ones(n,dtype=bool)
-          for z in p["inds"]: mask &= sig[z][di]
-          if p["helper"]: mask &= helpm[p["helper"]]
-          final.append({**p,"train":stat(mask,ret,0,a-horizon),"validation":stat(mask,ret,a,b-horizon),"oos":stat(mask,ret,b,n-horizon)})
-        out.append({"direction":direction,"horizon":horizon,"input_parent_count":len(parents),"evaluated_count":len(expanded),"retained_count":len(final),"top":final[:80]})
-    return out
+          for z in p["indicators"]: mask &= sig[z][di]
+          if p["helper"]: mask &= helpers[p["helper"]]
+          tr,va,oo=evaluate(mask,ret,a,b,h)
+          if va["n"]>=MIN_EVENTS:
+            final.append({"indicators":p["indicators"],"helper":p["helper"],"train":tr,"validation":va,"oos":oo})
+        final.sort(key=lambda z:(z["validation"]["median_pct"] if z["validation"]["median_pct"] is not None else -1e9),reverse=True)
+        scopes.append({"direction":direction,"horizon":h,"stage_counts":stage_summaries,"stage8_validation_qualified":len(final),"top_validation":final[:20]})
+    return {"candles":n,"first_open_utc":pd.to_datetime(d.open_time.iloc[0],unit="ms",utc=True).isoformat(),
+            "last_open_utc":pd.to_datetime(d.open_time.iloc[-1],unit="ms",utc=True).isoformat(),"scopes":scopes}
+
 def main():
-    ap=argparse.ArgumentParser(); ap.add_argument("--stage",type=int,default=2,choices=range(2,8)); ap.add_argument("--start",default="2024-01-01"); ap.add_argument("--end",default=None); args=ap.parse_args()
-    start=int(pd.Timestamp(args.start,tz="UTC").timestamp()*1000); end=int(pd.Timestamp(args.end,tz="UTC").timestamp()*1000) if args.end else int(time.time()*1000)
-    results={"symbol":"BTCUSDT","market":"BINANCE_USDM_FUTURES","stage":args.stage,"start":args.start,"timeframes":{},"cost_assumption":{"round_trip_pct":FEE_SLIPPAGE_PCT,"note":"illustrative only; funding excluded"},"selection":"Train-only screening; validation/OOS reported, not used to select","research_only":True}
-    for tf in TFS:
-      d=candles(tf,start,end)
-      if len(d)<500: raise RuntimeError(f"{tf}: insufficient candles {len(d)}")
-      results["timeframes"][tf]={"candles":len(d),"first":pd.to_datetime(d.open_time.iloc[0],unit="ms",utc=True).isoformat(),"last":pd.to_datetime(d.open_time.iloc[-1],unit="ms",utc=True).isoformat(),"results":run_scope(d,tf,args.stage)}
-    p=Path("data/research/usdm_btc"); p.mkdir(parents=True,exist_ok=True)
-    (p/f"stage{args.stage}.json").write_text(json.dumps(results,indent=2,allow_nan=False))
-    print(json.dumps({"stage":args.stage,"symbol":"BTCUSDT","timeframes":{k:v["candles"] for k,v in results["timeframes"].items()},"artifact":str(p/f"stage{args.stage}.json")},indent=2))
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--start",default="2024-01-01")
+    ap.add_argument("--end",default=None)
+    ap.add_argument("--timeframes",nargs="*",default=list(TFS),choices=TFS)
+    ap.add_argument("--smoke",action="store_true",help="limit archive retrieval to one month and one timeframe")
+    args=ap.parse_args()
+    end=args.end or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    start=args.start
+    tfs=args.timeframes
+    if args.smoke:
+      end=(pd.Timestamp(start)+pd.Timedelta(days=31)).strftime("%Y-%m-%d")
+      tfs=tfs[:1]
+    cache=Path("data/usdm_futures/BTCUSDT")
+    result={"symbol":"BTCUSDT","market":"Binance USDⓈ-M perpetual futures","data_source":"Binance Public Data archive (futures/um/klines)","start":start,"end_exclusive":end,"timeframes":{},"method":{"splits":"chronological 60/20/20; horizon-purged","signal":"candle-close signal, next-candle-open entry, close exit at horizon","horizons":list(HORIZONS),"cost_round_trip_pct":FEE_SLIPPAGE_PCT,"cost_note":"illustrative fee+slippage estimate; user fee tier, funding, liquidation, spread and market impact not modeled","min_events_per_train_validation":MIN_EVENTS,"selection":"Train-only beam expansion stages 2-8; Validation-only final qualification; OOS reported, never used for selection","combination":"strict AND; at most one variant from each of eight indicator families; independent helper filter carried as separate candidate dimension","beam_width":BEAM},"research_only":True}
+    for tf in tfs:
+      d=load_candles(tf,start,end,cache)
+      if len(d)<500: raise RuntimeError(f"{tf}: only {len(d)} candles; require >=500")
+      result["timeframes"][tf]=run_tf(d,tf)
+      print(json.dumps({"timeframe":tf,"candles":len(d),"scope_count":len(result["timeframes"][tf]["scopes"])}),flush=True)
+    out=Path("data/research/usdm_btc"); out.mkdir(parents=True,exist_ok=True)
+    target=out/"btc_usdm_futures_stages2to8.json"
+    target.write_text(json.dumps(result,indent=2,allow_nan=False))
+    print(json.dumps({"completed_timeframes":list(result["timeframes"]),"report":str(target)},indent=2),flush=True)
+
 if __name__=="__main__": main()
