@@ -1,7 +1,7 @@
 name: R&D independent indicator combination stages
 on:
   push:
-    branches: [development]
+    branches: [development, research-diagnostic-first10]
     paths:
       - 'RnD/pair_indicator_screen.py'
       - 'RnD/multi_stage_indicator_screen.py'
