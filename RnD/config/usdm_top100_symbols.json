@@ -1,0 +1,406 @@
+{
+  "as_of_utc": "2026-12-27",
+  "selection": "Top 100 by Binance USD-M rolling 24h quoteVolume among TRADING COIN-underlying USDT-margined PERPETUAL contracts",
+  "symbols": [
+    {
+      "symbol": "BTCUSDT",
+      "quote_volume_24h": 6489091460.78
+    },
+    {
+      "symbol": "ETHUSDT",
+      "quote_volume_24h": 4178493940.4
+    },
+    {
+      "symbol": "ZECUSDT",
+      "quote_volume_24h": 712095685.91
+    },
+    {
+      "symbol": "SOLUSDT",
+      "quote_volume_24h": 573817242.5193
+    },
+    {
+      "symbol": "MAGMAUSDT",
+      "quote_volume_24h": 434878055.98784
+    },
+    {
+      "symbol": "SKYAIUSDT",
+      "quote_volume_24h": 379667191.686
+    },
+    {
+      "symbol": "BIGTIMEUSDT",
+      "quote_volume_24h": 362170108.086601
+    },
+    {
+      "symbol": "XRPUSDT",
+      "quote_volume_24h": 256378507.9401
+    },
+    {
+      "symbol": "TAOUSDT",
+      "quote_volume_24h": 200359292.07
+    },
+    {
+      "symbol": "HYPEUSDT",
+      "quote_volume_24h": 175791286.28489
+    },
+    {
+      "symbol": "BTWUSDT",
+      "quote_volume_24h": 175546961.8386
+    },
+    {
+      "symbol": "STRKUSDT",
+      "quote_volume_24h": 154686060.359192
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "quote_volume_24h": 145021071.04696
+    },
+    {
+      "symbol": "INITUSDT",
+      "quote_volume_24h": 133975656.96198
+    },
+    {
+      "symbol": "BLESSUSDT",
+      "quote_volume_24h": 130666847.951549
+    },
+    {
+      "symbol": "HOMEUSDT",
+      "quote_volume_24h": 128222950.71905
+    },
+    {
+      "symbol": "NEARUSDT",
+      "quote_volume_24h": 111857493.739
+    },
+    {
+      "symbol": "BNBUSDT",
+      "quote_volume_24h": 111614217.199
+    },
+    {
+      "symbol": "1000PEPEUSDT",
+      "quote_volume_24h": 110242238.9870478
+    },
+    {
+      "symbol": "UNIUSDT",
+      "quote_volume_24h": 100465349.906
+    },
+    {
+      "symbol": "MOVEUSDT",
+      "quote_volume_24h": 97478047.042463
+    },
+    {
+      "symbol": "IDUSDT",
+      "quote_volume_24h": 95812319.5734
+    },
+    {
+      "symbol": "ENAUSDT",
+      "quote_volume_24h": 89064060.04686
+    },
+    {
+      "symbol": "SAHARAUSDT",
+      "quote_volume_24h": 83224822.774577
+    },
+    {
+      "symbol": "DYMUSDT",
+      "quote_volume_24h": 82746043.993051
+    },
+    {
+      "symbol": "CATIUSDT",
+      "quote_volume_24h": 81063421.02137
+    },
+    {
+      "symbol": "PIEVERSEUSDT",
+      "quote_volume_24h": 77484427.3505
+    },
+    {
+      "symbol": "ADAUSDT",
+      "quote_volume_24h": 69659617.8842
+    },
+    {
+      "symbol": "IDOLUSDT",
+      "quote_volume_24h": 63306203.992613
+    },
+    {
+      "symbol": "SUIUSDT",
+      "quote_volume_24h": 60778034.16158
+    },
+    {
+      "symbol": "AIOTUSDT",
+      "quote_volume_24h": 54083861.93165
+    },
+    {
+      "symbol": "WLDUSDT",
+      "quote_volume_24h": 50957344.1839
+    },
+    {
+      "symbol": "ATUSDT",
+      "quote_volume_24h": 50876338.96371
+    },
+    {
+      "symbol": "GWEIUSDT",
+      "quote_volume_24h": 48410972.49325
+    },
+    {
+      "symbol": "RIVERUSDT",
+      "quote_volume_24h": 45954207.40602
+    },
+    {
+      "symbol": "PUMPUSDT",
+      "quote_volume_24h": 45659517.183595
+    },
+    {
+      "symbol": "TRUTHUSDT",
+      "quote_volume_24h": 44518593.378742
+    },
+    {
+      "symbol": "XMRUSDT",
+      "quote_volume_24h": 42366458.29
+    },
+    {
+      "symbol": "LINKUSDT",
+      "quote_volume_24h": 41869965.841
+    },
+    {
+      "symbol": "PIXELUSDT",
+      "quote_volume_24h": 41782522.78211
+    },
+    {
+      "symbol": "AVAXUSDT",
+      "quote_volume_24h": 36514944.145
+    },
+    {
+      "symbol": "MEUSDT",
+      "quote_volume_24h": 36413819.545092
+    },
+    {
+      "symbol": "LTCUSDT",
+      "quote_volume_24h": 33615444.41
+    },
+    {
+      "symbol": "ICNTUSDT",
+      "quote_volume_24h": 31265026.2464
+    },
+    {
+      "symbol": "AAVEUSDT",
+      "quote_volume_24h": 30724713.566
+    },
+    {
+      "symbol": "BELUSDT",
+      "quote_volume_24h": 30326954.06283
+    },
+    {
+      "symbol": "ONDOUSDT",
+      "quote_volume_24h": 28956148.10224
+    },
+    {
+      "symbol": "VVVUSDT",
+      "quote_volume_24h": 27992062.82295
+    },
+    {
+      "symbol": "DIAUSDT",
+      "quote_volume_24h": 26683300.6135
+    },
+    {
+      "symbol": "FILUSDT",
+      "quote_volume_24h": 26385722.26147
+    },
+    {
+      "symbol": "BEATUSDT",
+      "quote_volume_24h": 25611558.62053
+    },
+    {
+      "symbol": "ALGOUSDT",
+      "quote_volume_24h": 24562161.162902
+    },
+    {
+      "symbol": "PLAYUSDT",
+      "quote_volume_24h": 23726616.746854
+    },
+    {
+      "symbol": "OUSDT",
+      "quote_volume_24h": 23408213.4561
+    },
+    {
+      "symbol": "ARBUSDT",
+      "quote_volume_24h": 23060821.576438
+    },
+    {
+      "symbol": "PIPPINUSDT",
+      "quote_volume_24h": 21442371.40492
+    },
+    {
+      "symbol": "TRUMPUSDT",
+      "quote_volume_24h": 21233831.658817
+    },
+    {
+      "symbol": "INJUSDT",
+      "quote_volume_24h": 21086538.0649
+    },
+    {
+      "symbol": "CFGUSDT",
+      "quote_volume_24h": 21049706.50712
+    },
+    {
+      "symbol": "LITUSDT",
+      "quote_volume_24h": 20787463.5931
+    },
+    {
+      "symbol": "POWERUSDT",
+      "quote_volume_24h": 20257306.99742
+    },
+    {
+      "symbol": "FETUSDT",
+      "quote_volume_24h": 19899823.10003
+    },
+    {
+      "symbol": "JELLYJELLYUSDT",
+      "quote_volume_24h": 19613732.79827
+    },
+    {
+      "symbol": "PROMUSDT",
+      "quote_volume_24h": 19502538.0696
+    },
+    {
+      "symbol": "BCHUSDT",
+      "quote_volume_24h": 19122785.91
+    },
+    {
+      "symbol": "CAPUSDT",
+      "quote_volume_24h": 17653853.20915
+    },
+    {
+      "symbol": "DOTUSDT",
+      "quote_volume_24h": 16968734.10938
+    },
+    {
+      "symbol": "FIGHTUSDT",
+      "quote_volume_24h": 16858235.736099
+    },
+    {
+      "symbol": "EVAAUSDT",
+      "quote_volume_24h": 16453304.26313
+    },
+    {
+      "symbol": "我踏马来了USDT",
+      "quote_volume_24h": 15417683.448904
+    },
+    {
+      "symbol": "EDENUSDT",
+      "quote_volume_24h": 15221216.05333
+    },
+    {
+      "symbol": "SYNUSDT",
+      "quote_volume_24h": 14361755.69992
+    },
+    {
+      "symbol": "XLMUSDT",
+      "quote_volume_24h": 14135473.38819
+    },
+    {
+      "symbol": "COWUSDT",
+      "quote_volume_24h": 13928920.9781
+    },
+    {
+      "symbol": "1000SHIBUSDT",
+      "quote_volume_24h": 13887045.563638
+    },
+    {
+      "symbol": "ICPUSDT",
+      "quote_volume_24h": 13453170.86
+    },
+    {
+      "symbol": "USELESSUSDT",
+      "quote_volume_24h": 13414398.16007
+    },
+    {
+      "symbol": "FOGOUSDT",
+      "quote_volume_24h": 13342616.195311
+    },
+    {
+      "symbol": "龙虾USDT",
+      "quote_volume_24h": 13212762.957496
+    },
+    {
+      "symbol": "MONUSDT",
+      "quote_volume_24h": 12494155.341841
+    },
+    {
+      "symbol": "MIRAUSDT",
+      "quote_volume_24h": 12389928.09161
+    },
+    {
+      "symbol": "TIAUSDT",
+      "quote_volume_24h": 11860259.5445
+    },
+    {
+      "symbol": "HBARUSDT",
+      "quote_volume_24h": 11536037.35747
+    },
+    {
+      "symbol": "API3USDT",
+      "quote_volume_24h": 11099758.0553
+    },
+    {
+      "symbol": "TRXUSDT",
+      "quote_volume_24h": 10904066.00401
+    },
+    {
+      "symbol": "HOLOUSDT",
+      "quote_volume_24h": 10341299.06175
+    },
+    {
+      "symbol": "ZROUSDT",
+      "quote_volume_24h": 10003040.76209
+    },
+    {
+      "symbol": "SUPERUSDT",
+      "quote_volume_24h": 9932074.9385
+    },
+    {
+      "symbol": "APTUSDT",
+      "quote_volume_24h": 9520911.79739
+    },
+    {
+      "symbol": "FRAXUSDT",
+      "quote_volume_24h": 9478435.2623
+    },
+    {
+      "symbol": "EULUSDT",
+      "quote_volume_24h": 9413642.45158
+    },
+    {
+      "symbol": "XAIUSDT",
+      "quote_volume_24h": 9410614.632731
+    },
+    {
+      "symbol": "CRVUSDT",
+      "quote_volume_24h": 9244100.72761
+    },
+    {
+      "symbol": "PONSUSDT",
+      "quote_volume_24h": 9010519.6163
+    },
+    {
+      "symbol": "MMTUSDT",
+      "quote_volume_24h": 8980893.4667
+    },
+    {
+      "symbol": "COLLECTUSDT",
+      "quote_volume_24h": 8811432.32117
+    },
+    {
+      "symbol": "OPUSDT",
+      "quote_volume_24h": 8793079.90167
+    },
+    {
+      "symbol": "ORCAUSDT",
+      "quote_volume_24h": 8662352.3194
+    },
+    {
+      "symbol": "ZILUSDT",
+      "quote_volume_24h": 8482274.2182361
+    },
+    {
+      "symbol": "ASTERUSDT",
+      "quote_volume_24h": 8459857.035
+    }
+  ]
+}
