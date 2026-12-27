@@ -12,7 +12,7 @@ permissions:
   actions: read
 concurrency:
   group: rnd-independent-stage-screen
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   screen:
     name: Stage 2 - pairs and independent helpers
