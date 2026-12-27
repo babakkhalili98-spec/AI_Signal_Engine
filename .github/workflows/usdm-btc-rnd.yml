@@ -7,7 +7,7 @@ on:
       - '.github/workflows/usdm-btc-rnd.yml'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   actions: read
 concurrency:
   group: usdm-btcusdt-rnd
@@ -32,6 +32,16 @@ jobs:
         run: python -m RnD.usdm_futures_btc_research --smoke --start 2024-01-01 --timeframes 15m
       - name: Full BTCUSDT USD-M Futures research — stages 2 through 8
         run: python -m RnD.usdm_futures_btc_research --start 2024-01-01
+      - name: Commit auditable R&D summary to research branch
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/research/usdm_btc/btc_usdm_futures_stages2to8.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Add BTCUSDT USD-M Futures stages 2-8 R&D results"
+            git push origin research-diagnostic-first10
+          fi
       - name: Upload full results and source data
         uses: actions/upload-artifact@v4
         if: always()
