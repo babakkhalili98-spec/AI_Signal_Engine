@@ -262,6 +262,33 @@ def main():
     out=Path("data/research/usdm_btc"); out.mkdir(parents=True,exist_ok=True)
     target=out/"btc_usdm_futures_stages2to8.json"
     target.write_text(json.dumps(result,indent=2,allow_nan=False))
-    print(json.dumps({"completed_timeframes":list(result["timeframes"]),"report":str(target)},indent=2),flush=True)
+    lines=["# BTCUSDT Binance USD-M Futures R&D — stages 2 to 8","",
+      f"- Data: Binance Public Data USD-M Futures klines; {start} through {end} (end exclusive)",
+      f"- Timeframes completed: {', '.join(result['timeframes'])}",
+      "- Directions: BUY and SELL; horizons: 1, 3, 6, 12 candles",
+      "- Candidate construction: strict AND; one variant per indicator family; optional independent helper filter",
+      "- Selection: Train-only beam; Validation-only final qualification; OOS never used for selection",
+      f"- Illustrative round-trip cost deduction: {FEE_SLIPPAGE_PCT:.3f}% (funding, liquidation, market impact and account-specific fees not modeled)",
+      f"- Beam width: {BEAM}; minimum events per Train/Validation: {MIN_EVENTS}", "",
+      "## Stage-8 validation-qualified candidates",""]
+    qualified=0
+    for tf,td in result["timeframes"].items():
+      lines += [f"### {tf}",""]
+      for scope in td["scopes"]:
+        counts=" | ".join(f"S{z['stage']}: eval {z['evaluated']}, eligible {z['eligible']}, retained {z['retained']}" for z in scope["stage_counts"])
+        lines += [f"**{scope['direction']} / horizon {scope['horizon']}** — {counts}",
+                  f"Validation-qualified: {scope['stage8_validation_qualified']}",""]
+        for rank,c in enumerate(scope["top_validation"][:5],1):
+          qualified+=1
+          lines += [f"{rank}. `{', '.join(c['indicators'])}`; helper: `{c['helper'] or 'none'}`",
+            f"   - Train: n={c['train']['n']}, mean={c['train']['mean_pct']}, median={c['train']['median_pct']}, win={c['train']['win_rate_pct']}%",
+            f"   - Validation: n={c['validation']['n']}, mean={c['validation']['mean_pct']}, median={c['validation']['median_pct']}, win={c['validation']['win_rate_pct']}%",
+            f"   - OOS (report-only): n={c['oos']['n']}, mean={c['oos']['mean_pct']}, median={c['oos']['median_pct']}, win={c['oos']['win_rate_pct']}%",""]
+    lines += ["## Interpretation","",
+      f"Number of top-five candidate records shown: {qualified}. A candidate is not considered robust solely because its OOS return is positive; Train and Validation consistency, sample size, costs and independent follow-up are required.",
+      "This is a research screen, not a complete futures execution backtest. No operational DNA, live signal logic, capital allocation or orders are changed."]
+    report=out/"btc_usdm_futures_stages2to8.md"
+    report.write_text("\n".join(lines)+"\n")
+    print(json.dumps({"completed_timeframes":list(result["timeframes"]),"report":str(target),"markdown":str(report),"validation_qualified_top5_records":qualified},indent=2),flush=True)
 
 if __name__=="__main__": main()
