@@ -44,13 +44,14 @@ def main():
     ap.add_argument("--root",default="data/historical/binance_vision_100_all")
     ap.add_argument("--input",required=True)
     ap.add_argument("--output",required=True)
+    ap.add_argument("--symbols",nargs="*")
     args=ap.parse_args()
     inputs=read_inputs(args.input)
     manifest=json.loads(Path("RnD/binance_vision_universe_100.json").read_text())
-    symbols=[str(x).upper() for x in manifest["symbols"]]
+    symbols=[str(x).upper() for x in (args.symbols or manifest["symbols"])]
     reader=CanonicalCandleReader(args.root,market="CRYPTO",asset_class="CRYPTO",provider="BINANCE_SPOT")
     outdir=Path(args.output); outdir.mkdir(parents=True,exist_ok=True)
-    statuses=[]; totals={"input_candidates":0,"eligible_candidates":0,"no_input_groups":0}
+    statuses=[]; totals={"input_candidates":0,"eligible_candidates":0,"no_input_groups":0,"no_parent_candidate_groups":0,"no_remaining_family_variant_groups":0,"candidate_evaluations":0,"insufficient_sample_candidates":0}
     for symbol in symbols:
       for tf in TIMEFRAMES:
         filename=f"{symbol}_{tf}.json.gz"
@@ -74,23 +75,30 @@ def main():
                 seeds=[]
                 for p in prev_group.get("pairs",[]):
                   inds=p.get("indicators",[])
-                  if len(inds)==2: seeds.append({"indicators":inds,"helper_filter":None})
+                  if len(inds)==2: seeds.append({"indicators":sorted(inds),"helper_filter":None})
                 for p in prev_group.get("pair_plus_helpers",[]):
                   inds=p.get("indicators",[]); h=p.get("helper_filter")
-                  if len(inds)==2 and h in helpers: seeds.append({"indicators":inds,"helper_filter":h})
+                  if len(inds)==2 and h in helpers: seeds.append({"indicators":sorted(inds),"helper_filter":h})
               else:
                 selected=prev_group.get("selected_single_variants_by_family",{})
                 seeds=prev_group.get("top_candidates",[])
               variants={fam:[v for v in vals if v in masks] for fam,vals in selected.items()}
               variants={k:v for k,v in variants.items() if v}
               if not seeds or not variants:
-                results[sk]={"status":"NO_ELIGIBLE_INPUT","stage":args.stage,"candidate_count":0,"top_candidates":[]}
-                totals["no_input_groups"]+=1; continue
+                reason="NO_PARENT_CANDIDATES" if not seeds else "NO_REMAINING_FAMILY_VARIANTS"
+                results[sk]={"status":reason,"stage":args.stage,"candidate_count":0,"top_candidates":[],
+                  "input_candidate_count":len(seeds),"available_family_count":len(variants),
+                  "used_families":sorted({family(x) for c in seeds for x in c.get("indicators",[])})}
+                totals["no_input_groups"]+=1
+                totals["no_parent_candidate_groups"]+=int(not seeds)
+                totals["no_remaining_family_variant_groups"]+=int(bool(seeds) and not variants)
+                continue
               totals["input_candidates"]+=len(seeds)
               signed=close.shift(-horizon)/close-1
               if direction=="SELL": signed=-signed
               bounds={"train":(0,max(0,a-horizon)),"validation":(a,max(a,b-horizon)),"oos":(b,max(b,n-horizon))}
               def evaluate(c):
+                totals["candidate_evaluations"]+=1
                 inds=c["indicators"]
                 if len(inds)!=args.stage or any(x not in masks for x in inds): return None
                 mask=masks[inds[0]][direction].copy()
@@ -100,7 +108,10 @@ def main():
                   if helper not in helpers: return None
                   mask &= helpers[helper].fillna(False).astype(bool)
                 m=split_stats(mask,signed,bounds)
-                return {**c,"stage":args.stage,"families":[family(x) for x in inds],"metrics":m} if eligible(m) else None
+                if not eligible(m):
+                  totals["insufficient_sample_candidates"]+=1
+                  return None
+                return {**c,"indicators":sorted(inds),"stage":args.stage,"families":[family(x) for x in sorted(inds)],"metrics":m}
               expanded=[]; seen=set()
               for parent in seeds:
                 inds=parent.get("indicators",[])
@@ -109,7 +120,7 @@ def main():
                 for fam,names in variants.items():
                   if fam in used: continue
                   for name in names:
-                    newinds=inds+[name]
+                    newinds=sorted(inds+[name])
                     sig=(tuple(newinds),parent.get("helper_filter"))
                     if sig not in seen:
                       seen.add(sig); row=evaluate({"indicators":newinds,"helper_filter":parent.get("helper_filter")})
@@ -117,7 +128,7 @@ def main():
                     # Helper filters are independent branches; never stack helpers.
                     if parent.get("helper_filter") is None:
                       for hn in helpers:
-                        hs=(tuple(newinds),hn)
+                        hs=(tuple(sorted(newinds)),hn)
                         if hs in seen: continue
                         seen.add(hs); row=evaluate({"indicators":newinds,"helper_filter":hn})
                         if row: expanded.append(row)
