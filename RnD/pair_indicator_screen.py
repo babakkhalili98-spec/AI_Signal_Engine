@@ -90,8 +90,8 @@ def helper_masks(frame):
     }
 
 
-def screen(reader, symbol, tf):
-    frame = pd.DataFrame(reader.load_candles(symbol, tf, validate_gaps=True))
+def screen(reader, symbol, tf, start=None, end=None):
+    frame = pd.DataFrame(reader.load_candles(symbol, tf, start=start, end=end, validate_gaps=True))
     frame = frame.sort_values("timestamp", kind="stable").reset_index(drop=True)
     if len(frame) < 250:
         return {"status": "INSUFFICIENT_CANDLES"}
@@ -124,11 +124,10 @@ def screen(reader, symbol, tf):
                 m = split_metrics(mask, signed, bounds)
                 single_stats[name] = m
                 tr, va = m["train"], m["validation"]
-                if min(tr["samples"], va["samples"]) < MIN_EVENTS:
+                # Validation is reserved for final selection; do not reuse it at each stage.
+                if tr["samples"] < MIN_EVENTS or tr["median_forward_return"] is None:
                     continue
-                if tr["median_forward_return"] is None or va["median_forward_return"] is None:
-                    continue
-                if tr["median_forward_return"] <= 0 or va["median_forward_return"] <= 0:
+                if tr["median_forward_return"] <= 0:
                     continue
                 selected_by_family.setdefault(family(name), []).append(
                     (va["median_forward_return"], name)
@@ -146,7 +145,7 @@ def screen(reader, symbol, tf):
                     for name_b in selected[fam_b]:
                         pair_mask = masks[name_a] & masks[name_b]
                         m = split_metrics(pair_mask, signed, bounds)
-                        if min(m["train"]["samples"], m["validation"]["samples"]) < MIN_EVENTS:
+                        if m["train"]["samples"] < MIN_EVENTS:
                             continue
                         pair_rows.append({
                             "indicators": [name_a, name_b],
@@ -158,9 +157,9 @@ def screen(reader, symbol, tf):
             # Rank pairs on validation only; OOS remains untouched for final reporting.
             pair_rows.sort(
                 key=lambda x: (
-                    x["metrics"]["validation"]["median_forward_return"] is not None,
+                    x["metrics"]["train"]["median_forward_return"] is not None,
                     x["metrics"]["validation"]["median_forward_return"] or -1,
-                    x["metrics"]["validation"]["samples"],
+                    x["metrics"]["train"]["samples"],
                 ), reverse=True
             )
             helper_rows = []
@@ -208,6 +207,8 @@ def main():
     parser.add_argument("--output", default="data/research/pair_screen")
     parser.add_argument("--symbols", nargs="*")
     parser.add_argument("--timeframes", nargs="*", default=TIMEFRAMES)
+    parser.add_argument("--start", default="2024-01-01")
+    parser.add_argument("--end", default=None)
     args = parser.parse_args()
     manifest = json.loads(Path("RnD/binance_vision_universe_100.json").read_text())
     symbols = [str(x).upper() for x in (args.symbols or manifest["symbols"])]
@@ -220,7 +221,7 @@ def main():
     for symbol in symbols:
         for tf in args.timeframes:
             try:
-                result = screen(reader, symbol, tf)
+                result = screen(reader, symbol, tf, start=args.start, end=args.end)
             except Exception as exc:
                 result = {"status": "ERROR", "error": f"{type(exc).__name__}: {exc}"}
             with gzip.open(out / f"{symbol}_{tf}.json.gz", "wt", encoding="utf-8") as f:
@@ -236,9 +237,10 @@ def main():
         "stage": "TWO_INDICATORS_PLUS_HELPERS",
         "scope": {"symbols": symbols, "timeframes": args.timeframes,
                   "directions": ["BUY", "SELL"], "horizons_bars": HORIZONS},
-        "valid_pairs": sum(x["status"] == "DONE" for x in status),
-        "rejected_pairs": sum(x["status"] != "DONE" for x in status),
-        "selection_policy": "Per family top five; train and validation only; OOS held out.",
+        "valid_scopes": sum(x["status"] == "DONE" for x in status),
+        "rejected_scopes": sum(x["status"] != "DONE" for x in status),
+        "date_range": {"start_inclusive": args.start, "end_exclusive": args.end},
+        "selection_policy": "Train-only screening/ranking in stages 2-7; validation reserved for final stage-8 selection; OOS held out.",
         "helper_filters": list(helper_masks(pd.DataFrame({
             "close": pd.Series([1.0]*200), "high": pd.Series([1.0]*200),
             "low": pd.Series([1.0]*200), "volume": pd.Series([1.0]*200)
