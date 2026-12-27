@@ -1,0 +1,68 @@
+name: Download Binance USD-M Futures Historical Data
+
+on:
+  workflow_dispatch:
+    inputs:
+      symbols:
+        description: "Comma-separated USD-M symbols (default BTCUSDT)"
+        required: true
+        default: "BTCUSDT"
+        type: string
+      start_date:
+        description: "First UTC date to download (YYYY-MM-DD)"
+        required: true
+        default: "2024-01-01"
+        type: string
+  push:
+    branches: [research-diagnostic-first10]
+    paths:
+      - "RnD/download_binance_usdm_klines.py"
+      - ".github/workflows/download-binance-usdm-data.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: binance-usdm-data-download
+  cancel-in-progress: false
+
+jobs:
+  download:
+    name: Download USD-M klines from Binance Public Data
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research-diagnostic-first10
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pandas requests
+
+      - name: Compile downloader
+        run: python -m py_compile RnD/download_binance_usdm_klines.py
+
+      - name: Download historical data
+        env:
+          SYMBOLS: \${{ github.event.inputs.symbols || 'BTCUSDT' }}
+          START_DATE: \${{ github.event.inputs.start_date || '2024-01-01' }}
+        run: |
+          python RnD/download_binance_usdm_klines.py \
+            --symbols "$SYMBOLS" \
+            --start "$START_DATE" \
+            --out data/binance_usdm_klines
+
+      - name: Upload downloaded datasets
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: binance-usdm-klines-\${{ github.run_id }}
+          path: data/binance_usdm_klines/
+          if-no-files-found: error
+          retention-days: 90
