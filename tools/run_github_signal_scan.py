@@ -49,6 +49,7 @@ def main() -> int:
         "scan_completed_at_utc": None,
         "symbols_expected": 0,
         "timeframes": [],
+        "data_preflight": None,
         "candidate_count": 0,
         "issued_count": 0,
         "new_signals": [],
@@ -76,6 +77,27 @@ def main() -> int:
 
         report["symbols_expected"] = len(engine.symbols)
         report["timeframes"] = list(engine.timeframes)
+
+        # Prove that the live market-data path is responding before interpreting
+        # an empty scan as "no signals".
+        probe = engine.market.get_market_data(
+            symbol=engine.symbols[0],
+            timeframe=engine.timeframes[0],
+            limit=300,
+        )
+        if not isinstance(probe, dict) or not isinstance(probe.get("candles"), list):
+            raise RuntimeError("Market-data preflight failed: no usable OHLCV response")
+        if len(probe["candles"]) < 150:
+            raise RuntimeError(
+                f"Market-data preflight failed: only {len(probe['candles'])} candles; 150 required"
+            )
+        report["data_preflight"] = {
+            "status": "OK",
+            "symbol": engine.symbols[0],
+            "timeframe": engine.timeframes[0],
+            "candles": len(probe["candles"]),
+            "source": probe.get("source", "UNKNOWN"),
+        }
 
         # One complete scan only. Do not start the perpetual desktop loop.
         candidates = engine.scanner.run_all(
