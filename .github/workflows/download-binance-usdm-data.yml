@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       symbols:
-        description: "Comma-separated USD-M symbols (default BTCUSDT)"
-        required: true
-        default: "BTCUSDT"
+        description: "Optional override; blank downloads the checked-in top-100 USDT perpetual universe"
+        required: false
+        default: ""
         type: string
       start_date:
         description: "First UTC date to download (YYYY-MM-DD)"
