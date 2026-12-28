@@ -1,0 +1,199 @@
+"""Research-only broad BTC indicator sweep."""
+from pathlib import Path
+from datetime import datetime, timezone
+import json
+import numpy as np
+import pandas as pd
+from RnD.usdm_futures_btc_research import load_candles, make_returns, metric, FEE_SLIPPAGE_PCT
+
+START=(pd.Timestamp.now(tz="UTC").normalize()-pd.DateOffset(years=3)).strftime("%Y-%m-%d")
+END=(pd.Timestamp.now(tz="UTC").normalize()+pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+TFS=("1h","2h","4h")
+HORIZONS=(3,6)
+FIB=(.236,.382,.5,.618,.786,.888,1.,1.272,1.44,1.618)
+
+def cu(a,b): return ((a>b)&(a.shift(1)<=b.shift(1))).fillna(False)
+def cd(a,b): return ((a<b)&(a.shift(1)>=b.shift(1))).fillna(False)
+def mk(x): return x.fillna(False).to_numpy(bool)
+
+def swings(d,left,right):
+    ph=d.high.shift(right); pl=d.low.shift(right)
+    sh=ph.where(ph.eq(d.high.shift(right).rolling(left+right+1).max())).ffill()
+    sl=pl.where(pl.eq(d.low.shift(right).rolling(left+right+1).min())).ffill()
+    return sh,sl
+
+def pivots(d):
+    x=d.copy(); x["day"]=pd.to_datetime(x.open_time,unit="ms",utc=True).dt.floor("D")
+    q=x.groupby("day").agg(H=("high","max"),L=("low","min"),C=("close","last"))
+    q["P"]=(q.H+q.L+q.C)/3; q["R1"]=2*q.P-q.L; q["S1"]=2*q.P-q.H
+    q["R2"]=q.P+(q.H-q.L); q["S2"]=q.P-(q.H-q.L); q=q.shift(1)
+    days=pd.Index(x.day)
+    return {k:pd.Series(days.map(q[k]),index=x.index,dtype=float) for k in ("P","R1","S1","R2","S2")}
+
+def signals(d,tf):
+    c,h,l,o,v=d.close,d.high,d.low,d.open,d.volume; out={}
+    def add(f,n,b,s): out[n]=(f,mk(b),mk(s))
+    # Structure and SMC: confirmed swings, BOS/CHoCH and gap/order-block proxies.
+    for a,b in ((2,2),(3,3),(5,3),(5,5),(8,5)):
+        sh,sl=swings(d,a,b); bu=cu(c,sh); se=cd(c,sl)
+        add("Structure",f"Structure_swing_{a}_{b}",bu,se)
+        add("SMC",f"SMC_BOS_CHoCH_{a}_{b}",bu,se)
+        add("SMC",f"SMC_OB_{a}_{b}",bu&(c.shift(1)<o.shift(1)),se&(c.shift(1)>o.shift(1)))
+        add("SMC",f"SMC_FVG_{a}_{b}",(l>h.shift(2))&(c>o),(h<l.shift(2))&(c<o))
+    # Daily floor pivots from previous completed UTC day.
+    pv=pivots(d)
+    for k,b,s in (("P",cu(c,pv["P"]),cd(c,pv["P"])),("R1S1",cu(c,pv["S1"]),cd(c,pv["R1"])),("R2S2",cu(c,pv["S2"]),cd(c,pv["R2"]))):
+        add("Pivot",f"Pivot_{k}",b,s)
+    # Ichimoku parameter sets; no forward-displaced spans.
+    for t,k,ss in ((7,22,44),(9,26,52),(10,30,60),(12,36,72)):
+        ten=(h.rolling(t).max()+l.rolling(t).min())/2
+        kij=(h.rolling(k).max()+l.rolling(k).min())/2
+        sa=(ten+kij)/2; sb=(h.rolling(ss).max()+l.rolling(ss).min())/2
+        top=pd.concat([sa,sb],axis=1).max(axis=1); bot=pd.concat([sa,sb],axis=1).min(axis=1)
+        add("Ichimoku",f"Ichimoku_{t}_{k}_{ss}",(c>top)&(ten>kij)&(c.shift(1)<=top.shift(1)),(c<bot)&(ten<kij)&(c.shift(1)>=bot.shift(1)))
+    # RSI periods x threshold variants.
+    delta=c.diff()
+    for n in (7,9,14,21,28):
+        g=delta.clip(lower=0).ewm(alpha=1/n,adjust=False).mean(); z=(-delta.clip(upper=0)).ewm(alpha=1/n,adjust=False).mean()
+        r=100-100/(1+g/z.replace(0,np.nan))
+        for lo,hi in ((20,80),(25,75),(30,70),(35,65)):
+            add("RSI",f"RSI_{n}_{lo}_{hi}",cu(r,pd.Series(lo,index=d.index)),cd(r,pd.Series(hi,index=d.index)))
+    # AO variants.
+    mid=(h+l)/2
+    for f,s in ((3,21),(5,30),(5,34),(8,34),(10,50),(13,34)):
+        ao=mid.rolling(f).mean()-mid.rolling(s).mean(); sig=ao.rolling(5).mean()
+        add("AO",f"AO_{f}_{s}_zero",cu(ao,pd.Series(0.,index=d.index)),cd(ao,pd.Series(0.,index=d.index)))
+        add("AO",f"AO_{f}_{s}_signal",cu(ao,sig),cd(ao,sig))
+    # Pullbacks: 5+ completed-bar lookback, reclaim/reject EMA trend.
+    for trend,depth in ((20,5),(50,5),(50,8),(100,5),(100,10)):
+        e=c.ewm(span=trend,adjust=False).mean()
+        add("Pullback",f"Pullback_EMA{trend}_depth{depth}",(c.shift(1)>e.shift(1))&(l.rolling(depth).min()<e)&(c>e),(c.shift(1)<e.shift(1))&(h.rolling(depth).max()>e)&(c<e))
+    # Strong candles: engulfing, pin bars, doji reversals.
+    body=(c-o).abs(); rng=(h-l).replace(0,np.nan)
+    upper=h-pd.concat([o,c],axis=1).max(axis=1); lower=pd.concat([o,c],axis=1).min(axis=1)-l
+    bull=(c>o)&(c.shift(1)<o.shift(1))&(o<=c.shift(1))&(c>=o.shift(1))
+    bear=(c<o)&(c.shift(1)>o.shift(1))&(o>=c.shift(1))&(c<=o.shift(1))
+    add("Candles","Candle_Engulfing",bull,bear)
+    for w in (1.5,2.,2.5,3.):
+        add("Candles",f"Candle_Pinbar_{w}",(lower>=w*body)&(upper<=body)&(c>o),(upper>=w*body)&(lower<=body)&(c<o))
+    for q in (.25,.35,.45):
+        add("Candles",f"Candle_DojiReversal_{q}",(body/rng<=q)&(c.shift(1)<o.shift(1))&(c>o),(body/rng<=q)&(c.shift(1)>o.shift(1))&(c<o))
+    # Fibonacci retracement, extension and fan level proxies from trailing ranges.
+    for n in (34,55,89,144,200):
+        hi=h.shift(1).rolling(n).max(); lo=l.shift(1).rolling(n).min(); span=(hi-lo).replace(0,np.nan)
+        for lv in FIB:
+            line=lo+span*lv
+            add("FibRetracement",f"FibRet_{n}_{lv}",cu(c,line),cd(c,line))
+        for lv in (.1272,.272,.414,.618,1.,1.272,1.618):
+            add("FibExtension",f"FibExt_{n}_{lv}",cu(c,hi+span*(lv-1)),cd(c,lo-span*(lv-1)))
+        for ratio in (.382,.5,.618,1.):
+            add("FibFan",f"FibFan_{n}_{ratio}",cu(c,lo+span*ratio),cd(c,hi-span*ratio))
+    # Classical pattern proxies: range breakout, squeeze, double top/bottom approximation.
+    for n in (20,30,50,80,100):
+        rh=h.shift(1).rolling(n).max(); rl=l.shift(1).rolling(n).min()
+        add("Classic",f"Classic_RangeBreak_{n}",c>rh,c<rl)
+        width=(rh-rl)/c; squeeze=width<width.rolling(100,min_periods=30).quantile(.25)
+        add("Classic",f"Classic_TriangleSqueeze_{n}",squeeze&(c>rh),squeeze&(c<rl))
+        short=max(3,n//3); nearhi=(rh-h.shift(1).rolling(short).max()).abs()/c
+        nearlo=(rl-l.shift(1).rolling(short).min()).abs()/c
+        add("Classic",f"Classic_DoubleTopBottom_{n}",(nearlo<.01)&(c>rh.shift(1)),(nearhi<.01)&(c<rl.shift(1)))
+    # Harmonic ratio scanner is explicitly a retracement proxy, not full XABCD detection.
+    for n in (34,55,89,144):
+        hi=h.shift(1).rolling(n).max(); lo=l.shift(1).rolling(n).min(); ratio=(c-lo)/(hi-lo).replace(0,np.nan)
+        for target in (.382,.5,.618,.786,.886):
+            for tol in (.03,.06):
+                near=(ratio-target).abs()<=tol
+                add("HarmonicProxy",f"HarmonicProxy_{n}_{target}_{tol}",near&(c>o),near&(c<o))
+    return out
+
+def helper_masks(d):
+    c,h,l,v=d.close,d.high,d.low,d.volume
+    tr=pd.concat([h-l,(h-c.shift()).abs(),(l-c.shift()).abs()],axis=1).max(axis=1)
+    atr=tr.ewm(alpha=1/14,adjust=False).mean()
+    e={}
+    for n in (20,50,100): e[f"Trend_EMA{n}"]=(c>c.ewm(span=n,adjust=False).mean()).fillna(False).to_numpy(bool)
+    vm=v/v.rolling(20).mean()
+    up=h.diff(); dn=-l.diff()
+    p=up.where((up>dn)&(up>0),0).ewm(alpha=1/14,adjust=False).mean()
+    m=dn.where((dn>up)&(dn>0),0).ewm(alpha=1/14,adjust=False).mean()
+    dx=100*(p-m).abs()/(p+m).replace(0,np.nan); adx=dx.ewm(alpha=1/14,adjust=False).mean()
+    e.update({"ADX_ge20":(adx>=20).fillna(False).to_numpy(bool),"ADX_ge25":(adx>=25).fillna(False).to_numpy(bool),
+      "ADX_lt20":(adx<20).fillna(False).to_numpy(bool),"Volume_ge1.2x":(vm>=1.2).fillna(False).to_numpy(bool),
+      "Volume_ge1.5x":(vm>=1.5).fillna(False).to_numpy(bool),
+      "ATR_above_median":(atr>=atr.rolling(100,min_periods=50).median()).fillna(False).to_numpy(bool)})
+    return e
+
+def main():
+    report={"research_only":True,"symbol":"BTCUSDT","market":"Binance USD-M perpetual","start":START,"end_exclusive":END,
+      "timeframes":{},"cost_round_trip_pct":FEE_SLIPPAGE_PCT,"horizons_bars":list(HORIZONS),
+      "split":"chronological 60/20/20; horizon-purged","entry":"signal at close, entry next candle open","exit":"close after 3 or 6 bars",
+      "minimum_train_validation_events":30,"selection":"validation only; OOS never used for selection",
+      "caveats":["Ichimoku spans are unshifted to avoid look-ahead.","HarmonicProxy is not full XABCD recognition.","FibFan is a rolling-range level proxy, not a geometrically anchored swing fan.","Classic double top/bottom, triangle and SMC OB/FVG are transparent simplified proxies.","Daily floor pivots use previous completed UTC day.","Funding, liquidation, account-specific fees and market impact are not modeled."]}
+    for tf in TFS:
+        d=load_candles(tf,START,END,Path("data/usdm_futures/BTCUSDT"))
+        if len(d)<500: raise RuntimeError(f"{tf}: insufficient candles {len(d)}")
+        sig=signals(d,tf); helpers=helper_masks(d); n=len(d); a=int(n*.6); b=int(n*.8)
+        res={"candles":n,"first":pd.to_datetime(d.open_time.iloc[0],unit="ms",utc=True).isoformat(),
+          "last":pd.to_datetime(d.open_time.iloc[-1],unit="ms",utc=True).isoformat(),"independent":{},"with_helpers":{},"top_combinations":[]}
+        for hor in HORIZONS:
+            raw=make_returns(d,hor)
+            for direction,di in (("BUY",0),("SELL",1)):
+                ret=(raw if di==0 else -raw)-FEE_SLIPPAGE_PCT
+                rows=[]
+                for name,(fam,buy,sell) in sig.items():
+                    mask=buy if di==0 else sell
+                    tr=metric(mask,ret,0,a-hor); va=metric(mask,ret,a+hor,b-hor); oo=metric(mask,ret,b+hor,n-hor)
+                    row={"name":name,"family":fam,"direction":direction,"horizon":hor,"train":tr,"validation":va,"oos":oo,
+                      "eligible":tr["n"]>=30 and va["n"]>=30}
+                    rows.append(row)
+                    for hn,hm in helpers.items():
+                        mm=mask&hm
+                        key=f"{direction}_H{hor}_{name}_{hn}"
+                        res["with_helpers"][key]={"signal":name,"family":fam,"helper":hn,"direction":direction,"horizon":hor,
+                          "train":metric(mm,ret,0,a-hor),"validation":metric(mm,ret,a+hor,b-hor),"oos":metric(mm,ret,b+hor,n-hor)}
+                res["independent"][f"{direction}_H{hor}"]=rows
+                best={}
+                for fam in sorted({r["family"] for r in rows}):
+                    cand=[r for r in rows if r["family"]==fam and r["eligible"] and r["validation"]["median_pct"] is not None]
+                    if cand: best[fam]=max(cand,key=lambda r:r["validation"]["median_pct"])
+                # Pair top validated variant from each family, then one helper; OOS stays untouched.
+                fams=list(best)
+                for i,f1 in enumerate(fams):
+                    for f2 in fams[i+1:]:
+                        m1=sig[best[f1]["name"]][1+di]; m2=sig[best[f2]["name"]][1+di]
+                        for hn,hm in helpers.items():
+                            mm=m1&m2&hm
+                            tr=metric(mm,ret,0,a-hor); va=metric(mm,ret,a+hor,b-hor)
+                            if tr["n"]>=30 and va["n"]>=30:
+                                res["top_combinations"].append({"signals":[best[f1]["name"],best[f2]["name"]],"families":[f1,f2],
+                                  "helper":hn,"direction":direction,"horizon":hor,"train":tr,"validation":va,
+                                  "oos":metric(mm,ret,b+hor,n-hor)})
+        res["top_combinations"].sort(key=lambda z:z["validation"]["median_pct"] if z["validation"]["median_pct"] is not None else -1e9,reverse=True)
+        res["top_combinations"]=res["top_combinations"][:100]
+        report["timeframes"][tf]=res
+        print(json.dumps({"tf":tf,"candles":n,"variants":len(sig),"families":len(set(x[0] for x in sig.values())),"helpers":len(helpers)},flush=True))
+    out=Path("data/research/usdm_btc/btc_main_tools_3y.json"); out.parent.mkdir(parents=True,exist_ok=True)
+    out.write_text(json.dumps(report,indent=2,allow_nan=False))
+    lines=["# BTCUSDT main tools — three-year R&D","",f"Period: {START} to {END} (end exclusive)",
+      "Timeframes: 1h, 2h, 4h; BUY/SELL; 3- and 6-bar horizons.",
+      f"Round-trip cost deduction: {FEE_SLIPPAGE_PCT:.3f}%. Chronological 60/20/20, purged splits.",
+      "Every parameter variant is tested independently; helper filters and cross-family combinations are separate; OOS is never used for selection.",""]
+    for tf,x in report["timeframes"].items():
+        lines += [f"## {tf} — {x['candles']} candles",""]
+        for key,rows in x["independent"].items():
+            elig=[r for r in rows if r["eligible"]]
+            elig.sort(key=lambda r:r["validation"]["median_pct"] if r["validation"]["median_pct"] is not None else -1e9,reverse=True)
+            lines += [f"### {key}: {len(elig)} eligible of {len(rows)} variants"]
+            for r in elig[:12]:
+                oo=r["oos"]
+                lines += [f"- {r['name']}: VAL median {r['validation']['median_pct']:.4f}% (n={r['validation']['n']}); OOS median {oo['median_pct'] if oo['median_pct'] is not None else 'n/a'} (n={oo['n']}), win {oo['win_rate_pct']}%, PF {oo['profit_factor']}"]
+            if not elig: lines += ["- No variant passed the minimum sample threshold."]
+            lines += [""]
+        lines += ["### Best cross-family combinations + helpers"]
+        for r in x["top_combinations"][:15]:
+            oo=r["oos"]; lines += [f"- {r['signals'][0]} + {r['signals'][1]} + {r['helper']} / {r['direction']} H{r['horizon']}: VAL {r['validation']['median_pct']:.4f}% n={r['validation']['n']}; OOS {oo['median_pct'] if oo['median_pct'] is not None else 'n/a'} n={oo['n']}, win {oo['win_rate_pct']}%, PF {oo['profit_factor']}"]
+        lines += [""]
+    lines += ["## Interpretation and limitations","This is a research screen, not an execution-grade backtest. Proxy families are not full canonical pattern recognizers. Positive OOS alone is not proof of edge. Funding, liquidation, realistic spread and account-tier fees are not modeled. No production DNA, live signal logic, capital allocation or orders are changed."]
+    (out.parent/"btc_main_tools_3y.md").write_text("\n".join(lines)+"\n")
+    print("REPORT",out)
+if __name__=="__main__": main()
