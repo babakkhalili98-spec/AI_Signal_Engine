@@ -2,7 +2,7 @@ name: BTC chart structure 3 years
 on:
   push:
     branches: [research-diagnostic-first10]
-    paths: ['.github/workflows/btc-chart-structure-3y.yml']
+    paths: ['.github/workflows/btc-chart-structure-3y.yml', 'RnD/chart_pullback_rules.py', 'RnD/btc_chart_structure_3y.py']
   workflow_dispatch:
 permissions:
   contents: read
