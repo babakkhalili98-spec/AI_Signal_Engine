@@ -5,6 +5,7 @@ import json
 import numpy as np
 import pandas as pd
 from RnD.usdm_futures_btc_research import load_candles, make_returns, metric, FEE_SLIPPAGE_PCT
+from RnD.chart_pullback_rules import chart_events
 
 START=(pd.Timestamp.now(tz="UTC").normalize()-pd.DateOffset(years=3)).strftime("%Y-%m-%d")
 END=(pd.Timestamp.now(tz="UTC").normalize()+pd.Timedelta(days=1)).strftime("%Y-%m-%d")
@@ -68,6 +69,14 @@ def signals(d,tf):
     for trend,depth in ((20,5),(50,5),(50,8),(100,5),(100,10)):
         e=c.ewm(span=trend,adjust=False).mean()
         add("Pullback",f"Pullback_EMA{trend}_depth{depth}",(c.shift(1)>e.shift(1))&(l.rolling(depth).min()<e)&(c>e),(c.shift(1)<e.shift(1))&(h.rolling(depth).max()>e)&(c<e))
+    # Chart-level breakout/retest: only retests at least five completed bars after breakout.
+    for lookback in (20,50):
+        ev=chart_events(d,tf,lookback)
+        for event in ("BUY_break","SELL_break","BUY_retest","SELL_retest"):
+            buy_mask=ev[event] if event.startswith("BUY") else np.zeros(len(d),dtype=bool)
+            sell_mask=ev[event] if event.startswith("SELL") else np.zeros(len(d),dtype=bool)
+            add("Pullback" if "retest" in event else "Structure",f"Chart_{lookback}_{event}",
+                pd.Series(buy_mask,index=d.index),pd.Series(sell_mask,index=d.index))
     # Strong candles: engulfing, pin bars, doji reversals.
     body=(c-o).abs(); rng=(h-l).replace(0,np.nan)
     upper=h-pd.concat([o,c],axis=1).max(axis=1); lower=pd.concat([o,c],axis=1).min(axis=1)-l
@@ -84,9 +93,9 @@ def signals(d,tf):
         for lv in FIB:
             line=lo+span*lv
             add("FibRetracement",f"FibRet_{n}_{lv}",cu(c,line),cd(c,line))
-        for lv in (.1272,.272,.414,.618,1.,1.272,1.618):
+        for lv in (1.,1.272,1.44,1.618):
             add("FibExtension",f"FibExt_{n}_{lv}",cu(c,hi+span*(lv-1)),cd(c,lo-span*(lv-1)))
-        for ratio in (.382,.5,.618,1.):
+        for ratio in FIB:
             add("FibFan",f"FibFan_{n}_{ratio}",cu(c,lo+span*ratio),cd(c,hi-span*ratio))
     # Classical pattern proxies: range breakout, squeeze, double top/bottom approximation.
     for n in (20,30,50,80,100):
