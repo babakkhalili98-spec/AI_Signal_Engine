@@ -53,7 +53,7 @@ def load_candles(tf,start,end,cache):
     for m in months:
         monthly_url=f"{BASE}/monthly/klines/BTCUSDT/{tf}/BTCUSDT-{tf}-{m:%Y-%m}.zip"
         d=fetch_zip(monthly_url,s)
-        if d is None and m>=current:
+        if d is None:
             # Current month is published as daily archives.
             day=m
             last=min(pd.Timestamp(end).normalize(),pd.Timestamp.now(tz="UTC").tz_localize(None).normalize())
@@ -62,8 +62,6 @@ def load_candles(tf,start,end,cache):
                 q=fetch_zip(u,s)
                 if q is not None: pieces.append(q)
                 day+=pd.Timedelta(days=1)
-        elif d is None:
-            raise RuntimeError(f"Missing monthly archive: {monthly_url}")
         else: pieces.append(d)
     if not pieces: raise RuntimeError(f"No archive candles for {tf}")
     d=pd.concat(pieces,ignore_index=True)
@@ -161,11 +159,11 @@ def make_returns(d,h):
     valid=np.arange(n-h)>=0
     idx=np.arange(n-h)
     r[idx]=(c[idx+h]/o[idx+1]-1)*100
-    return r-FEE_SLIPPAGE_PCT
+    return r
 
 def metric(mask,ret,lo,hi):
     m=mask[lo:hi]&np.isfinite(ret[lo:hi]); x=ret[lo:hi][m]
-    if not len(x): return {"n":0,"mean":None,"median":None,"win_rate":None,"profit_factor":None}
+    if not len(x): return {"n":0,"mean_pct":None,"median_pct":None,"win_rate_pct":None,"profit_factor":None}
     pos=x[x>0].sum(); neg=-x[x<0].sum()
     return {"n":int(len(x)),"mean_pct":float(x.mean()),"median_pct":float(np.median(x)),
             "win_rate_pct":float((x>0).mean()*100),
@@ -192,6 +190,7 @@ def run_tf(d,tf):
     for di,direction in enumerate(("BUY","SELL")):
       for h in HORIZONS:
         ret=make_returns(d,h)
+        ret=(ret if direction=="BUY" else -ret)-FEE_SLIPPAGE_PCT
         # Each seed is 2 distinct indicator families; helper is an independent optional filter.
         seed_candidates=[]; seen=set(); evaluated2=0
         names=list(sig)
