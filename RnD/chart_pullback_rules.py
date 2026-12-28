@@ -26,7 +26,8 @@ def chart_events(d, timeframe, lookback):
                     out[label+"_retest"][i]=True
                     level=None
             boundary=high[i] if side==1 else low[i]
-            if (side==1 and c[i]>boundary) or (side==-1 and c[i]<boundary):
+            # Preserve the original breakout while its level remains active.
+            if level is None and ((side==1 and c[i]>boundary) or (side==-1 and c[i]<boundary)):
                 out[label+"_break"][i]=True
                 level=boundary; born=i
     return out
