@@ -197,12 +197,12 @@ def main():
                             saved.append({"families":item["families"],"signals":item["signals"],"helper":item["helper"],"direction":direction,"horizon":hor,"size":size,"train":item["train"],"validation":item["validation"],"oos":metric(item["mask"],ret,b+hor,n-hor)})
                         size_results[f"{direction}_H{hor}_K{size}"]=saved
                         res["top_combinations"].extend(saved)
-                    print(json.dumps({"tf":tf,"direction":direction,"horizon":hor,"combination_size":size,"qualified_candidates":len(pool),"beam_kept":len(beam)},flush=True))
+                    print(json.dumps({"tf":tf,"direction":direction,"horizon":hor,"combination_size":size,"qualified_candidates":len(pool),"beam_kept":len(beam)}),flush=True)
                 res.setdefault("combination_sizes",{}).update(size_results)
         res["top_combinations"].sort(key=lambda z:z["validation"]["median_pct"] if z["validation"]["median_pct"] is not None else -1e9,reverse=True)
         res["top_combinations"]=res["top_combinations"][:100]
         report["timeframes"][tf]=res
-        print(json.dumps({"tf":tf,"candles":n,"variants":len(sig),"families":len(set(x[0] for x in sig.values())),"helpers":len(helpers)},flush=True))
+        print(json.dumps({"tf":tf,"candles":n,"variants":len(sig),"families":len(set(x[0] for x in sig.values())),"helpers":len(helpers)}),flush=True)
     out=Path("data/research/usdm_btc/btc_main_tools_3y.json"); out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(json.dumps(report,indent=2,allow_nan=False))
     lines=["# BTCUSDT main tools — three-year R&D","",f"Period: {START} to {END} (end exclusive)",
