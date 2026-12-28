@@ -143,7 +143,7 @@ def main():
         if len(d)<500: raise RuntimeError(f"{tf}: insufficient candles {len(d)}")
         sig=signals(d,tf); helpers=helper_masks(d); n=len(d); a=int(n*.6); b=int(n*.8)
         res={"candles":n,"first":pd.to_datetime(d.open_time.iloc[0],unit="ms",utc=True).isoformat(),
-          "last":pd.to_datetime(d.open_time.iloc[-1],unit="ms",utc=True).isoformat(),"independent":{},"with_helpers":{},"top_combinations":[]}
+          "last":pd.to_datetime(d.open_time.iloc[-1],unit="ms",utc=True).isoformat(),"independent":{},"with_helpers":{},"combination_sizes":{},"top_combinations":[]}
         for hor in HORIZONS:
             raw=make_returns(d,hor)
             for direction,di in (("BUY",0),("SELL",1)):
@@ -161,22 +161,44 @@ def main():
                         res["with_helpers"][key]={"signal":name,"family":fam,"helper":hn,"direction":direction,"horizon":hor,
                           "train":metric(mm,ret,0,a-hor),"validation":metric(mm,ret,a+hor,b-hor),"oos":metric(mm,ret,b+hor,n-hor)}
                 res["independent"][f"{direction}_H{hor}"]=rows
-                best={}
+                # Validation-ranked beam search, combination sizes 2 through all eligible families.
+                family_options={}
                 for fam in sorted({r["family"] for r in rows}):
                     cand=[r for r in rows if r["family"]==fam and r["eligible"] and r["validation"]["median_pct"] is not None]
-                    if cand: best[fam]=max(cand,key=lambda r:r["validation"]["median_pct"])
-                # Pair top validated variant from each family, then one helper; OOS stays untouched.
-                fams=list(best)
-                for i,f1 in enumerate(fams):
-                    for f2 in fams[i+1:]:
-                        m1=sig[best[f1]["name"]][1+di]; m2=sig[best[f2]["name"]][1+di]
-                        for hn,hm in helpers.items():
-                            mm=m1&m2&hm
-                            tr=metric(mm,ret,0,a-hor); va=metric(mm,ret,a+hor,b-hor)
-                            if tr["n"]>=30 and va["n"]>=30:
-                                res["top_combinations"].append({"signals":[best[f1]["name"],best[f2]["name"]],"families":[f1,f2],
-                                  "helper":hn,"direction":direction,"horizon":hor,"train":tr,"validation":va,
-                                  "oos":metric(mm,ret,b+hor,n-hor)})
+                    cand.sort(key=lambda r:r["validation"]["median_pct"],reverse=True)
+                    if cand: family_options[fam]=cand[:2]
+                fams=list(family_options)
+                helper_options=[("NO_HELPER",np.ones(n,dtype=bool))]+list(helpers.items())
+                beam=[]; size_results={}
+                for size in range(2,len(fams)+1):
+                    pool=[]
+                    parents=beam if size>2 else [{"families":[],"signals":[],"mask":np.ones(n,dtype=bool)}]
+                    for parent in parents:
+                        last_idx=fams.index(parent["families"][-1])+1 if parent["families"] else 0
+                        for fam_idx in range(last_idx,len(fams)):
+                            fam=fams[fam_idx]
+                            for variant in family_options[fam]:
+                                signal_name=variant["name"]; base_mask=parent["mask"]&sig[signal_name][1+di]
+                                new_fams=parent["families"]+[fam]; new_signals=parent["signals"]+[signal_name]
+                                for helper_name,helper_mask in helper_options:
+                                    mm=base_mask&helper_mask
+                                    tr=metric(mm,ret,0,a-hor); va=metric(mm,ret,a+hor,b-hor)
+                                    if tr["n"]>=30 and va["n"]>=30 and va["median_pct"] is not None:
+                                        pool.append({"families":new_fams,"signals":new_signals,"helper":helper_name,"mask":mm,"train":tr,"validation":va})
+                    unique={}
+                    for item in pool:
+                        key=(tuple(item["signals"]),item["helper"])
+                        if key not in unique or item["validation"]["median_pct"]>unique[key]["validation"]["median_pct"]: unique[key]=item
+                    pool=sorted(unique.values(),key=lambda q:q["validation"]["median_pct"],reverse=True)
+                    beam=pool[:100]
+                    if beam:
+                        saved=[]
+                        for item in beam:
+                            saved.append({"families":item["families"],"signals":item["signals"],"helper":item["helper"],"direction":direction,"horizon":hor,"size":size,"train":item["train"],"validation":item["validation"],"oos":metric(item["mask"],ret,b+hor,n-hor)})
+                        size_results[f"{direction}_H{hor}_K{size}"]=saved
+                        res["top_combinations"].extend(saved)
+                    print(json.dumps({"tf":tf,"direction":direction,"horizon":hor,"combination_size":size,"qualified_candidates":len(pool),"beam_kept":len(beam)},flush=True))
+                res.setdefault("combination_sizes",{}).update(size_results)
         res["top_combinations"].sort(key=lambda z:z["validation"]["median_pct"] if z["validation"]["median_pct"] is not None else -1e9,reverse=True)
         res["top_combinations"]=res["top_combinations"][:100]
         report["timeframes"][tf]=res
@@ -186,7 +208,7 @@ def main():
     lines=["# BTCUSDT main tools — three-year R&D","",f"Period: {START} to {END} (end exclusive)",
       "Timeframes: 1h, 2h, 4h; BUY/SELL; 3- and 6-bar horizons.",
       f"Round-trip cost deduction: {FEE_SLIPPAGE_PCT:.3f}%. Chronological 60/20/20, purged splits.",
-      "Every parameter variant is tested independently; helper filters and cross-family combinations are separate; OOS is never used for selection.",""]
+      "Every parameter variant is tested independently; combinations are explored from 2 tools through all eligible families using validation-ranked beam search (top 100 per size); optional helpers are applied one at a time; OOS is never used for selection.",""]
     for tf,x in report["timeframes"].items():
         lines += [f"## {tf} — {x['candles']} candles",""]
         for key,rows in x["independent"].items():
@@ -202,7 +224,7 @@ def main():
         for r in x["top_combinations"][:15]:
             oo=r["oos"]; lines += [f"- {r['signals'][0]} + {r['signals'][1]} + {r['helper']} / {r['direction']} H{r['horizon']}: VAL {r['validation']['median_pct']:.4f}% n={r['validation']['n']}; OOS {oo['median_pct'] if oo['median_pct'] is not None else 'n/a'} n={oo['n']}, win {oo['win_rate_pct']}%, PF {oo['profit_factor']}"]
         lines += [""]
-    lines += ["## Interpretation and limitations","This is a research screen, not an execution-grade backtest. Proxy families are not full canonical pattern recognizers. Positive OOS alone is not proof of edge. Funding, liquidation, realistic spread and account-tier fees are not modeled. No production DNA, live signal logic, capital allocation or orders are changed."]
+    lines += ["## Interpretation and limitations","Combination search uses validation-ranked beam search, not exhaustive enumeration of every mathematical subset: at most 100 candidates per size and two leading parameter variants per family. It tests sizes 2 through all eligible families. This limits combinatorial explosion and introduces selection bias, so OOS is confirmation only. This is a research screen, not an execution-grade backtest. Proxy families are not full canonical pattern recognizers. Positive OOS alone is not proof of edge. Funding, liquidation, realistic spread and account-tier fees are not modeled. No production DNA, live signal logic, capital allocation or orders are changed."]
     (out.parent/"btc_main_tools_3y.md").write_text("\n".join(lines)+"\n")
     print("REPORT",out)
 if __name__=="__main__": main()
