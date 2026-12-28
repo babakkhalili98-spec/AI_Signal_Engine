@@ -11,6 +11,7 @@ permissions:
 concurrency:
   group: btc-main-tools-3y
   cancel-in-progress: false
+  queue: max
 jobs:
   research:
     runs-on: ubuntu-latest
