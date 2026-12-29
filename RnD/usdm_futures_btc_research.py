@@ -44,8 +44,19 @@ def load_candles(tf,start,end,cache):
     end_ms=int(pd.Timestamp(end,tz="UTC").timestamp()*1000)
     if path.exists():
         d=pd.read_csv(path)
-        if len(d) and int(d.open_time.min())<=start_ms and int(d.open_time.max())>=end_ms-1:
-            return d[(d.open_time>=start_ms)&(d.open_time<end_ms)].copy()
+        ms={"15m":900000,"30m":1800000,"1h":3600000,"2h":7200000,
+            "4h":14400000,"6h":21600000,"8h":28800000,"12h":43200000,"1d":86400000}[tf]
+        now_ms=int(time.time()*1000)
+        # Cache is reusable only when it covers the requested start and reaches
+        # the latest completed market interval. The requested end is tomorrow,
+        # so comparing max(open_time) with end_ms would force a full refetch daily.
+        cache_ok=(len(d)>0 and int(d.open_time.min())<=start_ms
+                  and int(d.open_time.max())>=now_ms-2*ms)
+        if cache_ok:
+            cached=d[(d.open_time>=start_ms)&(d.open_time<end_ms)].copy()
+            gaps=np.diff(cached.open_time.to_numpy(dtype=np.int64))
+            if len(gaps)==0 or np.all(gaps==ms):
+                return cached
     s=requests.Session(); s.headers.update({"User-Agent":"AI_Signal_Engine-RnD/1.0"})
     pieces=[]
     months=list(month_iter(start,end))
