@@ -201,7 +201,7 @@ def main():
                                 for fam in subset: counts += recent[(fam,win)]
                                 mm=counts>=threshold
                                 tr=metric(mm,ret,0,a-hor); va=metric(mm,ret,a+hor,b-hor)
-                                if tr["n"]>=5 and va["n"]>=5 and va["median_pct"] is not None:
+                                if tr["n"]>=5 and tr["median_pct"] is not None:
                                     pool.append({"families":list(subset),"window":win,"threshold":threshold,
                                       "mask":mm,"train":tr,"validation":va})
                     else:
@@ -217,11 +217,16 @@ def main():
                                 for z in subset: counts += recent[(z,win)]
                                 mm=counts>=threshold
                                 tr=metric(mm,ret,0,a-hor); va=metric(mm,ret,a+hor,b-hor)
-                                if tr["n"]>=5 and va["n"]>=5 and va["median_pct"] is not None:
+                                if tr["n"]>=5 and tr["median_pct"] is not None:
                                     pool.append({"families":subset,"window":win,"threshold":threshold,
                                       "mask":mm,"train":tr,"validation":va})
-                    # Keep diversity across confirmation windows; rank only on validation.
-                    pool.sort(key=lambda q:(q["validation"]["median_pct"],q["validation"]["n"]),reverse=True)
+                    # Beam pruning is TRAIN-only. Validation is reserved for final
+                    # qualification/ranking to reduce repeated validation-set overfitting.
+                    def train_rank(q):
+                        ntr=q["train"]["n"]
+                        med=q["train"]["median_pct"] or 0.0
+                        return med*(ntr/(ntr+30.0))**0.5
+                    pool.sort(key=lambda q:(train_rank(q),q["train"]["n"]),reverse=True)
                     chosen=[]; per_window={}
                     for item in pool:
                         w=item["window"]
