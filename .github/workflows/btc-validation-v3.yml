@@ -1,0 +1,26 @@
+name: BTC validation v3 research
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - research-btc-validation-v3
+    paths:
+      - '.github/workflows/btc-validation-v3.yml'
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pandas requests
+      - run: python -m unittest RnD.test_combination_engine_v2 -v
+      - run: python -m RnD.btc_validation_v3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: btc-validation-v3
+          path: data/research/usdm_btc/
