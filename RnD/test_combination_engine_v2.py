@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from RnD.btc_fourplus_3y import swings
+from RnD.btc_fourplus_3y import swings, combine_family_masks
 from RnD.research_quality_v3 import deduplicate
 
 
@@ -29,6 +29,29 @@ class CombinationEngineTests(unittest.TestCase):
         self.assertIn(("B", "BUY"), aliases)
         self.assertTrue(np.array_equal(kept["B"][1], b))
         self.assertTrue(np.array_equal(kept["B"][2], b))
+
+
+    def test_staggered_family_signals_combine_inside_shared_window(self):
+        a = np.array([0, 1, 0, 0, 0, 0], dtype=bool)
+        b = np.array([0, 0, 1, 0, 0, 0], dtype=bool)
+        c = np.array([0, 0, 0, 1, 0, 0], dtype=bool)
+        combined = combine_family_masks([a, b, c], window=3)
+        self.assertFalse(combined[1])
+        self.assertFalse(combined[2])
+        self.assertTrue(combined[3])
+
+    def test_family_signal_outside_window_does_not_combine(self):
+        a = np.array([0, 1, 0, 0, 0, 0], dtype=bool)
+        b = np.array([0, 0, 0, 0, 1, 0], dtype=bool)
+        combined = combine_family_masks([a, b], window=3)
+        self.assertFalse(combined.any())
+
+    def test_all_selected_families_are_required(self):
+        a = np.array([0, 1, 0, 0], dtype=bool)
+        b = np.array([0, 1, 0, 0], dtype=bool)
+        c = np.array([0, 0, 0, 0], dtype=bool)
+        combined = combine_family_masks([a, b, c], window=3)
+        self.assertFalse(combined.any())
 
     def test_distinct_direction_masks_are_not_aliases(self):
         buy = np.array([0, 1, 0, 0, 1], dtype=bool)
