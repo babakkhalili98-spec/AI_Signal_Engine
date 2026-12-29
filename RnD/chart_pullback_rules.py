@@ -1,7 +1,8 @@
 """Research-only chart pullback rule; not approved for operational DNA."""
-# Research default: five fully completed candles on every supported timeframe.
-# This extends the 1h/2h/4h rule to the other timeframes for this experiment only.
-MIN_PULLBACK_BARS = {tf: 5 for tf in ("15m", "30m", "1h", "2h", "4h", "6h", "8h", "12h", "1d")}
+# Fully completed candles strictly between breakout and retest.
+# 15m/30m retain the five-candle research default.
+MIN_PULLBACK_BARS = {"15m":5, "30m":5, "1h":5, "2h":5, "4h":5,
+                     "6h":3, "8h":3, "12h":3, "1d":3}
 # Require at least five fully completed candles strictly between breakout and retest.
 # No upper limit specified by user. A close through the level invalidates it.
 def eligible_pullback(timeframe, breakout_index, retest_index):
