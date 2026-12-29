@@ -11,7 +11,7 @@ from RnD.research_quality_v3 import deduplicate, equity_stats, nonoverlap_indice
 
 START=(pd.Timestamp.now(tz="UTC").normalize()-pd.DateOffset(years=3)).strftime("%Y-%m-%d")
 END=(pd.Timestamp.now(tz="UTC").normalize()+pd.Timedelta(days=1)).strftime("%Y-%m-%d")
-TFS=("1h","2h","4h")
+TFS=("15m","30m","1h","2h","4h","6h","8h","12h","1d")
 HORIZONS=(3,6)
 FIB=(.236,.382,.5,.618,.786,.888,1.,1.272,1.44,1.618)
 
@@ -284,10 +284,10 @@ def main():
         res["top_combinations"]=res["top_combinations"][:100]
         report["timeframes"][tf]=res
         print(json.dumps({"tf":tf,"candles":n,"variants":len(sig),"families":len(set(x[0] for x in sig.values())),"helpers":len(helpers)}),flush=True)
-    out=Path("data/research/usdm_btc/btc_fourplus_3y.json"); out.parent.mkdir(parents=True,exist_ok=True)
+    out=Path("data/research/usdm_btc/btc_nine_tf_v5.json"); out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(json.dumps(report,indent=2,allow_nan=False))
     lines=["# BTCUSDT main tools — three-year R&D (combination engine v2)","",f"Period: {START} to {END} (end exclusive)",
-      "Timeframes: 1h, 2h, 4h; BUY/SELL; 3- and 6-bar horizons.",
+      "Timeframes: 15m, 30m, 1h, 2h, 4h, 6h, 8h, 12h, 1d; BUY/SELL; 3- and 6-bar horizons.",
       f"Round-trip cost deduction: {FEE_SLIPPAGE_PCT:.3f}%. Chronological 60/20/20, purged splits.",
       "Combinations of 4 or more distinct families use family-level OR masks; every selected family must fire, synchronously or within the same trailing 3/5-bar window. Intermediate stages retain candidates from 5 events; final candidates require 30 Train and 30 Validation events. Helpers are applied only after a base candidate qualifies. OOS is never used for selection.",""]
     for tf,x in report["timeframes"].items():
@@ -306,6 +306,6 @@ def main():
             oo=r["oos"]; lines += [f"- {(' + '.join(r['signals']) or 'NO_SIGNAL')} + {r['helper']} / {r['direction']} H{r['horizon']}: VAL {r['validation']['median_pct']:.4f}% n={r['validation']['n']}; OOS {oo['median_pct'] if oo['median_pct'] is not None else 'n/a'} n={oo['n']}, win {oo['win_rate_pct']}%, PF {oo['profit_factor']}"]
         lines += [""]
     lines += ["## Interpretation and limitations","Combination engine v2 aggregates parameter variants within each family, tests synchronous confirmation and 3/5-bar recent-family voting, and uses a bounded validation-ranked beam. Intermediate pruning uses a 5-event floor; final reports require 30 Train and 30 Validation events. This is not exhaustive and may introduce selection bias, so OOS is confirmation only. Family-level OR aggregation means this phase tests family participation, not every parameter tuple; promising family sets require a separate parameter-level refinement. This is a research screen, not an execution-grade backtest. Pattern definitions are heuristic; validate against annotated charts before operational use. Positive OOS alone is not proof of edge. Funding, liquidation, realistic spread and account-tier fees are not modeled. No production DNA, live signal logic, capital allocation or orders are changed."]
-    (out.parent/"btc_fourplus_3y.md").write_text("\n".join(lines)+"\n")
+    (out.parent/"btc_nine_tf_v5.md").write_text("\n".join(lines)+"\n")
     print("REPORT",out)
 if __name__=="__main__": main()
