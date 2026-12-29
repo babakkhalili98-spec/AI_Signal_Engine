@@ -20,7 +20,8 @@ def alternating(points):
     out=[]
     for p in points:
         if out and out[-1][2]==p[2]:
-            if p[2]*p[3]>p[2]*out[-1][3]: out[-1]=p
+            # Do not rewrite an already confirmed pivot using future data.
+            continue
         else: out.append(p)
     return out
 
