@@ -66,10 +66,7 @@ def signals(d,tf):
         ao=mid.rolling(f).mean()-mid.rolling(s).mean(); sig=ao.rolling(5).mean()
         add("AO",f"AO_{f}_{s}_zero",cu(ao,pd.Series(0.,index=d.index)),cd(ao,pd.Series(0.,index=d.index)))
         add("AO",f"AO_{f}_{s}_signal",cu(ao,sig),cd(ao,sig))
-    # Pullbacks: 5+ completed-bar lookback, reclaim/reject EMA trend.
-    for trend,depth in ((20,5),(50,5),(50,8),(100,5),(100,10)):
-        e=c.ewm(span=trend,adjust=False).mean()
-        add("Pullback",f"Pullback_EMA{trend}_depth{depth}",(c.shift(1)>e.shift(1))&(l.rolling(depth).min()<e)&(c>e),(c.shift(1)<e.shift(1))&(h.rolling(depth).max()>e)&(c<e))
+    # EMA touch proxies removed: only anchored five-bar chart retests qualify.
     # Chart-level breakout/retest: only retests at least five completed bars after breakout.
     for lookback in (20,50):
         ev=chart_events(d,tf,lookback)
@@ -157,6 +154,9 @@ def main():
                     tr=metric(mask,ret,0,a-hor); va=metric(mask,ret,a+hor,b-hor); oo=metric(mask,ret,b+hor,n-hor)
                     row={"name":name,"family":fam,"direction":direction,"horizon":hor,"train":tr,"validation":va,"oos":oo,
                       "eligible":tr["n"]>=30 and va["n"]>=30}
+                    ix=np.flatnonzero(mask[b+hor:n-hor] & np.isfinite(ret[b+hor:n-hor]))+(b+hor)
+                    ix=nonoverlap_indices(ix,hor)
+                    row["oos_nonoverlap_equity"]=equity_stats(ret[ix])
                     rows.append(row)
                     for hn,hm in helpers.items():
                         mm=mask&hm
