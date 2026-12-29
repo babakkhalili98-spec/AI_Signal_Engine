@@ -1,4 +1,4 @@
-name: Crypto top-10 sequential research — full tool suite
+name: Crypto top-10 sequential research — full tool suite v2
 on:
   push:
     branches: [research-crypto-10coin-fullsuite-v2]
