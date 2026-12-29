@@ -170,9 +170,9 @@ def main():
                 fams=list(family_options)
                 helper_options=[("NO_HELPER",np.ones(n,dtype=bool))]
                 beam=[]; size_results={}
-                for size in range(2,len(fams)+1):
+                for size in range(1,len(fams)+1):
                     pool=[]
-                    parents=beam if size>2 else [{"families":[],"signals":[],"mask":np.ones(n,dtype=bool)}]
+                    parents=beam if size>1 else [{"families":[],"signals":[],"mask":np.ones(n,dtype=bool)}]
                     for parent in parents:
                         last_idx=fams.index(parent["families"][-1])+1 if parent["families"] else 0
                         for fam_idx in range(last_idx,len(fams)):
