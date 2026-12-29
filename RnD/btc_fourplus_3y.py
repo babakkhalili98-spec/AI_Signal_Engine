@@ -157,6 +157,23 @@ def helper_masks(d):
       "ATR_above_median":(atr>=atr.rolling(100,min_periods=50).median()).fillna(False).to_numpy(bool)})
     return e
 
+def trade_summary(mask, ret, raw, start, end, horizon):
+    """OOS, sequential non-overlapping trades. Gross excludes costs; net includes them."""
+    ix=np.flatnonzero(mask[start:end] & np.isfinite(ret[start:end]) & np.isfinite(raw[start:end]))+start
+    ix=nonoverlap_indices(ix,horizon)
+    net=ret[ix]; gross=raw[ix]
+    n=len(ix)
+    return {"trades":n,"wins":int((net>0).sum()),"losses":int((net<0).sum()),"breakeven":int((net==0).sum()),
+      "win_pct":float((net>0).mean()*100) if n else None,
+      "loss_pct":float((net<0).mean()*100) if n else None,
+      "gross_profit_pct":float(gross[gross>0].sum()),
+      "gross_loss_pct":float(-gross[gross<0].sum()),
+      "gross_compounded_pct":equity_stats(gross)["return_pct"],
+      "net_compounded_pct":equity_stats(net)["return_pct"],
+      "net_max_drawdown_pct":equity_stats(net)["max_drawdown_pct"],
+      "initial_usd":1000,"gross_final_usd":1000*(1+equity_stats(gross)["return_pct"]/100),
+      "net_final_usd":1000*(1+equity_stats(net)["return_pct"]/100)}
+
 def main():
     report={"research_only":True,"symbol":"BTCUSDT","market":"Binance USD-M perpetual","start":START,"end_exclusive":END,
       "timeframes":{},"cost_round_trip_pct":FEE_SLIPPAGE_PCT,"horizons_bars":list(HORIZONS),
@@ -184,6 +201,7 @@ def main():
                     ix=np.flatnonzero(mask[b+hor:n-hor] & np.isfinite(ret[b+hor:n-hor]))+(b+hor)
                     ix=nonoverlap_indices(ix,hor)
                     row["oos_nonoverlap_equity"]=equity_stats(ret[ix])
+                    row["oos_trade_summary"]=trade_summary(mask,ret,raw if di==0 else -raw,b+hor,n-hor,hor)
                     rows.append(row)
                     for hn,hm in helpers.items():
                         mm=mask&hm
@@ -260,7 +278,8 @@ def main():
                             base={"families":item["families"],"signals":[f"FAMILY:{z}" for z in item["families"]],
                               "helper":"NO_HELPER","confirmation":{"window_bars":item["window"],"minimum_families":item["threshold"]},
                               "direction":direction,"horizon":hor,"size":size,"train":item["train"],
-                              "validation":item["validation"],"oos":metric(item["mask"],ret,b+hor,n-hor)}
+                              "validation":item["validation"],"oos":metric(item["mask"],ret,b+hor,n-hor),
+                              "oos_trade_summary":trade_summary(item["mask"],ret,raw if di==0 else -raw,b+hor,n-hor,hor)}
                             if item["train"]["n"]>=30 and item["validation"]["n"]>=30:
                                 saved.append(base)
                                 # Optional helper filters are evaluated after the base candidate
@@ -272,7 +291,8 @@ def main():
                                         saved.append({"families":item["families"],"signals":base["signals"],
                                           "helper":hn,"confirmation":base["confirmation"],"direction":direction,
                                           "horizon":hor,"size":size,"train":trh,"validation":vah,
-                                          "oos":metric(mm,ret,b+hor,n-hor)})
+                                          "oos":metric(mm,ret,b+hor,n-hor),
+                                          "oos_trade_summary":trade_summary(mm,ret,raw if di==0 else -raw,b+hor,n-hor,hor)})
                         saved.sort(key=lambda q:(q["validation"]["median_pct"],q["validation"]["n"]),reverse=True)
                         size_results[f"{direction}_H{hor}_K{size}"]=saved[:100]
                         res["top_combinations"].extend(saved[:100])
@@ -284,7 +304,7 @@ def main():
         res["top_combinations"]=res["top_combinations"][:100]
         report["timeframes"][tf]=res
         print(json.dumps({"tf":tf,"candles":n,"variants":len(sig),"families":len(set(x[0] for x in sig.values())),"helpers":len(helpers)}),flush=True)
-    out=Path("data/research/usdm_btc/btc_nine_tf_v5.json"); out.parent.mkdir(parents=True,exist_ok=True)
+    out=Path("data/research/usdm_btc/btc_nine_tf_v7.json"); out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(json.dumps(report,indent=2,allow_nan=False))
     lines=["# BTCUSDT main tools — three-year R&D (combination engine v2)","",f"Period: {START} to {END} (end exclusive)",
       "Timeframes: 15m, 30m, 1h, 2h, 4h, 6h, 8h, 12h, 1d; BUY/SELL; 3- and 6-bar horizons.",
@@ -305,7 +325,24 @@ def main():
         for r in x["top_combinations"][:100]:
             oo=r["oos"]; lines += [f"- {(' + '.join(r['signals']) or 'NO_SIGNAL')} + {r['helper']} / {r['direction']} H{r['horizon']}: VAL {r['validation']['median_pct']:.4f}% n={r['validation']['n']}; OOS {oo['median_pct'] if oo['median_pct'] is not None else 'n/a'} n={oo['n']}, win {oo['win_rate_pct']}%, PF {oo['profit_factor']}"]
         lines += [""]
-    lines += ["## Interpretation and limitations","Combination engine v2 aggregates parameter variants within each family, tests synchronous confirmation and 3/5-bar recent-family voting, and uses a bounded validation-ranked beam. Intermediate pruning uses a 5-event floor; final reports require 30 Train and 30 Validation events. This is not exhaustive and may introduce selection bias, so OOS is confirmation only. Family-level OR aggregation means this phase tests family participation, not every parameter tuple; promising family sets require a separate parameter-level refinement. This is a research screen, not an execution-grade backtest. Pattern definitions are heuristic; validate against annotated charts before operational use. Positive OOS alone is not proof of edge. Funding, liquidation, realistic spread and account-tier fees are not modeled. No production DNA, live signal logic, capital allocation or orders are changed."]
-    (out.parent/"btc_nine_tf_v5.md").write_text("\n".join(lines)+"\n")
+    lines += ["## OOS trade table (best validation-ranked candidate per direction and horizon)",
+      "Sequential non-overlapping trades, 1000 USD initial equity, full equity compounded, no leverage. Gross excludes costs; net includes the fixed round-trip cost. Win/loss based on net returns. Gross profit is sum of positive gross trade percentages (not compounded).",
+      "| TF | Side | Horizon | Trades | Win % | Loss % | Gross profit % | Gross compounded % | Net compounded % | Gross final USD | Net final USD |",
+      "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for tf,x in report["timeframes"].items():
+        for side in ("BUY","SELL"):
+            for hor in HORIZONS:
+                candidates=[z for z in x["combination_sizes"].get(f"{side}_H{hor}_K4",[]) ]
+                candidates=[z for k,rows in x["combination_sizes"].items() if k.startswith(f"{side}_H{hor}_K") for z in rows]
+                if not candidates:
+                    lines.append(f"| {tf} | {side} | {hor} | no eligible candidate | | | | | | | |")
+                    continue
+                z=max(candidates,key=lambda q:(q["validation"]["median_pct"],q["validation"]["n"]))
+                t=z["oos_trade_summary"]
+                def fmt(v): return "n/a" if v is None else f"{v:.2f}"
+                lines.append(f"| {tf} | {side} | {hor} | {t['trades']} | {fmt(t['win_pct'])} | {fmt(t['loss_pct'])} | {fmt(t['gross_profit_pct'])} | {fmt(t['gross_compounded_pct'])} | {fmt(t['net_compounded_pct'])} | {fmt(t['gross_final_usd'])} | {fmt(t['net_final_usd'])} |")
+                lines.append(f"<!-- {tf} {side} H{hor}: {', '.join(z['families'])}; window {z['confirmation']['window_bars']}; helper {z['helper']} -->")
+    lines += ["", "## Interpretation and limitations","Combination engine v2 aggregates parameter variants within each family, tests synchronous confirmation and 3/5-bar recent-family voting, and uses a bounded validation-ranked beam. Intermediate pruning uses a 5-event floor; final reports require 30 Train and 30 Validation events. This is not exhaustive and may introduce selection bias, so OOS is confirmation only. Family-level OR aggregation means this phase tests family participation, not every parameter tuple; promising family sets require a separate parameter-level refinement. This is a research screen, not an execution-grade backtest. Pattern definitions are heuristic; validate against annotated charts before operational use. Positive OOS alone is not proof of edge. Funding, liquidation, realistic spread and account-tier fees are not modeled. No production DNA, live signal logic, capital allocation or orders are changed."]
+    (out.parent/"btc_nine_tf_v7.md").write_text("\n".join(lines)+"\n")
     print("REPORT",out)
 if __name__=="__main__": main()
