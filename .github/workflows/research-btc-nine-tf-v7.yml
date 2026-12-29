@@ -1,7 +1,7 @@
-name: BTC nine timeframes v7
+name: BTC nine timeframes v8
 on:
   push:
-    branches: [research-btc-nine-tf-v7]
+    branches: [research-btc-nine-tf-v8]
     paths: ['.github/workflows/research-btc-nine-tf-v7.yml']
   workflow_dispatch:
 permissions:
@@ -20,5 +20,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: btc-nine-tf-v7
+          name: btc-nine-tf-v8
           path: data/research/usdm_btc/
