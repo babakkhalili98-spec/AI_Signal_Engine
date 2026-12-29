@@ -155,69 +155,99 @@ def main():
                         res["with_helpers"][key]={"signal":name,"family":fam,"helper":hn,"direction":direction,"horizon":hor,
                           "train":metric(mm,ret,0,a-hor),"validation":metric(mm,ret,a+hor,b-hor),"oos":metric(mm,ret,b+hor,n-hor)}
                 res["independent"][f"{direction}_H{hor}"]=rows
-                # Validation-ranked beam search, combination sizes 4 through all eligible families.
-                family_options={}
-                for fam in sorted({r["family"] for r in rows}):
-                    cand=[r for r in rows if r["family"]==fam and r["eligible"] and r["validation"]["median_pct"] is not None]
-                    cand.sort(key=lambda r:r["validation"]["median_pct"],reverse=True)
-                    if cand: family_options[fam]=cand[:2]
-                fams=list(family_options)
-                helper_options=[("NO_HELPER",np.ones(n,dtype=bool))]
+                # V2: family-level combination search. Do not require every indicator to fire
+                # on the exact same candle. Each family contributes an event mask (OR across
+                # its parameter variants); confirmation can be synchronous or recent-window
+                # voting. Small samples may survive intermediate stages; the 30/30 threshold
+                # is enforced only on reported final candidates.
+                family_masks={}
+                for fam in sorted({z[0] for z in sig.values()}):
+                    variants=[z[1+di] for z in sig.values() if z[0]==fam]
+                    if variants:
+                        fm=np.zeros(n,dtype=bool)
+                        for vm in variants: fm |= vm
+                        if fm.any(): family_masks[fam]=fm
+                fams=list(family_masks)
+                windows=(1,3,5)
+                recent={}
+                for fam,fm in family_masks.items():
+                    recent[(fam,1)]=fm
+                    for win in windows[1:]:
+                        recent[(fam,win)]=pd.Series(fm).rolling(win,min_periods=1).max().to_numpy(bool)
                 beam=[]; size_results={}
-                for size in range(1,len(fams)+1):
+                beam_width=300
+                for size in range(4,len(fams)+1):
                     pool=[]
-                    parents=beam if size>1 else [{"families":[],"signals":[],"mask":np.ones(n,dtype=bool)}]
-                    for parent in parents:
-                        last_idx=fams.index(parent["families"][-1])+1 if parent["families"] else 0
-                        for fam_idx in range(last_idx,len(fams)):
-                            fam=fams[fam_idx]
-                            for variant in family_options[fam]:
-                                signal_name=variant["name"]; candidate_mask=sig[signal_name][1+di]
-                                if any(np.array_equal(candidate_mask[:a-hor],sig[old][1+di][:a-hor]) for old in parent["signals"]): continue
-                                base_mask=parent["mask"]&candidate_mask
-                                if np.array_equal(base_mask[:a-hor],parent["mask"][:a-hor]): continue
-                                new_fams=parent["families"]+[fam]; new_signals=parent["signals"]+[signal_name]
-                                for helper_name,helper_mask in helper_options:
-                                    mm=base_mask&helper_mask
-                                    tr=metric(mm,ret,0,a-hor); va=metric(mm,ret,a+hor,b-hor)
-                                    if tr["n"]>=30 and va["n"]>=30 and va["median_pct"] is not None:
-                                        pool.append({"families":new_fams,"signals":new_signals,"helper":helper_name,"mask":mm,"train":tr,"validation":va})
-                    unique={}
+                    if size==4:
+                        parents=[{"families":(),"window":None,"threshold":None}]
+                        import itertools
+                        family_sets=itertools.combinations(fams,4)
+                    else:
+                        family_sets=None
+                    if size==4:
+                        for subset in family_sets:
+                            modes=[]
+                            for win in windows:
+                                thresholds=(size,) if win==1 else sorted(set((int(np.ceil(.60*size)),size-1)))
+                                for threshold in thresholds: modes.append((win,threshold))
+                            for win,threshold in modes:
+                                counts=np.zeros(n,dtype=np.uint8)
+                                for fam in subset: counts += recent[(fam,win)]
+                                mm=counts>=threshold
+                                tr=metric(mm,ret,0,a-hor); va=metric(mm,ret,a+hor,b-hor)
+                                if tr["n"]>=5 and va["n"]>=5 and va["median_pct"] is not None:
+                                    pool.append({"families":list(subset),"window":win,"threshold":threshold,
+                                      "mask":mm,"train":tr,"validation":va})
+                    else:
+                        for parent in beam:
+                            last=fams.index(parent["families"][-1])
+                            for j in range(last+1,len(fams)):
+                                fam=fams[j]
+                                subset=parent["families"]+[fam]
+                                win=parent["window"]
+                                # Keep the confirmation rule fixed while adding families.
+                                threshold=(size if win==1 else max(2,int(np.ceil(.60*size))))
+                                counts=np.zeros(n,dtype=np.uint8)
+                                for z in subset: counts += recent[(z,win)]
+                                mm=counts>=threshold
+                                tr=metric(mm,ret,0,a-hor); va=metric(mm,ret,a+hor,b-hor)
+                                if tr["n"]>=5 and va["n"]>=5 and va["median_pct"] is not None:
+                                    pool.append({"families":subset,"window":win,"threshold":threshold,
+                                      "mask":mm,"train":tr,"validation":va})
+                    # Keep diversity across confirmation windows; rank only on validation.
+                    pool.sort(key=lambda q:(q["validation"]["median_pct"],q["validation"]["n"]),reverse=True)
+                    chosen=[]; per_window={}
                     for item in pool:
-                        key=(tuple(item["signals"]),item["helper"])
-                        if key not in unique or item["validation"]["median_pct"]>unique[key]["validation"]["median_pct"]: unique[key]=item
-                    pool=sorted(unique.values(),key=lambda q:q["validation"]["median_pct"],reverse=True)
-                    beam=pool[:100]
-                    if beam and size>=4:
+                        w=item["window"]
+                        if per_window.get(w,0)>=beam_width//len(windows): continue
+                        chosen.append(item); per_window[w]=per_window.get(w,0)+1
+                        if len(chosen)>=beam_width: break
+                    beam=chosen
+                    if beam:
                         saved=[]
                         for item in beam:
-                            saved.append({"families":item["families"],"signals":item["signals"],"helper":item["helper"],"direction":direction,"horizon":hor,"size":size,"train":item["train"],"validation":item["validation"],"oos":metric(item["mask"],ret,b+hor,n-hor)})
-                        # Evaluate one or more distinct helper filters on each retained signal set.
-                        # Helper subsets are validation-ranked with a bounded beam per signal set.
-                        helped=list(saved)
-                        for item in beam:
-                            assert len(item["signals"]) == size and len(set(item["families"])) == size
-                            hp=[((),item["mask"],-1)]
-                            names=list(helpers)
-                            for count in range(1,len(names)+1):
-                                candidates=[]
-                                for used,base,last in hp:
-                                    for j in range(last+1,len(names)):
-                                        mm=base & helpers[names[j]]
-                                        tr=metric(mm,ret,0,a-hor); va=metric(mm,ret,a+hor,b-hor)
-                                        if tr["n"]>=30 and va["n"]>=30 and va["median_pct"] is not None:
-                                            chosen=used+(names[j],)
-                                            candidates.append((chosen,mm,j,tr,va))
-                                candidates.sort(key=lambda z:z[4]["median_pct"],reverse=True)
-                                hp=[(z[0],z[1],z[2]) for z in candidates[:10]]
-                                for chosen,mm,j,tr,va in candidates[:10]:
-                                    helped.append({"families":item["families"],"signals":item["signals"],"helper":" + ".join(chosen),"helper_count":count,"direction":direction,"horizon":hor,"size":size,"train":tr,"validation":va,"oos":metric(mm,ret,b+hor,n-hor)})
-                                if not hp: break
-                        helped.sort(key=lambda z:z["validation"]["median_pct"],reverse=True)
-                        saved=helped[:100]
-                        size_results[f"{direction}_H{hor}_K{size}"]=saved
-                        res["top_combinations"].extend(saved)
-                    print(json.dumps({"tf":tf,"direction":direction,"horizon":hor,"combination_size":size,"qualified_candidates":len(pool),"beam_kept":len(beam)}),flush=True)
+                            base={"families":item["families"],"signals":[f"FAMILY:{z}" for z in item["families"]],
+                              "helper":"NO_HELPER","confirmation":{"window_bars":item["window"],"minimum_families":item["threshold"]},
+                              "direction":direction,"horizon":hor,"size":size,"train":item["train"],
+                              "validation":item["validation"],"oos":metric(item["mask"],ret,b+hor,n-hor)}
+                            if item["train"]["n"]>=30 and item["validation"]["n"]>=30:
+                                saved.append(base)
+                                # Optional helper filters are evaluated after the base candidate
+                                # survives the full sample threshold; helpers cannot kill its parent.
+                                for hn,hm in helpers.items():
+                                    mm=item["mask"] & hm
+                                    trh=metric(mm,ret,0,a-hor); vah=metric(mm,ret,a+hor,b-hor)
+                                    if trh["n"]>=30 and vah["n"]>=30 and vah["median_pct"] is not None:
+                                        saved.append({"families":item["families"],"signals":base["signals"],
+                                          "helper":hn,"confirmation":base["confirmation"],"direction":direction,
+                                          "horizon":hor,"size":size,"train":trh,"validation":vah,
+                                          "oos":metric(mm,ret,b+hor,n-hor)})
+                        saved.sort(key=lambda q:(q["validation"]["median_pct"],q["validation"]["n"]),reverse=True)
+                        size_results[f"{direction}_H{hor}_K{size}"]=saved[:100]
+                        res["top_combinations"].extend(saved[:100])
+                    print(json.dumps({"tf":tf,"direction":direction,"horizon":hor,"combination_size":size,
+                      "family_masks":len(fams),"candidate_pool":len(pool),"beam_kept":len(beam),
+                      "final_qualified":len(size_results.get(f"{direction}_H{hor}_K{size}",[]))}),flush=True)
                 res.setdefault("combination_sizes",{}).update(size_results)
         res["top_combinations"].sort(key=lambda z:z["validation"]["median_pct"] if z["validation"]["median_pct"] is not None else -1e9,reverse=True)
         res["top_combinations"]=res["top_combinations"][:100]
@@ -225,10 +255,10 @@ def main():
         print(json.dumps({"tf":tf,"candles":n,"variants":len(sig),"families":len(set(x[0] for x in sig.values())),"helpers":len(helpers)}),flush=True)
     out=Path("data/research/usdm_btc/btc_fourplus_3y.json"); out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(json.dumps(report,indent=2,allow_nan=False))
-    lines=["# BTCUSDT main tools — three-year R&D","",f"Period: {START} to {END} (end exclusive)",
+    lines=["# BTCUSDT main tools — three-year R&D (combination engine v2)","",f"Period: {START} to {END} (end exclusive)",
       "Timeframes: 1h, 2h, 4h; BUY/SELL; 3- and 6-bar horizons.",
       f"Round-trip cost deduction: {FEE_SLIPPAGE_PCT:.3f}%. Chronological 60/20/20, purged splits.",
-      "Combinations of 4 or more distinct families are reported. All eligible sizes are searched with bounded beam pruning. Helper-filtered combinations are reported. Beam search is not exhaustive; OOS is never used for selection.",""]
+      "Combinations of 4 or more distinct families use family-level OR masks and synchronous or recent-window voting (3/5 bars). Intermediate stages retain candidates from 5 events; final candidates require 30 Train and 30 Validation events. Helpers are applied only after a base candidate qualifies. OOS is never used for selection.",""]
     for tf,x in report["timeframes"].items():
         lines += [f"## {tf} — {x['candles']} candles",""]
         for key,rows in x["independent"].items():
