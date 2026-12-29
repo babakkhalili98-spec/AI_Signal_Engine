@@ -11,7 +11,7 @@ class CombinationEngineTests(unittest.TestCase):
     def test_swings_confirm_only_after_right_bars(self):
         d = pd.DataFrame({
             "high": [1., 2., 5., 3., 2., 1.],
-            "low":  [0., 1., 2., 1., 0., -1.],
+            "low":  [3., 2., 0., 2., 3., 4.],
         })
         sh, sl = swings(d, 2, 2)
         self.assertTrue(np.isnan(sh.iloc[3]))
