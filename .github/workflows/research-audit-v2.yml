@@ -1,0 +1,31 @@
+name: Research audit v2
+on:
+  push:
+    branches: [research-diagnostic-first10]
+    paths:
+      - 'RnD/audit_research_v2.py'
+      - '.github/workflows/research-audit-v2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: research-audit-v2
+  cancel-in-progress: false
+  queue: max
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pandas numpy requests
+      - run: python -m RnD.audit_research_v2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: research-audit-v2
+          path: data/research/audit/
+          retention-days: 90
