@@ -98,6 +98,15 @@ def signals(d,tf):
         add("Candles",f"Candle_Pinbar_{w}",(lower>=w*body)&(upper<=body)&(c>o),(upper>=w*body)&(lower<=body)&(c<o))
     for q in (.25,.35,.45):
         add("Candles",f"Candle_DojiReversal_{q}",(body/rng<=q)&(c.shift(1)<o.shift(1))&(c>o),(body/rng<=q)&(c.shift(1)>o.shift(1))&(c<o))
+    # Fibonacci: rolling swing-range support/resistance reactions, separate from retracement crossings.
+    for n in (34,55,89,144,200):
+        hi=h.shift(1).rolling(n).max(); lo=l.shift(1).rolling(n).min(); span=(hi-lo).replace(0,np.nan)
+        for lv in FIB:
+            line=lo+span*lv
+            tol=(h-l).rolling(14).mean()
+            buy=(l<=line+0.15*tol)&(c>line)&(c>o)
+            sell=(h>=line-0.15*tol)&(c<line)&(c<o)
+            add("Fibonacci",f"FibReaction_{n}_{lv}",buy,sell)
     # Rolling range retracement/extension remain separately labelled proxies.
     for n in (34,55,89,144,200):
         hi=h.shift(1).rolling(n).max(); lo=l.shift(1).rolling(n).min(); span=(hi-lo).replace(0,np.nan)
