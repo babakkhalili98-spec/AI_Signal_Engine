@@ -1,0 +1,22 @@
+name: BTC research quality v3
+on:
+  push:
+    paths:
+      - 'RnD/btc_quality_v3_3y.py'
+  workflow_dispatch:
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pandas requests
+      - run: python -m RnD.btc_quality_v3_3y
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: btc-quality-v3
+          path: data/research/usdm_btc/btc_quality_v3_3y.*
