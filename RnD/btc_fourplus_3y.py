@@ -2,6 +2,7 @@
 from pathlib import Path
 from datetime import datetime, timezone
 import json
+import os
 import numpy as np
 import pandas as pd
 from RnD.usdm_futures_btc_research import load_candles, make_returns, metric, FEE_SLIPPAGE_PCT
@@ -175,13 +176,14 @@ def trade_summary(mask, ret, raw, start, end, horizon):
       "net_final_usd":1000*(1+equity_stats(net)["return_pct"]/100)}
 
 def main():
-    report={"research_only":True,"symbol":"BTCUSDT","market":"Binance USD-M perpetual","start":START,"end_exclusive":END,
+    symbol=os.environ.get("SYMBOL","BTCUSDT").upper()
+    report={"research_only":True,"symbol":symbol,"market":"Binance USD-M perpetual","start":START,"end_exclusive":END,
       "timeframes":{},"cost_round_trip_pct":FEE_SLIPPAGE_PCT,"horizons_bars":list(HORIZONS),
       "split":"chronological 60/20/20; horizon-purged","entry":"signal at close, entry next candle open","exit":"close after 3 or 6 bars",
       "minimum_train_validation_events":30,"selection":"validation only; OOS never used for selection",
       "caveats":["Pattern detectors use confirmed pivots and heuristic tolerances; not all variants are covered.","Fibonacci retracement and extension use rolling-range proxies; fan uses confirmed swing rays.","SMC order blocks are heuristic; Ichimoku spans are unshifted.","Daily floor pivots use previous completed UTC day.","Funding, liquidation, account-specific fees and market impact are not modeled."]}
     for tf in TFS:
-        d=load_candles(tf,START,END,Path("data/usdm_futures/BTCUSDT"))
+        d=load_candles(tf,START,END,Path(f"data/usdm_futures/{symbol}"),symbol=symbol)
         if len(d)<500: raise RuntimeError(f"{tf}: insufficient candles {len(d)}")
         n=len(d); a=int(n*.6); b=int(n*.8)
         sig, aliases=deduplicate(signals(d,tf),a-6); helpers=helper_masks(d)
@@ -304,9 +306,9 @@ def main():
         res["top_combinations"]=res["top_combinations"][:100]
         report["timeframes"][tf]=res
         print(json.dumps({"tf":tf,"candles":n,"variants":len(sig),"families":len(set(x[0] for x in sig.values())),"helpers":len(helpers)}),flush=True)
-    out=Path("data/research/usdm_btc/btc_nine_tf_v7.json"); out.parent.mkdir(parents=True,exist_ok=True)
+    out=Path(f"data/research/usdm_crypto/{symbol.lower()}_nine_tf.json"); out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(json.dumps(report,indent=2,allow_nan=False))
-    lines=["# BTCUSDT main tools — three-year R&D (combination engine v2)","",f"Period: {START} to {END} (end exclusive)",
+    lines=[f"# {symbol} main tools — three-year R&D (combination engine v2)","",f"Period: {START} to {END} (end exclusive)",
       "Timeframes: 15m, 30m, 1h, 2h, 4h, 6h, 8h, 12h, 1d; BUY/SELL; 3- and 6-bar horizons.",
       f"Round-trip cost deduction: {FEE_SLIPPAGE_PCT:.3f}%. Chronological 60/20/20, purged splits.",
       "Combinations of 4 or more distinct families use family-level OR masks; every selected family must fire, synchronously or within the same trailing 3/5-bar window. Intermediate stages retain candidates from 5 events; final candidates require 30 Train and 30 Validation events. Helpers are applied only after a base candidate qualifies. OOS is never used for selection.",""]
@@ -343,6 +345,6 @@ def main():
                 lines.append(f"| {tf} | {side} | {hor} | {t['trades']} | {fmt(t['win_pct'])} | {fmt(t['loss_pct'])} | {fmt(t['gross_profit_pct'])} | {fmt(t['gross_compounded_pct'])} | {fmt(t['net_compounded_pct'])} | {fmt(t['gross_final_usd'])} | {fmt(t['net_final_usd'])} |")
                 lines.append(f"<!-- {tf} {side} H{hor}: {', '.join(z['families'])}; window {z['confirmation']['window_bars']}; helper {z['helper']} -->")
     lines += ["", "## Interpretation and limitations","Combination engine v2 aggregates parameter variants within each family, tests synchronous confirmation and 3/5-bar recent-family voting, and uses a bounded validation-ranked beam. Intermediate pruning uses a 5-event floor; final reports require 30 Train and 30 Validation events. This is not exhaustive and may introduce selection bias, so OOS is confirmation only. Family-level OR aggregation means this phase tests family participation, not every parameter tuple; promising family sets require a separate parameter-level refinement. This is a research screen, not an execution-grade backtest. Pattern definitions are heuristic; validate against annotated charts before operational use. Positive OOS alone is not proof of edge. Funding, liquidation, realistic spread and account-tier fees are not modeled. No production DNA, live signal logic, capital allocation or orders are changed."]
-    (out.parent/"btc_nine_tf_v7.md").write_text("\n".join(lines)+"\n")
+    (out.parent/f"{symbol.lower()}_nine_tf.md").write_text("\n".join(lines)+"\n")
     print("REPORT",out)
 if __name__=="__main__": main()
