@@ -1,0 +1,33 @@
+name: BTC 4+ indicator combinations 3-year RnD
+on:
+  push:
+    branches: [research-diagnostic-first10]
+    paths:
+      - 'RnD/btc_multi4_3y.py'
+      - '.github/workflows/btc-multi4-3y.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: btc-multi4-3y
+  cancel-in-progress: false
+  queue: max
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pandas numpy requests
+      - run: python -m RnD.btc_multi4_3y
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: btc-multi4-3y
+          path: |
+            data/research/usdm_btc/btc_multi4_3y.json
+            data/research/usdm_btc/btc_multi4_3y.md
+          retention-days: 90
