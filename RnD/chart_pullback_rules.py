@@ -1,5 +1,7 @@
 """Research-only chart pullback rule; not approved for operational DNA."""
-MIN_PULLBACK_BARS = {"1h": 5, "2h": 5, "4h": 5}
+# Research default: five fully completed candles on every supported timeframe.
+# This extends the 1h/2h/4h rule to the other timeframes for this experiment only.
+MIN_PULLBACK_BARS = {tf: 5 for tf in ("15m", "30m", "1h", "2h", "4h", "6h", "8h", "12h", "1d")}
 # Require at least five fully completed candles strictly between breakout and retest.
 # No upper limit specified by user. A close through the level invalidates it.
 def eligible_pullback(timeframe, breakout_index, retest_index):
@@ -10,7 +12,7 @@ def chart_events(d, timeframe, lookback):
     """Retests after at least five bars; early touches do not qualify."""
     import numpy as np
     if timeframe not in MIN_PULLBACK_BARS:
-        raise ValueError("Rule only defined for 1h, 2h, 4h")
+        raise ValueError("Unsupported research timeframe")
     high=d.high.shift(1).rolling(lookback).max().to_numpy()
     low=d.low.shift(1).rolling(lookback).min().to_numpy()
     c=d.close.to_numpy(); h=d.high.to_numpy(); l=d.low.to_numpy()
