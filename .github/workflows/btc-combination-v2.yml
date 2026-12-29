@@ -1,6 +1,9 @@
 name: BTC combination engine v2 research
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - research-combination-engine-v2
 jobs:
   research:
     runs-on: ubuntu-latest
