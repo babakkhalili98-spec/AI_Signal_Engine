@@ -110,6 +110,28 @@ def signals(d,tf):
             add("SMC",f"SMC_{name}_{left}_{right}",pd.Series(buy,index=d.index),pd.Series(sell,index=d.index))
     return out
 
+def combine_family_masks(family_masks, window):
+    """Emit only when EVERY selected family has fired within the same trailing window.
+
+    A family may fire on an earlier candle and another on the current candle;
+    the combined event is emitted on the first candle where all are represented.
+    The window is causal (current candle and preceding window-1 candles only).
+    """
+    if window not in (1, 3, 5):
+        raise ValueError("window must be 1, 3, or 5")
+    if not family_masks:
+        raise ValueError("at least one family mask is required")
+    arrays=[np.asarray(mask,dtype=bool) for mask in family_masks]
+    n=len(arrays[0])
+    if any(a.ndim != 1 or len(a) != n for a in arrays):
+        raise ValueError("family masks must be equal-length 1D arrays")
+    counts=np.zeros(n,dtype=np.uint16)
+    for mask in arrays:
+        active=mask if window==1 else pd.Series(mask).rolling(window,min_periods=1).max().to_numpy(bool)
+        counts += active
+    return counts == len(arrays)
+
+
 def helper_masks(d):
     c,h,l,v=d.close,d.high,d.low,d.volume
     tr=pd.concat([h-l,(h-c.shift()).abs(),(l-c.shift()).abs()],axis=1).max(axis=1)
@@ -175,11 +197,6 @@ def main():
                         if fm.any(): family_masks[fam]=fm
                 fams=list(family_masks)
                 windows=(1,3,5)
-                recent={}
-                for fam,fm in family_masks.items():
-                    recent[(fam,1)]=fm
-                    for win in windows[1:]:
-                        recent[(fam,win)]=pd.Series(fm).rolling(win,min_periods=1).max().to_numpy(bool)
                 beam=[]; size_results={}
                 beam_width=300
                 for size in range(4,len(fams)+1):
@@ -194,12 +211,9 @@ def main():
                         for subset in family_sets:
                             modes=[]
                             for win in windows:
-                                thresholds=(size,) if win==1 else sorted(set((int(np.ceil(.60*size)),size-1)))
-                                for threshold in thresholds: modes.append((win,threshold))
+                                modes.append((win,size))
                             for win,threshold in modes:
-                                counts=np.zeros(n,dtype=np.uint8)
-                                for fam in subset: counts += recent[(fam,win)]
-                                mm=counts>=threshold
+                                mm=combine_family_masks([family_masks[fam] for fam in subset],win)
                                 tr=metric(mm,ret,0,a-hor); va=metric(mm,ret,a+hor,b-hor)
                                 if tr["n"]>=5 and tr["median_pct"] is not None:
                                     pool.append({"families":list(subset),"window":win,"threshold":threshold,
@@ -212,10 +226,8 @@ def main():
                                 subset=parent["families"]+[fam]
                                 win=parent["window"]
                                 # Keep the confirmation rule fixed while adding families.
-                                threshold=(size if win==1 else max(2,int(np.ceil(.60*size))))
-                                counts=np.zeros(n,dtype=np.uint8)
-                                for z in subset: counts += recent[(z,win)]
-                                mm=counts>=threshold
+                                threshold=size
+                                mm=combine_family_masks([family_masks[z] for z in subset],win)
                                 tr=metric(mm,ret,0,a-hor); va=metric(mm,ret,a+hor,b-hor)
                                 if tr["n"]>=5 and tr["median_pct"] is not None:
                                     pool.append({"families":subset,"window":win,"threshold":threshold,
@@ -269,7 +281,7 @@ def main():
     lines=["# BTCUSDT main tools — three-year R&D (combination engine v2)","",f"Period: {START} to {END} (end exclusive)",
       "Timeframes: 1h, 2h, 4h; BUY/SELL; 3- and 6-bar horizons.",
       f"Round-trip cost deduction: {FEE_SLIPPAGE_PCT:.3f}%. Chronological 60/20/20, purged splits.",
-      "Combinations of 4 or more distinct families use family-level OR masks and synchronous or recent-window voting (3/5 bars). Intermediate stages retain candidates from 5 events; final candidates require 30 Train and 30 Validation events. Helpers are applied only after a base candidate qualifies. OOS is never used for selection.",""]
+      "Combinations of 4 or more distinct families use family-level OR masks; every selected family must fire, synchronously or within the same trailing 3/5-bar window. Intermediate stages retain candidates from 5 events; final candidates require 30 Train and 30 Validation events. Helpers are applied only after a base candidate qualifies. OOS is never used for selection.",""]
     for tf,x in report["timeframes"].items():
         lines += [f"## {tf} — {x['candles']} candles",""]
         for key,rows in x["independent"].items():
