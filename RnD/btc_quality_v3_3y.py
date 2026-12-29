@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 from RnD.usdm_futures_btc_research import load_candles, make_returns, metric, FEE_SLIPPAGE_PCT
 from RnD.chart_pullback_rules import chart_events
+from RnD.causal_patterns_v4 import harmonic, classic, fan, smc
 from RnD.research_quality_v3 import deduplicate, equity_stats, nonoverlap_indices
 
 START=(pd.Timestamp.now(tz="UTC").normalize()-pd.DateOffset(years=3)).strftime("%Y-%m-%d")
@@ -35,13 +36,10 @@ def pivots(d):
 def signals(d,tf):
     c,h,l,o,v=d.close,d.high,d.low,d.open,d.volume; out={}
     def add(f,n,b,s): out[n]=(f,mk(b),mk(s))
-    # Structure and SMC: confirmed swings, BOS/CHoCH and gap/order-block proxies.
+    # Confirmed structure swings; SMC is evaluated separately below.
     for a,b in ((2,2),(3,3),(5,3),(5,5),(8,5)):
-        sh,sl=swings(d,a,b); bu=cu(c,sh); se=cd(c,sl)
-        add("Structure",f"Structure_swing_{a}_{b}",bu,se)
-        add("SMC",f"SMC_BOS_CHoCH_{a}_{b}",bu,se)
-        add("SMC",f"SMC_OB_{a}_{b}",bu&(c.shift(1)<o.shift(1)),se&(c.shift(1)>o.shift(1)))
-        add("SMC",f"SMC_FVG_{a}_{b}",(l>h.shift(2))&(c>o),(h<l.shift(2))&(c<o))
+        sh,sl=swings(d,a,b)
+        add("Structure",f"Structure_swing_{a}_{b}",cu(c,sh),cd(c,sl))
     # Daily floor pivots from previous completed UTC day.
     pv=pivots(d)
     for k,b,s in (("P",cu(c,pv["P"]),cd(c,pv["P"])),("R1S1",cu(c,pv["S1"]),cd(c,pv["R1"])),("R2S2",cu(c,pv["S2"]),cd(c,pv["R2"]))):
@@ -85,7 +83,7 @@ def signals(d,tf):
         add("Candles",f"Candle_Pinbar_{w}",(lower>=w*body)&(upper<=body)&(c>o),(upper>=w*body)&(lower<=body)&(c<o))
     for q in (.25,.35,.45):
         add("Candles",f"Candle_DojiReversal_{q}",(body/rng<=q)&(c.shift(1)<o.shift(1))&(c>o),(body/rng<=q)&(c.shift(1)>o.shift(1))&(c<o))
-    # Fibonacci retracement, extension and fan level proxies from trailing ranges.
+    # Rolling range retracement/extension remain separately labelled proxies.
     for n in (34,55,89,144,200):
         hi=h.shift(1).rolling(n).max(); lo=l.shift(1).rolling(n).min(); span=(hi-lo).replace(0,np.nan)
         for lv in FIB:
@@ -93,24 +91,17 @@ def signals(d,tf):
             add("FibRetracement",f"FibRet_{n}_{lv}",cu(c,line),cd(c,line))
         for lv in (1.,1.272,1.44,1.618):
             add("FibExtension",f"FibExt_{n}_{lv}",cu(c,hi+span*(lv-1)),cd(c,lo-span*(lv-1)))
-        for ratio in FIB:
-            add("FibFan",f"FibFan_{n}_{ratio}",cu(c,lo+span*ratio),cd(c,hi-span*ratio))
-    # Classical pattern proxies: range breakout, squeeze, double top/bottom approximation.
-    for n in (20,30,50,80,100):
-        rh=h.shift(1).rolling(n).max(); rl=l.shift(1).rolling(n).min()
-        add("Classic",f"Classic_RangeBreak_{n}",c>rh,c<rl)
-        width=(rh-rl)/c; squeeze=width<width.rolling(100,min_periods=30).quantile(.25)
-        add("Classic",f"Classic_TriangleSqueeze_{n}",squeeze&(c>rh),squeeze&(c<rl))
-        short=max(3,n//3); nearhi=(rh-h.shift(1).rolling(short).max()).abs()/c
-        nearlo=(rl-l.shift(1).rolling(short).min()).abs()/c
-        add("Classic",f"Classic_DoubleTopBottom_{n}",(nearlo<.01)&(c>rh.shift(1)),(nearhi<.01)&(c<rl.shift(1)))
-    # Harmonic ratio scanner is explicitly a retracement proxy, not full XABCD detection.
-    for n in (34,55,89,144):
-        hi=h.shift(1).rolling(n).max(); lo=l.shift(1).rolling(n).min(); ratio=(c-lo)/(hi-lo).replace(0,np.nan)
-        for target in (.382,.5,.618,.786,.886):
-            for tol in (.03,.06):
-                near=(ratio-target).abs()<=tol
-                add("HarmonicProxy",f"HarmonicProxy_{n}_{target}_{tol}",near&(c>o),near&(c<o))
+    for left,right in ((3,3),(5,3),(5,5)):
+        for tol in (.03,.05):
+            for name,(buy,sell) in harmonic(d,left,right,tol).items():
+                add("Harmonic",f"Harmonic_{name}_{left}_{right}_{tol}",pd.Series(buy,index=d.index),pd.Series(sell,index=d.index))
+        for tol in (.005,.01):
+            for name,(buy,sell) in classic(d,left,right,tol).items():
+                add("Classic",f"Classic_{name}_{left}_{right}_{tol}",pd.Series(buy,index=d.index),pd.Series(sell,index=d.index))
+        for ratio,(buy,sell) in fan(d,left,right,FIB).items():
+            add("FibFan",f"FibFan_{left}_{right}_{ratio}",pd.Series(buy,index=d.index),pd.Series(sell,index=d.index))
+        for name,(buy,sell) in smc(d,left,right).items():
+            add("SMC",f"SMC_{name}_{left}_{right}",pd.Series(buy,index=d.index),pd.Series(sell,index=d.index))
     return out
 
 def helper_masks(d):
@@ -135,7 +126,7 @@ def main():
       "timeframes":{},"cost_round_trip_pct":FEE_SLIPPAGE_PCT,"horizons_bars":list(HORIZONS),
       "split":"chronological 60/20/20; horizon-purged","entry":"signal at close, entry next candle open","exit":"close after 3 or 6 bars",
       "minimum_train_validation_events":30,"selection":"validation only; OOS never used for selection",
-      "caveats":["Ichimoku spans are unshifted to avoid look-ahead.","HarmonicProxy is not full XABCD recognition.","FibFan is a rolling-range level proxy, not a geometrically anchored swing fan.","Classic double top/bottom, triangle and SMC OB/FVG are transparent simplified proxies.","Daily floor pivots use previous completed UTC day.","Funding, liquidation, account-specific fees and market impact are not modeled."]}
+      "caveats":["Pattern detectors use confirmed pivots and heuristic tolerances; not all variants are covered.","Fibonacci retracement and extension use rolling-range proxies; fan uses confirmed swing rays.","SMC order blocks are heuristic; Ichimoku spans are unshifted.","Daily floor pivots use previous completed UTC day.","Funding, liquidation, account-specific fees and market impact are not modeled."]}
     for tf in TFS:
         d=load_candles(tf,START,END,Path("data/usdm_futures/BTCUSDT"))
         if len(d)<500: raise RuntimeError(f"{tf}: insufficient candles {len(d)}")
@@ -237,7 +228,7 @@ def main():
     lines=["# BTCUSDT main tools — three-year R&D","",f"Period: {START} to {END} (end exclusive)",
       "Timeframes: 1h, 2h, 4h; BUY/SELL; 3- and 6-bar horizons.",
       f"Round-trip cost deduction: {FEE_SLIPPAGE_PCT:.3f}%. Chronological 60/20/20, purged splits.",
-      "Combinations of 2 or more distinct families are reported. Two- and three-family candidates are used only as search intermediates. At least one helper filter is required. Beam search is not exhaustive; OOS is never used for selection.",""]
+      "Combinations of 2 or more distinct families are reported. All eligible sizes are searched with bounded beam pruning. Helper-filtered combinations are reported. Beam search is not exhaustive; OOS is never used for selection.",""]
     for tf,x in report["timeframes"].items():
         lines += [f"## {tf} — {x['candles']} candles",""]
         for key,rows in x["independent"].items():
@@ -253,7 +244,7 @@ def main():
         for r in x["top_combinations"][:100]:
             oo=r["oos"]; lines += [f"- {(' + '.join(r['signals']) or 'NO_SIGNAL')} + {r['helper']} / {r['direction']} H{r['horizon']}: VAL {r['validation']['median_pct']:.4f}% n={r['validation']['n']}; OOS {oo['median_pct'] if oo['median_pct'] is not None else 'n/a'} n={oo['n']}, win {oo['win_rate_pct']}%, PF {oo['profit_factor']}"]
         lines += [""]
-    lines += ["## Interpretation and limitations","Combination search uses validation-ranked beam search, not exhaustive enumeration of every mathematical subset: at most 100 candidates per size and two leading parameter variants per family. Combinations of 2+ distinct families are reported; helper filters are evaluated. It tests sizes 2 through all eligible families. This limits combinatorial explosion and introduces selection bias, so OOS is confirmation only. This is a research screen, not an execution-grade backtest. Proxy families are not full canonical pattern recognizers. Positive OOS alone is not proof of edge. Funding, liquidation, realistic spread and account-tier fees are not modeled. No production DNA, live signal logic, capital allocation or orders are changed."]
+    lines += ["## Interpretation and limitations","Combination search uses validation-ranked beam search, not exhaustive enumeration of every mathematical subset: at most 100 candidates per size and two leading parameter variants per family. Combinations of 2+ distinct families are reported; helper filters are evaluated. It tests sizes 2 through all eligible families. This limits combinatorial explosion and introduces selection bias, so OOS is confirmation only. This is a research screen, not an execution-grade backtest. Pattern definitions are heuristic; validate against annotated charts before operational use. Positive OOS alone is not proof of edge. Funding, liquidation, realistic spread and account-tier fees are not modeled. No production DNA, live signal logic, capital allocation or orders are changed."]
     (out.parent/"btc_quality_v3_3y.md").write_text("\n".join(lines)+"\n")
     print("REPORT",out)
 if __name__=="__main__": main()
