@@ -1,0 +1,24 @@
+name: BTC expanded research v4
+on:
+  push:
+    branches: [research-btc-expanded-v4]
+    paths: ['.github/workflows/research-btc-expanded-v4.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pandas requests
+      - run: python -m RnD.btc_fourplus_3y
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: btc-expanded-v4
+          path: data/research/usdm_btc/
