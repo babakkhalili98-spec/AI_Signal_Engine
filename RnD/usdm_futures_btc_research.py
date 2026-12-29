@@ -37,9 +37,9 @@ def fetch_zip(url, session):
         d=d.iloc[:,:6]; d.columns=COLS[:6]
     return d
 
-def load_candles(tf,start,end,cache):
+def load_candles(tf,start,end,cache,symbol="BTCUSDT"):
     cache.mkdir(parents=True,exist_ok=True)
-    path=cache/f"{tf}.csv"
+    path=cache/f"{symbol}_{tf}.csv"
     start_ms=int(pd.Timestamp(start,tz="UTC").timestamp()*1000)
     end_ms=int(pd.Timestamp(end,tz="UTC").timestamp()*1000)
     if path.exists():
@@ -62,14 +62,14 @@ def load_candles(tf,start,end,cache):
     months=list(month_iter(start,end))
     current=pd.Timestamp.now(tz="UTC").replace(day=1).tz_localize(None)
     for m in months:
-        monthly_url=f"{BASE}/monthly/klines/BTCUSDT/{tf}/BTCUSDT-{tf}-{m:%Y-%m}.zip"
+        monthly_url=f"{BASE}/monthly/klines/{symbol}/{tf}/{symbol}-{tf}-{m:%Y-%m}.zip"
         d=fetch_zip(monthly_url,s)
         if d is None:
             # Current month is published as daily archives.
             day=m
             last=min(pd.Timestamp(end).normalize(),pd.Timestamp.now(tz="UTC").tz_localize(None).normalize())
             while day<=last:
-                u=f"{BASE}/daily/klines/BTCUSDT/{tf}/BTCUSDT-{tf}-{day:%Y-%m-%d}.zip"
+                u=f"{BASE}/daily/klines/{symbol}/{tf}/{symbol}-{tf}-{day:%Y-%m-%d}.zip"
                 q=fetch_zip(u,s)
                 if q is not None: pieces.append(q)
                 day+=pd.Timedelta(days=1)
