@@ -1,0 +1,21 @@
+name: Research quality v3
+on:
+  push:
+    paths:
+      - 'RnD/research_quality_v3.py'
+      - 'RnD/test_research_quality_v3.py'
+  workflow_dispatch:
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy
+      - run: python -m RnD.test_research_quality_v3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: research-quality-v3
+          path: data/research/audit/quality_v3.json
