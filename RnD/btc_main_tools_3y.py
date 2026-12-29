@@ -222,7 +222,7 @@ def main():
             lines += [""]
         lines += ["### Best cross-family combinations + helpers"]
         for r in x["top_combinations"][:15]:
-            oo=r["oos"]; lines += [f"- {r['signals'][0]} + {r['signals'][1]} + {r['helper']} / {r['direction']} H{r['horizon']}: VAL {r['validation']['median_pct']:.4f}% n={r['validation']['n']}; OOS {oo['median_pct'] if oo['median_pct'] is not None else 'n/a'} n={oo['n']}, win {oo['win_rate_pct']}%, PF {oo['profit_factor']}"]
+            oo=r["oos"]; lines += [f"- {(' + '.join(r['signals']) or 'NO_SIGNAL')} + {r['helper']} / {r['direction']} H{r['horizon']}: VAL {r['validation']['median_pct']:.4f}% n={r['validation']['n']}; OOS {oo['median_pct'] if oo['median_pct'] is not None else 'n/a'} n={oo['n']}, win {oo['win_rate_pct']}%, PF {oo['profit_factor']}"]
         lines += [""]
     lines += ["## Interpretation and limitations","Combination search uses validation-ranked beam search, not exhaustive enumeration of every mathematical subset: at most 100 candidates per size and two leading parameter variants per family. It tests sizes 2 through all eligible families. This limits combinatorial explosion and introduces selection bias, so OOS is confirmation only. This is a research screen, not an execution-grade backtest. Proxy families are not full canonical pattern recognizers. Positive OOS alone is not proof of edge. Funding, liquidation, realistic spread and account-tier fees are not modeled. No production DNA, live signal logic, capital allocation or orders are changed."]
     (out.parent/"btc_main_tools_3y.md").write_text("\n".join(lines)+"\n")
