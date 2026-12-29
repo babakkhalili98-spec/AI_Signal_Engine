@@ -2,8 +2,10 @@
 import numpy as np
 
 def deduplicate(signals, train_end):
-    """Collapse identical nonempty directional masks on training data only.
-    Keep original masks and aliases for audit; never use OOS for selection.
+    """Identify exact training-mask aliases without deleting or mutating signals.
+
+    Alias detection is diagnostic only. Every original parameter mask remains
+    available for independent statistics and family-level aggregation.
     """
     if train_end <= 0:
         raise ValueError("train_end must be positive")
@@ -15,14 +17,12 @@ def deduplicate(signals, train_end):
             if mask.ndim != 1 or train_end > len(mask):
                 raise ValueError(name)
             key = (side, len(mask), np.packbits(mask[:train_end]).tobytes())
-            if not mask[:train_end].any():
-                masks.append(np.zeros_like(mask))
-            elif key in seen:
-                aliases[(name, side)] = seen[key]
-                masks.append(np.zeros_like(mask))
-            else:
-                seen[key] = (name, family)
-                masks.append(mask.copy())
+            if mask[:train_end].any():
+                if key in seen:
+                    aliases[(name, side)] = seen[key]
+                else:
+                    seen[key] = (name, family)
+            masks.append(mask.copy())
         kept[name] = (family, *masks)
     return kept, aliases
 
