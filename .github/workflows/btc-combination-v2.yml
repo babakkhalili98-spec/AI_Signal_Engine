@@ -13,7 +13,10 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install numpy pandas requests
-      - run: python -m RnD.btc_fourplus_3y
+      - name: Validate research primitives
+        run: python -m unittest RnD.test_combination_engine_v2 -v
+      - name: Run three-year BTC research
+        run: python -m RnD.btc_fourplus_3y
       - uses: actions/upload-artifact@v4
         if: always()
         with:
