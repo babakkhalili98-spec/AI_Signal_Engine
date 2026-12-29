@@ -1,24 +1,43 @@
-name: Crypto top-10 sequential research — BTC first
+name: Crypto top-10 sequential research — full tool suite
 on:
   push:
-    branches: [research-crypto-btc-10coin-queue-v1]
+    branches: [research-crypto-10coin-fullsuite-v2]
     paths: ['.github/workflows/research-btc-nine-tf-v7.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   research:
+    name: Research ${{ matrix.symbol }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        symbol:
+          - BTCUSDT
+          - ETHUSDT
+          - BNBUSDT
+          - XRPUSDT
+          - SOLUSDT
+          - TRXUSDT
+          - HYPEUSDT
+          - ZECUSDT
+          - DOGEUSDT
+          - ADAUSDT
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: pip install numpy pandas requests
-      - run: SYMBOL=BTCUSDT python -m RnD.btc_fourplus_3y
+      - name: Run isolated asset research
+        env:
+          SYMBOL: ${{ matrix.symbol }}
+        run: python -m RnD.btc_fourplus_3y
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: crypto-btc-first
-          path: data/research/usdm_btc/
+          name: research-${{ matrix.symbol }}
+          path: data/research/usdm_crypto/
