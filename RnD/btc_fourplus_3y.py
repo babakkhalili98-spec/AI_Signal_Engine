@@ -50,6 +50,14 @@ def signals(d,tf):
     pv=pivots(d)
     for k,b,s in (("P",cu(c,pv["P"]),cd(c,pv["P"])),("R1S1",cu(c,pv["S1"]),cd(c,pv["R1"])),("R2S2",cu(c,pv["S2"]),cd(c,pv["R2"]))):
         add("Pivot",f"Pivot_{k}",b,s)
+    # Independent causal trend and support/resistance families.
+    for fast,slow in ((10,30),(20,50),(20,100),(50,200)):
+        ef=c.ewm(span=fast,adjust=False).mean(); es=c.ewm(span=slow,adjust=False).mean()
+        add("Trend",f"Trend_EMA_{fast}_{slow}",cu(ef,es),cd(ef,es))
+    for look in (20,50,100,200):
+        resistance=h.shift(1).rolling(look).max(); support=l.shift(1).rolling(look).min()
+        add("SupportResistance",f"SR_break_{look}",cu(c,resistance),cd(c,support))
+        add("SupportResistance",f"SR_reject_{look}",(l<=support)&(c>support)&(c>o),(h>=resistance)&(c<resistance)&(c<o))
     # Ichimoku parameter sets; no forward-displaced spans.
     for t,k,ss in ((7,22,44),(9,26,52),(10,30,60),(12,36,72)):
         ten=(h.rolling(t).max()+l.rolling(t).min())/2
@@ -198,7 +206,7 @@ def main():
                 fams=list(family_masks)
                 windows=(1,3,5)
                 beam=[]; size_results={}
-                beam_width=300
+                beam_width=1000
                 for size in range(4,len(fams)+1):
                     pool=[]
                     if size==4:
