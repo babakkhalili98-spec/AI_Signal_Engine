@@ -20,9 +20,15 @@ def cd(a,b): return ((a<b)&(a.shift(1)>=b.shift(1))).fillna(False)
 def mk(x): return x.fillna(False).to_numpy(bool)
 
 def swings(d,left,right):
+    """Confirmed pivots: evaluate the full left+right window at confirmation bar.
+    At row t, the candidate is t-right and all right-side candles are already closed.
+    """
+    width=left+right+1
+    high_window=d.high.rolling(width,min_periods=width).max()
+    low_window=d.low.rolling(width,min_periods=width).min()
     ph=d.high.shift(right); pl=d.low.shift(right)
-    sh=ph.where(ph.eq(d.high.shift(right).rolling(left+right+1).max())).ffill()
-    sl=pl.where(pl.eq(d.low.shift(right).rolling(left+right+1).min())).ffill()
+    sh=ph.where(ph.eq(high_window)).ffill()
+    sl=pl.where(pl.eq(low_window)).ffill()
     return sh,sl
 
 def pivots(d):
