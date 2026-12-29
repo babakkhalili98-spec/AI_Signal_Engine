@@ -142,20 +142,72 @@ def combine_family_masks(family_masks, window):
 
 
 def helper_masks(d):
-    c,h,l,v=d.close,d.high,d.low,d.volume
+    """Auxiliary regime filters; all masks use information available at candle close."""
+    c,h,l,o,v=d.close,d.high,d.low,d.open,d.volume
     tr=pd.concat([h-l,(h-c.shift()).abs(),(l-c.shift()).abs()],axis=1).max(axis=1)
     atr=tr.ewm(alpha=1/14,adjust=False).mean()
     e={}
-    for n in (20,50,100): e[f"Trend_EMA{n}"]=(c>c.ewm(span=n,adjust=False).mean()).fillna(False).to_numpy(bool)
+    # EMA and simple moving-average direction / price regime
+    for n in (9,20,50,100,200):
+        ema=c.ewm(span=n,adjust=False).mean()
+        sma=c.rolling(n).mean()
+        e[f"EMA{n}_bull"]=(c>ema).fillna(False).to_numpy(bool)
+        e[f"EMA{n}_bear"]=(c<ema).fillna(False).to_numpy(bool)
+        e[f"MA{n}_bull"]=(c>sma).fillna(False).to_numpy(bool)
+        e[f"MA{n}_bear"]=(c<sma).fillna(False).to_numpy(bool)
     vm=v/v.rolling(20).mean()
     up=h.diff(); dn=-l.diff()
     p=up.where((up>dn)&(up>0),0).ewm(alpha=1/14,adjust=False).mean()
     m=dn.where((dn>up)&(dn>0),0).ewm(alpha=1/14,adjust=False).mean()
-    dx=100*(p-m).abs()/(p+m).replace(0,np.nan); adx=dx.ewm(alpha=1/14,adjust=False).mean()
-    e.update({"ADX_ge20":(adx>=20).fillna(False).to_numpy(bool),"ADX_ge25":(adx>=25).fillna(False).to_numpy(bool),
-      "ADX_lt20":(adx<20).fillna(False).to_numpy(bool),"Volume_ge1.2x":(vm>=1.2).fillna(False).to_numpy(bool),
+    dx=100*(p-m).abs()/(p+m).replace(0,np.nan)
+    adx=dx.ewm(alpha=1/14,adjust=False).mean()
+    e.update({"ADX_ge20":(adx>=20).fillna(False).to_numpy(bool),
+      "ADX_ge25":(adx>=25).fillna(False).to_numpy(bool),
+      "ADX_lt20":(adx<20).fillna(False).to_numpy(bool),
+      "Volume_ge1.2x":(vm>=1.2).fillna(False).to_numpy(bool),
       "Volume_ge1.5x":(vm>=1.5).fillna(False).to_numpy(bool),
+      "Volume_ge2x":(vm>=2).fillna(False).to_numpy(bool),
       "ATR_above_median":(atr>=atr.rolling(100,min_periods=50).median()).fillna(False).to_numpy(bool)})
+    # Stochastic Oscillator (SO): K/D regimes
+    for n,sm in ((9,3),(14,3),(21,5)):
+        lo=l.rolling(n).min(); hi=h.rolling(n).max()
+        k=100*(c-lo)/(hi-lo).replace(0,np.nan); dline=k.rolling(sm).mean()
+        e[f"SO_{n}_{sm}_bull"]=((k>dline)&(k<80)).fillna(False).to_numpy(bool)
+        e[f"SO_{n}_{sm}_bear"]=((k<dline)&(k>20)).fillna(False).to_numpy(bool)
+    # Momentum levels and direction
+    for n in (5,10,14,20):
+        mom=c-c.shift(n)
+        e[f"Momentum{n}_bull"]=(mom>0).fillna(False).to_numpy(bool)
+        e[f"Momentum{n}_bear"]=(mom<0).fillna(False).to_numpy(bool)
+    # CCI regimes
+    tp=(h+l+c)/3
+    for n in (14,20,30):
+        ma=tp.rolling(n).mean()
+        md=tp.rolling(n).apply(lambda x: np.mean(np.abs(x-np.mean(x))),raw=True)
+        cci=(tp-ma)/(0.015*md.replace(0,np.nan))
+        e[f"CCI{n}_bull"]=(cci>0).fillna(False).to_numpy(bool)
+        e[f"CCI{n}_bear"]=(cci<0).fillna(False).to_numpy(bool)
+        e[f"CCI{n}_strong_bull"]=(cci>100).fillna(False).to_numpy(bool)
+        e[f"CCI{n}_strong_bear"]=(cci< -100).fillna(False).to_numpy(bool)
+    # MACD regimes
+    for fast,slow,signal in ((12,26,9),(8,21,5),(5,35,5)):
+        macd=c.ewm(span=fast,adjust=False).mean()-c.ewm(span=slow,adjust=False).mean()
+        sig=macd.ewm(span=signal,adjust=False).mean()
+        e[f"MACD_{fast}_{slow}_{signal}_bull"]=((macd>sig)&(macd>0)).fillna(False).to_numpy(bool)
+        e[f"MACD_{fast}_{slow}_{signal}_bear"]=((macd<sig)&(macd<0)).fillna(False).to_numpy(bool)
+    # Elliott-wave-inspired trend phase proxy, not a discretionary wave count:
+    # use only confirmed 5/5 pivots, then classify higher-high/higher-low vs lower-high/lower-low.
+    ph=h.shift(5).where(h.shift(5).eq(h.rolling(11).max()))
+    pl=l.shift(5).where(l.shift(5).eq(l.rolling(11).min()))
+    last_h=ph.ffill(); last_l=pl.ffill()
+    prior_h=ph.ffill().shift(1); prior_l=pl.ffill().shift(1)
+    # Compare newly confirmed pivots with the preceding confirmed pivot.
+    hh=(ph.notna()&(ph>prior_h)); hl=(pl.notna()&(pl>prior_l))
+    lh=(ph.notna()&(ph<prior_h)); ll=(pl.notna()&(pl<prior_l))
+    bull=(hh|hl).rolling(8,min_periods=1).max().astype(bool)&(last_h>prior_h)&(last_l>prior_l)
+    bear=(lh|ll).rolling(8,min_periods=1).max().astype(bool)&(last_h<prior_h)&(last_l<prior_l)
+    e["Elliott_proxy_bull"]=bull.fillna(False).to_numpy(bool)
+    e["Elliott_proxy_bear"]=bear.fillna(False).to_numpy(bool)
     return e
 
 def trade_summary(mask, ret, raw, start, end, horizon):
