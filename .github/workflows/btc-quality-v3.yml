@@ -1,8 +1,5 @@
 name: BTC research quality v3
 on:
-  push:
-    paths:
-      - 'RnD/btc_quality_v3_3y.py'
   workflow_dispatch:
 jobs:
   research:
