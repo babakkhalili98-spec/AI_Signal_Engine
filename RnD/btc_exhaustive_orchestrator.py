@@ -48,8 +48,12 @@ def run_year(root, output, start, end, year,
         rows = reader.load_candles("BTCUSDT", timeframe, start=start,
                                    end=end, validate_gaps=True)
         frame = pd.DataFrame(rows)
-        if len(frame) < 500:
-            raise RuntimeError(f"Insufficient BTCUSDT {timeframe} candles for {year}: {len(frame)}")
+        minimum_candles = 200 if timeframe == "1d" else 500
+        if len(frame) < minimum_candles:
+            raise RuntimeError(
+                f"Insufficient BTCUSDT {timeframe} candles for {year}: "
+                f"{len(frame)} < {minimum_candles}"
+            )
         for direction in directions:
             key = f"{timeframe}_{direction}"
             path = output / f"BTCUSDT_{year}_{timeframe}_{direction}.json.gz"
