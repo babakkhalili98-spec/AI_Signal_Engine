@@ -63,10 +63,10 @@ def run_year(root, output, start, end, year, symbol="BTCUSDT",
                     or base[-1]["timestamp"] != end_s - 900
                     or len(base) != (end_s - start_s) // 900):
                 raise RuntimeError("Cannot rebuild: incomplete 15m source") from exc
-            save_resampled_datasets(pd.DataFrame(base), Path(root) / "datasets", start_s, end_s)
+            save_resampled_datasets(pd.DataFrame(base), Path(root) / "datasets", start_s, end_s, symbol)
             rebuilt = True
             print(f"REBUILT derived datasets from validated 15m source: {exc}", flush=True)
-            rows = reader.load_candles("BTCUSDT", timeframe, start=start,
+            rows = reader.load_candles(symbol, timeframe, start=start,
                                        end=end, validate_gaps=True)
         frame = pd.DataFrame(rows)
         minimum_candles = 200 if timeframe == "1d" else 500
