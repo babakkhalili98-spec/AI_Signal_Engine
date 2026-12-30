@@ -21,12 +21,12 @@ def _validate(main, helpers, sizes, helper_sizes):
     return _sizes(sizes, len(main), 1), _sizes(helper_sizes, len(helpers), 0)
 
 
-def combination_count(main=MAIN, helpers=HELPERS, helper_sizes=(2, 3), sizes=SIZES):
+def combination_count(main=MAIN, helpers=HELPERS, helper_sizes=(0, 1, 2, 3, 4, 5), sizes=SIZES):
     sizes, helper_sizes = _validate(main, helpers, sizes, helper_sizes)
     return sum(comb(len(main), k) for k in sizes) * sum(
         comb(len(helpers), k) for k in helper_sizes)
 
-def iter_combinations(main=MAIN, helpers=HELPERS, helper_sizes=(2, 3), sizes=SIZES):
+def iter_combinations(main=MAIN, helpers=HELPERS, helper_sizes=(0, 1, 2, 3, 4, 5), sizes=SIZES):
     """Each unordered family set once, deterministic order; lazy, not materialized."""
     sizes, helper_sizes = _validate(main, helpers, sizes, helper_sizes)
     for k in sizes:
