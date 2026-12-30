@@ -137,7 +137,7 @@ def download(start_text, end_text, output_root):
         rows = parse_archive(response.content)
         if not rows:
             raise RuntimeError(f"No valid rows in {kind} archive {period}")
-        all_rows.extend(row for row in rows if start_ms <= row[0] < end_ms)
+        all_rows.extend(row for row in rows if start_ms // 1000 <= row[0] < end_ms // 1000)
         manifest["archive_files"].append({"kind": kind, "period": period,
                                           "url": url, "rows": len(rows)})
         manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
