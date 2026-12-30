@@ -30,8 +30,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install pandas
-      - run: python -m py_compile RnD/research_events.py RnD/pattern_event_adapter.py signal_engine/classic_pattern_engine.py signal_engine/harmonic_engine.py signal_engine/candlestick_engine.py RnD/pair_indicator_screen.py
+      - run: python -m pip install pandas pytest
+      - run: python -m py_compile RnD/research_events.py RnD/pattern_event_adapter.py signal_engine/classic_pattern_engine.py signal_engine/harmonic_engine.py signal_engine/candlestick_engine.py RnD/pair_indicator_screen.py RnD/multi_stage_indicator_screen.py
+      - run: python -m pytest -q tests/test_classic_pattern_engine.py tests/test_harmonic_engine.py tests/test_chart_patterns.py tests/test_pattern_event_adapter.py
       - run: python -m RnD.pair_indicator_screen
       - uses: actions/upload-artifact@v4
         if: always()
