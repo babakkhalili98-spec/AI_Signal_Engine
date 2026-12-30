@@ -7,6 +7,8 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
+from RnD.timestamp_contract import normalize_epoch_seconds
+
 
 def utc_now() -> datetime:
     """Return a timezone-aware UTC datetime."""
@@ -17,10 +19,8 @@ def parse_datetime(value: Any) -> datetime:
     """Parse ISO timestamps and normalize naive values to UTC."""
     if isinstance(value, datetime):
         result = value
-    elif isinstance(value, str) and value.strip():
-        result = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
     else:
-        return utc_now()
+        result = datetime.fromtimestamp(normalize_epoch_seconds(value), timezone.utc)
     if result.tzinfo is None:
         result = result.replace(tzinfo=timezone.utc)
     return result.astimezone(timezone.utc)
