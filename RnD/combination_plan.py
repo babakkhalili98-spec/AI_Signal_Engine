@@ -1,15 +1,10 @@
 """Deterministic combination planning and causal confirmation for research only."""
 from itertools import combinations
 from math import comb
+from RnD.research_catalog import MAIN_FAMILIES as MAIN, HELPER_FAMILIES as HELPERS, CURRENT_MAIN_SIZES
 
-MAIN = ("trend", "structure", "support_resistance", "pivots", "ichimoku",
-        "rsi", "ao", "pullback", "classic_patterns", "harmonics",
-        "candlesticks", "smc", "fibonacci", "fib_retracement", "fib_fan")
-HELPERS = ("ema", "adx", "elliott", "stochastic", "volume", "sma",
-           "momentum", "cci", "macd")
-# Full research catalogue; focused runs select a subset without shrinking it.
 ALL_MAIN_SIZES = tuple(range(1, 9))
-CURRENT_TEST_MAIN_SIZES = (4, 5, 6, 7, 8)
+CURRENT_TEST_MAIN_SIZES = CURRENT_MAIN_SIZES
 SIZES = ALL_MAIN_SIZES
 
 def _sizes(values, limit, minimum):
