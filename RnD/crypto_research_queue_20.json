@@ -1,0 +1,471 @@
+{
+  "schema_version": 1,
+  "queue_id": "crypto-usdm-top20-2024-2026-v1",
+  "created_from": "RnD/binance_vision_universe_100.json",
+  "selection_note": "First 20 symbols from the recorded universe snapshot; USD-M Futures listing and continuous archive coverage must be audited before execution.",
+  "execution_order": "symbol-major; each symbol 2024 then 2025 then 2026",
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "ZECUSDT",
+    "BNBUSDT",
+    "DOGEUSDT",
+    "NEARUSDT",
+    "TRXUSDT",
+    "UNIUSDT",
+    "ADAUSDT",
+    "LTCUSDT",
+    "SUIUSDT",
+    "LINKUSDT",
+    "ARBUSDT",
+    "ZILUSDT",
+    "INJUSDT",
+    "AVAXUSDT",
+    "AAVEUSDT",
+    "BCHUSDT"
+  ],
+  "years": [
+    2024,
+    2025,
+    2026
+  ],
+  "timeframes": [
+    "15m",
+    "30m",
+    "1h",
+    "2h",
+    "4h",
+    "6h",
+    "8h",
+    "12h",
+    "1d"
+  ],
+  "directions": [
+    "BUY",
+    "SELL"
+  ],
+  "tasks": [
+    {
+      "sequence": 1,
+      "symbol": "BTCUSDT",
+      "year": 2024,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 2,
+      "symbol": "BTCUSDT",
+      "year": 2025,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 3,
+      "symbol": "BTCUSDT",
+      "year": 2026,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 4,
+      "symbol": "ETHUSDT",
+      "year": 2024,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 5,
+      "symbol": "ETHUSDT",
+      "year": 2025,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 6,
+      "symbol": "ETHUSDT",
+      "year": 2026,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 7,
+      "symbol": "SOLUSDT",
+      "year": 2024,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 8,
+      "symbol": "SOLUSDT",
+      "year": 2025,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 9,
+      "symbol": "SOLUSDT",
+      "year": 2026,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 10,
+      "symbol": "XRPUSDT",
+      "year": 2024,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 11,
+      "symbol": "XRPUSDT",
+      "year": 2025,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 12,
+      "symbol": "XRPUSDT",
+      "year": 2026,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 13,
+      "symbol": "ZECUSDT",
+      "year": 2024,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 14,
+      "symbol": "ZECUSDT",
+      "year": 2025,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 15,
+      "symbol": "ZECUSDT",
+      "year": 2026,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 16,
+      "symbol": "BNBUSDT",
+      "year": 2024,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 17,
+      "symbol": "BNBUSDT",
+      "year": 2025,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 18,
+      "symbol": "BNBUSDT",
+      "year": 2026,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 19,
+      "symbol": "DOGEUSDT",
+      "year": 2024,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 20,
+      "symbol": "DOGEUSDT",
+      "year": 2025,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 21,
+      "symbol": "DOGEUSDT",
+      "year": 2026,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 22,
+      "symbol": "NEARUSDT",
+      "year": 2024,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 23,
+      "symbol": "NEARUSDT",
+      "year": 2025,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 24,
+      "symbol": "NEARUSDT",
+      "year": 2026,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 25,
+      "symbol": "TRXUSDT",
+      "year": 2024,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 26,
+      "symbol": "TRXUSDT",
+      "year": 2025,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 27,
+      "symbol": "TRXUSDT",
+      "year": 2026,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 28,
+      "symbol": "UNIUSDT",
+      "year": 2024,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 29,
+      "symbol": "UNIUSDT",
+      "year": 2025,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 30,
+      "symbol": "UNIUSDT",
+      "year": 2026,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 31,
+      "symbol": "ADAUSDT",
+      "year": 2024,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 32,
+      "symbol": "ADAUSDT",
+      "year": 2025,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 33,
+      "symbol": "ADAUSDT",
+      "year": 2026,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 34,
+      "symbol": "LTCUSDT",
+      "year": 2024,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 35,
+      "symbol": "LTCUSDT",
+      "year": 2025,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 36,
+      "symbol": "LTCUSDT",
+      "year": 2026,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 37,
+      "symbol": "SUIUSDT",
+      "year": 2024,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 38,
+      "symbol": "SUIUSDT",
+      "year": 2025,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 39,
+      "symbol": "SUIUSDT",
+      "year": 2026,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 40,
+      "symbol": "LINKUSDT",
+      "year": 2024,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 41,
+      "symbol": "LINKUSDT",
+      "year": 2025,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 42,
+      "symbol": "LINKUSDT",
+      "year": 2026,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 43,
+      "symbol": "ARBUSDT",
+      "year": 2024,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 44,
+      "symbol": "ARBUSDT",
+      "year": 2025,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 45,
+      "symbol": "ARBUSDT",
+      "year": 2026,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 46,
+      "symbol": "ZILUSDT",
+      "year": 2024,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 47,
+      "symbol": "ZILUSDT",
+      "year": 2025,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 48,
+      "symbol": "ZILUSDT",
+      "year": 2026,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 49,
+      "symbol": "INJUSDT",
+      "year": 2024,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 50,
+      "symbol": "INJUSDT",
+      "year": 2025,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 51,
+      "symbol": "INJUSDT",
+      "year": 2026,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 52,
+      "symbol": "AVAXUSDT",
+      "year": 2024,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 53,
+      "symbol": "AVAXUSDT",
+      "year": 2025,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 54,
+      "symbol": "AVAXUSDT",
+      "year": 2026,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 55,
+      "symbol": "AAVEUSDT",
+      "year": 2024,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 56,
+      "symbol": "AAVEUSDT",
+      "year": 2025,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 57,
+      "symbol": "AAVEUSDT",
+      "year": 2026,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 58,
+      "symbol": "BCHUSDT",
+      "year": 2024,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 59,
+      "symbol": "BCHUSDT",
+      "year": 2025,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    },
+    {
+      "sequence": 60,
+      "symbol": "BCHUSDT",
+      "year": 2026,
+      "market": "BINANCE_USDM_FUTURES",
+      "status": "PENDING"
+    }
+  ]
+}
