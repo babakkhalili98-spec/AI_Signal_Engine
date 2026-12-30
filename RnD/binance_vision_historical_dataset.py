@@ -5,6 +5,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 import pandas as pd
 import requests
+from RnD.timestamp_contract import normalize_epoch_seconds
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
@@ -32,12 +33,10 @@ def parse_csv_bytes(raw):
     for row in reader:
         if not row: continue
         try:
-            stamp=int(float(row[0]))
+            stamp=normalize_epoch_seconds(row[0])
             vals=[float(x) for x in row[1:6]]
         except (ValueError,IndexError):
             continue
-        if stamp>10**14: stamp//=10**6
-        elif stamp>10**11: stamp//=1000
         if stamp%STEP: continue
         rows.append([stamp,*vals])
     frame=pd.DataFrame(rows,columns=COLS)
