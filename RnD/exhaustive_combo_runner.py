@@ -14,6 +14,7 @@ from RnD.research_catalog import MAIN_FAMILIES, HELPER_FAMILIES, family_for_even
 from RnD.research_events import _event_sets
 from RnD.pair_indicator_screen import helper_masks
 from RnD.structural_portfolio_simulator import simulate_portfolio
+from RnD.research_sizing_grid import yearly_sizing
 
 HORIZONS=(3,6)
 MIN_SPLIT_EVENTS=30
@@ -107,6 +108,8 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3):
             row["structural_portfolios"]={}
             for method in ("SWING","PIVOT","RANGE","FIB","CONFLUENCE"):
                 portfolio=simulate_portfolio(frame,signals,exit_method=method,fee_per_side=0.001)
+                portfolio["yearly_sizing"] = yearly_sizing(
+                    portfolio["trades"], initial=100000.0, fee_per_side=0.001)
                 row["structural_portfolios"][method]=portfolio
             # Backward-compatible baseline; compare methods on validation only before OOS.
             row["portfolio"]=row["structural_portfolios"]["SWING"]
@@ -119,7 +122,7 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3):
             "family_level_combinations_available":exhaustive_family_combination_count(
                 main=MAIN_FAMILIES,helpers=helpers),
             "helper_families_available":helpers,"results":results,
-            "accounting":"GROSS_FEE_EXCLUDED","research_only":True}
+            "accounting":"STRUCTURAL_NET_FEES; SIZING_REALIZED_ONLY; LIQUIDATION_NOT_MODELLED","research_only":True}
 
 def main():
     p=argparse.ArgumentParser()
