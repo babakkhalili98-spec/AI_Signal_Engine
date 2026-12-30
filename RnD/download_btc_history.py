@@ -97,7 +97,7 @@ def save_gzip(frame, path):
     temp.replace(path)
 
 
-def save_resampled_datasets(frame, root, start_s, end_s, symbol):
+def save_resampled_datasets(frame, root, start_s, end_s, symbol=DEFAULT_SYMBOL):
     """Write complete higher-timeframe candles with unit-independent Unix seconds."""
     indexed = frame.copy()
     indexed.index = pd.to_datetime(indexed.pop("timestamp"), unit="s", utc=True)
