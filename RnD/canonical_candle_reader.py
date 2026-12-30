@@ -31,8 +31,17 @@ def normalize_timestamp(value: Any) -> int:
         number = float(text)
         if not math.isfinite(number):
             raise ValueError
-        # Accept epoch seconds and milliseconds.
-        return int(number / 1000) if abs(number) >= 100_000_000_000 else int(number)
+        # Normalize every numeric epoch representation to Unix seconds.
+        magnitude = abs(number)
+        if magnitude >= 100_000_000_000_000_000:  # nanoseconds
+            return int(number / 1_000_000_000)
+        if magnitude >= 100_000_000_000_000:      # microseconds
+            return int(number / 1_000_000)
+        if magnitude >= 100_000_000_000:          # milliseconds
+            return int(number / 1_000)
+        if magnitude < 1_000_000_000:
+            raise ValueError
+        return int(number)
     except ValueError:
         pass
     try:
