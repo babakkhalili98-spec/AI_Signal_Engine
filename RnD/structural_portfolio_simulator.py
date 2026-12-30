@@ -117,7 +117,8 @@ def simulate_portfolio(frame, signals, *, initial_equity=100_000.0,
     report["gross_loss"] = sum(max(0, -t["equity_before"] * t["gross_return_fraction"]) for t in trades)
     report["gross_profit"] = sum(max(0, t["equity_before"] * t["gross_return_fraction"]) for t in trades)
     report["fees"] = sum(t["fee_amount"] for t in trades)
-    report["net_pnl"] = equity - initial_equity\n    return {"status": "DONE", "initial_equity": initial_equity,
+    report["net_pnl"] = equity - initial_equity
+    return {"status": "DONE", "initial_equity": initial_equity,
             "final_equity": equity, "trades": trades, "rejected": rejected,
             "ambiguous_trades": sum(t["ambiguous_intrabar"] for t in trades),
             "returns": report, "accounting": "NET_WITH_CONFIGURED_FEES" if fee_per_side else "GROSS_FEE_EXCLUDED",
