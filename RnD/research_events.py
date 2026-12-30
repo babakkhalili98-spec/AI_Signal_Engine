@@ -119,7 +119,8 @@ def _event_sets(frame: pd.DataFrame) -> dict[str, dict[str, pd.Series]]:
     kijun = (high.rolling(26, min_periods=26).max() + low.rolling(26, min_periods=26).min()) / 2
     span_b = (high.rolling(52, min_periods=52).max() + low.rolling(52, min_periods=52).min()) / 2
     span_a = (tenkan + kijun) / 2
-    cloud_top, cloud_bottom = pd.concat([span_a, span_b], axis=1).max(axis=1), pd.concat([span_a, span_b], axis=1).min(axis=1)
+    cloud_a, cloud_b = span_a.shift(26), span_b.shift(26)
+    cloud_top, cloud_bottom = pd.concat([cloud_a, cloud_b], axis=1).max(axis=1), pd.concat([cloud_a, cloud_b], axis=1).min(axis=1)
     events["ichimoku_tenkan_kijun_cloud"] = {
         "BUY": (tenkan > kijun) & (close > cloud_top),
         "SELL": (tenkan < kijun) & (close < cloud_bottom),
@@ -158,7 +159,7 @@ def _event_sets(frame: pd.DataFrame) -> dict[str, dict[str, pd.Series]]:
             "BUY": (close > buy_level) & (close.shift(1) <= buy_level.shift(1)),
             "SELL": (close < sell_level) & (close.shift(1) >= sell_level.shift(1)),
         }
-    # Regression fan proxies: causal rolling regression trend with one- and two-third slope bands.
+    # Fibonacci-fan trend proxy: causal rolling regression slope bands; not a manually anchored fan drawing.
     x = np.arange(20, dtype=float)
     x_centered = x - x.mean()
     def rolling_slope(values):
