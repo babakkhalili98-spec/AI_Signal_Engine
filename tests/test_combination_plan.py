@@ -4,7 +4,7 @@ from RnD.combination_plan import MAIN, HELPERS, combination_count, iter_combinat
 
 class CombinationPlanTests(unittest.TestCase):
     def test_count(self):
-        self.assertEqual(combination_count(), 1132560)
+        self.assertEqual(combination_count(), 1896960)
 
     def test_unique(self):
         main = tuple("abcde")
