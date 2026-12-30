@@ -66,12 +66,9 @@ class CanonicalCandleReaderTests(unittest.TestCase):
         self.assertEqual(normalize_timestamp("1767225600000000"), expected)
         self.assertEqual(normalize_timestamp("1767225600000000000"), expected)
 
-    def test_reads_raw_15m_daily_partitions_through_same_interface(self):
-        write_rows(self.root / "raw" / "BTCUSDT" / "2026-01-01.csv.gz", [
-            candle(1767225600), candle(1767226500, 11)
-        ])
-        write_rows(self.root / "raw" / "BTCUSDT" / "2026-01-02.csv.gz", [
-            candle(1767227400, 12)
+    def test_reads_base_15m_dataset(self):
+        write_rows(self.root / "datasets" / "BTCUSDT_15m.csv.gz", [
+            candle(1767225600), candle(1767226500, 11), candle(1767227400, 12)
         ])
         rows = CanonicalCandleReader(self.root).load_candles("BTCUSDT", "15m")
         self.assertEqual(
@@ -79,8 +76,8 @@ class CanonicalCandleReaderTests(unittest.TestCase):
             [1767225600, 1767226500, 1767227400],
         )
 
-    def test_15m_raw_gap_is_rejected(self):
-        write_rows(self.root / "raw" / "BTCUSDT" / "2026-01-01.csv.gz", [
+    def test_15m_dataset_gap_is_rejected(self):
+        write_rows(self.root / "datasets" / "BTCUSDT_15m.csv.gz", [
             candle(1767225600), candle(1767227400)
         ])
         with self.assertRaises(CandleDataError):
