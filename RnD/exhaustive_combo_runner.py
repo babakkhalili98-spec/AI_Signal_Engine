@@ -14,6 +14,8 @@ from RnD.research_catalog import MAIN_FAMILIES, HELPER_FAMILIES, family_for_even
 from RnD.research_events import _event_sets
 from RnD.pair_indicator_screen import helper_masks
 from RnD.structural_portfolio_simulator import simulate_portfolio, _utc
+from RnD.cross_margin_portfolio_simulator import simulate_cross_portfolio
+from RnD.research_risk_policy import MARGIN_FRACTIONS, LEVERAGES
 from RnD.research_sizing_grid import yearly_sizing
 
 HORIZONS=(3,6)
@@ -133,6 +135,19 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
             selected=max(eligible,key=lambda m:validation_scores[m]) if eligible else None
             row["exit_method_validation_returns"]=validation_scores
             row["selected_exit_method"]=selected
+            # Primary portfolio comparison: all 42 sizing scenarios share one
+            # concurrent cross-margin account, with zero-to-seven positions.
+            row["cross_margin_sizing_grid"]=[]
+            if selected is not None:
+                for margin_fraction in MARGIN_FRACTIONS:
+                    for leverage in LEVERAGES:
+                        cross=simulate_cross_portfolio(
+                            frame,signals,margin_fraction=margin_fraction,
+                            leverage=leverage,max_concurrent_positions=7,
+                            fee_per_side=0.001,exit_method=selected)
+                        cross.pop("trades",None)
+                        cross.pop("rejected",None)
+                        row["cross_margin_sizing_grid"].append(cross)
             row["portfolio"]=row["structural_portfolios"][selected or "SWING"]
             # Independent OOS replay: no position carried from validation.
             # Structural levels may use preceding closed candles as warm-up.
@@ -154,7 +169,7 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
             "family_level_combinations_available":exhaustive_family_combination_count(
                 main=MAIN_FAMILIES,helpers=helpers),
             "helper_families_available":helpers,"results":results,
-            "accounting":"STRUCTURAL_NET_FEES; SIZING_REALIZED_ONLY; LIQUIDATION_NOT_MODELLED","research_only":True}
+            "accounting":"CONCURRENT_CROSS_MARGIN_GRID_42_SCENARIOS; FEES_INCLUDED; LIQUIDATION_NOT_MODELLED","research_only":True}
 
 def main():
     p=argparse.ArgumentParser()
