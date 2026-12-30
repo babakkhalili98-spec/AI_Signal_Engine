@@ -80,7 +80,7 @@ jobs:
         shell: bash
         run: |
           ROOT="data/historical/binance_usdm/${{ inputs.symbol }}/${{ inputs.year }}"
-          if [ ! -f "$ROOT/datasets/BTCUSDT_15m.csv.gz" ]; then
+          if [ ! -f "$ROOT/datasets/${{ inputs.symbol }}_15m.csv.gz" ]; then
             python -m RnD.download_btc_history --start "${{ steps.dates.outputs.start }}" --end "${{ steps.dates.outputs.end }}" --output-root "$ROOT" --symbol "${{ inputs.symbol }}"
           else
             echo "Using cached year-specific candle dataset for ${{ inputs.symbol }}"
@@ -93,8 +93,8 @@ jobs:
             --year "${{ inputs.year }}" \
             --start "${{ steps.dates.outputs.start }}" \
             --end "${{ steps.dates.outputs.end }}" \
-            --root "data/historical/binance_vision_100_all/${{ inputs.year }}" \
-            --output "data/research/unified/exhaustive/BTCUSDT/${{ inputs.year }}"
+            --root "data/historical/binance_usdm/${{ inputs.symbol }}/${{ inputs.year }}" \
+            --output "data/research/unified/exhaustive/${{ inputs.symbol }}/${{ inputs.year }}"
 
       - name: Upload annual results
         if: always()
@@ -102,7 +102,7 @@ jobs:
         with:
           name: crypto-exhaustive-${{ inputs.symbol }}-${{ inputs.year }}-${{ github.run_id }}
           path: |
-            data/historical/binance_vision_100_all/${{ inputs.year }}/
-            data/research/unified/exhaustive/BTCUSDT/${{ inputs.year }}/
+            data/historical/binance_usdm/${{ inputs.symbol }}/${{ inputs.year }}/
+            data/research/unified/exhaustive/${{ inputs.symbol }}/${{ inputs.year }}/
           if-no-files-found: warn
           retention-days: 30
