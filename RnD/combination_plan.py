@@ -7,7 +7,7 @@ MAIN = ("trend", "structure", "support_resistance", "pivots", "ichimoku",
         "candlesticks", "smc", "fibonacci", "fib_retracement", "fib_fan")
 HELPERS = ("ema", "adx", "elliott", "stochastic", "volume", "sma",
            "momentum", "cci", "macd")
-SIZES = (1, 2, 3, 4, 5, 6, 7)
+SIZES = (1, 2, 3, 4, 5, 6, 7, 8)
 
 def _sizes(values, limit, minimum):
     values = tuple(values)
