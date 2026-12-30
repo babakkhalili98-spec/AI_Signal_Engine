@@ -27,11 +27,6 @@ on:
       eligible:
         description: "Whether the USD-M audit approved this symbol-year segment"
         required: true
-        default: true
-        type: boolean
-      eligible:
-        description: "Whether the USD-M audit approved this symbol-year segment"
-        required: true
         type: boolean
       year:
         description: "Calendar-year segment"
@@ -125,7 +120,6 @@ jobs:
 
       - name: Save resumable state even after a failed segment
         if: ${{ always() && inputs.eligible }}
-        if: always()
         uses: actions/cache/save@v4
         with:
           path: |
@@ -137,7 +131,6 @@ jobs:
         if: ${{ !inputs.eligible }}
         run: echo "::notice::Skipping ${{ inputs.symbol }} ${{ inputs.year }} because the USD-M listing or complete archive coverage audit did not approve it."
       - name: Upload annual results and checkpoint
-        if: always()
         if: always()
         uses: actions/upload-artifact@v4
         with:
