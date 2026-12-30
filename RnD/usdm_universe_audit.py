@@ -13,10 +13,16 @@ from urllib3.util.retry import Retry
 EXCHANGE_INFO = "https://fapi.binance.com/fapi/v1/exchangeInfo"
 VISION = "https://data.binance.vision/data/futures/um"
 DEFAULT_SYMBOLS = [
-    "BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "ZECUSDT",
-    "BNBUSDT", "DOGEUSDT", "NEARUSDT", "TRXUSDT", "UNIUSDT",
-    "ADAUSDT", "LTCUSDT", "SUIUSDT", "LINKUSDT", "ARBUSDT",
-    "ZILUSDT", "INJUSDT", "AVAXUSDT", "AAVEUSDT", "BCHUSDT",
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "XRPUSDT",
+    "SOLUSDT",
+    "TRXUSDT",
+    "HYPEUSDT",
+    "ZECUSDT",
+    "LEOUSDT",
+    "XMRUSDT",
 ]
 
 
