@@ -1,6 +1,6 @@
 {
-  "run_id": "candle-baseline-20261230T104457Z",
-  "created_at": "2026-12-30T10:44:57.034817+00:00",
+  "run_id": "candle-baseline-20261230T110615Z",
+  "created_at": "2026-12-30T11:06:15.044675+00:00",
   "scope": {
     "symbols": [
       "BTCUSDT",
@@ -23454,5 +23454,5 @@
     }
   ],
   "review_notice": "These are candidates for human review, not confirmed conclusions. No candidate enters research DNA until its proposal_id is explicitly approved by the owner. Approval transfers evidence to research DNA only; it never activates production DNA or changes live scores.",
-  "report_artifact": "candle-baseline-20261230T104457Z.json.gz"
+  "report_artifact": "candle-baseline-20261230T110615Z.json.gz"
 }
