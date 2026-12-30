@@ -7,19 +7,29 @@ MAIN = ("trend", "structure", "support_resistance", "pivots", "ichimoku",
         "candlesticks", "smc", "fibonacci", "fib_retracement", "fib_fan")
 HELPERS = ("ema", "adx", "elliott", "stochastic", "volume", "sma",
            "momentum", "cci", "macd")
-SIZES = (4, 5, 6, 7)
+SIZES = (1, 2, 3, 4, 5, 6, 7)
 
-def combination_count(main=MAIN, helpers=HELPERS, helper_sizes=(2, 3)):
-    return sum(comb(len(main), k) for k in SIZES) * sum(
+def _sizes(values, limit, minimum):
+    values = tuple(values)
+    if not values or len(set(values)) != len(values) or any(type(v) is not int or v < minimum or v > limit for v in values):
+        raise ValueError('invalid combination sizes')
+    return values
+
+def _validate(main, helpers, sizes, helper_sizes):
+    if len(set(main)) != len(main) or len(set(helpers)) != len(helpers) or set(main) & set(helpers):
+        raise ValueError('duplicate or overlapping families')
+    return _sizes(sizes, len(main), 1), _sizes(helper_sizes, len(helpers), 0)
+
+
+def combination_count(main=MAIN, helpers=HELPERS, helper_sizes=(2, 3), sizes=SIZES):
+    sizes, helper_sizes = _validate(main, helpers, sizes, helper_sizes)
+    return sum(comb(len(main), k) for k in sizes) * sum(
         comb(len(helpers), k) for k in helper_sizes)
 
-def iter_combinations(main=MAIN, helpers=HELPERS, helper_sizes=(2, 3)):
+def iter_combinations(main=MAIN, helpers=HELPERS, helper_sizes=(2, 3), sizes=SIZES):
     """Each unordered family set once, deterministic order; lazy, not materialized."""
-    if len(set(main)) != len(main) or len(set(helpers)) != len(helpers):
-        raise ValueError("duplicate family")
-    if set(main) & set(helpers):
-        raise ValueError("main and helper families must be distinct")
-    for k in SIZES:
+    sizes, helper_sizes = _validate(main, helpers, sizes, helper_sizes)
+    for k in sizes:
         for primary in combinations(main, k):
             for h in helper_sizes:
                 for secondary in combinations(helpers, h):
