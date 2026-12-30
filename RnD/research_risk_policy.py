@@ -20,7 +20,7 @@ def structural_exit(direction, entry, support, resistance, buffer=0.0):
     if stop <= 0 or risk <= 0 or risk / entry > MAX_STOP_DISTANCE or reward / risk < MIN_REWARD_RISK: return None
     return {"sl": float(stop), "tp": float(target), "rr": float(reward/risk), "sl_distance_pct": float(risk/entry*100), "model": "STRUCTURAL_LEVELS"}
 
-def derive_structural_exit(candles, entry, direction, *, lookback=120, pivot_left=2, pivot_right=2, atr_period=14, buffer_atr=0.10):
+def derive_structural_exit(candles, entry, direction, *, lookback=120, pivot_left=2, pivot_right=2, atr_period=14, buffer_atr=0.10, method="SWING"):
     """Derive nearest confirmed swing levels from closed candles strictly before entry."""
     import pandas as pd
     if direction not in ("BUY", "SELL") or entry <= 0 or lookback < 10 or min(pivot_left,pivot_right) < 1 or atr_period < 2 or buffer_atr < 0: return None
@@ -36,10 +36,36 @@ def derive_structural_exit(candles, entry, direction, *, lookback=120, pivot_lef
         wl, wh = low.iloc[i-pivot_left:i+pivot_right+1], high.iloc[i-pivot_left:i+pivot_right+1]
         if low.iloc[i] == wl.min() and int((wl==low.iloc[i]).sum())==1 and low.iloc[i]<entry: supports.append(float(low.iloc[i]))
         if high.iloc[i] == wh.max() and int((wh==high.iloc[i]).sum())==1 and high.iloc[i]>entry: resistances.append(float(high.iloc[i]))
+    if method not in ("SWING", "PIVOT", "RANGE", "FIB", "CONFLUENCE"):
+        raise ValueError("unknown structural method")
+    # All levels use only candles closed before entry. Pivot points use the
+    # last completed candle; RANGE uses the historical window, not future bars.
+    if method == "PIVOT":
+        h, l, c = float(high.iloc[-1]), float(low.iloc[-1]), float(close.iloc[-1])
+        pivot = (h+l+c)/3
+        levels = [pivot, 2*pivot-h, 2*pivot-l, pivot-(h-l), pivot+(h-l)]
+        supports = [v for v in levels if 0 < v < entry]
+        resistances = [v for v in levels if v > entry]
+    elif method == "RANGE":
+        supports = [float(low.min())] if low.min() < entry else []
+        resistances = [float(high.max())] if high.max() > entry else []
+    elif method == "FIB":
+        lo, hi = float(low.min()), float(high.max())
+        levels = [lo+(hi-lo)*x for x in (0, .236, .382, .5, .618, .786, .888, 1, 1.272, 1.44, 1.618)]
+        supports = [v for v in levels if 0 < v < entry]
+        resistances = [v for v in levels if v > entry]
+    elif method == "CONFLUENCE":
+        lo, hi = float(low.min()), float(high.max())
+        fib = [lo+(hi-lo)*x for x in (0, .236, .382, .5, .618, .786, .888, 1)]
+        tol = float(atr)*0.25
+        supports = [v for v in supports if any(abs(v-f)<=tol for f in fib)]
+        resistances = [v for v in resistances if any(abs(v-f)<=tol for f in fib)]
     support=max(supports) if supports else None
     resistance=min(resistances) if resistances else None
     if support is None or resistance is None: return None
-    return structural_exit(direction,float(entry),support,resistance,buffer=float(atr)*buffer_atr)
+    result = structural_exit(direction,float(entry),support,resistance,buffer=float(atr)*buffer_atr)
+    if result is not None: result["model"] = method
+    return result
 
 def size_position(equity, entry, stop, margin_fraction, leverage):
     """Research sizing grid only; not a live order instruction."""
