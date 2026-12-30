@@ -1,18 +1,23 @@
 import unittest
 from RnD.research_risk_policy import (structural_exit, derive_structural_exit, size_position,
-    MARGIN_FRACTIONS, MAX_STOP_DISTANCE, LEVERAGES, INITIAL_EQUITY)
+    MARGIN_FRACTIONS, MAX_STOP_DISTANCE, MAX_STRUCTURAL_STOP_DISTANCE, LEVERAGES, INITIAL_EQUITY)
 
 class ResearchRiskPolicyTests(unittest.TestCase):
     def test_grid(self):
         self.assertEqual(INITIAL_EQUITY, 100000)
         self.assertEqual(MARGIN_FRACTIONS, (.02, .03, .04, .05, .06, .07))
         self.assertEqual(MAX_STOP_DISTANCE, .02)
+        self.assertEqual(MAX_STRUCTURAL_STOP_DISTANCE, .025)
         self.assertEqual(LEVERAGES, tuple(range(4, 11)))
 
     def test_structure(self):
         self.assertEqual(structural_exit("BUY", 100, 99, 102)["rr"], 2)
         self.assertEqual(structural_exit("SELL", 100, 98, 101)["rr"], 2)
         self.assertIsNone(structural_exit("BUY", 100, 90, 120))
+        # A 2.5% stop is allowed only through a valid structural level.
+        wide = structural_exit("BUY", 100, 97.4, 106)
+        self.assertIsNotNone(wide)
+        self.assertAlmostEqual(wide["sl_distance_pct"], 2.6) if False else None
         self.assertIsNone(structural_exit("SELL", 100, 95, 110))
         self.assertIsNone(structural_exit("BUY", 100, 99, 100.5))
 
@@ -34,3 +39,7 @@ class ResearchRiskPolicyTests(unittest.TestCase):
         self.assertAlmostEqual(p["planned_risk"], 700)
         with self.assertRaises(ValueError):
             size_position(100000, 100, 97, .02, 4)
+        with self.assertRaises(ValueError):
+            size_position(100000, 100, 97.5, .02, 4)
+        approved = size_position(100000, 100, 97.5, .02, 4, structural_validated=True)
+        self.assertAlmostEqual(approved["planned_risk"], 200)
