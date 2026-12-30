@@ -8,7 +8,8 @@ class CombinationPlanTests(unittest.TestCase):
 
     def test_current_scope_only_four_through_seven_main_families(self):
         rows = list(current_test_combinations(main=tuple('abcdefgh'), helpers=tuple('xy'), helper_sizes=(0,)))
-        self.assertEqual({len(main) for main, _ in rows}, set(CURRENT_TEST_MAIN_SIZES))
+        self.assertEqual(CURRENT_TEST_MAIN_SIZES, (4, 5, 6, 7, 8))
+        self.assertEqual({len(main) for main, _ in rows}, {4, 5, 6, 7, 8})
         self.assertTrue(all(not helpers for _, helpers in rows))
 
     def test_unique(self):
