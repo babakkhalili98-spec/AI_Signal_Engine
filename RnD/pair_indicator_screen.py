@@ -68,8 +68,21 @@ def helper_masks(frame):
     dx = 100 * (plus_di - minus_di).abs() / (plus_di + minus_di).replace(0, np.nan)
     adx = dx.ewm(alpha=1/adx_period, adjust=False, min_periods=adx_period).mean()
 
+    stoch_low = low.rolling(14, min_periods=14).min()
+    stoch_high = high.rolling(14, min_periods=14).max()
+    stoch_k = 100 * (close - stoch_low) / (stoch_high - stoch_low).replace(0, np.nan)
+    stoch_d = stoch_k.rolling(3, min_periods=3).mean()
+    # Elliott remains an explicitly labelled directional wave proxy, not a
+    # subjective five-wave count; it is evaluated as a helper filter only.
+    wave_up = (close > close.shift(5)) & (close.shift(5) > close.shift(10)) & (close.shift(10) > close.shift(15))
+    wave_down = (close < close.shift(5)) & (close.shift(5) < close.shift(10)) & (close.shift(10) < close.shift(15))
+
     return {
         "volume_surge_1p5x": volume_ratio >= 1.5,
+        "stochastic_bullish_alignment": (stoch_k > stoch_d) & (stoch_k < 60),
+        "stochastic_bearish_alignment": (stoch_k < stoch_d) & (stoch_k > 40),
+        "elliott_wave_trend_proxy_buy": wave_up,
+        "elliott_wave_trend_proxy_sell": wave_down,
         "volume_surge_2x": volume_ratio >= 2.0,
         "atr_high_volatility_top30pct": atr_rank >= 0.70,
         "atr_low_volatility_bottom30pct": atr_rank <= 0.30,
