@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 INITIAL_EQUITY = 100_000.0
-# Conservative interpretation of the latest instruction: risk up to 2%.
-RISK_FRACTIONS = (0.005, 0.01, 0.015, 0.02)
+# Price-distance cap and margin allocation are distinct.
+MAX_STOP_DISTANCE = 0.02
+MARGIN_FRACTIONS = (0.02, 0.03, 0.04, 0.05, 0.06, 0.07)
 LEVERAGES = tuple(range(4, 11))
 
 
@@ -19,18 +20,21 @@ def structural_exit(direction, entry, support, resistance, buffer=0.0):
     else:
         stop, target = resistance + buffer, support
         risk, reward = stop - entry, entry - target
-    if stop <= 0 or risk <= 0 or reward < risk:
+    if stop <= 0 or risk <= 0 or risk / entry > MAX_STOP_DISTANCE or reward < risk:
         return None
     return {"sl": stop, "tp": target, "rr": reward / risk}
 
 
-def size_position(equity, entry, stop, risk_fraction, leverage):
-    """Cap notional by available margin; risk is equity loss at stop, before costs."""
+def size_position(equity, entry, stop, margin_fraction, leverage):
+    """Research sizing: allocate margin first; leverage determines notional."""
     if equity <= 0 or entry <= 0 or stop <= 0 or stop == entry:
         raise ValueError("invalid equity or prices")
-    if risk_fraction not in RISK_FRACTIONS or leverage not in LEVERAGES:
+    if margin_fraction not in MARGIN_FRACTIONS or leverage not in LEVERAGES:
         raise ValueError("outside research grid")
-    qty = min(equity * risk_fraction / abs(entry - stop), equity * leverage / entry)
-    notional = qty * entry
-    return {"quantity": qty, "notional": notional, "margin": notional / leverage,
+    if abs(entry - stop) / entry > MAX_STOP_DISTANCE + 1e-12:
+        raise ValueError("stop exceeds price-distance cap")
+    margin = equity * margin_fraction
+    notional = margin * leverage
+    qty = notional / entry
+    return {"quantity": qty, "notional": notional, "margin": margin,
             "planned_risk": qty * abs(entry - stop)}
