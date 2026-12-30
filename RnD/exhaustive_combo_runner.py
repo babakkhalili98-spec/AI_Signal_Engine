@@ -1,0 +1,126 @@
+"""Exhaustive family-level candidate evaluation for one symbol/timeframe/direction scope.
+
+This is deliberately streaming: 8,496,826 family combinations are not materialized.
+Validation ranks candidates; OOS is report-only. PnL is simulated only for finalists.
+"""
+from __future__ import annotations
+import argparse, gzip, heapq, json
+from pathlib import Path
+import numpy as np
+import pandas as pd
+from RnD.canonical_candle_reader import CanonicalCandleReader
+from RnD.exhaustive_combination_search import iter_exhaustive_family_combinations, exhaustive_family_combination_count
+from RnD.research_catalog import MAIN_FAMILIES, HELPER_FAMILIES, family_for_event
+from RnD.research_events import _event_sets
+from RnD.pair_indicator_screen import helper_masks
+from RnD.structural_portfolio_simulator import simulate_portfolio
+
+HORIZONS=(3,6)
+MIN_SPLIT_EVENTS=30
+
+def _family_masks(frame,direction,events):
+    grouped={f:[] for f in (*MAIN_FAMILIES,*HELPER_FAMILIES)}
+    for name,sides in events.items():
+        fam=family_for_event(name)
+        if fam in grouped: grouped[fam].append(sides[direction].fillna(False).to_numpy(bool))
+    helpers=helper_masks(frame)
+    for name,series in helpers.items():
+        fam=family_for_event(name)
+        if fam not in grouped: continue
+        if direction=="BUY" and name.endswith("_sell"): continue
+        if direction=="SELL" and name.endswith("_buy"): continue
+        grouped[fam].append(series.fillna(False).to_numpy(bool))
+    result={}
+    for fam,variants in grouped.items():
+        if variants: result[fam]=np.logical_or.reduce(variants)
+    return result
+
+def _metrics(mask,returns,left,right):
+    selected=returns[left:right][mask[left:right]]
+    selected=selected[np.isfinite(selected)]
+    if len(selected)==0:
+        return {"samples":0,"mean":None,"median":None,"win_rate":None}
+    return {"samples":int(len(selected)),"mean":float(selected.mean()),
+            "median":float(np.median(selected)),"win_rate":float((selected>0).mean())}
+
+def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3):
+    if direction not in ("BUY","SELL"): raise ValueError("direction must be BUY or SELL")
+    frame=frame.sort_values("timestamp",kind="stable").reset_index(drop=True)
+    n=len(frame)
+    if n<500: return {"status":"INSUFFICIENT_CANDLES","candles":n}
+    events=_event_sets(frame)
+    family_masks=_family_masks(frame,direction,events)
+    missing=[f for f in MAIN_FAMILIES if f not in family_masks]
+    if missing: return {"status":"MISSING_MAIN_FAMILY_EVENTS","missing":missing}
+    helpers=[f for f in HELPER_FAMILIES if f in family_masks]
+    a,b=int(n*.6),int(n*.8)
+    close=frame.close.to_numpy(float)
+    results={}
+    for horizon in HORIZONS:
+        raw=close[horizon:]/close[:-horizon]-1
+        returns=np.full(n,np.nan); returns[:-horizon]=raw
+        if direction=="SELL": returns=-returns
+        best=[]
+        evaluated=0
+        # The complete requested catalogue count is exact; only helpers with
+        # implemented directional masks can participate in a given scope.
+        import itertools
+        for main_set, helper_set in iter_exhaustive_family_combinations(
+            main=MAIN_FAMILIES, helpers=helpers
+        ):
+            mask=np.ones(n,dtype=bool)
+            for fam in main_set: mask &= family_masks[fam]
+            for fam in helper_set: mask &= family_masks[fam]
+            train=_metrics(mask,returns,0,max(0,a-horizon))
+            validation=_metrics(mask,returns,a,max(a,b-horizon))
+            oos=_metrics(mask,returns,b,max(b,n-horizon))
+            evaluated+=1
+            if min(train["samples"],validation["samples"])<MIN_SPLIT_EVENTS: continue
+            if train["median"] is None or validation["median"] is None: continue
+            # Validation-only rank; train is a minimum quality gate; OOS never selects.
+            score=(validation["median"],validation["win_rate"],validation["samples"])
+            row={"main_families":list(main_set),"helper_families":list(helper_set),
+                 "main_count":len(main_set),"helper_count":len(helper_set),
+                 "train":train,"validation":validation,"oos_report_only":oos}
+            item=(score,row)
+            if len(best)<top_k: heapq.heappush(best,item)
+            elif score>best[0][0]: heapq.heapreplace(best,item)
+        ranked=[x[1] for x in sorted(best,key=lambda x:x[0],reverse=True)]
+        # Turn finalists into signals and run the same structural SL/TP PnL engine.
+        for row in ranked:
+            mask=np.ones(n,dtype=bool)
+            for fam in row["main_families"]+row["helper_families"]:
+                mask &= family_masks[fam]
+            signals=[{"index":int(i),"direction":direction}
+                     for i in np.flatnonzero(mask[:n-1])]
+            row["portfolio"]=simulate_portfolio(frame,signals)
+        results[str(horizon)]={"evaluated_combinations":evaluated,
+            "eligible_finalists":len(ranked),"top_candidates":ranked,
+            "selection":"TRAIN_GATE_AND_VALIDATION_RANK_ONLY; OOS_REPORT_ONLY"}
+    return {"status":"DONE","symbol":symbol,"timeframe":timeframe,
+            "direction":direction,"candles":n,"first_timestamp":int(frame.timestamp.iloc[0]),
+            "last_timestamp":int(frame.timestamp.iloc[-1]),
+            "family_level_combinations_available":exhaustive_family_combination_count(
+                main=MAIN_FAMILIES,helpers=helpers),
+            "helper_families_available":helpers,"results":results,
+            "accounting":"GROSS_FEE_EXCLUDED","research_only":True}
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument("--root",default="data/historical/binance_vision_100_all")
+    p.add_argument("--symbol",default="BTCUSDT")
+    p.add_argument("--timeframe",required=True)
+    p.add_argument("--direction",choices=("BUY","SELL"),required=True)
+    p.add_argument("--output",default="data/research/unified/exhaustive")
+    p.add_argument("--top-k",type=int,default=100)
+    args=p.parse_args()
+    reader=CanonicalCandleReader(args.root,market="CRYPTO",asset_class="CRYPTO",provider="BINANCE_SPOT")
+    frame=pd.DataFrame(reader.load_candles(args.symbol,args.timeframe,validate_gaps=True))
+    result=run_scope(frame,args.symbol,args.timeframe,args.direction,top_k=args.top_k)
+    out=Path(args.output); out.mkdir(parents=True,exist_ok=True)
+    path=out/f"{args.symbol}_{args.timeframe}_{args.direction}.json.gz"
+    with gzip.open(path,"wt",encoding="utf-8") as stream: json.dump(result,stream,allow_nan=False)
+    print(json.dumps({"status":result["status"],"output":str(path),
+                      "family_level_combinations":result.get("family_level_combinations_available")},indent=2))
+
+if __name__=="__main__": main()
