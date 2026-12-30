@@ -1,7 +1,6 @@
-"""Run all BTCUSDT timeframe/direction scopes, preserving completed scope outputs.
+"""Run BTCUSDT exhaustive family research for one calendar-year segment.
 
-A completed scope is an atomic checkpoint. Re-running with --resume skips only
-scopes whose output files exist and parse successfully. No orders are placed.
+Each year has isolated candle data, outputs, and scope checkpoints. No orders are placed.
 """
 from __future__ import annotations
 import argparse
@@ -28,65 +27,75 @@ def _valid_checkpoint(path):
         return False
 
 
-def run_all(root, output, timeframes=TIMEFRAMES, directions=DIRECTIONS, resume=True):
+def run_year(root, output, start, end, year,
+             timeframes=TIMEFRAMES, directions=DIRECTIONS, resume=True):
     reader = CanonicalCandleReader(root, market="CRYPTO", asset_class="CRYPTO",
                                    provider="BINANCE_USDM_FUTURES")
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
-    manifest_path = output / "BTCUSDT_manifest.json"
-    manifest = {"symbol": "BTCUSDT", "start": "2024-01-01",
-                "end_exclusive": "2026-12-30", "scopes": {}}
+    manifest_path = output / f"BTCUSDT_{year}_manifest.json"
+    manifest = {"symbol": "BTCUSDT", "year": year, "start": start,
+                "end_exclusive": end, "timestamp_unit": "unix_seconds", "scopes": {}}
     if manifest_path.exists():
         try:
             old = json.loads(manifest_path.read_text(encoding="utf-8"))
-            if old.get("start") == manifest["start"] and old.get("end_exclusive") == manifest["end_exclusive"]:
+            if old.get("start") == start and old.get("end_exclusive") == end:
                 manifest = old
         except (OSError, json.JSONDecodeError):
             pass
 
     for timeframe in timeframes:
-        frame = pd.DataFrame(reader.load_candles("BTCUSDT", timeframe, start="2024-01-01",
-                                                 end="2026-12-30", validate_gaps=True))
+        rows = reader.load_candles("BTCUSDT", timeframe, start=start,
+                                   end=end, validate_gaps=True)
+        frame = pd.DataFrame(rows)
         if len(frame) < 500:
-            raise RuntimeError(f"Insufficient BTCUSDT {timeframe} candles: {len(frame)}")
+            raise RuntimeError(f"Insufficient BTCUSDT {timeframe} candles for {year}: {len(frame)}")
         for direction in directions:
             key = f"{timeframe}_{direction}"
-            path = output / f"BTCUSDT_{timeframe}_{direction}.json.gz"
+            path = output / f"BTCUSDT_{year}_{timeframe}_{direction}.json.gz"
             if resume and _valid_checkpoint(path):
                 manifest["scopes"][key] = {"status": "DONE", "output": path.name,
                                            "resumed": True}
                 continue
             result = run_scope(frame, "BTCUSDT", timeframe, direction, top_k=100, max_age=3)
             if result.get("status") != "DONE":
-                raise RuntimeError(f"{key} did not complete: {result}")
+                raise RuntimeError(f"{year} {key} did not complete: {result}")
             temp = path.with_suffix(path.suffix + ".partial")
             with gzip.open(temp, "wt", encoding="utf-8") as stream:
                 json.dump(result, stream, allow_nan=False)
             temp.replace(path)
-            manifest["scopes"][key] = {"status": "DONE", "output": path.name,
-                                       "candles": result["candles"],
-                                       "combinations_per_horizon": result["family_level_combinations_available"]}
+            manifest["scopes"][key] = {
+                "status": "DONE", "output": path.name,
+                "candles": result["candles"],
+                "combinations_per_horizon": result["family_level_combinations_available"]}
             manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-            print(f"CHECKPOINT_COMPLETE {key} {result['candles']} candles", flush=True)
+            print(f"CHECKPOINT_COMPLETE year={year} scope={key} candles={result['candles']}", flush=True)
+
+    expected = [f"{tf}_{direction}" for tf in timeframes for direction in directions]
     manifest["status"] = "DONE" if all(
-        manifest["scopes"].get(f"{tf}_{direction}", {}).get("status") == "DONE"
-        for tf in timeframes for direction in directions
+        manifest["scopes"].get(key, {}).get("status") == "DONE" for key in expected
     ) else "PARTIAL"
     manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    print(json.dumps({"status": manifest["status"], "completed_scopes": len(manifest["scopes"]),
+    print(json.dumps({"year": year, "status": manifest["status"],
+                      "completed_scopes": sum(manifest["scopes"].get(k, {}).get("status") == "DONE"
+                                               for k in expected),
                       "manifest": str(manifest_path)}, indent=2), flush=True)
     return manifest
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", default="data/historical/binance_vision_100_all")
-    parser.add_argument("--output", default="data/research/unified/exhaustive/BTCUSDT")
+    parser.add_argument("--root", required=True)
+    parser.add_argument("--output", required=True)
+    parser.add_argument("--year", type=int, required=True, choices=(2024, 2025, 2026))
+    parser.add_argument("--start", required=True)
+    parser.add_argument("--end", required=True)
     parser.add_argument("--timeframes", nargs="+", choices=TIMEFRAMES, default=list(TIMEFRAMES))
     parser.add_argument("--directions", nargs="+", choices=DIRECTIONS, default=list(DIRECTIONS))
     parser.add_argument("--no-resume", action="store_true")
     args = parser.parse_args()
-    run_all(args.root, args.output, args.timeframes, args.directions, not args.no_resume)
+    run_year(args.root, args.output, args.start, args.end, args.year,
+             args.timeframes, args.directions, not args.no_resume)
 
 
 if __name__ == "__main__":
