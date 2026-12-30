@@ -8,15 +8,46 @@ from RnD.research_returns import summarize
 
 
 def _utc(value):
+    """Return an ISO-8601 UTC timestamp from ISO text or Unix epoch values.
+
+    Canonical candle data uses Unix seconds, but tolerate millisecond,
+    microsecond and nanosecond epochs at this boundary. Numeric strings are
+    parsed as epochs too; they must never be sent to fromisoformat().
+    """
+    import math
+
+    if isinstance(value, bool):
+        raise ValueError("boolean is not a valid timestamp")
+
+    numeric = None
     if isinstance(value, (int, float)):
-        return datetime.fromtimestamp(value / 1000 if value > 100_000_000_000 else value, timezone.utc).isoformat()
-    text = str(value).replace("Z", "+00:00")
+        numeric = float(value)
+    else:
+        text = str(value).strip()
+        if not text:
+            raise ValueError("empty timestamp")
+        try:
+            numeric = float(text)
+        except ValueError:
+            numeric = None
+
+    if numeric is not None:
+        if not math.isfinite(numeric):
+            raise ValueError(f"non-finite timestamp: {value!r}")
+        magnitude = abs(numeric)
+        if magnitude >= 100_000_000_000_000_000:  # nanoseconds
+            numeric /= 1_000_000_000
+        elif magnitude >= 100_000_000_000_000:    # microseconds
+            numeric /= 1_000_000
+        elif magnitude >= 100_000_000_000:        # milliseconds
+            numeric /= 1_000
+        return datetime.fromtimestamp(numeric, timezone.utc).isoformat()
+
+    text = str(value).strip().replace("Z", "+00:00")
     dt = datetime.fromisoformat(text)
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
     return dt.astimezone(timezone.utc).isoformat()
-
-
 def simulate_portfolio(frame, signals, *, initial_equity=100_000.0,
                        lookback=120, buffer_atr=0.10, exit_method="SWING", fee_per_side=0.0,
                        finer_candles=None, bar_seconds=None, finer_seconds=None):
