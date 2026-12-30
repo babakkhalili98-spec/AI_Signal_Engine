@@ -1,8 +1,8 @@
-"""Download BTCUSDT Binance USD-M Futures history from official Binance Vision archives.
+"""Download Binance USD-M Futures candles with Unix seconds as the sole internal time unit.
 
-Monthly archives are used for complete months and daily archives for the final
-partial month. The 15m source is checked for missing/duplicate timestamps, then
-resampled into the nine research timeframes. No spot candles or orders are used.
+Binance Vision archive timestamps are normalized at ingestion (seconds, milliseconds,
+microseconds, or nanoseconds). Every stored timestamp, comparison, and reader input
+is Unix seconds. The 15m source is gap-checked before resampling.
 """
 import argparse
 import csv
@@ -13,7 +13,6 @@ import time
 import zipfile
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import quote
 
 import pandas as pd
 import requests
@@ -29,8 +28,23 @@ COLUMNS = ["timestamp", "open", "high", "low", "close", "volume"]
 SYMBOL = "BTCUSDT"
 
 
-def utc_ms(day):
-    return int(datetime.combine(day, datetime.min.time(), tzinfo=timezone.utc).timestamp() * 1000)
+def utc_seconds(day):
+    return int(datetime.combine(day, datetime.min.time(), tzinfo=timezone.utc).timestamp())
+
+
+def normalize_epoch_seconds(value):
+    """Normalize epoch seconds/ms/us/ns to integer seconds, rejecting unknown scales."""
+    stamp = int(float(value))
+    magnitude = abs(stamp)
+    if magnitude >= 100_000_000_000_000_000:  # nanoseconds
+        stamp //= 1_000_000_000
+    elif magnitude >= 100_000_000_000_000:    # microseconds
+        stamp //= 1_000_000
+    elif magnitude >= 100_000_000_000:        # milliseconds
+        stamp //= 1_000
+    elif magnitude < 1_000_000_000:           # not a modern epoch timestamp
+        raise ValueError(f"unrecognized epoch timestamp: {value}")
+    return stamp
 
 
 def make_session():
@@ -44,10 +58,9 @@ def make_session():
 
 
 def periods(start_day, end_day):
-    """Yield complete monthly archives and daily files for the partial final month."""
+    """Yield monthly archives for complete months and daily archives for partial months."""
     current = date(start_day.year, start_day.month, 1)
-    final_month = date(end_day.year, end_day.month, 1)
-    while current < final_month:
+    while current < end_day:
         next_month = date(current.year + (current.month == 12),
                           1 if current.month == 12 else current.month + 1, 1)
         if current >= start_day and next_month <= end_day:
@@ -58,18 +71,11 @@ def periods(start_day, end_day):
                 yield "daily", day.isoformat()
                 day += timedelta(days=1)
         current = next_month
-    day = max(final_month, start_day)
-    while day < end_day:
-        yield "daily", day.isoformat()
-        day += timedelta(days=1)
 
 
 def archive_url(kind, period):
-    if kind == "monthly":
-        name = f"{SYMBOL}-15m-{period}.zip"
-        return f"{BASE_URL}/monthly/klines/{SYMBOL}/15m/{name}"
     name = f"{SYMBOL}-15m-{period}.zip"
-    return f"{BASE_URL}/daily/klines/{SYMBOL}/15m/{name}"
+    return f"{BASE_URL}/{kind}/klines/{SYMBOL}/15m/{name}"
 
 
 def parse_archive(payload):
@@ -86,11 +92,7 @@ def parse_archive(payload):
             if len(raw) < 6:
                 continue
             try:
-                stamp = int(float(raw[0]))
-                if stamp >= 100_000_000_000_000:
-                    stamp //= 1_000_000
-                elif stamp >= 100_000_000_000:
-                    stamp //= 1_000
+                stamp = normalize_epoch_seconds(raw[0])
                 rows.append([stamp, *[float(x) for x in raw[1:6]]])
             except (ValueError, IndexError):
                 continue
@@ -106,22 +108,24 @@ def save_gzip(frame, path):
 
 
 def download(start_text, end_text, output_root):
-    start_day = date.fromisoformat(start_text)
-    end_day = date.fromisoformat(end_text)
+    start_day, end_day = date.fromisoformat(start_text), date.fromisoformat(end_text)
     if start_day >= end_day:
         raise ValueError("start must precede exclusive end")
-    start_ms, end_ms = utc_ms(start_day), utc_ms(end_day)
-    if end_ms > int(time.time() * 1000):
+    start_s, end_s = utc_seconds(start_day), utc_seconds(end_day)
+    if end_s > int(time.time()):
         raise ValueError("exclusive end cannot be in the future")
+    if start_s % 900 or end_s % 900:
+        raise ValueError("date boundaries must align to 15-minute candles")
+
     root = Path(output_root) / "datasets"
     root.mkdir(parents=True, exist_ok=True)
     source_path = root / f"{SYMBOL}_15m.csv.gz"
     if source_path.exists():
         raise FileExistsError(f"Refusing to overwrite existing dataset: {source_path}")
 
-    session = make_session()
-    all_rows = []
+    session, all_rows = make_session(), []
     manifest = {"symbol": SYMBOL, "market": "BINANCE_USDM_FUTURES",
+                "timestamp_unit": "unix_seconds",
                 "start_utc_inclusive": start_text, "end_utc_exclusive": end_text,
                 "source": "official Binance Vision futures/um archives",
                 "archive_files": [], "status": "DOWNLOADING"}
@@ -137,23 +141,23 @@ def download(start_text, end_text, output_root):
         rows = parse_archive(response.content)
         if not rows:
             raise RuntimeError(f"No valid rows in {kind} archive {period}")
-        all_rows.extend(row for row in rows if start_ms // 1000 <= row[0] < end_ms // 1000)
+        in_range = [row for row in rows if start_s <= row[0] < end_s]
+        all_rows.extend(in_range)
         manifest["archive_files"].append({"kind": kind, "period": period,
-                                          "url": url, "rows": len(rows)})
+                                          "url": url, "rows": len(rows),
+                                          "rows_in_requested_range": len(in_range)})
         manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
         print(f"Downloaded {index}/{len(tasks)} archives: {kind} {period}; "
-              f"rows_in_archive={len(rows):,}", flush=True)
+              f"rows_in_archive={len(rows):,}; rows_in_range={len(in_range):,}", flush=True)
 
     frame = pd.DataFrame(all_rows, columns=COLUMNS)
-    frame = frame.drop_duplicates("timestamp", keep="last").sort_values("timestamp").reset_index(drop=True)
     if frame.empty:
-        raise RuntimeError("No candles returned for the requested period")
-    expected = (end_ms - start_ms) // 900_000
-    if start_ms % 900_000 or end_ms % 900_000:
-        raise ValueError("date boundaries must align to 15-minute candles")
-    expected_timestamps = range(start_ms // 1000, end_ms // 1000, 900)
+        raise RuntimeError("No candles returned: archive timestamps did not overlap requested Unix-seconds range")
+    frame = frame.drop_duplicates("timestamp", keep="last").sort_values("timestamp").reset_index(drop=True)
+    expected = (end_s - start_s) // 900
+    expected_timestamps = list(range(start_s, end_s, 900))
     actual = frame["timestamp"].astype("int64").tolist()
-    if len(actual) != expected or actual != list(expected_timestamps):
+    if len(actual) != expected or actual != expected_timestamps:
         missing = expected - len(actual)
         raise RuntimeError(f"15m archive coverage incomplete: expected={expected}, actual={len(actual)}, missing={missing}")
     prices = frame[["open", "high", "low", "close"]]
@@ -175,19 +179,20 @@ def download(start_text, end_text, output_root):
         aggregated = indexed.resample(rule, origin="epoch", label="left", closed="left").agg(
             {"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"})
         interval = pd.Timedelta(minutes=15 * factor)
-        eligible = counts[(counts.index >= pd.to_datetime(start_ms, unit="ms", utc=True)) &
-                          ((counts.index + interval) <= pd.to_datetime(end_ms, unit="ms", utc=True))]
+        eligible = counts[(counts.index >= pd.to_datetime(start_s, unit="s", utc=True)) &
+                          ((counts.index + interval) <= pd.to_datetime(end_s, unit="s", utc=True))]
         complete = aggregated.loc[eligible[eligible == factor].index].dropna()
         out = complete.copy()
-        out.insert(0, "timestamp", (out.index.astype("int64") // 1_000_000_000))
+        out.insert(0, "timestamp", out.index.astype("int64") // 1_000_000_000)
         save_gzip(out.reset_index(drop=True), root / f"{SYMBOL}_{timeframe}.csv.gz")
-    manifest["status"] = "COMPLETE"
-    manifest["candles_15m"] = len(frame)
-    manifest["first_timestamp"] = int(frame.timestamp.iloc[0])
-    manifest["last_timestamp"] = int(frame.timestamp.iloc[-1])
-    manifest["expected_candles_15m"] = expected
+
+    manifest.update({"status": "COMPLETE", "candles_15m": len(frame),
+                     "first_timestamp": int(frame.timestamp.iloc[0]),
+                     "last_timestamp": int(frame.timestamp.iloc[-1]),
+                     "expected_candles_15m": expected})
     manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    print(json.dumps({"status": "COMPLETE", "candles_15m": len(frame),
+    print(json.dumps({"status": "COMPLETE", "timestamp_unit": "unix_seconds",
+                      "candles_15m": len(frame),
                       "first_timestamp": manifest["first_timestamp"],
                       "last_timestamp": manifest["last_timestamp"],
                       "datasets": [f"{SYMBOL}_{tf}.csv.gz" for tf in TIMEFRAMES]}, indent=2), flush=True)
@@ -195,11 +200,12 @@ def download(start_text, end_text, output_root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--start", default="2024-01-01", help="UTC inclusive start date")
-    parser.add_argument("--end", default="2026-12-30", help="UTC exclusive end date")
-    parser.add_argument("--output-root", default="data/historical/binance_vision_100_all")
+    parser.add_argument("--start", required=True, help="UTC inclusive start date")
+    parser.add_argument("--end", required=True, help="UTC exclusive end date")
+    parser.add_argument("--output-root", required=True)
     args = parser.parse_args()
-    print("Source: Binance USD-M Futures official Vision archives", flush=True)
+    print("Source: Binance USD-M Futures official Vision archives")
+    print("Timestamp contract: Unix seconds only")
     print(f"UTC range: {args.start} inclusive to {args.end} exclusive", flush=True)
     download(args.start, args.end, args.output_root)
 
