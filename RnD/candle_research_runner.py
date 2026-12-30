@@ -28,7 +28,9 @@ def _rsi(close: pd.Series, period: int) -> pd.Series:
     gain = delta.clip(lower=0).ewm(alpha=1 / period, adjust=False, min_periods=period).mean()
     loss = (-delta.clip(upper=0)).ewm(alpha=1 / period, adjust=False, min_periods=period).mean()
     rs = gain / loss.replace(0, float("nan"))
-    return 100 - (100 / (1 + rs))
+    result = 100 - (100 / (1 + rs))
+    result = result.mask((loss == 0) & (gain > 0), 100.0)
+    return result.mask((loss == 0) & (gain == 0), 50.0)
 
 
 def _event_sets(frame: pd.DataFrame) -> dict[str, dict[str, pd.Series]]:
