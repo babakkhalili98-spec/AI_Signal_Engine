@@ -62,12 +62,12 @@ def sizing_grid(trades, *, initial=100000.0, fee_per_side=0.001):
             for m in MARGIN_FRACTIONS for l in LEVERAGES]
 
 
-def yearly_sizing(trades, *, initial=100000.0, fee_per_side=0.001):
+def yearly_sizing(trades, *, initial=100000.0, fee_per_side=0.001, years=None):
     """Cumulative calendar-year reports; each scenario starts with the same equity.
     Closed trades are attributed to their UTC exit year. Drawdown is realized only.
     """
     trades = list(trades)
-    years = sorted({int(t["exit_time"][:4]) for t in trades})
+    years = sorted(set(years) if years is not None else {int(t["exit_time"][:4]) for t in trades})
     results = []
     for margin in MARGIN_FRACTIONS:
         for leverage in LEVERAGES:
