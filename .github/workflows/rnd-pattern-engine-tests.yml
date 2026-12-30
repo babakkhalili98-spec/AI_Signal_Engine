@@ -14,8 +14,8 @@ on:
       - 'RnD/pair_indicator_screen.py'
       - 'RnD/HISTORICAL_CANDLE_BACKTEST_PROTOCOL.md'
       - 'RnD/pattern_event_adapter.py'
-      - 'RnD/pair_indicator_screen.py'
       - 'RnD/multi_stage_indicator_screen.py'
+      - 'RnD/backtest_engine.py'
       - 'signal_engine/__init__.py'
       - 'signal_engine/classic_pattern_engine.py'
       - 'signal_engine/harmonic_engine.py'
@@ -45,6 +45,6 @@ jobs:
       - name: Install test dependencies
         run: python -m pip install --disable-pip-version-check pandas numpy pytest
       - name: Compile integrated engines
-        run: python -m py_compile RnD/research_catalog.py RnD/research_risk_policy.py RnD/structural_portfolio_simulator.py RnD/exhaustive_combination_search.py RnD/exhaustive_combo_runner.py RnD/combination_plan.py RnD/research_events.py RnD/pair_indicator_screen.py RnD/multi_stage_indicator_screen.py RnD/pattern_event_adapter.py RnD/pair_indicator_screen.py RnD/multi_stage_indicator_screen.py signal_engine/classic_pattern_engine.py signal_engine/harmonic_engine.py signal_engine/candlestick_engine.py
+        run: python -m py_compile RnD/backtest_engine.py RnD/research_catalog.py RnD/research_risk_policy.py RnD/structural_portfolio_simulator.py RnD/exhaustive_combination_search.py RnD/exhaustive_combo_runner.py RnD/combination_plan.py RnD/research_events.py RnD/pair_indicator_screen.py RnD/multi_stage_indicator_screen.py RnD/pattern_event_adapter.py signal_engine/classic_pattern_engine.py signal_engine/harmonic_engine.py signal_engine/candlestick_engine.py
       - name: Run pattern engine and integration tests
-        run: python -m pytest -q tests/test_research_catalog.py tests/test_research_risk_policy.py tests/test_combination_plan.py tests/test_classic_pattern_engine.py tests/test_harmonic_engine.py tests/test_chart_patterns.py tests/test_pattern_event_adapter.py
+        run: python -m pytest -q tests/test_research_catalog.py tests/test_research_risk_policy.py tests/test_combination_plan.py tests/test_classic_pattern_engine.py tests/test_harmonic_engine.py tests/test_chart_patterns.py tests/test_pattern_event_adapter.py tests/test_structural_portfolio_simulator.py
