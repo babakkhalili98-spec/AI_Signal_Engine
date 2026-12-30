@@ -136,11 +136,41 @@ class CanonicalCandleReader:
         return rows
 
     def coverage(self, symbol: str, timeframe: str) -> dict:
+        """Audit available history without silently filling gaps or deleting jumps.
+
+        A price jump is not a missing candle. Gap counts are based solely on
+        timestamps; large close-to-open moves are informational, not filtered.
+        """
         rows = self.load_candles(symbol, timeframe, validate_gaps=False)
+        interval = TIMEFRAME_SECONDS[timeframe.lower()]
+        gaps, misaligned, jumps = [], [], []
+        missing = 0
+        for left, right in zip(rows, rows[1:]):
+            delta = right["timestamp"] - left["timestamp"]
+            if delta != interval:
+                item = {"previous": left["timestamp"], "next": right["timestamp"],
+                        "delta_seconds": delta}
+                if delta > interval and delta % interval == 0:
+                    item["missing_candles"] = delta // interval - 1
+                    missing += item["missing_candles"]
+                    gaps.append(item)
+                else:
+                    misaligned.append(item)
+            # Only compare adjacent, regularly spaced candles.
+            if delta == interval:
+                change = right["open"] / left["close"] - 1
+                if abs(change) >= 0.05:
+                    jumps.append({"timestamp": right["timestamp"],
+                                  "open_vs_previous_close_pct": change * 100})
         return {
             "market": self.market, "asset_class": self.asset_class,
             "provider": self.provider, "symbol": symbol.upper(),
             "timeframe": timeframe.lower(), "count": len(rows),
             "first_timestamp": rows[0]["timestamp"] if rows else None,
             "last_timestamp": rows[-1]["timestamp"] if rows else None,
+            "missing_candles": missing, "gap_count": len(gaps),
+            "gaps": gaps, "misalignment_count": len(misaligned),
+            "misalignments": misaligned, "jump_threshold_pct": 5.0,
+            "jump_count": len(jumps), "jumps": jumps,
+            "jump_policy": "flag_only_no_price_filter",
         }
