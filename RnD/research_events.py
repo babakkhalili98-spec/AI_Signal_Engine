@@ -90,5 +90,88 @@ def _event_sets(frame: pd.DataFrame) -> dict[str, dict[str, pd.Series]]:
         for threshold in (1.5, 2.0, 2.5):
             events[f"bollinger_{period}_{threshold}"] = {"BUY": z < -threshold, "SELL": z > threshold}
 
+    # Remaining main families: every rolling reference is shifted or uses
+    # completed candles only; no future candle is used to create an event.
+    prev_high = high.shift(1).rolling(20, min_periods=20).max()
+    prev_low = low.shift(1).rolling(20, min_periods=20).min()
+    ema20 = close.ewm(span=20, adjust=False, min_periods=20).mean()
+    ema50 = close.ewm(span=50, adjust=False, min_periods=50).mean()
+    atr14 = tr.ewm(alpha=1/14, adjust=False, min_periods=14).mean()
+    events["trend_ema50_slope"] = {
+        "BUY": (close > ema50) & (ema50 > ema50.shift(5)),
+        "SELL": (close < ema50) & (ema50 < ema50.shift(5)),
+    }
+    events["structure_break_20"] = {
+        "BUY": close > prev_high, "SELL": close < prev_low,
+    }
+    near_support = (close - prev_low).abs() <= atr14 * 0.35
+    near_resistance = (prev_high - close).abs() <= atr14 * 0.35
+    events["support_resistance_rejection"] = {
+        "BUY": near_support & (close > frame["open"]),
+        "SELL": near_resistance & (close < frame["open"]),
+    }
+    pivot = (high.shift(1) + low.shift(1) + close.shift(1)) / 3
+    events["pivots_classic_pivot_cross"] = {
+        "BUY": (close > pivot) & (close.shift(1) <= pivot.shift(1)),
+        "SELL": (close < pivot) & (close.shift(1) >= pivot.shift(1)),
+    }
+    tenkan = (high.rolling(9, min_periods=9).max() + low.rolling(9, min_periods=9).min()) / 2
+    kijun = (high.rolling(26, min_periods=26).max() + low.rolling(26, min_periods=26).min()) / 2
+    span_b = (high.rolling(52, min_periods=52).max() + low.rolling(52, min_periods=52).min()) / 2
+    span_a = (tenkan + kijun) / 2
+    cloud_top, cloud_bottom = pd.concat([span_a, span_b], axis=1).max(axis=1), pd.concat([span_a, span_b], axis=1).min(axis=1)
+    events["ichimoku_tenkan_kijun_cloud"] = {
+        "BUY": (tenkan > kijun) & (close > cloud_top),
+        "SELL": (tenkan < kijun) & (close < cloud_bottom),
+    }
+    median = (high + low) / 2
+    ao = median.rolling(5, min_periods=5).mean() - median.rolling(34, min_periods=34).mean()
+    events["ao_zero_cross"] = {
+        "BUY": (ao > 0) & (ao.shift(1) <= 0),
+        "SELL": (ao < 0) & (ao.shift(1) >= 0),
+    }
+    events["pullback_ema20_reclaim"] = {
+        "BUY": (close > ema20) & (low.shift(1) <= ema20.shift(1)) & (close > close.shift(1)) & (ema20 > ema50),
+        "SELL": (close < ema20) & (high.shift(1) >= ema20.shift(1)) & (close < close.shift(1)) & (ema20 < ema50),
+    }
+    # Liquidity sweep: breach the previously confirmed rolling extreme and close back inside.
+    events["smc_liquidity_sweep"] = {
+        "BUY": (low < prev_low) & (close > prev_low),
+        "SELL": (high > prev_high) & (close < prev_high),
+    }
+    swing_high = high.shift(1).rolling(100, min_periods=30).max()
+    swing_low = low.shift(1).rolling(100, min_periods=30).min()
+    span = (swing_high - swing_low).replace(0, np.nan)
+    fib_618_up = swing_high - span * 0.618
+    fib_618_down = swing_low + span * 0.618
+    events["fibonacci_swing_618_reclaim"] = {
+        "BUY": (close > fib_618_up) & (close.shift(1) <= fib_618_up.shift(1)),
+        "SELL": (close < fib_618_down) & (close.shift(1) >= fib_618_down.shift(1)),
+    }
+    fib_levels = {
+        "382": (swing_high - span * 0.382, swing_low + span * 0.382),
+        "500": (swing_high - span * 0.500, swing_low + span * 0.500),
+        "618": (fib_618_up, fib_618_down),
+    }
+    for level, (buy_level, sell_level) in fib_levels.items():
+        events[f"fib_retracement_{level}"] = {
+            "BUY": (close > buy_level) & (close.shift(1) <= buy_level.shift(1)),
+            "SELL": (close < sell_level) & (close.shift(1) >= sell_level.shift(1)),
+        }
+    # Regression fan proxies: causal rolling regression trend with one- and two-third slope bands.
+    x = np.arange(20, dtype=float)
+    x_centered = x - x.mean()
+    def rolling_slope(values):
+        y = np.asarray(values, dtype=float)
+        return float(np.dot(x_centered, y - y.mean()) / np.dot(x_centered, x_centered))
+    slope = close.rolling(20, min_periods=20).apply(rolling_slope, raw=True)
+    fan_mid = close.shift(1)
+    fan_one = fan_mid + slope * (20 / 3)
+    fan_two = fan_mid + slope * (40 / 3)
+    events["fib_fan_slope_alignment"] = {
+        "BUY": (slope > 0) & (close > fan_one),
+        "SELL": (slope < 0) & (close < fan_one),
+    }
+
     events.update(pattern_event_sets(frame))
     return events
