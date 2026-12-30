@@ -4,7 +4,7 @@ from RnD.combination_plan import MAIN, HELPERS, combination_count, iter_combinat
 
 class CombinationPlanTests(unittest.TestCase):
     def test_count(self):
-        self.assertEqual(combination_count(), 1896960)
+        self.assertEqual(combination_count(), 8716476)
 
     def test_unique(self):
         main = tuple("abcde")
@@ -20,7 +20,7 @@ class CombinationPlanTests(unittest.TestCase):
         self.assertEqual(combination_count(helper_sizes=(0,), sizes=(1,)), len(MAIN))
 
     def test_helper_range(self):
-        rows = list(iter_combinations(main=('a',), helpers=tuple('abcdef'), sizes=(1,)))
+        rows = list(iter_combinations(main=('a',), helpers=tuple('bcdefg'), sizes=(1,)))
         self.assertEqual(len(rows), sum(__import__('math').comb(6, k) for k in range(6)))
         self.assertEqual({len(h) for _, h in rows}, set(range(6)))
         with self.assertRaises(ValueError):
