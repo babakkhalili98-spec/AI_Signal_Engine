@@ -26,7 +26,24 @@ def test_naive_datetime_is_normalized_to_utc():
     assert parse_datetime(value) == expected
 
 
+def test_historical_simulator_sorts_mixed_epoch_units_chronologically():
+    simulator = HistoricalSignalSimulator()
+    observed = []
+
+    def no_signal(history, current):
+        observed.append(current["close"])
+        return None
+
+    candles = [
+        {"timestamp": "1704068100", "close": 101},
+        {"timestamp": 1704067200000, "close": 100},
+    ]
+    simulator.simulate(candles, "BTCUSDT", "CRYPTO", "CRYPTO", "15m", no_signal)
+    assert observed == [100, 101]
+
+
 def test_invalid_timestamp_is_not_silently_replaced_with_now():
+
     with pytest.raises(ValueError):
         HistoricalSignalSimulator()._parse_timestamp("12345")
     with pytest.raises(ValueError):
