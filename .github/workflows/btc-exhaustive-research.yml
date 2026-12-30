@@ -35,7 +35,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install research dependencies
-        run: python -m pip install --disable-pip-version-check numpy pandas pytest
+        run: python -m pip install --disable-pip-version-check numpy pandas pytest requests
       - name: Restore resumable BTC research state
         uses: actions/cache@v4
         with:
@@ -50,19 +50,8 @@ jobs:
           python -m py_compile RnD/btc_exhaustive_orchestrator.py RnD/exhaustive_combo_runner.py RnD/exhaustive_combination_search.py RnD/download_btc_history.py RnD/canonical_candle_reader.py RnD/research_catalog.py RnD/research_events.py RnD/structural_portfolio_simulator.py
       - name: Verify family combination rules
         run: python -m pytest -q tests/test_structural_portfolio_simulator.py
-      - name: Download BTCUSDT USD-M Futures candles from 2024-01-01
-        shell: bash
-        run: |
-          set -euo pipefail
-          for tf in 15m 30m 1h 2h 4h 6h 8h 12h 1d; do
-            target="data/historical/binance_vision_100_all/datasets/BTCUSDT_${tf}.csv.gz"
-            if [ -s "$target" ]; then
-              echo "Using cached complete dataset: $target"
-            else
-              rm -f "${target}.partial"
-              python -m RnD.download_btc_history --interval "$tf" --start 2024-01-01 --end 2026-12-30
-            fi
-          done
+      - name: Download BTCUSDT USD-M Futures candles from official Vision archives
+        run: python -m RnD.download_btc_history --start 2024-01-01 --end 2026-12-30
       - name: Run all 18 BTC timeframe and direction scopes
         run: |
           python -m RnD.btc_exhaustive_orchestrator --root data/historical/binance_vision_100_all --output data/research/unified/exhaustive/BTCUSDT
