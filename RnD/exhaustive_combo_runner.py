@@ -104,7 +104,12 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3):
                 mask &= family_masks[fam]
             signals=[{"index":int(i),"direction":direction}
                      for i in np.flatnonzero(mask[:n-1])]
-            row["portfolio"]=simulate_portfolio(frame,signals)
+            row["structural_portfolios"]={}
+            for method in ("SWING","PIVOT","RANGE","FIB","CONFLUENCE"):
+                portfolio=simulate_portfolio(frame,signals,exit_method=method,fee_per_side=0.001)
+                row["structural_portfolios"][method]=portfolio
+            # Backward-compatible baseline; compare methods on validation only before OOS.
+            row["portfolio"]=row["structural_portfolios"]["SWING"]
         results[str(horizon)]={"evaluated_combinations":evaluated,
             "eligible_finalists":len(ranked),"top_candidates":ranked,
             "selection":"TRAIN_GATE_AND_VALIDATION_RANK_ONLY; OOS_REPORT_ONLY"}
