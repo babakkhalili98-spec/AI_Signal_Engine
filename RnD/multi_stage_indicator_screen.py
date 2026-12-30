@@ -6,7 +6,7 @@ import argparse, gzip, json
 from pathlib import Path
 import pandas as pd
 from RnD.canonical_candle_reader import CanonicalCandleReader
-from RnD.candle_research_runner import _event_sets, TIMEFRAMES, HORIZONS, MIN_EVENTS
+from RnD.research_events import _event_sets, TIMEFRAMES, HORIZONS, MIN_EVENTS
 from RnD.pair_indicator_screen import helper_masks, family
 
 BEAM_WIDTH = 12
