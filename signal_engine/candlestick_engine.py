@@ -59,9 +59,9 @@ class CandlestickEngine:
         if all(c[i] < o[i] for i in (-3, -2, -1)) and c[-3] > c[-2] > c[-1] and o[-2] <= o[-3] and o[-2] >= c[-3] and o[-1] <= o[-2] and o[-1] >= c[-2] and uptrend_before_three:
             patterns.append(("THREE_BLACK_CROWS", "SELL", 88))
 
-        if downtrend and lower >= max(body, rng*0.08)*2 and upper <= rng*0.15 and cl >= lo+rng*0.6 and downtrend_before_one:
+        if downtrend_before_one and lower >= max(body, rng*0.08)*2 and upper <= rng*0.15 and cl >= lo+rng*0.6 and downtrend_before_one:
             patterns.append(("HAMMER", "BUY", 85))
-        if uptrend and upper >= max(body, rng*0.08)*2 and lower <= rng*0.15 and cl <= lo+rng*0.4 and uptrend_before_one:
+        if uptrend_before_one and upper >= max(body, rng*0.08)*2 and lower <= rng*0.15 and cl <= lo+rng*0.4 and uptrend_before_one:
             patterns.append(("SHOOTING_STAR", "SELL", 85))
 
         if not patterns:
