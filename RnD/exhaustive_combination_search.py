@@ -4,18 +4,18 @@ from math import comb
 from RnD.research_catalog import MAIN_FAMILIES, HELPER_FAMILIES
 
 MAIN_SIZES = (4, 5, 6, 7, 8)
-HELPER_SIZES = (0, 1, 2, 3, 4, 5)
+HELPER_SIZES = (2, 3)
 
-def exhaustive_family_combination_count(main=MAIN_FAMILIES, helpers=HELPER_FAMILIES):
-    return sum(comb(len(main), k) for k in MAIN_SIZES) * sum(comb(len(helpers), k) for k in HELPER_SIZES)
+def exhaustive_family_combination_count(main=MAIN_FAMILIES, helpers=HELPER_FAMILIES, helper_sizes=HELPER_SIZES):
+    return sum(comb(len(main), k) for k in MAIN_SIZES) * sum(comb(len(helpers), k) for k in helper_sizes)
 
-def iter_exhaustive_family_combinations(main=MAIN_FAMILIES, helpers=HELPER_FAMILIES):
+def iter_exhaustive_family_combinations(main=MAIN_FAMILIES, helpers=HELPER_FAMILIES, helper_sizes=HELPER_SIZES):
     """Yield every unordered family set once, in deterministic order, without materializing."""
     if len(set(main)) != len(main) or len(set(helpers)) != len(helpers):
         raise ValueError("family catalogues must be unique")
     for main_size in MAIN_SIZES:
         for main_set in combinations(main, main_size):
-            for helper_size in HELPER_SIZES:
+            for helper_size in helper_sizes:
                 for helper_set in combinations(helpers, helper_size):
                     yield main_set, helper_set
 
