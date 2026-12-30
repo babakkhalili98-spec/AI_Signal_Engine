@@ -42,14 +42,16 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--stage",type=int,required=True,choices=range(3,9))
     ap.add_argument("--root",default="data/historical/binance_vision_100_all")
-    ap.add_argument("--input",required=True)
-    ap.add_argument("--output",required=True)
+    ap.add_argument("--input",default=None)
+    ap.add_argument("--output",default=None)
     args=ap.parse_args()
-    inputs=read_inputs(args.input)
+    input_root = args.input or f"data/research/unified/stage_{args.stage-1}"
+    output_root = args.output or f"data/research/unified/stage_{args.stage}"
+    inputs=read_inputs(input_root)
     manifest=json.loads(Path("RnD/binance_vision_universe_100.json").read_text())
     symbols=[str(x).upper() for x in manifest["symbols"]]
     reader=CanonicalCandleReader(args.root,market="CRYPTO",asset_class="CRYPTO",provider="BINANCE_SPOT")
-    outdir=Path(args.output); outdir.mkdir(parents=True,exist_ok=True)
+    outdir=Path(output_root); outdir.mkdir(parents=True,exist_ok=True)
     statuses=[]; totals={"input_candidates":0,"eligible_candidates":0,"no_input_groups":0}
     for symbol in symbols:
       for tf in TIMEFRAMES:
@@ -148,6 +150,7 @@ def main():
       "helpers":"10 helper filters tested independently; max one helper per candidate",
       "selection_policy":"Train/validation minimum event gate; validation-only ranking; OOS held out",
       "indicator_variants":"Only Stage-2 selected single-indicator variants (from standalone-qualified families) are expanded",
+      "archive_root":"data/research/unified", "input_root":input_root, "output_root":str(outdir),
       "research_only":True,"dna_transfer":"Requires explicit user approval; none performed",
       "orders_or_production_changes":False,"data_source":"Canonical Binance Spot archive only"}
     (outdir/"summary.json").write_text(json.dumps(summary,indent=2)); print(json.dumps(summary,indent=2))
