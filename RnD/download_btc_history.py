@@ -93,7 +93,7 @@ def main():
     parser.add_argument("--interval", choices=INTERVALS, default="1h")
     parser.add_argument("--all-intervals", action="store_true")
     parser.add_argument("--start", default="2024-01-01", help="UTC start date, inclusive")
-    parser.add_argument("--end", default="2026-12-25", help="UTC end date, exclusive")
+    parser.add_argument("--end", default="2026-12-30", help="UTC end date, exclusive")
     parser.add_argument("--output-root", default="data/historical/binance_vision_100_all",
                         help="Canonical research data root")
     args = parser.parse_args()
