@@ -58,8 +58,13 @@ class CanonicalCandleReaderTests(unittest.TestCase):
             CanonicalCandleReader(self.root).load_candles("BTCUSDT", "1h")
 
     def test_timestamp_formats(self):
-        self.assertEqual(normalize_timestamp("2026-01-01T00:00:00Z"), 1767225600)
-        self.assertEqual(normalize_timestamp("1767225600000"), 1767225600)
+        expected = 1767225600
+        self.assertEqual(normalize_timestamp("2026-01-01T00:00:00Z"), expected)
+        self.assertEqual(normalize_timestamp("2026-01-01"), expected)
+        self.assertEqual(normalize_timestamp("1767225600"), expected)
+        self.assertEqual(normalize_timestamp("1767225600000"), expected)
+        self.assertEqual(normalize_timestamp("1767225600000000"), expected)
+        self.assertEqual(normalize_timestamp("1767225600000000000"), expected)
 
     def test_reads_raw_15m_daily_partitions_through_same_interface(self):
         write_rows(self.root / "raw" / "BTCUSDT" / "2026-01-01.csv.gz", [
