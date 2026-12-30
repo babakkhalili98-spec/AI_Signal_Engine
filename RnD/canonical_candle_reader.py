@@ -135,6 +135,20 @@ class CanonicalCandleReader:
                     )
         return rows
 
+    def contiguous_segments(self, symbol: str, timeframe: str) -> list[list[dict]]:
+        """Split at missing/misaligned timestamps; never synthesize or remove price jumps.
+
+        Indicators and trades must be restarted independently in each segment.
+        """
+        rows = self.load_candles(symbol, timeframe, validate_gaps=False)
+        interval = TIMEFRAME_SECONDS[timeframe.lower()]
+        segments: list[list[dict]] = []
+        for row in rows:
+            if not segments or row["timestamp"] - segments[-1][-1]["timestamp"] != interval:
+                segments.append([])
+            segments[-1].append(row)
+        return segments
+
     def coverage(self, symbol: str, timeframe: str) -> dict:
         """Audit available history without silently filling gaps or deleting jumps.
 
