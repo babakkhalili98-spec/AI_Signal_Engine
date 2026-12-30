@@ -14,6 +14,7 @@ from typing import Any, Dict, List, Optional, Sequence
 from .experiment_result import SignalOutcome
 from .historical_signal_simulator import HistoricalSignal
 from .metrics import RnDMetrics
+from .timestamp_contract import normalize_epoch_seconds
 
 logger = logging.getLogger(__name__)
 
@@ -109,14 +110,12 @@ class BacktestEngine:
     def _timestamp(value: Any) -> datetime:
         if isinstance(value, datetime):
             parsed = value
-        elif isinstance(value, (int, float)):
-            # Exchange candle timestamps are commonly milliseconds.
-            seconds = float(value) / 1000.0 if abs(float(value)) > 1e11 else float(value)
-            parsed = datetime.fromtimestamp(seconds, tz=timezone.utc)
-        elif isinstance(value, str):
-            parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
         else:
-            raise ValueError(f"Unsupported candle timestamp: {value!r}")
+            try:
+                seconds = normalize_epoch_seconds(value)
+            except (TypeError, ValueError, OverflowError) as exc:
+                raise ValueError(f"Unsupported candle timestamp: {value!r}") from exc
+            parsed = datetime.fromtimestamp(seconds, tz=timezone.utc)
         if parsed.tzinfo is None:
             parsed = parsed.replace(tzinfo=timezone.utc)
         return parsed.astimezone(timezone.utc)
