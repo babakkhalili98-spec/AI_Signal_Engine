@@ -51,3 +51,36 @@ def test_pattern_events_are_prefix_causal():
             assert bool(prefix_events[name][direction].iloc[-1]) == bool(
                 full_events[name][direction].iloc[58]
             )
+
+def _bullish_gartley_fixture():
+    points = [(14, 100.0), (24, 120.0), (34, 107.64), (44, 115.0), (54, 104.28)]
+    closes = [106.0] * 60
+    for (start_i, start_p), (end_i, end_p) in zip(points, points[1:]):
+        for offset in range(end_i - start_i + 1):
+            fraction = offset / (end_i - start_i)
+            closes[start_i + offset] = start_p + (end_p - start_p) * fraction
+    for index in range(55, 60):
+        closes[index] = 104.28 + (104.8 - 104.28) * ((index - 54) / 5)
+    return [
+        {"timestamp": index, "open": close - (0.5 if index == 59 else 0.1),
+         "high": close + 0.5, "low": close - 0.5, "close": close,
+         "volume": 1000.0}
+        for index, close in enumerate(closes)
+    ]
+
+
+def test_confirmed_harmonic_completion_is_connected_as_buy_event():
+    events = pattern_event_sets(pd.DataFrame(_bullish_gartley_fixture()))
+    assert bool(events["harmonic_pattern_gartley"]["BUY"].iloc[-1])
+
+
+def test_confirmed_bullish_engulfing_is_connected_as_buy_event():
+    candles = [
+        {"open": 105.0, "high": 105.5, "low": 104.5, "close": 104.8, "volume": 1000},
+        {"open": 104.5, "high": 104.8, "low": 103.5, "close": 104.0, "volume": 1000},
+        {"open": 103.8, "high": 104.0, "low": 102.8, "close": 103.0, "volume": 1000},
+        {"open": 103.0, "high": 103.2, "low": 101.8, "close": 102.0, "volume": 1000},
+        {"open": 101.5, "high": 104.5, "low": 101.3, "close": 104.0, "volume": 1000},
+    ]
+    events = pattern_event_sets(pd.DataFrame(candles))
+    assert bool(events["candlestick_pattern_bullish_engulfing"]["BUY"].iloc[-1])
