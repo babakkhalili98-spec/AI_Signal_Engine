@@ -34,3 +34,14 @@ def test_utc_accepts_milliseconds_and_iso_timestamps():
     assert _utc(1704067200000) == expected
     assert _utc("1704067200000") == expected
     assert _utc("2024-01-01T00:00:00Z") == expected
+
+
+def test_timestamp_contract_normalizes_all_epoch_units_and_iso():
+    from RnD.timestamp_contract import normalize_epoch_seconds, utc_iso
+    expected = 1704067200
+    values = [expected, expected * 1000, expected * 1_000_000,
+              expected * 1_000_000_000, str(expected), str(expected * 1000),
+              str(expected * 1_000_000), str(expected * 1_000_000_000),
+              "2024-01-01T00:00:00Z"]
+    assert [normalize_epoch_seconds(value) for value in values] == [expected] * len(values)
+    assert utc_iso(str(expected)) == "2024-01-01T00:00:00+00:00"
