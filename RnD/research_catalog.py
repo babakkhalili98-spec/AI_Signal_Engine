@@ -27,6 +27,9 @@ EVENT_PREFIX_TO_FAMILY = {
     "ema_cross_": "ema", "sma_cross_": "sma", "rsi_": "rsi",
     "macd_": "macd", "momentum_": "momentum", "cci_": "cci",
     "adx_dmi_": "adx", "bollinger_": "support_resistance",
+    "stochastic_": "stochastic", "elliott_": "elliott", "volume_": "volume",
+    "ema_": "ema", "sma_": "sma", "momentum_": "momentum",
+    "cci_": "cci", "macd_": "macd",
 }
 
 def family_for_event(event_name):
