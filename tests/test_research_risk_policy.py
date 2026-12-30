@@ -15,9 +15,9 @@ class ResearchRiskPolicyTests(unittest.TestCase):
         self.assertEqual(structural_exit("SELL", 100, 98, 101)["rr"], 2)
         self.assertIsNone(structural_exit("BUY", 100, 90, 120))
         # A 2.5% stop is allowed only through a valid structural level.
-        wide = structural_exit("BUY", 100, 97.4, 106)
+        wide = structural_exit("BUY", 100, 97.5, 106)
         self.assertIsNotNone(wide)
-        self.assertAlmostEqual(wide["sl_distance_pct"], 2.6) if False else None
+        self.assertAlmostEqual(wide["sl_distance_pct"], 2.5)
         self.assertIsNone(structural_exit("SELL", 100, 95, 110))
         self.assertIsNone(structural_exit("BUY", 100, 99, 100.5))
 
