@@ -19,5 +19,5 @@ def normalize_timestamp(series: pd.Series, label: str = "timestamp") -> pd.Serie
         try:
             normalized.append(normalize_epoch_seconds(value) * 1000)
         except (TypeError, ValueError, OverflowError) as exc:
-            raise ValueError(f"{label}: invalid timestamp at index {index}: {value!r}") from exc
+            raise ValueError(f"{label}: invalid timestamp at index {index}: {value!r} ({exc})") from exc
     return pd.Series(normalized, index=series.index, dtype="int64")
