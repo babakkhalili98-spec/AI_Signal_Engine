@@ -14,29 +14,13 @@ from RnD.canonical_candle_reader import CanonicalCandleReader
 from RnD.research_events import _event_sets, TIMEFRAMES, HORIZONS, MIN_EVENTS
 from RnD.research_catalog import EVENT_PREFIX_TO_FAMILY, family_for_event
 
-FAMILY_PREFIXES = (
-    "ema_cross_", "sma_cross_", "rsi_", "macd_", "momentum_",
-    "cci_", "adx_dmi_", "bollinger_", "classic_pattern_",
-    "harmonic_pattern_", "candlestick_pattern_",
-)
+FAMILY_PREFIXES = tuple(EVENT_PREFIX_TO_FAMILY)
 TOP_PER_FAMILY = 5
 TOP_PAIRS_FOR_HELPERS = 20
 
 
 def family(name):
-    canonical = {
-        "classic_pattern_": "classic_patterns",
-        "harmonic_pattern_": "harmonics",
-        "candlestick_pattern_": "candlesticks",
-    }
-    for prefix, family_name in canonical.items():
-        if name.startswith(prefix):
-            return family_name
-    for prefix in FAMILY_PREFIXES:
-        if name.startswith(prefix):
-            return prefix.rstrip("_")
-    return name.split("_")[0]
-
+    return family_for_event(name)
 
 def metrics(values):
     values = values.dropna()
