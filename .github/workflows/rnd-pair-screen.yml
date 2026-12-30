@@ -1,16 +1,5 @@
 name: R&D independent indicator combination stages
 on:
-  push:
-    branches: [development, development]
-    paths:
-      - 'RnD/pair_indicator_screen.py'
-      - 'RnD/multi_stage_indicator_screen.py'
-      - 'RnD/research_events.py'
-      - 'RnD/pattern_event_adapter.py'
-      - 'signal_engine/classic_pattern_engine.py'
-      - 'signal_engine/harmonic_engine.py'
-      - 'signal_engine/candlestick_engine.py'
-      - '.github/workflows/rnd-pair-screen.yml'
   workflow_dispatch:
 permissions:
   contents: read
