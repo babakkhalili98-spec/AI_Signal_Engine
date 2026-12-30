@@ -74,7 +74,7 @@ def pattern_event_sets(frame: pd.DataFrame, *, window: int = 180) -> dict[str, d
         if len(prefix) >= 5:
             result = candle_engine.analyze("", "", prefix)
             if result and result.get("direction") in ("BUY", "SELL"):
-                pattern = str(result.get("pattern", result.get("reason", ""))).upper().replace(" ", "_")
+                pattern_names = result.get("patterns") or [result.get("pattern", result.get("reason", ""))]
                 aliases = {
                     "HAMMER": "hammer", "SHOOTING_STAR": "shooting_star",
                     "BULLISH_ENGULFING": "bullish_engulfing",
@@ -84,9 +84,11 @@ def pattern_event_sets(frame: pd.DataFrame, *, window: int = 180) -> dict[str, d
                     "THREE_WHITE_SOLDIERS": "three_white_soldiers",
                     "THREE_BLACK_CROWS": "three_black_crows",
                 }
-                key = f"candlestick_pattern_{aliases.get(pattern, '')}"
-                if key in signals:
-                    signals[key][result["direction"]][i] = True
+                for pattern_name in pattern_names:
+                    pattern = str(pattern_name).upper().replace(" ", "_")
+                    key = f"candlestick_pattern_{aliases.get(pattern, '')}"
+                    if key in signals:
+                        signals[key][result["direction"]][i] = True
 
     return {
         key: {"BUY": _series(index, values["BUY"]), "SELL": _series(index, values["SELL"])}
