@@ -3,8 +3,9 @@ from __future__ import annotations
 from math import isfinite
 
 INITIAL_EQUITY = 100_000.0
-MAX_STOP_DISTANCE = 0.025
 PRIMARY_STOP_DISTANCE = 0.02
+MAX_STOP_DISTANCE = PRIMARY_STOP_DISTANCE
+MAX_STRUCTURAL_STOP_DISTANCE = 0.025
 MIN_REWARD_RISK = 1.0
 MARGIN_FRACTIONS = (0.02, 0.03, 0.04, 0.05, 0.06, 0.07)
 LEVERAGES = tuple(range(4, 11))
@@ -17,7 +18,7 @@ def structural_exit(direction, entry, support, resistance, buffer=0.0):
     else: stop, target = resistance + buffer, support
     risk = entry - stop if direction == "BUY" else stop - entry
     reward = target - entry if direction == "BUY" else entry - target
-    if stop <= 0 or risk <= 0 or risk / entry > MAX_STOP_DISTANCE or reward / risk < MIN_REWARD_RISK: return None
+    if stop <= 0 or risk <= 0 or risk / entry > MAX_STRUCTURAL_STOP_DISTANCE or reward / risk < MIN_REWARD_RISK: return None
     return {"sl": float(stop), "tp": float(target), "rr": float(reward/risk), "sl_distance_pct": float(risk/entry*100), "model": "STRUCTURAL_LEVELS"}
 
 def derive_structural_exit(candles, entry, direction, *, lookback=120, pivot_left=2, pivot_right=2, atr_period=14, buffer_atr=0.10, method="SWING"):
@@ -67,10 +68,11 @@ def derive_structural_exit(candles, entry, direction, *, lookback=120, pivot_lef
     if result is not None: result["model"] = method
     return result
 
-def size_position(equity, entry, stop, margin_fraction, leverage):
+def size_position(equity, entry, stop, margin_fraction, leverage, *, structural_validated=False):
     """Research sizing grid only; not a live order instruction."""
     if not all(isfinite(float(x)) for x in (equity,entry,stop)) or equity<=0 or entry<=0 or stop<=0 or stop==entry: raise ValueError("invalid equity or prices")
     if margin_fraction not in MARGIN_FRACTIONS or leverage not in LEVERAGES: raise ValueError("outside research grid")
-    if abs(entry-stop)/entry > MAX_STOP_DISTANCE+1e-12: raise ValueError("stop exceeds price-distance cap")
+    stop_cap = MAX_STRUCTURAL_STOP_DISTANCE if structural_validated else MAX_STOP_DISTANCE
+    if abs(entry-stop)/entry > stop_cap+1e-12: raise ValueError("stop exceeds applicable price-distance cap")
     margin=equity*margin_fraction; notional=margin*leverage; qty=notional/entry
     return {"quantity":qty,"notional":notional,"margin":margin,"planned_risk":qty*abs(entry-stop)}
