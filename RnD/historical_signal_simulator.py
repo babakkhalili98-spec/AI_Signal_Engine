@@ -138,7 +138,7 @@ class HistoricalSignalSimulator:
             return []
         
         # Ensure candles are sorted by timestamp
-        sorted_candles = sorted(candles, key=lambda x: x.get("timestamp", ""))
+        sorted_candles = sorted(candles, key=lambda x: self._parse_timestamp(x.get("timestamp")) )
         
         self.signals_generated = []
         self.candles_processed = 0
