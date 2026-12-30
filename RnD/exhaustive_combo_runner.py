@@ -134,6 +134,17 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
             row["exit_method_validation_returns"]=validation_scores
             row["selected_exit_method"]=selected
             row["portfolio"]=row["structural_portfolios"][selected or "SWING"]
+            # Independent OOS replay: no position carried from validation.
+            # Structural levels may use preceding closed candles as warm-up.
+            if selected is not None:
+                oos_signals=[x for x in signals if b <= x["index"] < n-1]
+                oos=simulate_portfolio(frame,oos_signals,exit_method=selected,
+                    fee_per_side=0.001, finer_candles=finer_frame,
+                    bar_seconds=TIMEFRAME_SECONDS[timeframe],
+                    finer_seconds=TIMEFRAME_SECONDS[finer_timeframe] if finer_frame is not None else None)
+                row["oos_portfolio_report_only"]=oos["returns"]
+            else:
+                row["oos_portfolio_report_only"]=None
         results[str(horizon)]={"evaluated_combinations":evaluated,
             "eligible_finalists":len(ranked),"top_candidates":ranked,
             "selection":"TRAIN_GATE_AND_VALIDATION_RANK_ONLY; OOS_REPORT_ONLY"}
