@@ -1,6 +1,6 @@
 """Exhaustive family-level candidate evaluation for one symbol/timeframe/direction scope.
 
-This is deliberately streaming: 8,496,826 family combinations are not materialized.
+This is deliberately streaming: 2,669,160 family combinations are not materialized.
 Validation ranks candidates; OOS is report-only. PnL is simulated only for finalists.
 """
 from __future__ import annotations
@@ -49,7 +49,10 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3):
     if direction not in ("BUY","SELL"): raise ValueError("direction must be BUY or SELL")
     frame=frame.sort_values("timestamp",kind="stable").reset_index(drop=True)
     n=len(frame)
-    if n<500: return {"status":"INSUFFICIENT_CANDLES","candles":n}
+    minimum_candles = 200 if timeframe == "1d" else 500
+    if n < minimum_candles:
+        return {"status":"INSUFFICIENT_CANDLES","candles":n,
+                "minimum_required":minimum_candles}
     events=_event_sets(frame)
     family_masks=_family_masks(frame,direction,events)
     missing=[f for f in MAIN_FAMILIES if f not in family_masks]
