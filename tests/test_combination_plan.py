@@ -19,6 +19,13 @@ class CombinationPlanTests(unittest.TestCase):
         self.assertTrue(all(len(a) == 1 and not b for a, b in rows))
         self.assertEqual(combination_count(helper_sizes=(0,), sizes=(1,)), len(MAIN))
 
+    def test_helper_range(self):
+        rows = list(iter_combinations(main=('a',), helpers=tuple('abcdef'), sizes=(1,)))
+        self.assertEqual(len(rows), sum(__import__('math').comb(6, k) for k in range(6)))
+        self.assertEqual({len(h) for _, h in rows}, set(range(6)))
+        with self.assertRaises(ValueError):
+            list(iter_combinations(helper_sizes=(10,)))
+
     def test_causal(self):
         a = pd.Series([False, True, False, False])
         b = pd.Series([False, False, True, False])
