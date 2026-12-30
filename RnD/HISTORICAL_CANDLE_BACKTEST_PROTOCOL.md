@@ -9,14 +9,14 @@ Mode: historical candle replay; simulated positions only; no exchange orders.
 - Timeframes: 15m, 30m, 1h, 2h, 4h, 6h, 8h, 12h, 1d.
 - Directions: BUY and SELL evaluated independently (1,800 symbol/timeframe/direction scopes).
 - Initial equity: USD 100,000 per independent scope.
-- Candidate combinations: predeclared combinations of 5–10 available tools where data/implementation supports them. Each tool's contribution, parameters, weight, total composite score, and scope-specific acceptance threshold must be recorded.
+- Candidate combinations: predeclared combinations of 4, 5, 6, 7, or 8 distinct main families selected from the complete main-family catalogue; 0–5 helper families may be tested separately where supported. Each tool's contribution, parameters, weight, total composite score, and scope-specific acceptance threshold must be recorded.
 - Research outputs must remain isolated from operational scoring, production DNA, and live signal generation.
 
 ## Execution and accounting requirements
 1. A signal is computed only from candles available at the signal timestamp. Entry is at the next candle open, not the signal candle close.
 2. One position at a time per independent scope for the initial benchmark; no overlapping positions. This constraint must be explicit in every report.
 3. Position sizing is equity-risk based and parameterized. Default benchmark risk is 1% of current equity per trade; leverage is not assumed. Any leverage experiment must be a separate research variant with liquidation modelling and explicit assumptions.
-4. Stop/target distances must be determined using only information available at entry. The first implementation must clearly identify its SL/TP model; ATR-based levels are a benchmark, not a claim of structural support/resistance.
+4. Entry is at the next candle open after the signal candle closes. SL is placed beyond the nearest confirmed swing support/resistance available before entry, with a 0.10 ATR buffer. Reject the setup if SL distance exceeds 2% of entry or the next opposing structural target gives less than 1:1 reward/risk. If no valid structure exists, mark NO_VALID_STRUCTURAL_EXIT; do not silently substitute ATR-only SL/TP. No future candle may participate in level detection.
 5. If stop and target are both touched within one OHLC candle and intrabar order is unknown, apply the conservative stop-first rule and count the event as intrabar-ambiguous.
 6. Include entry and exit fees, slippage on both sides, funding only if applicable and sourced. Report gross profit, gross loss, compounded gross profit/loss, costs, net PnL, final equity, max drawdown, profit factor, trades, wins/losses/breakeven, win rate, and ambiguous events.
 7. Chronological train/validation/OOS partitions with purge/embargo must be maintained. Thresholds, weights, and combinations are selected on train/validation only; OOS is held out for final evaluation. Do not rank solely by OOS mean return.
@@ -51,3 +51,11 @@ This is a historical simulation on archived OHLCV candles, not live/paper tradin
 5. Each composite stores component parameterization, component score, normalized weight (0–100), total score (0–100), scope-specific acceptance threshold, and the fact that weights sum to exactly 100 (within numeric tolerance). Report the best and poor-performing composites by scope, not a single global winner.
 6. Phase C runs the historical position/PnL simulation only on shortlisted standalone candidates and composites selected without OOS leakage. Keep train, validation, and untouched OOS results separate. Every scope and every failed/insufficient-data outcome remains represented in the archive.
 7. Do not launch the previously committed v0 portfolio script as-is: its Cartesian SL/TP/ATR loop over all individual and pair/triple variants is computationally unbounded for the full universe and it does not implement the required staged 5–10-tool composite workflow. Replace/optimize and test it before full execution.
+
+
+## Unified catalogue and archive (2026-12-30)
+- The complete main/helper family list and event routing live in RnD/research_catalog.py; other stages must import this single source.
+- New research outputs belong under data/research/unified/ by stage and portfolio/report category.
+- Existing historical result directories are preserved as read-only legacy archives. No migration or deletion is performed as part of this change.
+- "Validation" is the chronological middle data partition used to select/rank candidates. It is not automatic retesting. OOS is a later untouched partition used only for final reporting.
+- The 4–8 setting is the number of main families per tested combination, not the number of available families in the catalogue.
