@@ -9,7 +9,7 @@ from math import isfinite
 from RnD.research_risk_policy import MARGIN_FRACTIONS, LEVERAGES
 
 
-def replay_sizing(trades, margin_fraction, leverage, *, initial=1000.0, fee_per_side=0.001):
+def replay_sizing(trades, margin_fraction, leverage, *, initial=100000.0, fee_per_side=0.001):
     if margin_fraction not in MARGIN_FRACTIONS or leverage not in LEVERAGES:
         raise ValueError("outside research grid")
     if not isfinite(initial) or initial <= 0 or not 0 <= fee_per_side < 1:
@@ -55,8 +55,29 @@ def replay_sizing(trades, margin_fraction, leverage, *, initial=1000.0, fee_per_
             "funding": "NOT_MODELLED", "ledger":rows}
 
 
-def sizing_grid(trades, *, initial=1000.0, fee_per_side=0.001):
+def sizing_grid(trades, *, initial=100000.0, fee_per_side=0.001):
     """42 scenarios; caller supplies a single non-overlapping ledger in time order."""
     trades = list(trades)
     return [replay_sizing(trades, m, l, initial=initial, fee_per_side=fee_per_side)
             for m in MARGIN_FRACTIONS for l in LEVERAGES]
+
+
+def yearly_sizing(trades, *, initial=100000.0, fee_per_side=0.001):
+    """Cumulative calendar-year reports; each scenario starts with the same equity.
+    Closed trades are attributed to their UTC exit year. Drawdown is realized only.
+    """
+    trades = list(trades)
+    years = sorted({int(t["exit_time"][:4]) for t in trades})
+    results = []
+    for margin in MARGIN_FRACTIONS:
+        for leverage in LEVERAGES:
+            periods = {}
+            for year in years:
+                selected = [t for t in trades if int(t["exit_time"][:4]) <= year]
+                result = replay_sizing(selected, margin, leverage, initial=initial,
+                                       fee_per_side=fee_per_side)
+                result.pop("ledger", None)
+                periods[str(year)] = result
+            results.append({"margin_fraction": margin, "leverage": leverage,
+                            "cumulative_by_exit_year": periods})
+    return results
