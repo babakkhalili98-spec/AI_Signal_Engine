@@ -24,6 +24,8 @@ def expected_archives(year: int, today: date | None = None) -> list[tuple[str, s
     today = today or date.today()
     if year < 2024 or year > 2026:
         raise ValueError("supported research years are 2024-2026")
+    if year > today.year:
+        return []
     end = date(year + 1, 1, 1)
     if year == today.year:
         end = today
