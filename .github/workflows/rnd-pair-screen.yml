@@ -1,10 +1,15 @@
 name: R&D independent indicator combination stages
 on:
   push:
-    branches: [development, research-diagnostic-first10]
+    branches: [development, development]
     paths:
       - 'RnD/pair_indicator_screen.py'
       - 'RnD/multi_stage_indicator_screen.py'
+      - 'RnD/research_events.py'
+      - 'RnD/pattern_event_adapter.py'
+      - 'signal_engine/classic_pattern_engine.py'
+      - 'signal_engine/harmonic_engine.py'
+      - 'signal_engine/candlestick_engine.py'
       - '.github/workflows/rnd-pair-screen.yml'
   workflow_dispatch:
 permissions:
@@ -21,12 +26,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: research-diagnostic-first10
+          ref: development
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: python -m pip install pandas
-      - run: python -m py_compile RnD/pair_indicator_screen.py
+      - run: python -m py_compile RnD/research_events.py RnD/pattern_event_adapter.py signal_engine/classic_pattern_engine.py signal_engine/harmonic_engine.py signal_engine/candlestick_engine.py RnD/pair_indicator_screen.py
       - run: python -m RnD.pair_indicator_screen
       - uses: actions/upload-artifact@v4
         if: always()
@@ -43,7 +48,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: research-diagnostic-first10
+          ref: development
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -55,7 +60,7 @@ jobs:
       - name: Validate input and compile
         run: |
           test -f data/research/input/summary.json
-          python -m py_compile RnD/multi_stage_indicator_screen.py
+          python -m py_compile RnD/research_events.py RnD/pattern_event_adapter.py RnD/multi_stage_indicator_screen.py
       - name: Run only stage 3
         run: python -m RnD.multi_stage_indicator_screen --stage 3 --input data/research/input --output data/research/stage3
       - uses: actions/upload-artifact@v4
@@ -73,7 +78,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: research-diagnostic-first10
+          ref: development
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -103,7 +108,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: research-diagnostic-first10
+          ref: development
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -133,7 +138,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: research-diagnostic-first10
+          ref: development
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -163,7 +168,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: research-diagnostic-first10
+          ref: development
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -193,7 +198,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: research-diagnostic-first10
+          ref: development
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
