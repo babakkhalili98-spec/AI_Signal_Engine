@@ -4,16 +4,6 @@ on:
   push:
     branches: [development]
     paths:
-      - 'RnD/btc_exhaustive_orchestrator.py'
-      - 'RnD/exhaustive_combo_runner.py'
-      - 'RnD/exhaustive_combination_search.py'
-      - 'RnD/download_btc_history.py'
-      - 'RnD/canonical_candle_reader.py'
-      - 'RnD/research_catalog.py'
-      - 'RnD/research_events.py'
-      - 'RnD/structural_portfolio_simulator.py'
-      - 'tests/test_structural_portfolio_simulator.py'
-      - 'tests/test_canonical_candle_reader.py'
       - '.github/workflows/btc-exhaustive-research.yml'
   workflow_dispatch:
 
@@ -22,7 +12,7 @@ permissions:
 
 concurrency:
   group: btc-exhaustive-research-development
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   research-2024:
