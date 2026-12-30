@@ -9,7 +9,8 @@ import json
 from pathlib import Path
 import pandas as pd
 
-from RnD.canonical_candle_reader import CanonicalCandleReader
+from RnD.canonical_candle_reader import CanonicalCandleReader, CandleDataError, normalize_timestamp
+from RnD.download_btc_history import save_resampled_datasets
 from RnD.exhaustive_combo_runner import run_scope
 
 TIMEFRAMES = ("15m", "30m", "1h", "2h", "4h", "6h", "8h", "12h", "1d")
@@ -44,9 +45,28 @@ def run_year(root, output, start, end, year,
         except (OSError, json.JSONDecodeError):
             pass
 
+    rebuilt = False
     for timeframe in timeframes:
-        rows = reader.load_candles("BTCUSDT", timeframe, start=start,
-                                   end=end, validate_gaps=True)
+        try:
+            rows = reader.load_candles("BTCUSDT", timeframe, start=start,
+                                       end=end, validate_gaps=True)
+        except CandleDataError as exc:
+            # Older pandas versions may have written truncated epoch seconds
+            # in derived datasets. Rebuild only from the validated 15m source.
+            if timeframe == "15m" or rebuilt or "unsupported timestamp:" not in str(exc):
+                raise
+            base = reader.load_candles("BTCUSDT", "15m", start=start,
+                                       end=end, validate_gaps=True)
+            start_s, end_s = normalize_timestamp(start), normalize_timestamp(end)
+            if (not base or base[0]["timestamp"] != start_s
+                    or base[-1]["timestamp"] != end_s - 900
+                    or len(base) != (end_s - start_s) // 900):
+                raise RuntimeError("Cannot rebuild: incomplete 15m source") from exc
+            save_resampled_datasets(pd.DataFrame(base), Path(root) / "datasets", start_s, end_s)
+            rebuilt = True
+            print(f"REBUILT derived datasets from validated 15m source: {exc}", flush=True)
+            rows = reader.load_candles("BTCUSDT", timeframe, start=start,
+                                       end=end, validate_gaps=True)
         frame = pd.DataFrame(rows)
         minimum_candles = 200 if timeframe == "1d" else 500
         if len(frame) < minimum_candles:
