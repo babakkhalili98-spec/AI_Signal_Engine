@@ -27,8 +27,10 @@ def _family_masks(frame,direction,events):
     for name,series in helpers.items():
         fam=family_for_event(name)
         if fam not in grouped: continue
-        if direction=="BUY" and name.endswith("_sell"): continue
-        if direction=="SELL" and name.endswith("_buy"): continue
+        bullish = ("_buy" in name or "bullish" in name or "uptrend" in name)
+        bearish = ("_sell" in name or "bearish" in name or "downtrend" in name)
+        if direction == "BUY" and bearish and not bullish: continue
+        if direction == "SELL" and bullish and not bearish: continue
         grouped[fam].append(series.fillna(False).to_numpy(bool))
     result={}
     for fam,variants in grouped.items():
@@ -88,10 +90,10 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3):
             row={"main_families":list(main_set),"helper_families":list(helper_set),
                  "main_count":len(main_set),"helper_count":len(helper_set),
                  "train":train,"validation":validation,"oos_report_only":oos}
-            item=(score,row)
+            item=(score,evaluated,row)
             if len(best)<top_k: heapq.heappush(best,item)
             elif score>best[0][0]: heapq.heapreplace(best,item)
-        ranked=[x[1] for x in sorted(best,key=lambda x:x[0],reverse=True)]
+        ranked=[x[2] for x in sorted(best,key=lambda x:(x[0],-x[1]),reverse=True)]
         # Turn finalists into signals and run the same structural SL/TP PnL engine.
         for row in ranked:
             mask=np.ones(n,dtype=bool)
