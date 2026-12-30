@@ -3,7 +3,7 @@
 ## One catalogue
 All main and helper family definitions, the focused 4–8 main-family scope, and event-to-family routing are defined in RnD/research_catalog.py. Combination planners and screeners must import this catalogue rather than maintain parallel lists. Event masks for all 15 main families are generated in RnD/research_events.py.
 
-The focused experiment means choosing 4, 5, 6, 7, or 8 distinct families from the complete 15-family main catalogue. It does not mean the catalogue contains only 8 or 12 tools. Helper filters are independently selectable from 0 through 5.
+The focused experiment means choosing 4, 5, 6, 7, or 8 distinct families from the complete 15-family main catalogue. It does not mean the catalogue contains only 8 or 12 tools. Helper filters are independently selectable from 0 through 5. The current multi-stage runner uses a bounded beam search and a 2-family seed stage; it is not an exhaustive enumeration of every possible 4–8-family set.
 
 ## One archive for new runs
 New staged outputs are stored under data/research/unified/:
@@ -13,7 +13,7 @@ New staged outputs are stored under data/research/unified/:
 - reports/: scope summaries, diagnostics, and final OOS reports
 - manifests/: run configuration, data coverage, and search-budget declarations
 
-Every artifact records run_id, code revision, data source, symbol, timeframe, direction, parameter set, and train/validation/OOS boundaries. Failed and rejected candidates remain archived with reason codes.
+Target archive schema: each artifact should record run_id, code revision, data source, symbol, timeframe, direction, parameter set, and train/validation/OOS boundaries. The existing stage scripts do not yet implement every field or a common run manifest; this is still an integration item. Errors are currently retained in per-scope status files, but a uniform rejection-reason schema is not yet complete.
 
 ## Historical results are preserved
 Existing outputs such as data/research/candle_baseline, data/research/pair_screen, and prior stage folders are legacy archives. Do not delete, rename, overwrite, or silently migrate them. New results go to the unified archive. A future read-only index can reference legacy paths without modifying their contents.
