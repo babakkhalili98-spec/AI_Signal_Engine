@@ -1,0 +1,36 @@
+name: R&D combination planning validation
+
+on:
+  push:
+    branches:
+      - development
+    paths:
+      - 'RnD/combination_plan.py'
+      - 'RnD/research_test_scope.py'
+      - 'tests/test_combination_plan.py'
+      - 'tests/test_research_test_scope.py'
+      - '.github/workflows/rnd-combination-plan-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  combination-plan-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout development
+        uses: actions/checkout@v4
+        with:
+          ref: development
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install test dependency
+        run: python -m pip install --disable-pip-version-check pandas
+      - name: Compile changed modules
+        run: python -m py_compile RnD/combination_plan.py RnD/research_test_scope.py
+      - name: Run combination scope tests
+        run: python -m unittest tests.test_combination_plan tests.test_research_test_scope
