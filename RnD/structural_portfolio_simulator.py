@@ -18,7 +18,8 @@ def _utc(value):
 
 
 def simulate_portfolio(frame, signals, *, initial_equity=100_000.0,
-                       lookback=120, buffer_atr=0.10, exit_method="SWING", fee_per_side=0.0):
+                       lookback=120, buffer_atr=0.10, exit_method="SWING", fee_per_side=0.0,
+                       finer_candles=None, bar_seconds=None, finer_seconds=None):
     """signals: iterable of {'index': signal_bar_index, 'direction': BUY|SELL}.
     Entry is next bar open; SL/TP levels use only bars through signal_bar_index.
     Full-equity unleveraged spot exposure, one position at a time, no fees/slippage
@@ -35,6 +36,12 @@ def simulate_portfolio(frame, signals, *, initial_equity=100_000.0,
         raise ValueError("duplicate candle timestamps")
     if not isfinite(float(fee_per_side)) or not 0 <= fee_per_side < 1:
         raise ValueError("invalid fee_per_side")
+    finer = None
+    if finer_candles is not None:
+        if not bar_seconds or not finer_seconds or not 0 < finer_seconds < bar_seconds or bar_seconds % finer_seconds:
+            raise ValueError("valid divisible timeframe durations required")
+        finer = finer_candles.sort_values("timestamp").reset_index(drop=True)
+        if finer["timestamp"].duplicated().any(): raise ValueError("duplicate finer timestamps")
     equity = float(initial_equity)
     trades, rejected = [], []
     ordered = sorted(signals, key=lambda x: int(x["index"]))
@@ -61,6 +68,21 @@ def simulate_portfolio(frame, signals, *, initial_equity=100_000.0,
             if hit_sl:
                 exit_i, exit_price, exit_reason = j, levels["sl"], "SL"
                 ambiguous = bool(hit_tp)
+                if hit_tp and finer is not None:
+                    # Numeric UTC seconds or milliseconds; require complete coverage.
+                    ts = float(candle["timestamp"])
+                    scale = 1000 if ts > 100_000_000_000 else 1
+                    sub = finer[(finer["timestamp"] >= ts) & (finer["timestamp"] < ts + bar_seconds*scale)]
+                    expected = [ts + k*finer_seconds*scale for k in range(bar_seconds//finer_seconds)]
+                    if list(sub["timestamp"]) == expected:
+                        for _, small in sub.iterrows():
+                            sl_hit = float(small["low"]) <= levels["sl"] if direction == "BUY" else float(small["high"]) >= levels["sl"]
+                            tp_hit = float(small["high"]) >= levels["tp"] if direction == "BUY" else float(small["low"]) <= levels["tp"]
+                            if sl_hit or tp_hit:
+                                ambiguous = bool(sl_hit and tp_hit)
+                                exit_reason = "SL" if sl_hit else "TP"
+                                exit_price = levels["sl"] if sl_hit else levels["tp"]
+                                break
                 break
             if hit_tp:
                 exit_i, exit_price, exit_reason = j, levels["tp"], "TP"
