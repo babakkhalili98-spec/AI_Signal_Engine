@@ -7,7 +7,10 @@ MAIN = ("trend", "structure", "support_resistance", "pivots", "ichimoku",
         "candlesticks", "smc", "fibonacci", "fib_retracement", "fib_fan")
 HELPERS = ("ema", "adx", "elliott", "stochastic", "volume", "sma",
            "momentum", "cci", "macd")
-SIZES = (1, 2, 3, 4, 5, 6, 7, 8)
+# Full research catalogue; focused runs select a subset without shrinking it.
+ALL_MAIN_SIZES = tuple(range(1, 9))
+CURRENT_TEST_MAIN_SIZES = (4, 5, 6, 7)
+SIZES = ALL_MAIN_SIZES
 
 def _sizes(values, limit, minimum):
     values = tuple(values)
@@ -19,6 +22,11 @@ def _validate(main, helpers, sizes, helper_sizes):
     if len(set(main)) != len(main) or len(set(helpers)) != len(helpers) or set(main) & set(helpers):
         raise ValueError('duplicate or overlapping families')
     return _sizes(sizes, len(main), 1), _sizes(helper_sizes, len(helpers), 0)
+
+
+def current_test_combinations(main=MAIN, helpers=HELPERS, helper_sizes=(0, 1, 2, 3, 4, 5)):
+    """Lazy combinations for the focused 4-7-main-family experiment."""
+    return iter_combinations(main, helpers, helper_sizes, CURRENT_TEST_MAIN_SIZES)
 
 
 def combination_count(main=MAIN, helpers=HELPERS, helper_sizes=(0, 1, 2, 3, 4, 5), sizes=SIZES):
