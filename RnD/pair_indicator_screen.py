@@ -23,6 +23,14 @@ TOP_PAIRS_FOR_HELPERS = 20
 
 
 def family(name):
+    canonical = {
+        "classic_pattern_": "classic_patterns",
+        "harmonic_pattern_": "harmonics",
+        "candlestick_pattern_": "candlesticks",
+    }
+    for prefix, family_name in canonical.items():
+        if name.startswith(prefix):
+            return family_name
     for prefix in FAMILY_PREFIXES:
         if name.startswith(prefix):
             return prefix.rstrip("_")
