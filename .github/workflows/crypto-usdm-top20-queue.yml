@@ -44,7 +44,7 @@ jobs:
   task_001:
     name: "01/60 BTCUSDT 2024"
     needs: [audit]
-    if: ${{ always() && needs.audit.result == 'success' && true && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2024"') }}
+    if: ${{ always() && needs.audit.result == 'success' && true && contains(needs.audit.outputs.eligible_tasks, '"BTCUSDT:2024"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: BTCUSDT
@@ -52,7 +52,7 @@ jobs:
   task_002:
     name: "02/60 BTCUSDT 2025"
     needs: [audit, task_001]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_001.result == 'success' || needs.task_001.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2025"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_001.result == 'success' || needs.task_001.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"BTCUSDT:2025"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: BTCUSDT
@@ -60,7 +60,7 @@ jobs:
   task_003:
     name: "03/60 BTCUSDT 2026"
     needs: [audit, task_002]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_002.result == 'success' || needs.task_002.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2026"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_002.result == 'success' || needs.task_002.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"BTCUSDT:2026"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: BTCUSDT
@@ -68,7 +68,7 @@ jobs:
   task_004:
     name: "04/60 ETHUSDT 2024"
     needs: [audit, task_003]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_003.result == 'success' || needs.task_003.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2024"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_003.result == 'success' || needs.task_003.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"ETHUSDT:2024"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: ETHUSDT
@@ -76,7 +76,7 @@ jobs:
   task_005:
     name: "05/60 ETHUSDT 2025"
     needs: [audit, task_004]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_004.result == 'success' || needs.task_004.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2025"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_004.result == 'success' || needs.task_004.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"ETHUSDT:2025"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: ETHUSDT
@@ -84,7 +84,7 @@ jobs:
   task_006:
     name: "06/60 ETHUSDT 2026"
     needs: [audit, task_005]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_005.result == 'success' || needs.task_005.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2026"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_005.result == 'success' || needs.task_005.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"ETHUSDT:2026"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: ETHUSDT
@@ -92,7 +92,7 @@ jobs:
   task_007:
     name: "07/60 SOLUSDT 2024"
     needs: [audit, task_006]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_006.result == 'success' || needs.task_006.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2024"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_006.result == 'success' || needs.task_006.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"SOLUSDT:2024"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: SOLUSDT
@@ -100,7 +100,7 @@ jobs:
   task_008:
     name: "08/60 SOLUSDT 2025"
     needs: [audit, task_007]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_007.result == 'success' || needs.task_007.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2025"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_007.result == 'success' || needs.task_007.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"SOLUSDT:2025"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: SOLUSDT
@@ -108,7 +108,7 @@ jobs:
   task_009:
     name: "09/60 SOLUSDT 2026"
     needs: [audit, task_008]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_008.result == 'success' || needs.task_008.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2026"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_008.result == 'success' || needs.task_008.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"SOLUSDT:2026"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: SOLUSDT
@@ -116,7 +116,7 @@ jobs:
   task_010:
     name: "10/60 XRPUSDT 2024"
     needs: [audit, task_009]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_009.result == 'success' || needs.task_009.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2024"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_009.result == 'success' || needs.task_009.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"XRPUSDT:2024"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: XRPUSDT
@@ -124,7 +124,7 @@ jobs:
   task_011:
     name: "11/60 XRPUSDT 2025"
     needs: [audit, task_010]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_010.result == 'success' || needs.task_010.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2025"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_010.result == 'success' || needs.task_010.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"XRPUSDT:2025"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: XRPUSDT
@@ -132,7 +132,7 @@ jobs:
   task_012:
     name: "12/60 XRPUSDT 2026"
     needs: [audit, task_011]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_011.result == 'success' || needs.task_011.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2026"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_011.result == 'success' || needs.task_011.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"XRPUSDT:2026"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: XRPUSDT
@@ -140,7 +140,7 @@ jobs:
   task_013:
     name: "13/60 ZECUSDT 2024"
     needs: [audit, task_012]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_012.result == 'success' || needs.task_012.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2024"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_012.result == 'success' || needs.task_012.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"ZECUSDT:2024"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: ZECUSDT
@@ -148,7 +148,7 @@ jobs:
   task_014:
     name: "14/60 ZECUSDT 2025"
     needs: [audit, task_013]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_013.result == 'success' || needs.task_013.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2025"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_013.result == 'success' || needs.task_013.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"ZECUSDT:2025"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: ZECUSDT
@@ -156,7 +156,7 @@ jobs:
   task_015:
     name: "15/60 ZECUSDT 2026"
     needs: [audit, task_014]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_014.result == 'success' || needs.task_014.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2026"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_014.result == 'success' || needs.task_014.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"ZECUSDT:2026"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: ZECUSDT
@@ -164,7 +164,7 @@ jobs:
   task_016:
     name: "16/60 BNBUSDT 2024"
     needs: [audit, task_015]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_015.result == 'success' || needs.task_015.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2024"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_015.result == 'success' || needs.task_015.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"BNBUSDT:2024"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: BNBUSDT
@@ -172,7 +172,7 @@ jobs:
   task_017:
     name: "17/60 BNBUSDT 2025"
     needs: [audit, task_016]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_016.result == 'success' || needs.task_016.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2025"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_016.result == 'success' || needs.task_016.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"BNBUSDT:2025"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: BNBUSDT
@@ -180,7 +180,7 @@ jobs:
   task_018:
     name: "18/60 BNBUSDT 2026"
     needs: [audit, task_017]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_017.result == 'success' || needs.task_017.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2026"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_017.result == 'success' || needs.task_017.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"BNBUSDT:2026"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: BNBUSDT
@@ -188,7 +188,7 @@ jobs:
   task_019:
     name: "19/60 DOGEUSDT 2024"
     needs: [audit, task_018]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_018.result == 'success' || needs.task_018.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2024"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_018.result == 'success' || needs.task_018.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"DOGEUSDT:2024"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: DOGEUSDT
@@ -196,7 +196,7 @@ jobs:
   task_020:
     name: "20/60 DOGEUSDT 2025"
     needs: [audit, task_019]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_019.result == 'success' || needs.task_019.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2025"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_019.result == 'success' || needs.task_019.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"DOGEUSDT:2025"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: DOGEUSDT
@@ -204,7 +204,7 @@ jobs:
   task_021:
     name: "21/60 DOGEUSDT 2026"
     needs: [audit, task_020]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_020.result == 'success' || needs.task_020.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2026"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_020.result == 'success' || needs.task_020.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"DOGEUSDT:2026"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: DOGEUSDT
@@ -212,7 +212,7 @@ jobs:
   task_022:
     name: "22/60 NEARUSDT 2024"
     needs: [audit, task_021]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_021.result == 'success' || needs.task_021.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2024"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_021.result == 'success' || needs.task_021.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"NEARUSDT:2024"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: NEARUSDT
@@ -220,7 +220,7 @@ jobs:
   task_023:
     name: "23/60 NEARUSDT 2025"
     needs: [audit, task_022]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_022.result == 'success' || needs.task_022.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2025"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_022.result == 'success' || needs.task_022.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"NEARUSDT:2025"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: NEARUSDT
@@ -228,7 +228,7 @@ jobs:
   task_024:
     name: "24/60 NEARUSDT 2026"
     needs: [audit, task_023]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_023.result == 'success' || needs.task_023.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2026"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_023.result == 'success' || needs.task_023.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"NEARUSDT:2026"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: NEARUSDT
@@ -236,7 +236,7 @@ jobs:
   task_025:
     name: "25/60 TRXUSDT 2024"
     needs: [audit, task_024]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_024.result == 'success' || needs.task_024.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2024"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_024.result == 'success' || needs.task_024.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"TRXUSDT:2024"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: TRXUSDT
@@ -244,7 +244,7 @@ jobs:
   task_026:
     name: "26/60 TRXUSDT 2025"
     needs: [audit, task_025]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_025.result == 'success' || needs.task_025.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2025"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_025.result == 'success' || needs.task_025.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"TRXUSDT:2025"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: TRXUSDT
@@ -252,7 +252,7 @@ jobs:
   task_027:
     name: "27/60 TRXUSDT 2026"
     needs: [audit, task_026]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_026.result == 'success' || needs.task_026.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2026"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_026.result == 'success' || needs.task_026.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"TRXUSDT:2026"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: TRXUSDT
@@ -260,7 +260,7 @@ jobs:
   task_028:
     name: "28/60 UNIUSDT 2024"
     needs: [audit, task_027]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_027.result == 'success' || needs.task_027.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2024"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_027.result == 'success' || needs.task_027.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"UNIUSDT:2024"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: UNIUSDT
@@ -268,7 +268,7 @@ jobs:
   task_029:
     name: "29/60 UNIUSDT 2025"
     needs: [audit, task_028]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_028.result == 'success' || needs.task_028.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2025"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_028.result == 'success' || needs.task_028.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"UNIUSDT:2025"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: UNIUSDT
@@ -276,7 +276,7 @@ jobs:
   task_030:
     name: "30/60 UNIUSDT 2026"
     needs: [audit, task_029]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_029.result == 'success' || needs.task_029.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2026"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_029.result == 'success' || needs.task_029.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"UNIUSDT:2026"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: UNIUSDT
@@ -284,7 +284,7 @@ jobs:
   task_031:
     name: "31/60 ADAUSDT 2024"
     needs: [audit, task_030]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_030.result == 'success' || needs.task_030.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2024"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_030.result == 'success' || needs.task_030.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"ADAUSDT:2024"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: ADAUSDT
@@ -292,7 +292,7 @@ jobs:
   task_032:
     name: "32/60 ADAUSDT 2025"
     needs: [audit, task_031]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_031.result == 'success' || needs.task_031.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2025"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_031.result == 'success' || needs.task_031.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"ADAUSDT:2025"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: ADAUSDT
@@ -300,7 +300,7 @@ jobs:
   task_033:
     name: "33/60 ADAUSDT 2026"
     needs: [audit, task_032]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_032.result == 'success' || needs.task_032.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2026"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_032.result == 'success' || needs.task_032.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"ADAUSDT:2026"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: ADAUSDT
@@ -308,7 +308,7 @@ jobs:
   task_034:
     name: "34/60 LTCUSDT 2024"
     needs: [audit, task_033]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_033.result == 'success' || needs.task_033.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2024"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_033.result == 'success' || needs.task_033.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"LTCUSDT:2024"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: LTCUSDT
@@ -316,7 +316,7 @@ jobs:
   task_035:
     name: "35/60 LTCUSDT 2025"
     needs: [audit, task_034]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_034.result == 'success' || needs.task_034.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2025"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_034.result == 'success' || needs.task_034.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"LTCUSDT:2025"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: LTCUSDT
@@ -324,7 +324,7 @@ jobs:
   task_036:
     name: "36/60 LTCUSDT 2026"
     needs: [audit, task_035]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_035.result == 'success' || needs.task_035.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2026"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_035.result == 'success' || needs.task_035.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"LTCUSDT:2026"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: LTCUSDT
@@ -332,7 +332,7 @@ jobs:
   task_037:
     name: "37/60 SUIUSDT 2024"
     needs: [audit, task_036]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_036.result == 'success' || needs.task_036.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2024"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_036.result == 'success' || needs.task_036.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"SUIUSDT:2024"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: SUIUSDT
@@ -340,7 +340,7 @@ jobs:
   task_038:
     name: "38/60 SUIUSDT 2025"
     needs: [audit, task_037]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_037.result == 'success' || needs.task_037.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2025"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_037.result == 'success' || needs.task_037.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"SUIUSDT:2025"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: SUIUSDT
@@ -348,7 +348,7 @@ jobs:
   task_039:
     name: "39/60 SUIUSDT 2026"
     needs: [audit, task_038]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_038.result == 'success' || needs.task_038.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2026"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_038.result == 'success' || needs.task_038.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"SUIUSDT:2026"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: SUIUSDT
@@ -356,7 +356,7 @@ jobs:
   task_040:
     name: "40/60 LINKUSDT 2024"
     needs: [audit, task_039]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_039.result == 'success' || needs.task_039.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2024"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_039.result == 'success' || needs.task_039.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"LINKUSDT:2024"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: LINKUSDT
@@ -364,7 +364,7 @@ jobs:
   task_041:
     name: "41/60 LINKUSDT 2025"
     needs: [audit, task_040]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_040.result == 'success' || needs.task_040.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2025"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_040.result == 'success' || needs.task_040.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"LINKUSDT:2025"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: LINKUSDT
@@ -372,7 +372,7 @@ jobs:
   task_042:
     name: "42/60 LINKUSDT 2026"
     needs: [audit, task_041]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_041.result == 'success' || needs.task_041.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2026"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_041.result == 'success' || needs.task_041.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"LINKUSDT:2026"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: LINKUSDT
@@ -380,7 +380,7 @@ jobs:
   task_043:
     name: "43/60 ARBUSDT 2024"
     needs: [audit, task_042]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_042.result == 'success' || needs.task_042.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2024"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_042.result == 'success' || needs.task_042.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"ARBUSDT:2024"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: ARBUSDT
@@ -388,7 +388,7 @@ jobs:
   task_044:
     name: "44/60 ARBUSDT 2025"
     needs: [audit, task_043]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_043.result == 'success' || needs.task_043.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2025"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_043.result == 'success' || needs.task_043.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"ARBUSDT:2025"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: ARBUSDT
@@ -396,7 +396,7 @@ jobs:
   task_045:
     name: "45/60 ARBUSDT 2026"
     needs: [audit, task_044]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_044.result == 'success' || needs.task_044.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2026"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_044.result == 'success' || needs.task_044.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"ARBUSDT:2026"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: ARBUSDT
@@ -404,7 +404,7 @@ jobs:
   task_046:
     name: "46/60 ZILUSDT 2024"
     needs: [audit, task_045]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_045.result == 'success' || needs.task_045.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2024"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_045.result == 'success' || needs.task_045.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"ZILUSDT:2024"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: ZILUSDT
@@ -412,7 +412,7 @@ jobs:
   task_047:
     name: "47/60 ZILUSDT 2025"
     needs: [audit, task_046]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_046.result == 'success' || needs.task_046.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2025"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_046.result == 'success' || needs.task_046.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"ZILUSDT:2025"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: ZILUSDT
@@ -420,7 +420,7 @@ jobs:
   task_048:
     name: "48/60 ZILUSDT 2026"
     needs: [audit, task_047]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_047.result == 'success' || needs.task_047.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2026"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_047.result == 'success' || needs.task_047.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"ZILUSDT:2026"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: ZILUSDT
@@ -428,7 +428,7 @@ jobs:
   task_049:
     name: "49/60 INJUSDT 2024"
     needs: [audit, task_048]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_048.result == 'success' || needs.task_048.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2024"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_048.result == 'success' || needs.task_048.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"INJUSDT:2024"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: INJUSDT
@@ -436,7 +436,7 @@ jobs:
   task_050:
     name: "50/60 INJUSDT 2025"
     needs: [audit, task_049]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_049.result == 'success' || needs.task_049.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2025"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_049.result == 'success' || needs.task_049.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"INJUSDT:2025"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: INJUSDT
@@ -444,7 +444,7 @@ jobs:
   task_051:
     name: "51/60 INJUSDT 2026"
     needs: [audit, task_050]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_050.result == 'success' || needs.task_050.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2026"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_050.result == 'success' || needs.task_050.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"INJUSDT:2026"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: INJUSDT
@@ -452,7 +452,7 @@ jobs:
   task_052:
     name: "52/60 AVAXUSDT 2024"
     needs: [audit, task_051]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_051.result == 'success' || needs.task_051.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2024"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_051.result == 'success' || needs.task_051.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"AVAXUSDT:2024"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: AVAXUSDT
@@ -460,7 +460,7 @@ jobs:
   task_053:
     name: "53/60 AVAXUSDT 2025"
     needs: [audit, task_052]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_052.result == 'success' || needs.task_052.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2025"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_052.result == 'success' || needs.task_052.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"AVAXUSDT:2025"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: AVAXUSDT
@@ -468,7 +468,7 @@ jobs:
   task_054:
     name: "54/60 AVAXUSDT 2026"
     needs: [audit, task_053]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_053.result == 'success' || needs.task_053.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2026"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_053.result == 'success' || needs.task_053.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"AVAXUSDT:2026"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: AVAXUSDT
@@ -476,7 +476,7 @@ jobs:
   task_055:
     name: "55/60 AAVEUSDT 2024"
     needs: [audit, task_054]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_054.result == 'success' || needs.task_054.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2024"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_054.result == 'success' || needs.task_054.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"AAVEUSDT:2024"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: AAVEUSDT
@@ -484,7 +484,7 @@ jobs:
   task_056:
     name: "56/60 AAVEUSDT 2025"
     needs: [audit, task_055]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_055.result == 'success' || needs.task_055.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2025"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_055.result == 'success' || needs.task_055.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"AAVEUSDT:2025"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: AAVEUSDT
@@ -492,7 +492,7 @@ jobs:
   task_057:
     name: "57/60 AAVEUSDT 2026"
     needs: [audit, task_056]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_056.result == 'success' || needs.task_056.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2026"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_056.result == 'success' || needs.task_056.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"AAVEUSDT:2026"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: AAVEUSDT
@@ -500,7 +500,7 @@ jobs:
   task_058:
     name: "58/60 BCHUSDT 2024"
     needs: [audit, task_057]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_057.result == 'success' || needs.task_057.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2024"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_057.result == 'success' || needs.task_057.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"BCHUSDT:2024"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: BCHUSDT
@@ -508,7 +508,7 @@ jobs:
   task_059:
     name: "59/60 BCHUSDT 2025"
     needs: [audit, task_058]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_058.result == 'success' || needs.task_058.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2025"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_058.result == 'success' || needs.task_058.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"BCHUSDT:2025"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: BCHUSDT
@@ -516,7 +516,7 @@ jobs:
   task_060:
     name: "60/60 BCHUSDT 2026"
     needs: [audit, task_059]
-    if: ${{ always() && needs.audit.result == 'success' && (needs.task_059.result == 'success' || needs.task_059.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"${symbol}:2026"') }}
+    if: ${{ always() && needs.audit.result == 'success' && (needs.task_059.result == 'success' || needs.task_059.result == 'skipped') && contains(needs.audit.outputs.eligible_tasks, '"BCHUSDT:2026"') }}
     uses: ./.github/workflows/btc-exhaustive-research.yml
     with:
       symbol: BCHUSDT
