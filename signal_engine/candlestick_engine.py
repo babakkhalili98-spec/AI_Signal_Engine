@@ -48,9 +48,9 @@ class CandlestickEngine:
         if c[-2] > o[-2] and c[-1] < o[-1] and op > c[-2] and cl < (o[-2]+c[-2])/2 and cl > o[-2] and uptrend:
             patterns.append(("DARK_CLOUD_COVER", "SELL", 86))
 
-        if all(c[i] > o[i] for i in (-3, -2, -1)) and c[-3] < c[-2] < c[-1] and o[-2] >= o[-3] and o[-2] <= c[-3] and o[-1] >= o[-2] and o[-1] <= c[-2] and uptrend:
+        if all(c[i] > o[i] for i in (-3, -2, -1)) and c[-3] < c[-2] < c[-1] and o[-2] >= o[-3] and o[-2] <= c[-3] and o[-1] >= o[-2] and o[-1] <= c[-2] and downtrend:
             patterns.append(("THREE_WHITE_SOLDIERS", "BUY", 88))
-        if all(c[i] < o[i] for i in (-3, -2, -1)) and c[-3] > c[-2] > c[-1] and o[-2] <= o[-3] and o[-2] >= c[-3] and o[-1] <= o[-2] and o[-1] >= c[-2] and downtrend:
+        if all(c[i] < o[i] for i in (-3, -2, -1)) and c[-3] > c[-2] > c[-1] and o[-2] <= o[-3] and o[-2] >= c[-3] and o[-1] <= o[-2] and o[-1] >= c[-2] and uptrend:
             patterns.append(("THREE_BLACK_CROWS", "SELL", 88))
 
         if downtrend and lower >= max(body, rng*0.08)*2 and upper <= rng*0.15 and cl >= lo+rng*0.6:
