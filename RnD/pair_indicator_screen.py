@@ -11,13 +11,12 @@ import numpy as np
 import pandas as pd
 
 from RnD.canonical_candle_reader import CanonicalCandleReader
-from RnD.candle_research_runner import (
-    _event_sets, TIMEFRAMES, HORIZONS, MIN_EVENTS,
-)
+from RnD.research_events import _event_sets, TIMEFRAMES, HORIZONS, MIN_EVENTS
 
 FAMILY_PREFIXES = (
     "ema_cross_", "sma_cross_", "rsi_", "macd_", "momentum_",
-    "cci_", "adx_dmi_", "bollinger_",
+    "cci_", "adx_dmi_", "bollinger_", "classic_pattern_",
+    "harmonic_pattern_", "candlestick_pattern_",
 )
 TOP_PER_FAMILY = 5
 TOP_PAIRS_FOR_HELPERS = 20
