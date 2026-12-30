@@ -1,10 +1,15 @@
-name: BTC exhaustive annual multi-family research
+name: Crypto USD-M annual multi-family research
 
 on:
   workflow_dispatch:
     inputs:
+      symbol:
+        description: "USD-M Futures symbol for this one asset-year segment"
+        required: true
+        default: BTCUSDT
+        type: string
       year:
-        description: "Run exactly one BTC calendar-year segment"
+        description: "Run exactly one calendar-year segment"
         required: true
         type: choice
         options:
@@ -16,12 +21,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: btc-exhaustive-research-${{ inputs.year }}
+  group: crypto-exhaustive-research-${{ inputs.symbol }}-${{ inputs.year }}
   cancel-in-progress: false
 
 jobs:
   research:
-    name: BTC research ${{ inputs.year }}
+    name: ${{ inputs.symbol }} research ${{ inputs.year }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -60,8 +65,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            data/historical/binance_vision_100_all/${{ inputs.year }}/
-            data/research/unified/exhaustive/BTCUSDT/${{ inputs.year }}/
+            data/historical/binance_usdm/${{ inputs.symbol }}/${{ inputs.year }}/
+            data/research/unified/exhaustive/${{ inputs.symbol }}/${{ inputs.year }}/
           key: btc-rnd-${{ inputs.year }}-${{ github.run_id }}
           restore-keys: |
             btc-rnd-${{ inputs.year }}-
@@ -74,16 +79,17 @@ jobs:
       - name: Download validated USD-M Futures candles
         shell: bash
         run: |
-          ROOT="data/historical/binance_vision_100_all/${{ inputs.year }}"
+          ROOT="data/historical/binance_usdm/${{ inputs.symbol }}/${{ inputs.year }}"
           if [ ! -f "$ROOT/datasets/BTCUSDT_15m.csv.gz" ]; then
-            python -m RnD.download_btc_history --start "${{ steps.dates.outputs.start }}" --end "${{ steps.dates.outputs.end }}" --output-root "$ROOT"
+            python -m RnD.download_btc_history --start "${{ steps.dates.outputs.start }}" --end "${{ steps.dates.outputs.end }}" --output-root "$ROOT" --symbol "${{ inputs.symbol }}"
           else
-            echo "Using cached year-specific candle dataset"
+            echo "Using cached year-specific candle dataset for ${{ inputs.symbol }}"
           fi
 
       - name: Run one annual BTC research segment
         run: |
           python -m RnD.btc_exhaustive_orchestrator \
+            --symbol "${{ inputs.symbol }}" \
             --year "${{ inputs.year }}" \
             --start "${{ steps.dates.outputs.start }}" \
             --end "${{ steps.dates.outputs.end }}" \
@@ -94,7 +100,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: btc-exhaustive-${{ inputs.year }}-${{ github.run_id }}
+          name: crypto-exhaustive-${{ inputs.symbol }}-${{ inputs.year }}-${{ github.run_id }}
           path: |
             data/historical/binance_vision_100_all/${{ inputs.year }}/
             data/research/unified/exhaustive/BTCUSDT/${{ inputs.year }}/
