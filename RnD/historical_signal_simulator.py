@@ -10,6 +10,9 @@ from datetime import datetime
 from typing import List, Dict, Any, Optional, Callable
 from dataclasses import dataclass, field
 import logging
+from datetime import timezone
+
+from RnD.timestamp_contract import normalize_epoch_seconds
 
 logger = logging.getLogger(__name__)
 
@@ -187,26 +190,17 @@ class HistoricalSignalSimulator:
         return self.signals_generated
     
     def _parse_timestamp(self, timestamp) -> datetime:
-        """Parse timestamp from various formats"""
+        """Parse epoch seconds/ms/us/ns, numeric strings, or ISO-8601 as UTC."""
         if isinstance(timestamp, datetime):
-            return timestamp
-        
-        if isinstance(timestamp, str):
-            try:
-                return datetime.fromisoformat(timestamp.replace('Z', '+00:00'))
-            except:
-                pass
-            
-            try:
-                return datetime.strptime(timestamp, "%Y-%m-%d %H:%M:%S")
-            except:
-                pass
-        
-        if isinstance(timestamp, (int, float)):
-            # Unix timestamp
-            return datetime.fromtimestamp(timestamp)
-        
-        return datetime.utcnow()
+            parsed = timestamp
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=timezone.utc)
+            return parsed.astimezone(timezone.utc)
+        try:
+            seconds = normalize_epoch_seconds(timestamp)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError(f"Unsupported candle timestamp: {timestamp!r}") from exc
+        return datetime.fromtimestamp(seconds, tz=timezone.utc)
     
     def check_lookahead_bias(
         self,
