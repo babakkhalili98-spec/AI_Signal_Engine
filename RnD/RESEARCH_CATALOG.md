@@ -1,16 +1,15 @@
 # Unified R&D research catalogue and result archive
 
 ## One catalogue
-All main and helper family definitions, the focused 4–8 main-family scope, and event-to-family routing are defined in RnD/research_catalog.py. Combination planners and screeners must import this catalogue rather than maintain parallel lists.
+All main and helper family definitions, the focused 4–8 main-family scope, and event-to-family routing are defined in RnD/research_catalog.py. Combination planners and screeners must import this catalogue rather than maintain parallel lists. Event masks for all 15 main families are generated in RnD/research_events.py.
 
 The focused experiment means choosing 4, 5, 6, 7, or 8 distinct families from the complete 15-family main catalogue. It does not mean the catalogue contains only 8 or 12 tools. Helper filters are independently selectable from 0 through 5.
 
 ## One archive for new runs
 New staged outputs are stored under data/research/unified/:
-- stage_1/: standalone tool and parameter results
-- stage_2/: pair candidates and helper-filter results
+- stage_2/: standalone variant metrics/shortlisting plus pair candidates and helper-filter results (the current stage-2 script performs both)
 - stage_3/ through stage_8/: progressively expanded composite candidates
-- portfolio/: position-level simulation, SL/TP, and PnL
+- portfolio/: reserved for position-level simulation, SL/TP, and PnL; the structural policy exists but is not yet wired into the combination-stage runner
 - reports/: scope summaries, diagnostics, and final OOS reports
 - manifests/: run configuration, data coverage, and search-budget declarations
 
