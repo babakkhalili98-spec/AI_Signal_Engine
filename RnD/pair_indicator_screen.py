@@ -12,6 +12,7 @@ import pandas as pd
 
 from RnD.canonical_candle_reader import CanonicalCandleReader
 from RnD.research_events import _event_sets, TIMEFRAMES, HORIZONS, MIN_EVENTS
+from RnD.research_catalog import EVENT_PREFIX_TO_FAMILY, family_for_event
 
 FAMILY_PREFIXES = (
     "ema_cross_", "sma_cross_", "rsi_", "macd_", "momentum_",
@@ -212,7 +213,7 @@ def screen(reader, symbol, tf):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", default="data/historical/binance_vision_100_all")
-    parser.add_argument("--output", default="data/research/pair_screen")
+    parser.add_argument("--output", default="data/research/unified/stage_2")
     parser.add_argument("--symbols", nargs="*")
     parser.add_argument("--timeframes", nargs="*", default=TIMEFRAMES)
     args = parser.parse_args()
