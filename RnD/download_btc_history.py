@@ -15,6 +15,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import pandas as pd
+from RnD.timestamp_contract import normalize_epoch_seconds as _normalize_epoch_seconds
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -33,18 +34,7 @@ def utc_seconds(day):
 
 
 def normalize_epoch_seconds(value):
-    """Normalize epoch seconds/ms/us/ns to integer seconds, rejecting unknown scales."""
-    stamp = int(float(value))
-    magnitude = abs(stamp)
-    if magnitude >= 100_000_000_000_000_000:  # nanoseconds
-        stamp //= 1_000_000_000
-    elif magnitude >= 100_000_000_000_000:    # microseconds
-        stamp //= 1_000_000
-    elif magnitude >= 100_000_000_000:        # milliseconds
-        stamp //= 1_000
-    elif magnitude < 1_000_000_000:           # not a modern epoch timestamp
-        raise ValueError(f"unrecognized epoch timestamp: {value}")
-    return stamp
+    return _normalize_epoch_seconds(value)
 
 
 def make_session():
