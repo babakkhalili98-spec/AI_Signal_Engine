@@ -28,14 +28,15 @@ def _valid_checkpoint(path):
         return False
 
 
-def run_year(root, output, start, end, year,
+def run_year(root, output, start, end, year, symbol="BTCUSDT",
              timeframes=TIMEFRAMES, directions=DIRECTIONS, resume=True):
+    symbol = symbol.upper()
     reader = CanonicalCandleReader(root, market="CRYPTO", asset_class="CRYPTO",
                                    provider="BINANCE_USDM_FUTURES")
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
-    manifest_path = output / f"BTCUSDT_{year}_manifest.json"
-    manifest = {"symbol": "BTCUSDT", "year": year, "start": start,
+    manifest_path = output / f"{symbol}_{year}_manifest.json"
+    manifest = {"symbol": symbol, "year": year, "start": start,
                 "end_exclusive": end, "timestamp_unit": "unix_seconds", "scopes": {}}
     if manifest_path.exists():
         try:
@@ -48,14 +49,14 @@ def run_year(root, output, start, end, year,
     rebuilt = False
     for timeframe in timeframes:
         try:
-            rows = reader.load_candles("BTCUSDT", timeframe, start=start,
+            rows = reader.load_candles(symbol, timeframe, start=start,
                                        end=end, validate_gaps=True)
         except CandleDataError as exc:
             # Older pandas versions may have written truncated epoch seconds
             # in derived datasets. Rebuild only from the validated 15m source.
             if timeframe == "15m" or rebuilt or "unsupported timestamp:" not in str(exc):
                 raise
-            base = reader.load_candles("BTCUSDT", "15m", start=start,
+            base = reader.load_candles(symbol, "15m", start=start,
                                        end=end, validate_gaps=True)
             start_s, end_s = normalize_timestamp(start), normalize_timestamp(end)
             if (not base or base[0]["timestamp"] != start_s
@@ -71,17 +72,17 @@ def run_year(root, output, start, end, year,
         minimum_candles = 200 if timeframe == "1d" else 500
         if len(frame) < minimum_candles:
             raise RuntimeError(
-                f"Insufficient BTCUSDT {timeframe} candles for {year}: "
+                f"Insufficient {symbol} {timeframe} candles for {year}: "
                 f"{len(frame)} < {minimum_candles}"
             )
         for direction in directions:
             key = f"{timeframe}_{direction}"
-            path = output / f"BTCUSDT_{year}_{timeframe}_{direction}.json.gz"
+            path = output / f"{symbol}_{year}_{timeframe}_{direction}.json.gz"
             if resume and _valid_checkpoint(path):
                 manifest["scopes"][key] = {"status": "DONE", "output": path.name,
                                            "resumed": True}
                 continue
-            result = run_scope(frame, "BTCUSDT", timeframe, direction, top_k=100, max_age=3)
+            result = run_scope(frame, symbol, timeframe, direction, top_k=100, max_age=3)
             if result.get("status") != "DONE":
                 raise RuntimeError(f"{year} {key} did not complete: {result}")
             temp = path.with_suffix(path.suffix + ".partial")
@@ -112,13 +113,14 @@ def main():
     parser.add_argument("--root", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--year", type=int, required=True, choices=(2024, 2025, 2026))
+    parser.add_argument("--symbol", default="BTCUSDT")
     parser.add_argument("--start", required=True)
     parser.add_argument("--end", required=True)
     parser.add_argument("--timeframes", nargs="+", choices=TIMEFRAMES, default=list(TIMEFRAMES))
     parser.add_argument("--directions", nargs="+", choices=DIRECTIONS, default=list(DIRECTIONS))
     parser.add_argument("--no-resume", action="store_true")
     args = parser.parse_args()
-    run_year(args.root, args.output, args.start, args.end, args.year,
+    run_year(args.root, args.output, args.start, args.end, args.year, args.symbol,
              args.timeframes, args.directions, not args.no_resume)
 
 
