@@ -45,13 +45,15 @@ jobs:
           elif [ "$YEAR" = "2025" ]; then
             echo "end=2026-01-01" >> "$GITHUB_OUTPUT"
           else
-            # Exclude the current UTC date so only complete UTC days are tested.
+            # Keep the 2026 research window fixed even if this workflow is run in 2027 or later.
+            # Include only complete UTC days available at run time, capped at 2027-01-01.
             TODAY_UTC="$(date -u +%F)"
-            if [ "${TODAY_UTC:0:4}" != "2026" ]; then
-              echo "2026 segment can only be run while the current UTC year is 2026." >&2
-              exit 1
+            YEAR_END="2027-01-01"
+            if [[ "$TODAY_UTC" < "$YEAR_END" ]]; then
+              echo "end=$TODAY_UTC" >> "$GITHUB_OUTPUT"
+            else
+              echo "end=$YEAR_END" >> "$GITHUB_OUTPUT"
             fi
-            echo "end=$TODAY_UTC" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Restore year-specific resumable state
