@@ -3,7 +3,8 @@ from __future__ import annotations
 from math import isfinite
 
 INITIAL_EQUITY = 100_000.0
-MAX_STOP_DISTANCE = 0.02
+MAX_STOP_DISTANCE = 0.025
+PRIMARY_STOP_DISTANCE = 0.02
 MIN_REWARD_RISK = 1.0
 MARGIN_FRACTIONS = (0.02, 0.03, 0.04, 0.05, 0.06, 0.07)
 LEVERAGES = tuple(range(4, 11))
