@@ -1,4 +1,4 @@
-"""Run BTCUSDT exhaustive family research for one calendar-year segment.
+"""Run exhaustive crypto family research for one symbol and calendar-year segment.
 
 Each year has isolated candle data, outputs, and scope checkpoints. No orders are placed.
 """
