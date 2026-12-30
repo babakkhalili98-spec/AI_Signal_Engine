@@ -107,6 +107,27 @@ def save_gzip(frame, path):
     temp.replace(path)
 
 
+def save_resampled_datasets(frame, root, start_s, end_s):
+    """Write complete higher-timeframe candles with unit-independent Unix seconds."""
+    indexed = frame.copy()
+    indexed.index = pd.to_datetime(indexed.pop("timestamp"), unit="s", utc=True)
+    for timeframe, factor in TIMEFRAMES.items():
+        if timeframe == "15m":
+            continue
+        rule = f"{15 * factor}min" if timeframe != "1d" else "1D"
+        counts = indexed["close"].resample(rule, origin="epoch", label="left", closed="left").count()
+        aggregated = indexed.resample(rule, origin="epoch", label="left", closed="left").agg(
+            {"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"})
+        interval = pd.Timedelta(minutes=15 * factor)
+        eligible = counts[(counts.index >= pd.to_datetime(start_s, unit="s", utc=True)) &
+                          ((counts.index + interval) <= pd.to_datetime(end_s, unit="s", utc=True))]
+        complete = aggregated.loc[eligible[eligible == factor].index].dropna()
+        out = complete.copy()
+        out.insert(0, "timestamp", (out.index - pd.Timestamp("1970-01-01", tz="UTC")) // pd.Timedelta(seconds=1))
+        save_gzip(out.reset_index(drop=True), root / f"{SYMBOL}_{timeframe}.csv.gz")
+
+
+
 def download(start_text, end_text, output_root):
     start_day, end_day = date.fromisoformat(start_text), date.fromisoformat(end_text)
     if start_day >= end_day:
@@ -169,22 +190,7 @@ def download(start_text, end_text, output_root):
         raise RuntimeError("Invalid low values in archive data")
 
     save_gzip(frame, source_path)
-    indexed = frame.copy()
-    indexed.index = pd.to_datetime(indexed.pop("timestamp"), unit="s", utc=True)
-    for timeframe, factor in TIMEFRAMES.items():
-        if timeframe == "15m":
-            continue
-        rule = f"{15 * factor}min" if timeframe != "1d" else "1D"
-        counts = indexed["close"].resample(rule, origin="epoch", label="left", closed="left").count()
-        aggregated = indexed.resample(rule, origin="epoch", label="left", closed="left").agg(
-            {"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"})
-        interval = pd.Timedelta(minutes=15 * factor)
-        eligible = counts[(counts.index >= pd.to_datetime(start_s, unit="s", utc=True)) &
-                          ((counts.index + interval) <= pd.to_datetime(end_s, unit="s", utc=True))]
-        complete = aggregated.loc[eligible[eligible == factor].index].dropna()
-        out = complete.copy()
-        out.insert(0, "timestamp", out.index.astype("int64") // 1_000_000_000)
-        save_gzip(out.reset_index(drop=True), root / f"{SYMBOL}_{timeframe}.csv.gz")
+    save_resampled_datasets(frame, root, start_s, end_s)
 
     manifest.update({"status": "COMPLETE", "candles_15m": len(frame),
                      "first_timestamp": int(frame.timestamp.iloc[0]),
