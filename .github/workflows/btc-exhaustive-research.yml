@@ -1,32 +1,27 @@
 name: BTC exhaustive annual multi-family research
 
 on:
-  push:
-    branches: [development]
-    paths:
-      - 'RnD/btc_exhaustive_orchestrator.py'
-      - 'RnD/exhaustive_combo_runner.py'
-      - 'RnD/exhaustive_combination_search.py'
-      - 'RnD/download_btc_history.py'
-      - 'RnD/canonical_candle_reader.py'
-      - 'RnD/research_catalog.py'
-      - 'RnD/research_events.py'
-      - 'RnD/structural_portfolio_simulator.py'
-      - 'tests/test_structural_portfolio_simulator.py'
-      - 'tests/test_canonical_candle_reader.py'
-      - '.github/workflows/btc-exhaustive-research.yml'
   workflow_dispatch:
+    inputs:
+      year:
+        description: "Run exactly one BTC calendar-year segment"
+        required: true
+        type: choice
+        options:
+          - "2024"
+          - "2025"
+          - "2026"
 
 permissions:
   contents: read
 
 concurrency:
-  group: btc-exhaustive-research-development
-  cancel-in-progress: true
+  group: btc-exhaustive-research-${{ inputs.year }}
+  cancel-in-progress: false
 
 jobs:
-  research-2024:
-    name: BTC research 2024
+  research:
+    name: BTC research ${{ inputs.year }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -38,129 +33,68 @@ jobs:
           python-version: "3.11"
       - name: Install research dependencies
         run: python -m pip install --disable-pip-version-check numpy pandas pytest requests
-      - name: Restore 2024 resumable state
-        uses: actions/cache@v4
-        with:
-          path: |
-            data/historical/binance_vision_100_all/2024/
-            data/research/unified/exhaustive/BTCUSDT/2024/
-          key: btc-rnd-2024-${{ github.run_id }}
-          restore-keys: |
-            btc-rnd-2024-
-      - name: Compile and verify
-        run: |
-          python -m py_compile RnD/btc_exhaustive_orchestrator.py RnD/exhaustive_combo_runner.py RnD/exhaustive_combination_search.py RnD/download_btc_history.py RnD/canonical_candle_reader.py RnD/research_catalog.py RnD/research_events.py RnD/structural_portfolio_simulator.py
-          python -m pytest -q tests/test_structural_portfolio_simulator.py tests/test_canonical_candle_reader.py
-      - name: Download 2024 USD-M Futures candles (Unix seconds)
-        run: |
-          if [ ! -f data/historical/binance_vision_100_all/2024/datasets/BTCUSDT_15m.csv.gz ]; then
-            python -m RnD.download_btc_history --start 2024-01-01 --end 2025-01-01 --output-root data/historical/binance_vision_100_all/2024
-          else
-            echo "Using cached validated 2024 candle dataset"
-          fi
-      - name: Run 2024 BTC scopes
-        run: python -m RnD.btc_exhaustive_orchestrator --year 2024 --start 2024-01-01 --end 2025-01-01 --root data/historical/binance_vision_100_all/2024 --output data/research/unified/exhaustive/BTCUSDT/2024
-      - name: Upload 2024 results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: btc-exhaustive-2024-${{ github.run_id }}
-          path: |
-            data/historical/binance_vision_100_all/2024/
-            data/research/unified/exhaustive/BTCUSDT/2024/
-          if-no-files-found: warn
-          retention-days: 30
 
-  research-2025:
-    name: BTC research 2025
-    needs: research-2024
-    runs-on: ubuntu-latest
-    timeout-minutes: 360
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: development
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Install research dependencies
-        run: python -m pip install --disable-pip-version-check numpy pandas pytest requests
-      - name: Restore 2025 resumable state
-        uses: actions/cache@v4
-        with:
-          path: |
-            data/historical/binance_vision_100_all/2025/
-            data/research/unified/exhaustive/BTCUSDT/2025/
-          key: btc-rnd-2025-${{ github.run_id }}
-          restore-keys: |
-            btc-rnd-2025-
-      - name: Compile and verify
+      - name: Set annual UTC date range
+        id: dates
+        shell: bash
         run: |
-          python -m py_compile RnD/btc_exhaustive_orchestrator.py RnD/exhaustive_combo_runner.py RnD/exhaustive_combination_search.py RnD/download_btc_history.py RnD/canonical_candle_reader.py RnD/research_catalog.py RnD/research_events.py RnD/structural_portfolio_simulator.py
-          python -m pytest -q tests/test_structural_portfolio_simulator.py tests/test_canonical_candle_reader.py
-      - name: Download 2025 USD-M Futures candles (Unix seconds)
-        run: |
-          if [ ! -f data/historical/binance_vision_100_all/2025/datasets/BTCUSDT_15m.csv.gz ]; then
-            python -m RnD.download_btc_history --start 2025-01-01 --end 2026-01-01 --output-root data/historical/binance_vision_100_all/2025
+          YEAR="${{ inputs.year }}"
+          echo "start=${YEAR}-01-01" >> "$GITHUB_OUTPUT"
+          if [ "$YEAR" = "2024" ]; then
+            echo "end=2025-01-01" >> "$GITHUB_OUTPUT"
+          elif [ "$YEAR" = "2025" ]; then
+            echo "end=2026-01-01" >> "$GITHUB_OUTPUT"
           else
-            echo "Using cached validated 2025 candle dataset"
+            # Exclude the current UTC date so only complete UTC days are tested.
+            TODAY_UTC="$(date -u +%F)"
+            if [ "${TODAY_UTC:0:4}" != "2026" ]; then
+              echo "2026 segment can only be run while the current UTC year is 2026." >&2
+              exit 1
+            fi
+            echo "end=$TODAY_UTC" >> "$GITHUB_OUTPUT"
           fi
-      - name: Run 2025 BTC scopes
-        run: python -m RnD.btc_exhaustive_orchestrator --year 2025 --start 2025-01-01 --end 2026-01-01 --root data/historical/binance_vision_100_all/2025 --output data/research/unified/exhaustive/BTCUSDT/2025
-      - name: Upload 2025 results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: btc-exhaustive-2025-${{ github.run_id }}
-          path: |
-            data/historical/binance_vision_100_all/2025/
-            data/research/unified/exhaustive/BTCUSDT/2025/
-          if-no-files-found: warn
-          retention-days: 30
 
-  research-2026:
-    name: BTC research 2026
-    needs: research-2025
-    runs-on: ubuntu-latest
-    timeout-minutes: 360
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: development
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Install research dependencies
-        run: python -m pip install --disable-pip-version-check numpy pandas pytest requests
-      - name: Restore 2026 resumable state
+      - name: Restore year-specific resumable state
         uses: actions/cache@v4
         with:
           path: |
-            data/historical/binance_vision_100_all/2026/
-            data/research/unified/exhaustive/BTCUSDT/2026/
-          key: btc-rnd-2026-${{ github.run_id }}
+            data/historical/binance_vision_100_all/${{ inputs.year }}/
+            data/research/unified/exhaustive/BTCUSDT/${{ inputs.year }}/
+          key: btc-rnd-${{ inputs.year }}-${{ github.run_id }}
           restore-keys: |
-            btc-rnd-2026-
+            btc-rnd-${{ inputs.year }}-
+
       - name: Compile and verify
         run: |
           python -m py_compile RnD/btc_exhaustive_orchestrator.py RnD/exhaustive_combo_runner.py RnD/exhaustive_combination_search.py RnD/download_btc_history.py RnD/canonical_candle_reader.py RnD/research_catalog.py RnD/research_events.py RnD/structural_portfolio_simulator.py
           python -m pytest -q tests/test_structural_portfolio_simulator.py tests/test_canonical_candle_reader.py
-      - name: Download 2026 USD-M Futures candles (latest complete UTC day)
+
+      - name: Download validated USD-M Futures candles
+        shell: bash
         run: |
-          if [ ! -f data/historical/binance_vision_100_all/2026/datasets/BTCUSDT_15m.csv.gz ]; then
-            python -m RnD.download_btc_history --start 2026-01-01 --end 2026-12-30 --output-root data/historical/binance_vision_100_all/2026
+          ROOT="data/historical/binance_vision_100_all/${{ inputs.year }}"
+          if [ ! -f "$ROOT/datasets/BTCUSDT_15m.csv.gz" ]; then
+            python -m RnD.download_btc_history --start "${{ steps.dates.outputs.start }}" --end "${{ steps.dates.outputs.end }}" --output-root "$ROOT"
           else
-            echo "Using cached validated 2026 candle dataset"
+            echo "Using cached year-specific candle dataset"
           fi
-      - name: Run 2026 BTC scopes
-        run: python -m RnD.btc_exhaustive_orchestrator --year 2026 --start 2026-01-01 --end 2026-12-30 --root data/historical/binance_vision_100_all/2026 --output data/research/unified/exhaustive/BTCUSDT/2026
-      - name: Upload 2026 results
+
+      - name: Run one annual BTC research segment
+        run: |
+          python -m RnD.btc_exhaustive_orchestrator \
+            --year "${{ inputs.year }}" \
+            --start "${{ steps.dates.outputs.start }}" \
+            --end "${{ steps.dates.outputs.end }}" \
+            --root "data/historical/binance_vision_100_all/${{ inputs.year }}" \
+            --output "data/research/unified/exhaustive/BTCUSDT/${{ inputs.year }}"
+
+      - name: Upload annual results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: btc-exhaustive-2026-${{ github.run_id }}
+          name: btc-exhaustive-${{ inputs.year }}-${{ github.run_id }}
           path: |
-            data/historical/binance_vision_100_all/2026/
-            data/research/unified/exhaustive/BTCUSDT/2026/
+            data/historical/binance_vision_100_all/${{ inputs.year }}/
+            data/research/unified/exhaustive/BTCUSDT/${{ inputs.year }}/
           if-no-files-found: warn
           retention-days: 30
