@@ -53,6 +53,12 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3):
     missing=[f for f in MAIN_FAMILIES if f not in family_masks]
     if missing: return {"status":"MISSING_MAIN_FAMILY_EVENTS","missing":missing}
     helpers=[f for f in HELPER_FAMILIES if f in family_masks]
+    # A family may confirm up to max_age bars before the final component.
+    # Rolling windows are causal: only current and preceding closed bars are used.
+    family_masks = {
+        fam: pd.Series(mask).rolling(max_age + 1, min_periods=1).max().to_numpy(bool)
+        for fam, mask in family_masks.items()
+    }
     a,b=int(n*.6),int(n*.8)
     close=frame.close.to_numpy(float)
     results={}
@@ -114,7 +120,7 @@ def main():
     p.add_argument("--output",default="data/research/unified/exhaustive")
     p.add_argument("--top-k",type=int,default=100)
     args=p.parse_args()
-    reader=CanonicalCandleReader(args.root,market="CRYPTO",asset_class="CRYPTO",provider="BINANCE_SPOT")
+    reader=CanonicalCandleReader(args.root,market="CRYPTO",asset_class="CRYPTO",provider="BINANCE_USDM_FUTURES")
     frame=pd.DataFrame(reader.load_candles(args.symbol,args.timeframe,validate_gaps=True))
     result=run_scope(frame,args.symbol,args.timeframe,args.direction,top_k=args.top_k)
     out=Path(args.output); out.mkdir(parents=True,exist_ok=True)
