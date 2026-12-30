@@ -1,10 +1,15 @@
 import unittest
 import pandas as pd
-from RnD.combination_plan import MAIN, HELPERS, combination_count, iter_combinations, aligned_events
+from RnD.combination_plan import (MAIN, HELPERS, combination_count, iter_combinations, aligned_events, current_test_combinations, CURRENT_TEST_MAIN_SIZES)
 
 class CombinationPlanTests(unittest.TestCase):
     def test_count(self):
         self.assertEqual(combination_count(), 8716476)
+
+    def test_current_scope_only_four_through_seven_main_families(self):
+        rows = list(current_test_combinations(main=tuple('abcdefgh'), helpers=tuple('xy'), helper_sizes=(0,)))
+        self.assertEqual({len(main) for main, _ in rows}, set(CURRENT_TEST_MAIN_SIZES))
+        self.assertTrue(all(not helpers for _, helpers in rows))
 
     def test_unique(self):
         main = tuple("abcde")
