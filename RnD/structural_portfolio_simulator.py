@@ -18,7 +18,7 @@ def _utc(value):
 
 
 def simulate_portfolio(frame, signals, *, initial_equity=100_000.0,
-                       lookback=120, buffer_atr=0.10):
+                       lookback=120, buffer_atr=0.10, exit_method="SWING", fee_per_side=0.0):
     """signals: iterable of {'index': signal_bar_index, 'direction': BUY|SELL}.
     Entry is next bar open; SL/TP levels use only bars through signal_bar_index.
     Full-equity unleveraged spot exposure, one position at a time, no fees/slippage
@@ -33,6 +33,8 @@ def simulate_portfolio(frame, signals, *, initial_equity=100_000.0,
     data = frame.sort_values("timestamp", kind="stable").reset_index(drop=True)
     if data["timestamp"].duplicated().any():
         raise ValueError("duplicate candle timestamps")
+    if not isfinite(float(fee_per_side)) or not 0 <= fee_per_side < 1:
+        raise ValueError("invalid fee_per_side")
     equity = float(initial_equity)
     trades, rejected = [], []
     ordered = sorted(signals, key=lambda x: int(x["index"]))
@@ -47,7 +49,7 @@ def simulate_portfolio(frame, signals, *, initial_equity=100_000.0,
         entry = float(data.iloc[entry_i]["open"])
         levels = derive_structural_exit(
             data.iloc[max(0, entry_i-lookback):entry_i].to_dict("records"),
-            entry, direction, lookback=lookback, buffer_atr=buffer_atr
+            entry, direction, lookback=lookback, buffer_atr=buffer_atr, method=exit_method
         )
         if levels is None:
             rejected.append({"index": i, "reason": "NO_VALID_STRUCTURAL_EXIT"}); continue
@@ -68,7 +70,10 @@ def simulate_portfolio(frame, signals, *, initial_equity=100_000.0,
             exit_price = float(data.iloc[exit_i]["close"])
             exit_reason = "END_OF_DATA"
         signed_return = (exit_price-entry)/entry if direction=="BUY" else (entry-exit_price)/entry
-        pnl = equity * signed_return
+        # Fee charged on entry and exit notional (price changes on exit).
+        fee_fraction = fee_per_side * (1 + exit_price / entry)
+        net_return = signed_return - fee_fraction
+        pnl = equity * net_return
         before = equity
         equity += pnl
         trades.append({
@@ -79,16 +84,18 @@ def simulate_portfolio(frame, signals, *, initial_equity=100_000.0,
             "tp": levels["tp"], "exit_price": float(exit_price),
             "exit_reason": exit_reason, "rr": levels["rr"],
             "sl_distance_pct": levels["sl_distance_pct"],
-            "return_fraction": signed_return, "equity_before": before,
+            "return_fraction": net_return, "gross_return_fraction": signed_return,
+            "fee_fraction": fee_fraction, "fee_amount": before * fee_fraction,
+            "equity_before": before,
             "pnl": pnl, "equity_after": equity, "ambiguous_intrabar": ambiguous,
-            "fees_slippage": 0.0, "position_model": "100_PERCENT_EQUITY_SPOT_UNLEVERAGED"
+            "fees_slippage": before * fee_fraction, "exit_method": exit_method, "position_model": "100_PERCENT_EQUITY_SPOT_UNLEVERAGED"
         })
         next_available = exit_i + 1
     report = summarize(trades, initial=initial_equity)
-    return {"status": "DONE", "initial_equity": initial_equity,
+    report["gross_profit"] = sum(max(0, t["pnl"]) for t in trades if t["gross_return_fraction"] > 0)\n    report["gross_loss"] = sum(max(0, -t["equity_before"] * t["gross_return_fraction"]) for t in trades)\n    report["gross_profit"] = sum(max(0, t["equity_before"] * t["gross_return_fraction"]) for t in trades)\n    report["fees"] = sum(t["fee_amount"] for t in trades)\n    report["net_pnl"] = equity - initial_equity\n    return {"status": "DONE", "initial_equity": initial_equity,
             "final_equity": equity, "trades": trades, "rejected": rejected,
             "ambiguous_trades": sum(t["ambiguous_intrabar"] for t in trades),
-            "returns": report, "accounting": "GROSS_FEE_EXCLUDED",
+            "returns": report, "accounting": "NET_WITH_CONFIGURED_FEES" if fee_per_side else "GROSS_FEE_EXCLUDED",
             "position_model": "100_PERCENT_EQUITY_SPOT_UNLEVERAGED",
             "entry_rule": "NEXT_CANDLE_OPEN",
             "same_bar_rule": "STOP_FIRST"}
