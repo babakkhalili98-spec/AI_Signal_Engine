@@ -114,7 +114,9 @@ def simulate_portfolio(frame, signals, *, initial_equity=100_000.0,
         })
         next_available = exit_i + 1
     report = summarize(trades, initial=initial_equity)
-    report["gross_profit"] = sum(max(0, t["pnl"]) for t in trades if t["gross_return_fraction"] > 0)\n    report["gross_loss"] = sum(max(0, -t["equity_before"] * t["gross_return_fraction"]) for t in trades)\n    report["gross_profit"] = sum(max(0, t["equity_before"] * t["gross_return_fraction"]) for t in trades)\n    report["fees"] = sum(t["fee_amount"] for t in trades)\n    report["net_pnl"] = equity - initial_equity\n    return {"status": "DONE", "initial_equity": initial_equity,
+    report["gross_loss"] = sum(max(0, -t["equity_before"] * t["gross_return_fraction"]) for t in trades)
+    report["gross_profit"] = sum(max(0, t["equity_before"] * t["gross_return_fraction"]) for t in trades)
+    report["fees"] = sum(t["fee_amount"] for t in trades)\n    report["net_pnl"] = equity - initial_equity\n    return {"status": "DONE", "initial_equity": initial_equity,
             "final_equity": equity, "trades": trades, "rejected": rejected,
             "ambiguous_trades": sum(t["ambiguous_intrabar"] for t in trades),
             "returns": report, "accounting": "NET_WITH_CONFIGURED_FEES" if fee_per_side else "GROSS_FEE_EXCLUDED",
