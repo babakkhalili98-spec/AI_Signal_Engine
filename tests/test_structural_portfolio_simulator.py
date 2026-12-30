@@ -19,3 +19,18 @@ def test_structural_portfolio_simulator_entry_next_bar_and_rejects_bad_signal():
     assert result["status"]=="DONE"
     assert result["trades"] or result["rejected"]
     assert result["accounting"]=="GROSS_FEE_EXCLUDED"
+
+
+def test_utc_accepts_unix_seconds_and_numeric_strings():
+    from RnD.structural_portfolio_simulator import _utc
+    expected = "2024-01-01T00:00:00+00:00"
+    assert _utc(1704067200) == expected
+    assert _utc("1704067200") == expected
+
+
+def test_utc_accepts_milliseconds_and_iso_timestamps():
+    from RnD.structural_portfolio_simulator import _utc
+    expected = "2024-01-01T00:00:00+00:00"
+    assert _utc(1704067200000) == expected
+    assert _utc("1704067200000") == expected
+    assert _utc("2024-01-01T00:00:00Z") == expected
