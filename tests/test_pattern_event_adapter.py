@@ -84,3 +84,18 @@ def test_confirmed_bullish_engulfing_is_connected_as_buy_event():
     ]
     events = pattern_event_sets(pd.DataFrame(candles))
     assert bool(events["candlestick_pattern_bullish_engulfing"]["BUY"].iloc[-1])
+
+
+def test_harmonic_events_remain_prefix_causal():
+    candles = _bullish_gartley_fixture()
+    full = pd.DataFrame(candles)
+    prefix = full.iloc[:59].copy()
+    full_events = pattern_event_sets(full)
+    prefix_events = pattern_event_sets(prefix)
+    for name in prefix_events:
+        if not name.startswith("harmonic_pattern_"):
+            continue
+        for direction in ("BUY", "SELL"):
+            assert bool(prefix_events[name][direction].iloc[-1]) == bool(
+                full_events[name][direction].iloc[58]
+            )
