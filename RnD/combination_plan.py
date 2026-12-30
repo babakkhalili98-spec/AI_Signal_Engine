@@ -9,7 +9,7 @@ HELPERS = ("ema", "adx", "elliott", "stochastic", "volume", "sma",
            "momentum", "cci", "macd")
 # Full research catalogue; focused runs select a subset without shrinking it.
 ALL_MAIN_SIZES = tuple(range(1, 9))
-CURRENT_TEST_MAIN_SIZES = (4, 5, 6, 7)
+CURRENT_TEST_MAIN_SIZES = (4, 5, 6, 7, 8)
 SIZES = ALL_MAIN_SIZES
 
 def _sizes(values, limit, minimum):
@@ -25,7 +25,7 @@ def _validate(main, helpers, sizes, helper_sizes):
 
 
 def current_test_combinations(main=MAIN, helpers=HELPERS, helper_sizes=(0, 1, 2, 3, 4, 5)):
-    """Lazy combinations for the focused 4-7-main-family experiment."""
+    """Lazy combinations for the focused 4-8-main-family experiment."""
     return iter_combinations(main, helpers, helper_sizes, CURRENT_TEST_MAIN_SIZES)
 
 
