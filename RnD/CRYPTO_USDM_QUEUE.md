@@ -1,5 +1,9 @@
 # Crypto USD-M 20-symbol R&D queue
 
+## Activation constraint
+
+The repository default branch is currently `main`, while this queue and its reusable task workflow are intentionally kept on `development`. GitHub only exposes a `workflow_dispatch` workflow after its workflow file is present on the default branch. Therefore the queue is prepared and CI-checked on `development`, but it will not yet appear as a runnable workflow in the Actions tab. To preserve the rule that `main` must not be changed without approval, do not attempt to start it yet. Activation requires either approval for a minimal launcher workflow on `main` (which calls the task workflow on `development`) or an explicit decision to change the repository's default branch. No PAT secret is needed for the sequential job chain itself.
+
 ## Start the queue
 
 1. Open the repository's **Actions** tab.
