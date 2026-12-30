@@ -17,6 +17,7 @@ import pandas as pd
 
 from RnD.canonical_candle_reader import CanonicalCandleReader
 from RnD.dna_conflict_checker import annotate_candidates
+from RnD.market_regime import market_regime
 
 TIMEFRAMES = ["15m", "30m", "1h", "2h", "4h", "6h", "8h", "12h", "1d"]
 HORIZONS = [1, 3, 6, 12]
@@ -147,31 +148,35 @@ def evaluate_symbol(reader: CanonicalCandleReader, symbol: str, timeframe: str) 
     n = len(frame)
     train_end, validation_end = int(n * 0.6), int(n * 0.8)
     events = _event_sets(frame)
+    regime = market_regime(frame['close'])
     results = []
     close = frame["close"]
     for tool, directions in events.items():
         for direction, event in directions.items():
             selected = event.fillna(False)
-            for horizon in HORIZONS:
-                # Forward returns are labels only; they are never used to place trades.
-                forward = close.shift(-horizon) / close - 1
-                signed = forward if direction == "BUY" else -forward
-                valid = selected & signed.notna()
-                # Purge the final horizon bars from each split so labels
-                # never consume prices from the following chronological split.
-                for split, left, right in (
-                    ("train", 0, max(0, train_end - horizon)),
-                    ("validation", train_end, max(train_end, validation_end - horizon)),
-                    ("oos", validation_end, max(validation_end, n - horizon)),
-                ):
-                    values = signed.iloc[left:right][valid.iloc[left:right]]
-                    metrics = _metric(values)
-                    results.append({
-                        "symbol": symbol, "timeframe": timeframe,
-                        "direction": direction, "tool": tool,
-                        "horizon_bars": horizon, "split": split, **metrics,
-                        "evidence_status": "INSUFFICIENT_SAMPLE" if metrics["samples"] < MIN_EVENTS else "RESEARCH_ONLY",
-                    })
+            regimes = ("BULL", "BEAR", "RANGE") if tool.startswith("rsi_") else ("ALL",)
+            for regime_name in regimes:
+                regime_selected = selected if regime_name == "ALL" else selected & regime.eq(regime_name)
+                for horizon in HORIZONS:
+                    # Forward returns are labels only; they are never used to place trades.
+                    forward = close.shift(-horizon) / close - 1
+                    signed = forward if direction == "BUY" else -forward
+                    valid = regime_selected & signed.notna()
+                    # Purge the final horizon bars from each split so labels
+                    # never consume prices from the following chronological split.
+                    for split, left, right in (
+                        ("train", 0, max(0, train_end - horizon)),
+                        ("validation", train_end, max(train_end, validation_end - horizon)),
+                        ("oos", validation_end, max(validation_end, n - horizon)),
+                    ):
+                        values = signed.iloc[left:right][valid.iloc[left:right]]
+                        metrics = _metric(values)
+                        results.append({
+                            "symbol": symbol, "timeframe": timeframe,
+                            "direction": direction, "tool": tool, "regime": regime_name,
+                            "horizon_bars": horizon, "split": split, **metrics,
+                            "evidence_status": "INSUFFICIENT_SAMPLE" if metrics["samples"] < MIN_EVENTS else "RESEARCH_ONLY",
+                        })
     return results
 
 
@@ -224,7 +229,7 @@ def main() -> None:
     grouped: dict[tuple, dict] = {}
     for row in all_results:
         key = (row["symbol"], row["timeframe"], row["direction"],
-               row["tool"], row["horizon_bars"])
+               row["tool"], row["horizon_bars"], row.get("regime", "ALL"))
         grouped.setdefault(key, {})[row["split"]] = row
     review_candidates = []
     for key, splits in grouped.items():
@@ -236,7 +241,7 @@ def main() -> None:
             continue
         scope = {
             "symbol": key[0], "timeframe": key[1], "direction": key[2],
-            "tool": key[3], "horizon_bars": key[4],
+            "tool": key[3], "horizon_bars": key[4], "regime": key[5],
         }
         metrics = {
             name: {metric: splits[name].get(metric) for metric in
