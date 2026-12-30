@@ -12,6 +12,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from RnD.timestamp_contract import normalize_epoch_seconds
+
 TIMEFRAME_SECONDS = {
     "15m": 900, "30m": 1800, "1h": 3600, "2h": 7200,
     "4h": 14400, "6h": 21600, "8h": 28800, "12h": 43200, "1d": 86400,
@@ -24,33 +26,10 @@ class CandleDataError(ValueError):
 
 
 def normalize_timestamp(value: Any) -> int:
-    text = str(value).strip()
-    if not text:
-        raise CandleDataError("empty timestamp")
     try:
-        number = float(text)
-        if not math.isfinite(number):
-            raise ValueError
-        # Normalize every numeric epoch representation to Unix seconds.
-        magnitude = abs(number)
-        if magnitude >= 100_000_000_000_000_000:  # nanoseconds
-            return int(number / 1_000_000_000)
-        if magnitude >= 100_000_000_000_000:      # microseconds
-            return int(number / 1_000_000)
-        if magnitude >= 100_000_000_000:          # milliseconds
-            return int(number / 1_000)
-        if magnitude < 1_000_000_000:
-            raise ValueError
-        return int(number)
-    except ValueError:
-        pass
-    try:
-        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        return normalize_epoch_seconds(value)
     except ValueError as exc:
-        raise CandleDataError(f"unsupported timestamp: {text}") from exc
-    if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=timezone.utc)
-    return int(parsed.astimezone(timezone.utc).timestamp())
+        raise CandleDataError(str(exc)) from exc
 
 
 def _read_file(path: Path) -> list[dict]:
