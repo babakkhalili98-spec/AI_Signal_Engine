@@ -9,9 +9,15 @@ class CombinationPlanTests(unittest.TestCase):
     def test_unique(self):
         main = tuple("abcde")
         helpers = tuple("xy")
-        rows = list(iter_combinations(main, helpers, (2,)))
+        rows = list(iter_combinations(main, helpers, (2,), sizes=(4, 5)))
         self.assertEqual(len(rows), 6)
         self.assertEqual(len(set(rows)), 6)
+
+    def test_single_and_no_helpers(self):
+        rows = list(iter_combinations(helper_sizes=(0,), sizes=(1,)))
+        self.assertEqual(len(rows), len(MAIN))
+        self.assertTrue(all(len(a) == 1 and not b for a, b in rows))
+        self.assertEqual(combination_count(helper_sizes=(0,), sizes=(1,)), len(MAIN))
 
     def test_causal(self):
         a = pd.Series([False, True, False, False])
