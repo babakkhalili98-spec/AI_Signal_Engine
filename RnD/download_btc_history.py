@@ -26,7 +26,7 @@ TIMEFRAMES = {
 }
 BASE_URL = "https://data.binance.vision/data/futures/um"
 COLUMNS = ["timestamp", "open", "high", "low", "close", "volume"]
-SYMBOL = "BTCUSDT"
+DEFAULT_SYMBOL = "BTCUSDT"
 
 
 def utc_seconds(day):
@@ -63,9 +63,9 @@ def periods(start_day, end_day):
         current = next_month
 
 
-def archive_url(kind, period):
-    name = f"{SYMBOL}-15m-{period}.zip"
-    return f"{BASE_URL}/{kind}/klines/{SYMBOL}/15m/{name}"
+def archive_url(kind, period, symbol):
+    name = f"{symbol}-15m-{period}.zip"
+    return f"{BASE_URL}/{kind}/klines/{symbol}/15m/{name}"
 
 
 def parse_archive(payload):
@@ -97,7 +97,7 @@ def save_gzip(frame, path):
     temp.replace(path)
 
 
-def save_resampled_datasets(frame, root, start_s, end_s):
+def save_resampled_datasets(frame, root, start_s, end_s, symbol):
     """Write complete higher-timeframe candles with unit-independent Unix seconds."""
     indexed = frame.copy()
     indexed.index = pd.to_datetime(indexed.pop("timestamp"), unit="s", utc=True)
@@ -114,11 +114,14 @@ def save_resampled_datasets(frame, root, start_s, end_s):
         complete = aggregated.loc[eligible[eligible == factor].index].dropna()
         out = complete.copy()
         out.insert(0, "timestamp", (out.index - pd.Timestamp("1970-01-01", tz="UTC")) // pd.Timedelta(seconds=1))
-        save_gzip(out.reset_index(drop=True), root / f"{SYMBOL}_{timeframe}.csv.gz")
+        save_gzip(out.reset_index(drop=True), root / f"{symbol}_{timeframe}.csv.gz")
 
 
 
-def download(start_text, end_text, output_root):
+def download(start_text, end_text, output_root, symbol=DEFAULT_SYMBOL):
+    symbol = symbol.upper()
+    if not symbol.endswith("USDT") or not symbol[:-4].isalnum():
+        raise ValueError(f"Unsupported USD-M symbol format: {symbol}")
     start_day, end_day = date.fromisoformat(start_text), date.fromisoformat(end_text)
     if start_day >= end_day:
         raise ValueError("start must precede exclusive end")
@@ -130,23 +133,23 @@ def download(start_text, end_text, output_root):
 
     root = Path(output_root) / "datasets"
     root.mkdir(parents=True, exist_ok=True)
-    source_path = root / f"{SYMBOL}_15m.csv.gz"
+    source_path = root / f"{symbol}_15m.csv.gz"
     if source_path.exists():
         raise FileExistsError(f"Refusing to overwrite existing dataset: {source_path}")
 
     session, all_rows = make_session(), []
-    manifest = {"symbol": SYMBOL, "market": "BINANCE_USDM_FUTURES",
+    manifest = {"symbol": symbol, "market": "BINANCE_USDM_FUTURES",
                 "timestamp_unit": "unix_seconds",
                 "start_utc_inclusive": start_text, "end_utc_exclusive": end_text,
                 "source": "official Binance Vision futures/um archives",
                 "archive_files": [], "status": "DOWNLOADING"}
-    manifest_path = Path(output_root) / "BTCUSDT_download_manifest.json"
+    manifest_path = Path(output_root) / f"{symbol}_download_manifest.json"
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
     tasks = list(periods(start_day, end_day))
     for index, (kind, period) in enumerate(tasks, 1):
-        url = archive_url(kind, period)
+        url = archive_url(kind, period, symbol)
         response = session.get(url, timeout=90)
         response.raise_for_status()
         rows = parse_archive(response.content)
@@ -180,7 +183,7 @@ def download(start_text, end_text, output_root):
         raise RuntimeError("Invalid low values in archive data")
 
     save_gzip(frame, source_path)
-    save_resampled_datasets(frame, root, start_s, end_s)
+    save_resampled_datasets(frame, root, start_s, end_s, symbol)
 
     manifest.update({"status": "COMPLETE", "candles_15m": len(frame),
                      "first_timestamp": int(frame.timestamp.iloc[0]),
@@ -191,7 +194,7 @@ def download(start_text, end_text, output_root):
                       "candles_15m": len(frame),
                       "first_timestamp": manifest["first_timestamp"],
                       "last_timestamp": manifest["last_timestamp"],
-                      "datasets": [f"{SYMBOL}_{tf}.csv.gz" for tf in TIMEFRAMES]}, indent=2), flush=True)
+                      "datasets": [f"{symbol}_{tf}.csv.gz" for tf in TIMEFRAMES]}, indent=2), flush=True)
 
 
 def main():
@@ -199,11 +202,12 @@ def main():
     parser.add_argument("--start", required=True, help="UTC inclusive start date")
     parser.add_argument("--end", required=True, help="UTC exclusive end date")
     parser.add_argument("--output-root", required=True)
+    parser.add_argument("--symbol", default=DEFAULT_SYMBOL)
     args = parser.parse_args()
     print("Source: Binance USD-M Futures official Vision archives")
     print("Timestamp contract: Unix seconds only")
     print(f"UTC range: {args.start} inclusive to {args.end} exclusive", flush=True)
-    download(args.start, args.end, args.output_root)
+    download(args.start, args.end, args.output_root, args.symbol)
 
 
 if __name__ == "__main__":
