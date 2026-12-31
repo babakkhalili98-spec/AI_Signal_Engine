@@ -112,11 +112,14 @@ def _event_sets(frame: pd.DataFrame) -> dict[str, dict[str, pd.Series]]:
         "BUY": near_support & (close > frame["open"]),
         "SELL": near_resistance & (close < frame["open"]),
     }
-    pivot = (high.shift(1) + low.shift(1) + close.shift(1)) / 3
-    events["pivots_classic_pivot_cross"] = {
-        "BUY": (close > pivot) & (close.shift(1) <= pivot.shift(1)),
-        "SELL": (close < pivot) & (close.shift(1) >= pivot.shift(1)),
-    }
+    for pivot_n in (1, 5, 10, 20):
+        ph = high.shift(1).rolling(pivot_n, min_periods=pivot_n).max()
+        pl = low.shift(1).rolling(pivot_n, min_periods=pivot_n).min()
+        pivot = (ph + pl + close.shift(1)) / 3
+        events[f"pivots_rolling_{pivot_n}"] = {
+            "BUY": (close > pivot) & (close.shift(1) <= pivot.shift(1)),
+            "SELL": (close < pivot) & (close.shift(1) >= pivot.shift(1)),
+        }
     for tenkan_n, kijun_n, span_b_n in ((7, 22, 44), (9, 26, 52), (10, 30, 60), (12, 30, 60), (20, 60, 120)):
         tenkan = (high.rolling(tenkan_n, min_periods=tenkan_n).max() + low.rolling(tenkan_n, min_periods=tenkan_n).min()) / 2
         kijun = (high.rolling(kijun_n, min_periods=kijun_n).max() + low.rolling(kijun_n, min_periods=kijun_n).min()) / 2
@@ -136,34 +139,36 @@ def _event_sets(frame: pd.DataFrame) -> dict[str, dict[str, pd.Series]]:
             "BUY": (ao > 0) & (ao.shift(1) <= 0),
             "SELL": (ao < 0) & (ao.shift(1) >= 0),
         }
-    events["pullback_ema20_reclaim"] = {
-        "BUY": (close > ema20) & (low.shift(1) <= ema20.shift(1)) & (close > close.shift(1)) & (ema20 > ema50),
-        "SELL": (close < ema20) & (high.shift(1) >= ema20.shift(1)) & (close < close.shift(1)) & (ema20 < ema50),
-    }
-    # Liquidity sweep: breach the previously confirmed rolling extreme and close back inside.
-    events["smc_liquidity_sweep"] = {
-        "BUY": (low < prev_low) & (close > prev_low),
-        "SELL": (high > prev_high) & (close < prev_high),
-    }
-    swing_high = high.shift(1).rolling(100, min_periods=30).max()
-    swing_low = low.shift(1).rolling(100, min_periods=30).min()
-    span = (swing_high - swing_low).replace(0, np.nan)
-    fib_618_up = swing_high - span * 0.618
-    fib_618_down = swing_low + span * 0.618
-    events["fibonacci_swing_618_reclaim"] = {
-        "BUY": (close > fib_618_up) & (close.shift(1) <= fib_618_up.shift(1)),
-        "SELL": (close < fib_618_down) & (close.shift(1) >= fib_618_down.shift(1)),
-    }
-    fib_levels = {
-        "382": (swing_high - span * 0.382, swing_low + span * 0.382),
-        "500": (swing_high - span * 0.500, swing_low + span * 0.500),
-        "618": (fib_618_up, fib_618_down),
-    }
-    for level, (buy_level, sell_level) in fib_levels.items():
-        events[f"fib_retracement_{level}"] = {
-            "BUY": (close > buy_level) & (close.shift(1) <= buy_level.shift(1)),
-            "SELL": (close < sell_level) & (close.shift(1) >= sell_level.shift(1)),
+    for pull_fast, pull_slow in ((9, 21), (20, 50), (21, 55), (34, 89), (50, 100)):
+        pf = close.ewm(span=pull_fast, adjust=False, min_periods=pull_fast).mean()
+        ps = close.ewm(span=pull_slow, adjust=False, min_periods=pull_slow).mean()
+        events[f"pullback_ema_{pull_fast}_{pull_slow}"] = {
+            "BUY": (close > pf) & (low.shift(1) <= pf.shift(1)) & (close > close.shift(1)) & (pf > ps),
+            "SELL": (close < pf) & (high.shift(1) >= pf.shift(1)) & (close < close.shift(1)) & (pf < ps),
         }
+    # Liquidity sweep: breach the previously confirmed rolling extreme and close back inside.
+    for sweep_n in (10, 20, 30, 50, 100):
+        prior_high = high.shift(1).rolling(sweep_n, min_periods=sweep_n).max()
+        prior_low = low.shift(1).rolling(sweep_n, min_periods=sweep_n).min()
+        events[f"smc_liquidity_sweep_{sweep_n}"] = {
+            "BUY": (low < prior_low) & (close > prior_low),
+            "SELL": (high > prior_high) & (close < prior_high),
+        }
+    for swing_n in (30, 50, 100, 150, 200):
+        swing_high = high.shift(1).rolling(swing_n, min_periods=max(20, swing_n//3)).max()
+        swing_low = low.shift(1).rolling(swing_n, min_periods=max(20, swing_n//3)).min()
+        span = (swing_high - swing_low).replace(0, np.nan)
+        for level in (0.236, 0.382, 0.5, 0.618, 0.786, 0.888):
+            tag = str(int(level*1000))
+            buy_level, sell_level = swing_high-span*level, swing_low+span*level
+            events[f"fibonacci_swing_{swing_n}_{tag}"] = {
+                "BUY": (close > buy_level) & (close.shift(1) <= buy_level.shift(1)),
+                "SELL": (close < sell_level) & (close.shift(1) >= sell_level.shift(1)),
+            }
+            events[f"fib_retracement_{swing_n}_{tag}"] = {
+                "BUY": (close > buy_level) & (close.shift(1) <= buy_level.shift(1)),
+                "SELL": (close < sell_level) & (close.shift(1) >= sell_level.shift(1)),
+            }
     # Fibonacci-fan trend proxy: causal rolling regression slope bands; not a manually anchored fan drawing.
     x = np.arange(20, dtype=float)
     x_centered = x - x.mean()
