@@ -231,7 +231,7 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
             signals=[{"index":int(i),"direction":direction}
                      for i in np.flatnonzero(mask[:n-1])]
             row["structural_portfolios"]={}
-            for method in ("SWING",):
+            for method in ("SWING","PIVOT","RANGE","FIB","CONFLUENCE"):
                 portfolio=simulate_portfolio(frame,signals,exit_method=method,fee_per_side=0.001,
                     finer_candles=finer_frame, bar_seconds=TIMEFRAME_SECONDS[timeframe],
                     finer_seconds=TIMEFRAME_SECONDS[finer_timeframe] if finer_frame is not None else None)
