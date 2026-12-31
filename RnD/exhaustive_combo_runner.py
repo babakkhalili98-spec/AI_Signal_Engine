@@ -184,7 +184,7 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
                 row["rejection_reason"]="NO_COMPLETED_STRUCTURAL_EXITS"
             else:
                 row["eligible"]=True
-            outcome_stream.write(json.dumps(row,allow_nan=False,separators=(",",":"))+"\\n")
+            outcome_stream.write(json.dumps(row,allow_nan=False,separators=(",",":"))+"\n")
             if evaluated % 1000 == 0: outcome_stream.flush()
             if not row["eligible"]: continue
             # Validation-only rank; train is a minimum quality gate; OOS never selects.
