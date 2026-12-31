@@ -75,3 +75,62 @@ def iter_variant_candidates(family_sets, variant_masks, *, length):
                 "variant_ids": variant_ids,
                 "mask": combined,
             }
+
+
+def iter_variant_search(family_sets, variant_masks, *, length, train_mask,
+                        validation_mask, min_events):
+    """Exact branch-and-bound enumeration.
+
+    A partial AND-mask with fewer than min_events completed trades in either
+    selection split cannot become eligible after adding more AND conditions.
+    Such a whole descendant branch is emitted as one auditable PRUNED_BRANCH
+    record with its exact descendant count; no arbitrary top-K or sampling is used.
+    """
+    import numpy as np
+    train_mask = np.asarray(train_mask, dtype=bool)
+    validation_mask = np.asarray(validation_mask, dtype=bool)
+    if train_mask.shape != (length,) or validation_mask.shape != (length,):
+        raise ValueError("split masks must match the candle count")
+    if min_events < 1:
+        raise ValueError("min_events must be positive")
+    for main_set, helper_set in family_sets:
+        families = (*main_set, *helper_set)
+        choices = [tuple(variant_masks.get(family, {}).items()) for family in families]
+        if not choices or any(not choice for choice in choices):
+            continue
+
+        def walk(depth, combined, selected):
+            family = families[depth]
+            for variant_id, variant_mask in choices[depth]:
+                mask = np.asarray(variant_mask, dtype=bool)
+                next_mask = mask.copy() if combined is None else (combined & mask)
+                next_selected = (*selected, (family, variant_id))
+                train_count = int(np.count_nonzero(next_mask & train_mask))
+                validation_count = int(np.count_nonzero(next_mask & validation_mask))
+                descendants = 1
+                for remaining in choices[depth + 1:]:
+                    descendants *= len(remaining)
+                if train_count < min_events or validation_count < min_events:
+                    yield {
+                        "kind": "PRUNED_BRANCH",
+                        "main_families": tuple(main_set),
+                        "helper_families": tuple(helper_set),
+                        "variant_prefix": dict(next_selected),
+                        "pruned_descendant_count": descendants,
+                        "train_completed_upper_bound": train_count,
+                        "validation_completed_upper_bound": validation_count,
+                        "reason": "AND_CANNOT_INCREASE_COMPLETED_TRADE_COUNTS",
+                    }
+                    continue
+                if depth == len(families) - 1:
+                    yield {
+                        "kind": "CANDIDATE",
+                        "main_families": tuple(main_set),
+                        "helper_families": tuple(helper_set),
+                        "variant_ids": dict(next_selected),
+                        "mask": next_mask,
+                    }
+                else:
+                    yield from walk(depth + 1, next_mask, next_selected)
+
+        yield from walk(0, None, ())
