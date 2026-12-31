@@ -1,4 +1,4 @@
-name: Launch top-10 non-stablecoin USD-M R&D (development code)
+name: Launch BTC-only USD-M R&D (9 timeframes, BUY and SELL)
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   queue:
-    name: Run sequential top-10 three-year research queue
+    name: Run sequential BTCUSDT three-year research queue
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/crypto-usdm-top10-queue.yml@development
     with:
       code_ref: development
