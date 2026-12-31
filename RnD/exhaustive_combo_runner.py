@@ -4,7 +4,7 @@ This is deliberately streaming: 2,669,160 family combinations are not materializ
 Validation ranks candidates; OOS is report-only. PnL is simulated only for finalists.
 """
 from __future__ import annotations
-import argparse, gzip, heapq, json
+import argparse, gzip, heapq, json, hashlib
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -48,7 +48,21 @@ def _metrics(mask,returns,left,right):
     return {"samples":int(len(selected)),"mean":float(selected.mean()),
             "median":float(np.median(selected)),"win_rate":float((selected>0).mean())}
 
-def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame=None,finer_timeframe=None):
+def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame=None,finer_timeframe=None,checkpoint_path=None):
+    checkpoint=Path(checkpoint_path) if checkpoint_path else None
+    saved={}
+    fingerprint=None
+    if checkpoint:
+        fingerprint=hashlib.sha256(pd.util.hash_pandas_object(frame,index=False).values.tobytes()
+            + repr((symbol,timeframe,direction,top_k,max_age,HORIZONS,1)).encode()).hexdigest()
+        if checkpoint.exists():
+            try:
+                with gzip.open(checkpoint,"rt",encoding="utf-8") as stream:
+                    state=json.load(stream)
+                if state.get("fingerprint")==fingerprint:
+                    saved=state.get("results",{})
+            except (OSError,EOFError,ValueError):
+                pass
     if finer_frame is not None:
         if finer_timeframe not in TIMEFRAME_SECONDS or timeframe not in TIMEFRAME_SECONDS:
             raise ValueError("valid finer and parent timeframes required")
@@ -76,6 +90,10 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
     close=frame.close.to_numpy(float)
     results={}
     for horizon in HORIZONS:
+        if str(horizon) in saved:
+            results[str(horizon)]=saved[str(horizon)]
+            print(f"RESUME horizon={horizon}",flush=True)
+            continue
         raw=close[horizon:]/close[:-horizon]-1
         returns=np.full(n,np.nan); returns[:-horizon]=raw
         if direction=="SELL": returns=-returns
@@ -163,6 +181,13 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
         results[str(horizon)]={"evaluated_combinations":evaluated,
             "eligible_finalists":len(ranked),"top_candidates":ranked,
             "selection":"TRAIN_GATE_AND_VALIDATION_RANK_ONLY; OOS_REPORT_ONLY"}
+        if checkpoint:
+            checkpoint.parent.mkdir(parents=True,exist_ok=True)
+            tmp=checkpoint.with_suffix(checkpoint.suffix+".tmp")
+            with gzip.open(tmp,"wt",encoding="utf-8") as stream:
+                json.dump({"fingerprint":fingerprint,"results":results},stream,allow_nan=False)
+            tmp.replace(checkpoint)
+            print(f"CHECKPOINT_HORIZON {horizon}",flush=True)
     return {"status":"DONE","symbol":symbol,"timeframe":timeframe,
             "direction":direction,"candles":n,"first_timestamp":int(frame.timestamp.iloc[0]),
             "last_timestamp":int(frame.timestamp.iloc[-1]),
