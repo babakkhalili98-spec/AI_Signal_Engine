@@ -208,7 +208,7 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
                     "validation_completed_upper_bound":candidate["validation_completed_upper_bound"],
                     "reason":candidate["reason"],
                 }
-                outcome_stream.write(json.dumps(archive_row,allow_nan=False,separators=(",",":"))+"\\n")
+                outcome_stream.write(json.dumps(archive_row,allow_nan=False,separators=(",",":"))+"\n")
             else:
                 main_set,helper_set=candidate["main_families"],candidate["helper_families"]
                 mask=candidate["mask"]
@@ -225,7 +225,7 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
                      "no_retest_count":int(np.sum(mask & no_retest_mask)),
                      "no_valid_structural_exit_count":int(np.sum(mask & no_valid_exit_mask)),
                      "eligible":True,"rejection_reason":None}
-                outcome_stream.write(json.dumps(row,allow_nan=False,separators=(",",":"))+"\\n")
+                outcome_stream.write(json.dumps(row,allow_nan=False,separators=(",",":"))+"\n")
                 score=(validation["median"],validation["win_rate"],validation["samples"])
                 item=(score,evaluated,row)
                 if len(best)<top_k: heapq.heappush(best,item)
