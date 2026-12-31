@@ -79,7 +79,9 @@ class CanonicalCandleReader:
         symbol, timeframe = symbol.upper(), timeframe.lower()
         if timeframe not in TIMEFRAME_SECONDS:
             raise CandleDataError(f"unsupported timeframe: {timeframe}")
-        base = self.root / "datasets" / f"{symbol}_{timeframe}.csv.gz"
+        compressed_base = self.root / "datasets" / f"{symbol}_{timeframe}.csv.gz"
+        plain_base = self.root / "datasets" / f"{symbol}_{timeframe}.csv"
+        base = compressed_base if compressed_base.exists() else plain_base
         paths = [base] if base.exists() else []
         delta_root = self.root / "datasets_live"
         if delta_root.exists():
