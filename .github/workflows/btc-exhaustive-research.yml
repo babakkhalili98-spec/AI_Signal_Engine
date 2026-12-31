@@ -50,102 +50,218 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  research:
-    name: ${{ inputs.symbol }} research ${{ inputs.year }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 360
-    steps:
-      - uses: actions/checkout@v4
-        if: ${{ inputs.eligible }}
-        with:
-          ref: ${{ inputs.code_ref }}
-      - uses: actions/setup-python@v5
-        if: ${{ inputs.eligible }}
-        with:
-          python-version: "3.11"
-      - name: Install research dependencies
-        if: ${{ inputs.eligible }}
-        run: python -m pip install --disable-pip-version-check numpy pandas pytest requests
+  scope_15m_BUY:
+    name: "15m BUY"
+    uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/crypto-research-scope.yml@development
+    with:
+      symbol: ${{ inputs.symbol }}
+      year: ${{ inputs.year }}
+      eligible: ${{ inputs.eligible }}
+      code_ref: ${{ inputs.code_ref }}
+      timeframe: "15m"
+      direction: "BUY"
 
-      - name: Set annual UTC date range
-        if: ${{ inputs.eligible }}
-        id: dates
-        shell: bash
-        run: |
-          YEAR="${{ inputs.year }}"
-          echo "start=${YEAR}-01-01" >> "$GITHUB_OUTPUT"
-          if [ "$YEAR" = "2024" ]; then
-            echo "end=2025-01-01" >> "$GITHUB_OUTPUT"
-          elif [ "$YEAR" = "2025" ]; then
-            echo "end=2026-01-01" >> "$GITHUB_OUTPUT"
-          else
-            TODAY_UTC="$(date -u +%F)"
-            YEAR_END="2027-01-01"
-            if [[ "$TODAY_UTC" < "$YEAR_END" ]]; then
-              echo "end=$TODAY_UTC" >> "$GITHUB_OUTPUT"
-            else
-              echo "end=$YEAR_END" >> "$GITHUB_OUTPUT"
-            fi
-          fi
+  scope_15m_SELL:
+    name: "15m SELL"
+    needs: [scope_15m_BUY]
+    uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/crypto-research-scope.yml@development
+    with:
+      symbol: ${{ inputs.symbol }}
+      year: ${{ inputs.year }}
+      eligible: ${{ inputs.eligible }}
+      code_ref: ${{ inputs.code_ref }}
+      timeframe: "15m"
+      direction: "SELL"
 
-      - name: Restore symbol-and-year-specific resumable state
-        if: ${{ inputs.eligible }}
-        uses: actions/cache@v4
-        with:
-          path: |
-            data/historical/binance_usdm/${{ inputs.symbol }}/${{ inputs.year }}/
-            data/research/unified/exhaustive/${{ inputs.symbol }}/${{ inputs.year }}/
-          key: crypto-rnd-${{ inputs.symbol }}-${{ inputs.year }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            crypto-rnd-${{ inputs.symbol }}-${{ inputs.year }}-
+  scope_30m_BUY:
+    name: "30m BUY"
+    needs: [scope_15m_SELL]
+    uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/crypto-research-scope.yml@development
+    with:
+      symbol: ${{ inputs.symbol }}
+      year: ${{ inputs.year }}
+      eligible: ${{ inputs.eligible }}
+      code_ref: ${{ inputs.code_ref }}
+      timeframe: "30m"
+      direction: "BUY"
 
-      - name: Compile and verify
-        if: ${{ inputs.eligible }}
-        run: |
-          python -m py_compile RnD/btc_exhaustive_orchestrator.py RnD/exhaustive_combo_runner.py RnD/exhaustive_combination_search.py RnD/download_btc_history.py RnD/canonical_candle_reader.py RnD/research_catalog.py RnD/research_events.py RnD/structural_portfolio_simulator.py RnD/timestamp_contract.py RnD/timestamp_utils.py RnD/backtest_engine.py RnD/historical_signal_simulator.py RnD/experiment_result.py RnD/usdm_universe_audit.py
-          python -m pytest -q tests/test_structural_portfolio_simulator.py tests/test_canonical_candle_reader.py tests/test_timestamp_contract.py tests/test_timestamp_units.py tests/test_resampled_epoch_seconds.py tests/test_backtest_timestamp_contract.py tests/test_historical_timestamp_contract.py tests/test_usdm_universe_audit.py
+  scope_30m_SELL:
+    name: "30m SELL"
+    needs: [scope_30m_BUY]
+    uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/crypto-research-scope.yml@development
+    with:
+      symbol: ${{ inputs.symbol }}
+      year: ${{ inputs.year }}
+      eligible: ${{ inputs.eligible }}
+      code_ref: ${{ inputs.code_ref }}
+      timeframe: "30m"
+      direction: "SELL"
 
-      - name: Download validated USD-M Futures candles
-        if: ${{ inputs.eligible }}
-        shell: bash
-        run: |
-          ROOT="data/historical/binance_usdm/${{ inputs.symbol }}/${{ inputs.year }}"
-          if [ ! -f "$ROOT/datasets/${{ inputs.symbol }}_15m.csv.gz" ]; then
-            python -m RnD.download_btc_history --start "${{ steps.dates.outputs.start }}" --end "${{ steps.dates.outputs.end }}" --output-root "$ROOT" --symbol "${{ inputs.symbol }}"
-          else
-            echo "Using cached year-specific candle dataset for ${{ inputs.symbol }}"
-          fi
+  scope_1h_BUY:
+    name: "1h BUY"
+    needs: [scope_30m_SELL]
+    uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/crypto-research-scope.yml@development
+    with:
+      symbol: ${{ inputs.symbol }}
+      year: ${{ inputs.year }}
+      eligible: ${{ inputs.eligible }}
+      code_ref: ${{ inputs.code_ref }}
+      timeframe: "1h"
+      direction: "BUY"
 
-      - name: Run one annual crypto research segment
-        if: ${{ inputs.eligible }}
-        run: |
-          python -m RnD.btc_exhaustive_orchestrator \
-            --symbol "${{ inputs.symbol }}" \
-            --year "${{ inputs.year }}" \
-            --start "${{ steps.dates.outputs.start }}" \
-            --end "${{ steps.dates.outputs.end }}" \
-            --root "data/historical/binance_usdm/${{ inputs.symbol }}/${{ inputs.year }}" \
-            --output "data/research/unified/exhaustive/${{ inputs.symbol }}/${{ inputs.year }}"
+  scope_1h_SELL:
+    name: "1h SELL"
+    needs: [scope_1h_BUY]
+    uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/crypto-research-scope.yml@development
+    with:
+      symbol: ${{ inputs.symbol }}
+      year: ${{ inputs.year }}
+      eligible: ${{ inputs.eligible }}
+      code_ref: ${{ inputs.code_ref }}
+      timeframe: "1h"
+      direction: "SELL"
 
-      - name: Save resumable state even after a failed segment
-        if: ${{ always() && inputs.eligible }}
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            data/historical/binance_usdm/${{ inputs.symbol }}/${{ inputs.year }}/
-            data/research/unified/exhaustive/${{ inputs.symbol }}/${{ inputs.year }}/
-          key: crypto-rnd-${{ inputs.symbol }}-${{ inputs.year }}-${{ github.run_id }}-${{ github.run_attempt }}
+  scope_2h_BUY:
+    name: "2h BUY"
+    needs: [scope_1h_SELL]
+    uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/crypto-research-scope.yml@development
+    with:
+      symbol: ${{ inputs.symbol }}
+      year: ${{ inputs.year }}
+      eligible: ${{ inputs.eligible }}
+      code_ref: ${{ inputs.code_ref }}
+      timeframe: "2h"
+      direction: "BUY"
 
-      - name: Record ineligible segment
-        if: ${{ !inputs.eligible }}
-        run: echo "::notice::Skipping ${{ inputs.symbol }} ${{ inputs.year }} because the USD-M listing or complete archive coverage audit did not approve it."
-      - name: Upload annual results and checkpoint
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: crypto-exhaustive-${{ inputs.symbol }}-${{ inputs.year }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
-          path: |
-            data/historical/binance_usdm/${{ inputs.symbol }}/${{ inputs.year }}/
-            data/research/unified/exhaustive/${{ inputs.symbol }}/${{ inputs.year }}/
-          if-no-files-found: warn
-          retention-days: 90
+  scope_2h_SELL:
+    name: "2h SELL"
+    needs: [scope_2h_BUY]
+    uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/crypto-research-scope.yml@development
+    with:
+      symbol: ${{ inputs.symbol }}
+      year: ${{ inputs.year }}
+      eligible: ${{ inputs.eligible }}
+      code_ref: ${{ inputs.code_ref }}
+      timeframe: "2h"
+      direction: "SELL"
+
+  scope_4h_BUY:
+    name: "4h BUY"
+    needs: [scope_2h_SELL]
+    uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/crypto-research-scope.yml@development
+    with:
+      symbol: ${{ inputs.symbol }}
+      year: ${{ inputs.year }}
+      eligible: ${{ inputs.eligible }}
+      code_ref: ${{ inputs.code_ref }}
+      timeframe: "4h"
+      direction: "BUY"
+
+  scope_4h_SELL:
+    name: "4h SELL"
+    needs: [scope_4h_BUY]
+    uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/crypto-research-scope.yml@development
+    with:
+      symbol: ${{ inputs.symbol }}
+      year: ${{ inputs.year }}
+      eligible: ${{ inputs.eligible }}
+      code_ref: ${{ inputs.code_ref }}
+      timeframe: "4h"
+      direction: "SELL"
+
+  scope_6h_BUY:
+    name: "6h BUY"
+    needs: [scope_4h_SELL]
+    uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/crypto-research-scope.yml@development
+    with:
+      symbol: ${{ inputs.symbol }}
+      year: ${{ inputs.year }}
+      eligible: ${{ inputs.eligible }}
+      code_ref: ${{ inputs.code_ref }}
+      timeframe: "6h"
+      direction: "BUY"
+
+  scope_6h_SELL:
+    name: "6h SELL"
+    needs: [scope_6h_BUY]
+    uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/crypto-research-scope.yml@development
+    with:
+      symbol: ${{ inputs.symbol }}
+      year: ${{ inputs.year }}
+      eligible: ${{ inputs.eligible }}
+      code_ref: ${{ inputs.code_ref }}
+      timeframe: "6h"
+      direction: "SELL"
+
+  scope_8h_BUY:
+    name: "8h BUY"
+    needs: [scope_6h_SELL]
+    uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/crypto-research-scope.yml@development
+    with:
+      symbol: ${{ inputs.symbol }}
+      year: ${{ inputs.year }}
+      eligible: ${{ inputs.eligible }}
+      code_ref: ${{ inputs.code_ref }}
+      timeframe: "8h"
+      direction: "BUY"
+
+  scope_8h_SELL:
+    name: "8h SELL"
+    needs: [scope_8h_BUY]
+    uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/crypto-research-scope.yml@development
+    with:
+      symbol: ${{ inputs.symbol }}
+      year: ${{ inputs.year }}
+      eligible: ${{ inputs.eligible }}
+      code_ref: ${{ inputs.code_ref }}
+      timeframe: "8h"
+      direction: "SELL"
+
+  scope_12h_BUY:
+    name: "12h BUY"
+    needs: [scope_8h_SELL]
+    uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/crypto-research-scope.yml@development
+    with:
+      symbol: ${{ inputs.symbol }}
+      year: ${{ inputs.year }}
+      eligible: ${{ inputs.eligible }}
+      code_ref: ${{ inputs.code_ref }}
+      timeframe: "12h"
+      direction: "BUY"
+
+  scope_12h_SELL:
+    name: "12h SELL"
+    needs: [scope_12h_BUY]
+    uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/crypto-research-scope.yml@development
+    with:
+      symbol: ${{ inputs.symbol }}
+      year: ${{ inputs.year }}
+      eligible: ${{ inputs.eligible }}
+      code_ref: ${{ inputs.code_ref }}
+      timeframe: "12h"
+      direction: "SELL"
+
+  scope_1d_BUY:
+    name: "1d BUY"
+    needs: [scope_12h_SELL]
+    uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/crypto-research-scope.yml@development
+    with:
+      symbol: ${{ inputs.symbol }}
+      year: ${{ inputs.year }}
+      eligible: ${{ inputs.eligible }}
+      code_ref: ${{ inputs.code_ref }}
+      timeframe: "1d"
+      direction: "BUY"
+
+  scope_1d_SELL:
+    name: "1d SELL"
+    needs: [scope_1d_BUY]
+    uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/crypto-research-scope.yml@development
+    with:
+      symbol: ${{ inputs.symbol }}
+      year: ${{ inputs.year }}
+      eligible: ${{ inputs.eligible }}
+      code_ref: ${{ inputs.code_ref }}
+      timeframe: "1d"
+      direction: "SELL"
+
