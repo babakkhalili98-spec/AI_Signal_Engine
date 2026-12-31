@@ -77,23 +77,52 @@ def helper_masks(frame):
     wave_up = (close > close.shift(5)) & (close.shift(5) > close.shift(10)) & (close.shift(10) > close.shift(15))
     wave_down = (close < close.shift(5)) & (close.shift(5) < close.shift(10)) & (close.shift(10) < close.shift(15))
 
-    return {
-        "volume_surge_1p5x": volume_ratio >= 1.5,
-        "stochastic_bullish_alignment": (stoch_k > stoch_d) & (stoch_k < 60),
-        "stochastic_bearish_alignment": (stoch_k < stoch_d) & (stoch_k > 40),
-        "elliott_wave_trend_proxy_buy": wave_up,
-        "elliott_wave_trend_proxy_sell": wave_down,
-        "volume_surge_2x": volume_ratio >= 2.0,
-        "atr_high_volatility_top30pct": atr_rank >= 0.70,
-        "atr_low_volatility_bottom30pct": atr_rank <= 0.30,
-        "adx_trend_strength_20": adx >= 20,
-        "adx_trend_strength_25": adx >= 25,
-        "ema50_uptrend": (close > ema50) & (ema50_slope > 0),
-        "ema50_downtrend": (close < ema50) & (ema50_slope < 0),
-        "dmi_directional_agreement_buy": plus_di > minus_di,
-        "dmi_directional_agreement_sell": minus_di > plus_di,
-    }
-
+    variants = {}
+    for multiplier in (1.25, 1.5, 2.0, 2.5, 3.0):
+        variants[f"volume_surge_{str(multiplier).replace('.', 'p')}x"] = volume_ratio >= multiplier
+    for period in (5, 9, 14, 21, 30):
+        ema = close.ewm(span=period, adjust=False, min_periods=period).mean()
+        slope = ema.pct_change(max(2, period//5))
+        variants[f"ema{period}_uptrend"] = (close > ema) & (slope > 0)
+        variants[f"ema{period}_downtrend"] = (close < ema) & (slope < 0)
+    for period in (10, 20, 30, 50):
+        sma = close.rolling(period, min_periods=period).mean()
+        variants[f"sma{period}_uptrend"] = (close > sma) & (sma > sma.shift(3))
+        variants[f"sma{period}_downtrend"] = (close < sma) & (sma < sma.shift(3))
+    for period in (7, 10, 14, 20, 28):
+        up, down = high.diff(), -low.diff()
+        plus_dm = up.where((up > down) & (up > 0), 0.0)
+        minus_dm = down.where((down > up) & (down > 0), 0.0)
+        plus_di = 100 * plus_dm.ewm(alpha=1/period, adjust=False, min_periods=period).mean() / atr
+        minus_di = 100 * minus_dm.ewm(alpha=1/period, adjust=False, min_periods=period).mean() / atr
+        dx = 100 * (plus_di-minus_di).abs() / (plus_di+minus_di).replace(0, np.nan)
+        adx = dx.ewm(alpha=1/period, adjust=False, min_periods=period).mean()
+        for threshold in (15, 20, 25, 30, 35):
+            variants[f"adx{period}_strength{threshold}_buy"] = (adx >= threshold) & (plus_di > minus_di)
+            variants[f"adx{period}_strength{threshold}_sell"] = (adx >= threshold) & (minus_di > plus_di)
+    for period in (5, 9, 14, 21):
+        stoch_low = low.rolling(period, min_periods=period).min()
+        stoch_high = high.rolling(period, min_periods=period).max()
+        k = 100*(close-stoch_low)/(stoch_high-stoch_low).replace(0, np.nan)
+        for smooth in (3, 5):
+            d = k.rolling(smooth, min_periods=smooth).mean()
+            variants[f"stochastic_{period}_{smooth}_buy"] = (k > d) & (k < 60)
+            variants[f"stochastic_{period}_{smooth}_sell"] = (k < d) & (k > 40)
+    for period in (5, 10, 14, 20, 30):
+        roc = close.pct_change(period)
+        variants[f"momentum_{period}_buy"] = roc > 0
+        variants[f"momentum_{period}_sell"] = roc < 0
+    for period in (10, 14, 20, 30, 40):
+        mean = typical.rolling(period, min_periods=period).mean()
+        mad = typical.rolling(period, min_periods=period).apply(lambda x: float(np.mean(np.abs(x-np.mean(x)))), raw=True)
+        cci = (typical-mean)/(0.015*mad.replace(0, np.nan))
+        variants[f"cci_{period}_buy"] = cci < -100
+        variants[f"cci_{period}_sell"] = cci > 100
+    # Directional Elliott-wave proxy is explicitly labelled as a mechanical trend proxy.
+    for lag in (3, 5, 8, 13):
+        variants[f"elliott_proxy_{lag}_buy"] = close > close.shift(lag)
+        variants[f"elliott_proxy_{lag}_sell"] = close < close.shift(lag)
+    return variants
 
 def screen(reader, symbol, tf):
     frame = pd.DataFrame(reader.load_candles(symbol, tf, validate_gaps=True))
