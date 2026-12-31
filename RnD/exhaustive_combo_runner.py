@@ -83,6 +83,7 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
     if missing: return {"status":"MISSING_MAIN_FAMILY_EVENTS","missing":missing}
     helpers=[f for f in HELPER_FAMILIES if f in family_variants]
     family_variants=apply_causal_age(family_variants,max_age)
+    variant_catalog_by_family={fam:sorted(variants) for fam,variants in family_variants.items()}
     # OR is used only as a safe upper-bound prefilter for possible event bars.
     # Candidate masks below always use one exact variant per family and AND them.
     family_activity_masks={fam:np.logical_or.reduce(list(variants.values()))
@@ -313,6 +314,7 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
             "family_level_combinations_available":exhaustive_family_combination_count(
                 main=MAIN_FAMILIES,helpers=helpers),
             "variant_level_combinations_available":exact_variant_total,
+            "variant_catalog_by_family":variant_catalog_by_family,
             "pruned_combinations":pruned_combinations,
             "all_outcomes_archive":str(outcome_path),
             "helper_families_available":helpers,"results":results,
