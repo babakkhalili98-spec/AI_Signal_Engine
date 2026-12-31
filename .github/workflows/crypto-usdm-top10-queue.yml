@@ -66,7 +66,7 @@ jobs:
   task_002:
     name: "02/30 BTCUSDT 2025"
     needs: [audit, task_001]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_001.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: BTCUSDT
@@ -77,7 +77,7 @@ jobs:
   task_003:
     name: "03/30 BTCUSDT 2026"
     needs: [audit, task_002]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_002.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: BTCUSDT
@@ -88,7 +88,7 @@ jobs:
   task_004:
     name: "04/30 ETHUSDT 2024"
     needs: [audit, task_003]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_003.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: ETHUSDT
@@ -99,7 +99,7 @@ jobs:
   task_005:
     name: "05/30 ETHUSDT 2025"
     needs: [audit, task_004]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_004.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: ETHUSDT
@@ -110,7 +110,7 @@ jobs:
   task_006:
     name: "06/30 ETHUSDT 2026"
     needs: [audit, task_005]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_005.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: ETHUSDT
@@ -121,7 +121,7 @@ jobs:
   task_007:
     name: "07/30 BNBUSDT 2024"
     needs: [audit, task_006]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_006.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: BNBUSDT
@@ -132,7 +132,7 @@ jobs:
   task_008:
     name: "08/30 BNBUSDT 2025"
     needs: [audit, task_007]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_007.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: BNBUSDT
@@ -143,7 +143,7 @@ jobs:
   task_009:
     name: "09/30 BNBUSDT 2026"
     needs: [audit, task_008]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_008.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: BNBUSDT
@@ -154,7 +154,7 @@ jobs:
   task_010:
     name: "10/30 XRPUSDT 2024"
     needs: [audit, task_009]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_009.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: XRPUSDT
@@ -165,7 +165,7 @@ jobs:
   task_011:
     name: "11/30 XRPUSDT 2025"
     needs: [audit, task_010]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_010.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: XRPUSDT
@@ -176,7 +176,7 @@ jobs:
   task_012:
     name: "12/30 XRPUSDT 2026"
     needs: [audit, task_011]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_011.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: XRPUSDT
@@ -187,7 +187,7 @@ jobs:
   task_013:
     name: "13/30 SOLUSDT 2024"
     needs: [audit, task_012]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_012.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: SOLUSDT
@@ -198,7 +198,7 @@ jobs:
   task_014:
     name: "14/30 SOLUSDT 2025"
     needs: [audit, task_013]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_013.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: SOLUSDT
@@ -209,7 +209,7 @@ jobs:
   task_015:
     name: "15/30 SOLUSDT 2026"
     needs: [audit, task_014]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_014.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: SOLUSDT
@@ -220,7 +220,7 @@ jobs:
   task_016:
     name: "16/30 TRXUSDT 2024"
     needs: [audit, task_015]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_015.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: TRXUSDT
@@ -231,7 +231,7 @@ jobs:
   task_017:
     name: "17/30 TRXUSDT 2025"
     needs: [audit, task_016]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_016.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: TRXUSDT
@@ -242,7 +242,7 @@ jobs:
   task_018:
     name: "18/30 TRXUSDT 2026"
     needs: [audit, task_017]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_017.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: TRXUSDT
@@ -253,7 +253,7 @@ jobs:
   task_019:
     name: "19/30 HYPEUSDT 2024"
     needs: [audit, task_018]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_018.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: HYPEUSDT
@@ -264,7 +264,7 @@ jobs:
   task_020:
     name: "20/30 HYPEUSDT 2025"
     needs: [audit, task_019]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_019.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: HYPEUSDT
@@ -275,7 +275,7 @@ jobs:
   task_021:
     name: "21/30 HYPEUSDT 2026"
     needs: [audit, task_020]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_020.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: HYPEUSDT
@@ -286,7 +286,7 @@ jobs:
   task_022:
     name: "22/30 ZECUSDT 2024"
     needs: [audit, task_021]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_021.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: ZECUSDT
@@ -297,7 +297,7 @@ jobs:
   task_023:
     name: "23/30 ZECUSDT 2025"
     needs: [audit, task_022]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_022.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: ZECUSDT
@@ -308,7 +308,7 @@ jobs:
   task_024:
     name: "24/30 ZECUSDT 2026"
     needs: [audit, task_023]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_023.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: ZECUSDT
@@ -319,7 +319,7 @@ jobs:
   task_025:
     name: "25/30 LEOUSDT 2024"
     needs: [audit, task_024]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_024.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: LEOUSDT
@@ -330,7 +330,7 @@ jobs:
   task_026:
     name: "26/30 LEOUSDT 2025"
     needs: [audit, task_025]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_025.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: LEOUSDT
@@ -341,7 +341,7 @@ jobs:
   task_027:
     name: "27/30 LEOUSDT 2026"
     needs: [audit, task_026]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_026.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: LEOUSDT
@@ -352,7 +352,7 @@ jobs:
   task_028:
     name: "28/30 XMRUSDT 2024"
     needs: [audit, task_027]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_027.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: XMRUSDT
@@ -363,7 +363,7 @@ jobs:
   task_029:
     name: "29/30 XMRUSDT 2025"
     needs: [audit, task_028]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_028.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: XMRUSDT
@@ -374,7 +374,7 @@ jobs:
   task_030:
     name: "30/30 XMRUSDT 2026"
     needs: [audit, task_029]
-    if: ${{ always() && needs.audit.result == 'success' && needs.task_029.result == 'success' }}
+    if: ${{ always() && needs.audit.result == 'success' && !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
     with:
       symbol: XMRUSDT
