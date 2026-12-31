@@ -97,8 +97,8 @@ def simulate_portfolio(frame, signals, *, initial_equity=100_000.0,
                 exit_i, exit_price, exit_reason = j, levels["tp"], "TP"
                 break
         if exit_i is None:
-            open_at_end.append({"signal_time": _utc(data.iloc[i]["timestamp"]),
-                "entry_time": _utc(data.iloc[entry_i]["timestamp"]),
+            open_at_end.append({"signal_index": i, "entry_index": entry_i,
+                "signal_time": _utc(data.iloc[i]["timestamp"]), "entry_time": _utc(data.iloc[entry_i]["timestamp"]),
                 "direction": direction, "entry_price": entry,
                 "sl": levels["sl"], "tp": levels["tp"], "rr": levels["rr"],
                 "status": "OPEN_AT_END_OF_DATA", "last_timestamp": _utc(data.iloc[-1]["timestamp"]),
