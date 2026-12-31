@@ -89,6 +89,24 @@ def simulate_cross_portfolio(frame, signals, *, initial_equity=100_000.0,
                 "sl":levels["sl"],"tp":levels["tp"],"rr":levels["rr"],
                 "margin":margin,"margin_fraction":margin_fraction,
                 "leverage":leverage,"notional":notional,"entry_fee":entry_fee})
+        # Newly opened positions must also be checked against their entry bar.
+        survivors=[]
+        for p in open_positions:
+            if p["entry_index"] != i:
+                survivors.append(p); continue
+            d=p["direction"]
+            sl_hit=float(bar.low)<=p["sl"] if d=="BUY" else float(bar.high)>=p["sl"]
+            tp_hit=float(bar.high)>=p["tp"] if d=="BUY" else float(bar.low)<=p["tp"]
+            if not (sl_hit or tp_hit):
+                survivors.append(p); continue
+            px=p["sl"] if sl_hit else p["tp"]
+            gross=p["notional"]*((px-p["entry"])/p["entry"] if d=="BUY" else (p["entry"]-px)/p["entry"])
+            fee=p["notional"]*(px/p["entry"])*fee_per_side
+            balance+=gross-fee
+            trades.append({**p,"exit_index":i,"exit_time":bar.timestamp,"exit_price":px,
+                "gross_pnl":gross,"exit_fee":fee,"net_pnl":gross-fee,
+                "exit_reason":"SL" if sl_hit else "TP","ambiguous_intrabar":bool(sl_hit and tp_hit)})
+        open_positions=survivors
         max_open=max(max_open,len(open_positions))
         used=sum(p["margin"] for p in open_positions)
         used_margin_peak=max(used_margin_peak,used)
