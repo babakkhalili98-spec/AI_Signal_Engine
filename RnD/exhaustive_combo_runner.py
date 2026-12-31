@@ -94,6 +94,9 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
             json.dump({"fingerprint":fingerprint,"results":results,"progress":progress},stream,allow_nan=False)
         tmp.replace(checkpoint)
     progress=state.get("progress") if checkpoint and 'state' in locals() and state.get("fingerprint")==fingerprint else None
+    outcome_path=(checkpoint.with_suffix(".all.jsonl") if checkpoint else
+        Path("data/research/unified/exhaustive")/f"{symbol}_{timeframe}_{direction}.all.jsonl")
+    outcome_path.parent.mkdir(parents=True,exist_ok=True)
     for horizon in HORIZONS:
         if str(horizon) in saved:
             results[str(horizon)]=saved[str(horizon)]
@@ -156,6 +159,7 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
         exact_variant_total=variant_combination_count(family_sets,family_variants)
         family_sets=iter_exhaustive_family_combinations(main=MAIN_FAMILIES,helpers=helpers)
         variant_candidates=iter_variant_candidates(family_sets,family_variants,length=n)
+        outcome_stream=outcome_path.open("a",encoding="utf-8")
         for candidate in variant_candidates:
             main_set,helper_set=candidate["main_families"],candidate["helper_families"]
             if skip:
@@ -169,17 +173,26 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
             validation=_metrics(mask & (exit_indices<b),returns,a,b)
             oos=_metrics(mask & (exit_indices<n),returns,b,n)
             evaluated+=1
-            if min(train["samples"],validation["samples"])<MIN_SPLIT_EVENTS: continue
-            if train["median"] is None or validation["median"] is None: continue
-            # Validation-only rank; train is a minimum quality gate; OOS never selects.
-            score=(validation["median"],validation["win_rate"],validation["samples"])
             row={"main_families":list(main_set),"helper_families":list(helper_set),
                  "variant_ids":candidate["variant_ids"],
                  "main_count":len(main_set),"helper_count":len(helper_set),
-                 "train":train,"validation":validation,"oos_report_only":oos}
+                 "train":train,"validation":validation,"oos_report_only":oos,
+                 "eligible":False,"rejection_reason":None}
+            if min(train["samples"],validation["samples"])<MIN_SPLIT_EVENTS:
+                row["rejection_reason"]="INSUFFICIENT_TRAIN_OR_VALIDATION_EVENTS"
+            elif train["median"] is None or validation["median"] is None:
+                row["rejection_reason"]="NO_COMPLETED_STRUCTURAL_EXITS"
+            else:
+                row["eligible"]=True
+            outcome_stream.write(json.dumps(row,allow_nan=False,separators=(",",":"))+"\\n")
+            if evaluated % 1000 == 0: outcome_stream.flush()
+            if not row["eligible"]: continue
+            # Validation-only rank; train is a minimum quality gate; OOS never selects.
+            score=(validation["median"],validation["win_rate"],validation["samples"])
             item=(score,evaluated,row)
             if len(best)<top_k: heapq.heappush(best,item)
             elif score>best[0][0]: heapq.heapreplace(best,item)
+        outcome_stream.flush(); outcome_stream.close()
         ranked=[x[2] for x in sorted(best,key=lambda x:(x[0],-x[1]),reverse=True)]
         # Turn finalists into signals and run the same structural SL/TP PnL engine.
         completed=resume.get("finalists",[]) if resume else []
@@ -248,6 +261,8 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
             "family_level_combinations_available":exhaustive_family_combination_count(
                 main=MAIN_FAMILIES,helpers=helpers),
             "variant_level_combinations_available":exact_variant_total,
+            "all_outcomes_archive":str(outcome_path),
+            "all_outcomes_archive":str(outcome_path),
             "variant_level_combinations_available":exact_variant_total,
             "helper_families_available":helpers,"results":results,
             "exit_policy":EXIT_POLICY_VERSION,"accounting":"STRUCTURAL_TP_SL; FEES_INCLUDED; LIQUIDATION_NOT_MODELLED","research_only":True}
