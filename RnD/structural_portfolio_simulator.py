@@ -131,6 +131,7 @@ def simulate_portfolio(frame, signals, *, initial_equity=100_000.0,
     report["gross_profit"] = sum(max(0, t["equity_before"] * t["gross_return_fraction"]) for t in trades)
     report["fees"] = sum(t["fee_amount"] for t in trades)
     report["net_pnl"] = equity - initial_equity
+    report["compounding_basis"] = "SEQUENTIAL_EXIT_ORDER; NOT_AN_OVERLAP_AWARE_SHARED_ACCOUNT_CURVE"
     # Count simultaneous open intervals; do not serialize or discard overlapping trades.
     concurrency_events=[]
     for trade in trades:
