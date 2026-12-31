@@ -19,7 +19,7 @@ def _event_sets(frame: pd.DataFrame) -> dict[str, dict[str, pd.Series]]:
     close, high, low, volume = frame["close"], frame["high"], frame["low"], frame["volume"]
     events: dict[str, dict[str, pd.Series]] = {}
 
-    for fast, slow in ((5, 20), (10, 30), (20, 50), (50, 100)):
+    for fast, slow in ((5, 20), (8, 21), (9, 21), (10, 30), (12, 26), (20, 50), (34, 89), (50, 100)):
         f = close.ewm(span=fast, adjust=False, min_periods=slow).mean()
         s = close.ewm(span=slow, adjust=False, min_periods=slow).mean()
         events[f"ema_cross_{fast}_{slow}"] = {
@@ -27,7 +27,7 @@ def _event_sets(frame: pd.DataFrame) -> dict[str, dict[str, pd.Series]]:
             "SELL": (f < s) & (f.shift(1) >= s.shift(1)),
         }
 
-    for fast, slow in ((5, 20), (10, 30), (20, 50), (50, 100)):
+    for fast, slow in ((5, 20), (8, 21), (9, 21), (10, 30), (12, 26), (20, 50), (34, 89), (50, 100)):
         f = close.rolling(fast, min_periods=fast).mean()
         s = close.rolling(slow, min_periods=slow).mean()
         events[f"sma_cross_{fast}_{slow}"] = {
@@ -50,7 +50,7 @@ def _event_sets(frame: pd.DataFrame) -> dict[str, dict[str, pd.Series]]:
         events[f"rsi_{period}_bull_momentum_50"] = {"BUY": (rsi > 50) & (rsi.shift(1) <= 50), "SELL": pd.Series(False, index=frame.index)}
         events[f"rsi_{period}_bear_momentum_50"] = {"BUY": pd.Series(False, index=frame.index), "SELL": (rsi < 50) & (rsi.shift(1) >= 50)}
 
-    for fast, slow, signal in ((8, 21, 5), (12, 26, 9), (19, 39, 9)):
+    for fast, slow, signal in ((5, 13, 4), (8, 21, 5), (12, 26, 9), (19, 39, 9), (24, 52, 9)):
         line = close.ewm(span=fast, adjust=False, min_periods=slow).mean() - close.ewm(span=slow, adjust=False, min_periods=slow).mean()
         sig = line.ewm(span=signal, adjust=False, min_periods=signal).mean()
         events[f"macd_{fast}_{slow}_{signal}"] = {
@@ -58,12 +58,12 @@ def _event_sets(frame: pd.DataFrame) -> dict[str, dict[str, pd.Series]]:
             "SELL": (line < sig) & (line.shift(1) >= sig.shift(1)),
         }
 
-    for period in (5, 10, 20, 30):
+    for period in (3, 5, 8, 10, 14, 20, 30, 50):
         roc = close.pct_change(period) * 100
         events[f"momentum_roc_{period}"] = {"BUY": roc > 0, "SELL": roc < 0}
 
     typical = (high + low + close) / 3
-    for period in (14, 20, 30):
+    for period in (10, 14, 20, 30, 40):
         mean = typical.rolling(period, min_periods=period).mean()
         mad = typical.rolling(period, min_periods=period).apply(lambda x: float(np.mean(np.abs(x - np.mean(x)))), raw=True)
         cci = (typical - mean) / (0.015 * mad.replace(0, np.nan))
@@ -73,7 +73,7 @@ def _event_sets(frame: pd.DataFrame) -> dict[str, dict[str, pd.Series]]:
     up, down = high.diff(), -low.diff()
     plus_dm = up.where((up > down) & (up > 0), 0.0)
     minus_dm = down.where((down > up) & (down > 0), 0.0)
-    for period in (7, 14, 20):
+    for period in (7, 10, 14, 20, 28):
         atr = tr.ewm(alpha=1/period, adjust=False, min_periods=period).mean()
         plus = 100*plus_dm.ewm(alpha=1/period, adjust=False, min_periods=period).mean()/atr
         minus = 100*minus_dm.ewm(alpha=1/period, adjust=False, min_periods=period).mean()/atr
@@ -85,7 +85,7 @@ def _event_sets(frame: pd.DataFrame) -> dict[str, dict[str, pd.Series]]:
                 "BUY": strong & (plus > minus), "SELL": strong & (minus > plus)
             }
 
-    for period in (10, 20, 30):
+    for period in (10, 14, 20, 30, 40):
         mid = close.rolling(period, min_periods=period).mean()
         std = close.rolling(period, min_periods=period).std(ddof=0).replace(0, np.nan)
         z = (close-mid)/std
@@ -117,22 +117,25 @@ def _event_sets(frame: pd.DataFrame) -> dict[str, dict[str, pd.Series]]:
         "BUY": (close > pivot) & (close.shift(1) <= pivot.shift(1)),
         "SELL": (close < pivot) & (close.shift(1) >= pivot.shift(1)),
     }
-    tenkan = (high.rolling(9, min_periods=9).max() + low.rolling(9, min_periods=9).min()) / 2
-    kijun = (high.rolling(26, min_periods=26).max() + low.rolling(26, min_periods=26).min()) / 2
-    span_b = (high.rolling(52, min_periods=52).max() + low.rolling(52, min_periods=52).min()) / 2
-    span_a = (tenkan + kijun) / 2
-    cloud_a, cloud_b = span_a.shift(26), span_b.shift(26)
-    cloud_top, cloud_bottom = pd.concat([cloud_a, cloud_b], axis=1).max(axis=1), pd.concat([cloud_a, cloud_b], axis=1).min(axis=1)
-    events["ichimoku_tenkan_kijun_cloud"] = {
-        "BUY": (tenkan > kijun) & (close > cloud_top),
-        "SELL": (tenkan < kijun) & (close < cloud_bottom),
-    }
+    for tenkan_n, kijun_n, span_b_n in ((7, 22, 44), (9, 26, 52), (10, 30, 60), (12, 30, 60), (20, 60, 120)):
+        tenkan = (high.rolling(tenkan_n, min_periods=tenkan_n).max() + low.rolling(tenkan_n, min_periods=tenkan_n).min()) / 2
+        kijun = (high.rolling(kijun_n, min_periods=kijun_n).max() + low.rolling(kijun_n, min_periods=kijun_n).min()) / 2
+        span_b = (high.rolling(span_b_n, min_periods=span_b_n).max() + low.rolling(span_b_n, min_periods=span_b_n).min()) / 2
+        span_a = (tenkan + kijun) / 2
+        cloud_a, cloud_b = span_a.shift(kijun_n), span_b.shift(kijun_n)
+        cloud_top = pd.concat([cloud_a, cloud_b], axis=1).max(axis=1)
+        cloud_bottom = pd.concat([cloud_a, cloud_b], axis=1).min(axis=1)
+        events[f"ichimoku_{tenkan_n}_{kijun_n}_{span_b_n}"] = {
+            "BUY": (tenkan > kijun) & (close > cloud_top),
+            "SELL": (tenkan < kijun) & (close < cloud_bottom),
+        }
     median = (high + low) / 2
-    ao = median.rolling(5, min_periods=5).mean() - median.rolling(34, min_periods=34).mean()
-    events["ao_zero_cross"] = {
-        "BUY": (ao > 0) & (ao.shift(1) <= 0),
-        "SELL": (ao < 0) & (ao.shift(1) >= 0),
-    }
+    for ao_fast, ao_slow in ((3, 10), (5, 34), (5, 35), (8, 21), (10, 30)):
+        ao = median.rolling(ao_fast, min_periods=ao_fast).mean() - median.rolling(ao_slow, min_periods=ao_slow).mean()
+        events[f"ao_{ao_fast}_{ao_slow}"] = {
+            "BUY": (ao > 0) & (ao.shift(1) <= 0),
+            "SELL": (ao < 0) & (ao.shift(1) >= 0),
+        }
     events["pullback_ema20_reclaim"] = {
         "BUY": (close > ema20) & (low.shift(1) <= ema20.shift(1)) & (close > close.shift(1)) & (ema20 > ema50),
         "SELL": (close < ema20) & (high.shift(1) >= ema20.shift(1)) & (close < close.shift(1)) & (ema20 < ema50),
