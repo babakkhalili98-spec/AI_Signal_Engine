@@ -117,12 +117,24 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
         helper_any=np.zeros(n,dtype=bool)
         for fam in helpers: helper_any |= family_masks[fam]
         for i in np.flatnonzero((possible>=4)&helper_any):
-            if i+1>=n: continue
-            entry=float(opens[i+1])
-            levels=derive_structural_exit(frame.iloc[max(0,i+1-120):i+1].to_dict("records"),entry,direction,method="SWING")
+            signal_candle=frame.iloc[i]
+            zone_low=min(float(signal_candle.open),float(signal_candle.close))
+            zone_high=max(float(signal_candle.open),float(signal_candle.close))
+            entry_i,entry=None,None
+            for candidate_i in range(i+1,min(n,i+13)):
+                candle=frame.iloc[candidate_i]
+                touched=float(candle.low)<=zone_high and float(candle.high)>=zone_low
+                confirmed=(float(candle.close)>float(candle.open) if direction=="BUY"
+                           else float(candle.close)<float(candle.open))
+                if touched and confirmed:
+                    entry_i=candidate_i
+                    entry=float(candle.close)
+                    break
+            if entry_i is None: continue
+            levels=derive_structural_exit(frame.iloc[max(0,entry_i-120):entry_i].to_dict("records"),entry,direction,method="SWING")
             if levels is None: continue
             sl,tp=levels["sl"],levels["tp"]
-            for j in range(i+1,n):
+            for j in range(entry_i,n):
                 stop=lows[j]<=sl if direction=="BUY" else highs[j]>=sl
                 target=highs[j]>=tp if direction=="BUY" else lows[j]<=tp
                 if stop or target:
