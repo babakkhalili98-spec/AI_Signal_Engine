@@ -217,19 +217,13 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
             selected=max(eligible,key=lambda m:validation_scores[m]) if eligible else None
             row["exit_method_validation_returns"]=validation_scores
             row["selected_exit_method"]=selected
-            # Primary portfolio comparison: all 42 sizing scenarios share one
-            # concurrent cross-margin account, with zero-to-seven positions.
-            row["cross_margin_sizing_grid"]=[]
-            if selected is not None:
-                for margin_fraction in MARGIN_FRACTIONS:
-                    for leverage in LEVERAGES:
-                        cross=simulate_cross_portfolio(
-                            frame,signals,margin_fraction=margin_fraction,
-                            leverage=leverage,max_concurrent_positions=None,
-                            fee_per_side=0.001,exit_method=selected)
-                        cross.pop("trades",None)
-                        cross.pop("rejected",None)
-                        row["cross_margin_sizing_grid"].append(cross)
+            # Cross-margin sizing is deliberately withheld until it consumes the
+            # exact same retest/confirmation entry events as the structural replay.
+            # Its legacy next-open entry path is not comparable and must not rank candidates.
+            row["cross_margin_sizing_grid"] = {
+                "status": "NOT_RUN_ENTRY_MODEL_MISMATCH",
+                "reason": "cross-margin simulator still enters at next candle open; structural replay uses retest confirmation",
+            }
             row["portfolio"]=row["structural_portfolios"][selected or "SWING"]
             # Independent OOS replay: no position carried from validation.
             # Structural levels may use preceding closed candles as warm-up.
