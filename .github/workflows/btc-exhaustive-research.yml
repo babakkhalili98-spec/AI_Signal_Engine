@@ -1,102 +1,42 @@
-name: BTC exhaustive annual multi-family research
+name: BTC research - three separate years
 
 on:
   workflow_dispatch:
-    inputs:
-      year:
-        description: "Run exactly one BTC calendar-year segment"
-        required: true
-        type: choice
-        options:
-          - "2024"
-          - "2025"
-          - "2026"
 
 permissions:
   contents: read
+  actions: write
 
 concurrency:
-  group: btc-exhaustive-research-${{ inputs.year }}
+  group: btc-three-year-research
   cancel-in-progress: false
 
 jobs:
-  research:
-    name: BTC research ${{ inputs.year }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 360
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: development
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Install research dependencies
-        run: python -m pip install --disable-pip-version-check numpy pandas pytest requests
+  year_2024:
+    name: BTCUSDT 2024
+    uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
+    with:
+      symbol: BTCUSDT
+      eligible: true
+      year: "2024"
+      code_ref: development
 
-      - name: Set annual UTC date range
-        id: dates
-        shell: bash
-        run: |
-          YEAR="${{ inputs.year }}"
-          echo "start=${YEAR}-01-01" >> "$GITHUB_OUTPUT"
-          if [ "$YEAR" = "2024" ]; then
-            echo "end=2025-01-01" >> "$GITHUB_OUTPUT"
-          elif [ "$YEAR" = "2025" ]; then
-            echo "end=2026-01-01" >> "$GITHUB_OUTPUT"
-          else
-            # Keep the 2026 research window fixed even if this workflow is run in 2027 or later.
-            # Include only complete UTC days available at run time, capped at 2027-01-01.
-            TODAY_UTC="$(date -u +%F)"
-            YEAR_END="2027-01-01"
-            if [[ "$TODAY_UTC" < "$YEAR_END" ]]; then
-              echo "end=$TODAY_UTC" >> "$GITHUB_OUTPUT"
-            else
-              echo "end=$YEAR_END" >> "$GITHUB_OUTPUT"
-            fi
-          fi
+  year_2025:
+    name: BTCUSDT 2025
+    needs: year_2024
+    uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
+    with:
+      symbol: BTCUSDT
+      eligible: true
+      year: "2025"
+      code_ref: development
 
-      - name: Restore year-specific resumable state
-        uses: actions/cache@v4
-        with:
-          path: |
-            data/historical/binance_vision_100_all/${{ inputs.year }}/
-            data/research/unified/exhaustive/BTCUSDT/${{ inputs.year }}/
-          key: btc-rnd-${{ inputs.year }}-${{ github.run_id }}
-          restore-keys: |
-            btc-rnd-${{ inputs.year }}-
-
-      - name: Compile and verify
-        run: |
-          python -m py_compile RnD/btc_exhaustive_orchestrator.py RnD/exhaustive_combo_runner.py RnD/exhaustive_combination_search.py RnD/download_btc_history.py RnD/canonical_candle_reader.py RnD/research_catalog.py RnD/research_events.py RnD/structural_portfolio_simulator.py
-          python -m pytest -q tests/test_structural_portfolio_simulator.py tests/test_canonical_candle_reader.py
-
-      - name: Download validated USD-M Futures candles
-        shell: bash
-        run: |
-          ROOT="data/historical/binance_vision_100_all/${{ inputs.year }}"
-          if [ ! -f "$ROOT/datasets/BTCUSDT_15m.csv.gz" ]; then
-            python -m RnD.download_btc_history --start "${{ steps.dates.outputs.start }}" --end "${{ steps.dates.outputs.end }}" --output-root "$ROOT"
-          else
-            echo "Using cached year-specific candle dataset"
-          fi
-
-      - name: Run one annual BTC research segment
-        run: |
-          python -m RnD.btc_exhaustive_orchestrator \
-            --year "${{ inputs.year }}" \
-            --start "${{ steps.dates.outputs.start }}" \
-            --end "${{ steps.dates.outputs.end }}" \
-            --root "data/historical/binance_vision_100_all/${{ inputs.year }}" \
-            --output "data/research/unified/exhaustive/BTCUSDT/${{ inputs.year }}"
-
-      - name: Upload annual results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: btc-exhaustive-${{ inputs.year }}-${{ github.run_id }}
-          path: |
-            data/historical/binance_vision_100_all/${{ inputs.year }}/
-            data/research/unified/exhaustive/BTCUSDT/${{ inputs.year }}/
-          if-no-files-found: warn
-          retention-days: 30
+  year_2026:
+    name: BTCUSDT 2026
+    needs: year_2025
+    uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-exhaustive-research.yml@development
+    with:
+      symbol: BTCUSDT
+      eligible: true
+      year: "2026"
+      code_ref: development
