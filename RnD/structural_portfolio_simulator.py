@@ -39,14 +39,12 @@ def simulate_portfolio(frame, signals, *, initial_equity=100_000.0,
     equity = float(initial_equity)
     trades, rejected = [], []
     ordered = sorted(signals, key=lambda x: int(x["index"]))
-    next_available = 0
+    open_at_end = []
     for signal in ordered:
         i, direction = int(signal["index"]), str(signal["direction"]).upper()
         if direction not in ("BUY", "SELL") or i < 0 or i + 1 >= len(data):
             rejected.append({"index": i, "reason": "INVALID_SIGNAL_OR_NO_ENTRY_BAR"}); continue
         search_start = i + 1
-        if search_start < next_available:
-            rejected.append({"index": i, "reason": "POSITION_ALREADY_OPEN"}); continue
         signal_candle = data.iloc[i]
         zone_low = min(float(signal_candle["open"]), float(signal_candle["close"]))
         zone_high = max(float(signal_candle["open"]), float(signal_candle["close"]))
@@ -99,14 +97,19 @@ def simulate_portfolio(frame, signals, *, initial_equity=100_000.0,
                 exit_i, exit_price, exit_reason = j, levels["tp"], "TP"
                 break
         if exit_i is None:
-            rejected.append({"index": i, "reason": "OPEN_AT_END_OF_DATA"})
+            open_at_end.append({"signal_time": _utc(data.iloc[i]["timestamp"]),
+                "entry_time": _utc(data.iloc[entry_i]["timestamp"]),
+                "direction": direction, "entry_price": entry,
+                "sl": levels["sl"], "tp": levels["tp"], "rr": levels["rr"],
+                "status": "OPEN_AT_END_OF_DATA", "last_timestamp": _utc(data.iloc[-1]["timestamp"]),
+                "last_close": float(data.iloc[-1]["close"])})
             continue
         signed_return = (exit_price-entry)/entry if direction=="BUY" else (entry-exit_price)/entry
         # Fee charged on entry and exit notional (price changes on exit).
         fee_fraction = fee_per_side * (1 + exit_price / entry)
         net_return = signed_return - fee_fraction
-        pnl = equity * net_return
-        before = equity
+        before = float(initial_equity)
+        pnl = before * net_return
         equity += pnl
         trades.append({
             "signal_time": _utc(data.iloc[i]["timestamp"]),
@@ -120,18 +123,18 @@ def simulate_portfolio(frame, signals, *, initial_equity=100_000.0,
             "fee_fraction": fee_fraction, "fee_amount": before * fee_fraction,
             "equity_before": before,
             "pnl": pnl, "equity_after": equity, "ambiguous_intrabar": ambiguous,
-            "fees_slippage": before * fee_fraction, "exit_method": exit_method, "position_model": "100_PERCENT_EQUITY_SPOT_UNLEVERAGED"
+            "fees_slippage": before * fee_fraction, "exit_method": exit_method, "position_model": "INDEPENDENT_OVERLAPPING_FIXED_INITIAL_EQUITY_NOTIONAL"
         })
-        next_available = exit_i + 1
     report = summarize(trades, initial=initial_equity)
     report["gross_loss"] = sum(max(0, -t["equity_before"] * t["gross_return_fraction"]) for t in trades)
     report["gross_profit"] = sum(max(0, t["equity_before"] * t["gross_return_fraction"]) for t in trades)
     report["fees"] = sum(t["fee_amount"] for t in trades)
     report["net_pnl"] = equity - initial_equity
     return {"status": "DONE", "initial_equity": initial_equity,
-            "final_equity": equity, "trades": trades, "rejected": rejected,
+            "final_equity": equity, "trades": trades, "open_at_end": open_at_end, "rejected": rejected,
             "ambiguous_trades": sum(t["ambiguous_intrabar"] for t in trades),
             "returns": report, "accounting": "NET_WITH_CONFIGURED_FEES" if fee_per_side else "GROSS_FEE_EXCLUDED",
             "position_model": "100_PERCENT_EQUITY_SPOT_UNLEVERAGED",
             "entry_rule": "SIGNAL_BODY_ZONE_RETEST_AND_DIRECTIONAL_CLOSE",
+            "overlap_policy": "ALL_SIGNALS_INDEPENDENT; OVERLAPPING_POSITIONS_ALLOWED",
             "same_bar_rule": "STOP_FIRST"}
