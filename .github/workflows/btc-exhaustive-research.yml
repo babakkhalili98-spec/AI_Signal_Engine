@@ -51,7 +51,7 @@ concurrency:
 
 jobs:
   scope_15m_BUY:
-    if: ${{ (inputs.symbol != 'BTCUSDT' || inputs.year != '2024') }}
+    if: ${{ !cancelled() }}
     name: "15m BUY"
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/crypto-research-scope.yml@development
     with:
@@ -65,7 +65,7 @@ jobs:
   scope_15m_SELL:
     name: "15m SELL"
     needs: [scope_15m_BUY]
-    if: ${{ !cancelled() && (inputs.symbol != 'BTCUSDT' || inputs.year != '2024') }}
+    if: ${{ !cancelled() }}
     uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/crypto-research-scope.yml@development
     with:
       symbol: ${{ inputs.symbol }}
