@@ -89,6 +89,14 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
     a,b=int(n*.6),int(n*.8)
     close=frame.close.to_numpy(float)
     results={}
+    def persist(progress=None):
+        if not checkpoint: return
+        checkpoint.parent.mkdir(parents=True,exist_ok=True)
+        tmp=checkpoint.with_suffix(checkpoint.suffix+".tmp")
+        with gzip.open(tmp,"wt",encoding="utf-8") as stream:
+            json.dump({"fingerprint":fingerprint,"results":results,"progress":progress},stream,allow_nan=False)
+        tmp.replace(checkpoint)
+    progress=state.get("progress") if checkpoint and 'state' in locals() and state.get("fingerprint")==fingerprint else None
     for horizon in HORIZONS:
         if str(horizon) in saved:
             results[str(horizon)]=saved[str(horizon)]
@@ -99,12 +107,24 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
         if direction=="SELL": returns=-returns
         best=[]
         evaluated=0
+        resume=progress if progress and progress.get("horizon")==horizon else None
+        if resume:
+            evaluated=resume["evaluated"]
+            best=[(tuple(x[0]),x[1],x[2]) for x in resume["best"]]
+            heapq.heapify(best)
+        skip=evaluated
         # The complete requested catalogue count is exact; only helpers with
         # implemented directional masks can participate in a given scope.
         import itertools
         for main_set, helper_set in iter_exhaustive_family_combinations(
             main=MAIN_FAMILIES, helpers=helpers
         ):
+            if skip:
+                skip-=1
+                continue
+            if evaluated and evaluated % 10000 == 0:
+                persist({"horizon":horizon,"evaluated":evaluated,"best":best})
+                print(f"CHECKPOINT_COMBINATIONS {horizon} {evaluated}",flush=True)
             mask=np.ones(n,dtype=bool)
             for fam in main_set: mask &= family_masks[fam]
             for fam in helper_set: mask &= family_masks[fam]
@@ -124,7 +144,11 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
             elif score>best[0][0]: heapq.heapreplace(best,item)
         ranked=[x[2] for x in sorted(best,key=lambda x:(x[0],-x[1]),reverse=True)]
         # Turn finalists into signals and run the same structural SL/TP PnL engine.
-        for row in ranked:
+        completed=resume.get("finalists",[]) if resume else []
+        for row_index,row in enumerate(ranked):
+            if row_index < len(completed):
+                ranked[row_index]=completed[row_index]
+                continue
             mask=np.ones(n,dtype=bool)
             for fam in row["main_families"]+row["helper_families"]:
                 mask &= family_masks[fam]
@@ -178,16 +202,14 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
                 row["oos_portfolio_report_only"]=oos["returns"]
             else:
                 row["oos_portfolio_report_only"]=None
+            persist({"horizon":horizon,"evaluated":evaluated,"best":best,
+                     "finalists":ranked[:row_index+1]})
         results[str(horizon)]={"evaluated_combinations":evaluated,
             "eligible_finalists":len(ranked),"top_candidates":ranked,
             "selection":"TRAIN_GATE_AND_VALIDATION_RANK_ONLY; OOS_REPORT_ONLY"}
-        if checkpoint:
-            checkpoint.parent.mkdir(parents=True,exist_ok=True)
-            tmp=checkpoint.with_suffix(checkpoint.suffix+".tmp")
-            with gzip.open(tmp,"wt",encoding="utf-8") as stream:
-                json.dump({"fingerprint":fingerprint,"results":results},stream,allow_nan=False)
-            tmp.replace(checkpoint)
-            print(f"CHECKPOINT_HORIZON {horizon}",flush=True)
+        persist()
+        progress=None
+        print(f"CHECKPOINT_HORIZON {horizon}",flush=True)
     return {"status":"DONE","symbol":symbol,"timeframe":timeframe,
             "direction":direction,"candles":n,"first_timestamp":int(frame.timestamp.iloc[0]),
             "last_timestamp":int(frame.timestamp.iloc[-1]),
