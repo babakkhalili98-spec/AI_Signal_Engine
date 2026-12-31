@@ -1,10 +1,10 @@
-"""Exact lazy enumeration of family-level 4-8 main x 0-5 helper combinations."""
+"""Exact lazy enumeration of family-level 4-8 main x 1-3 helper combinations."""
 from itertools import combinations
 from math import comb
 from RnD.research_catalog import MAIN_FAMILIES, HELPER_FAMILIES
 
 MAIN_SIZES = (4, 5, 6, 7, 8)
-HELPER_SIZES = (2, 3)
+HELPER_SIZES = (1, 2, 3)
 
 def exhaustive_family_combination_count(main=MAIN_FAMILIES, helpers=HELPER_FAMILIES, helper_sizes=HELPER_SIZES):
     return sum(comb(len(main), k) for k in MAIN_SIZES) * sum(comb(len(helpers), k) for k in helper_sizes)
