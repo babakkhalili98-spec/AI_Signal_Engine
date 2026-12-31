@@ -131,8 +131,9 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
             for candidate_i in range(i+1,min(n,i+13)):
                 candle=frame.iloc[candidate_i]
                 touched=float(candle.low)<=zone_high and float(candle.high)>=zone_low
-                confirmed=(float(candle.close)>float(candle.open) if direction=="BUY"
-                           else float(candle.close)<float(candle.open))
+                confirmed=(float(candle.close)>float(candle.open) and float(candle.close)>zone_high
+                           if direction=="BUY"
+                           else float(candle.close)<float(candle.open) and float(candle.close)<zone_low)
                 if touched and confirmed:
                     entry_i=candidate_i
                     entry=float(candle.close)
@@ -146,7 +147,7 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
                 no_valid_exit_mask[i]=True
                 continue
             sl,tp=levels["sl"],levels["tp"]
-            for j in range(entry_i,n):
+            for j in range(entry_i+1,n):
                 stop=lows[j]<=sl if direction=="BUY" else highs[j]>=sl
                 target=highs[j]>=tp if direction=="BUY" else lows[j]<=tp
                 if stop or target:
