@@ -191,5 +191,8 @@ def _event_sets(frame: pd.DataFrame) -> dict[str, dict[str, pd.Series]]:
             "SELL": (slope < 0) & (close < fan_one),
         }
 
-    events.update(pattern_event_sets(frame))
+    for pattern_window in (90, 120, 180, 240):
+        pattern_events = pattern_event_sets(frame, window=pattern_window)
+        for name, sides in pattern_events.items():
+            events[f"{name}_window_{pattern_window}"] = sides
     return events
