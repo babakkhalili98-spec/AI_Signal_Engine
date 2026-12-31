@@ -3,8 +3,8 @@
   "engine": "AI_Signal_Engine",
   "execution": "github_actions",
   "status": "ERROR",
-  "scan_started_at_utc": "2026-12-31T00:11:40.388159+00:00",
-  "scan_completed_at_utc": "2026-12-31T00:11:47.670925+00:00",
+  "scan_started_at_utc": "2026-12-31T06:53:16.490399+00:00",
+  "scan_completed_at_utc": "2026-12-31T06:53:23.615655+00:00",
   "symbols_expected": 8,
   "timeframes": [
     "30m",
@@ -23,5 +23,5 @@
   "errors": [],
   "error": "RuntimeError: Market-data preflight failed: no usable OHLCV response",
   "live_trading_enabled": false,
-  "duration_seconds": 7.28
+  "duration_seconds": 7.13
 }
