@@ -17,16 +17,18 @@ from RnD.structural_portfolio_simulator import simulate_portfolio, _utc
 from RnD.cross_margin_portfolio_simulator import simulate_cross_portfolio
 from RnD.research_risk_policy import MARGIN_FRACTIONS, LEVERAGES
 from RnD.research_sizing_grid import yearly_sizing
+from RnD.variant_combinations import apply_causal_age, iter_variant_candidates, variant_combination_count
 
 HORIZONS=("TP_SL",)
 EXIT_POLICY_VERSION="STRUCTURAL_TP_SL_V1"
 MIN_SPLIT_EVENTS=30
 
-def _family_masks(frame,direction,events):
-    grouped={f:[] for f in (*MAIN_FAMILIES,*HELPER_FAMILIES)}
+def _family_variant_masks(frame,direction,events):
+    grouped={f:{} for f in (*MAIN_FAMILIES,*HELPER_FAMILIES)}
     for name,sides in events.items():
         fam=family_for_event(name)
-        if fam in grouped: grouped[fam].append(sides[direction].fillna(False).to_numpy(bool))
+        if fam in grouped:
+            grouped[fam][name]=sides[direction].fillna(False).to_numpy(bool)
     helpers=helper_masks(frame)
     for name,series in helpers.items():
         fam=family_for_event(name)
@@ -35,11 +37,8 @@ def _family_masks(frame,direction,events):
         bearish = ("_sell" in name or "bearish" in name or "downtrend" in name)
         if direction == "BUY" and bearish and not bullish: continue
         if direction == "SELL" and bullish and not bearish: continue
-        grouped[fam].append(series.fillna(False).to_numpy(bool))
-    result={}
-    for fam,variants in grouped.items():
-        if variants: result[fam]=np.logical_or.reduce(variants)
-    return result
+        grouped[fam][name]=series.fillna(False).to_numpy(bool)
+    return {family: variants for family,variants in grouped.items() if variants}
 
 def _metrics(mask,returns,left,right):
     selected=returns[left:right][mask[left:right]]
@@ -77,16 +76,13 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
         return {"status":"INSUFFICIENT_CANDLES","candles":n,
                 "minimum_required":minimum_candles}
     events=_event_sets(frame)
-    family_masks=_family_masks(frame,direction,events)
-    missing=[f for f in MAIN_FAMILIES if f not in family_masks]
+    family_variants=_family_variant_masks(frame,direction,events)
+    missing=[f for f in MAIN_FAMILIES if f not in family_variants]
     if missing: return {"status":"MISSING_MAIN_FAMILY_EVENTS","missing":missing}
-    helpers=[f for f in HELPER_FAMILIES if f in family_masks]
-    # A family may confirm up to max_age bars before the final component.
-    # Rolling windows are causal: only current and preceding closed bars are used.
-    family_masks = {
-        fam: pd.Series(mask).rolling(max_age + 1, min_periods=1).max().to_numpy(bool)
-        for fam, mask in family_masks.items()
-    }
+    helpers=[f for f in HELPER_FAMILIES if f in family_variants]
+    family_variants=apply_causal_age(family_variants,max_age)
+    family_masks={fam:np.logical_or.reduce(list(variants.values()))
+                  for fam,variants in family_variants.items()}
     a,b=int(n*.6),int(n*.8)
     close=frame.close.to_numpy(float)
     results={}
@@ -156,18 +152,19 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
         # The complete requested catalogue count is exact; only helpers with
         # implemented directional masks can participate in a given scope.
         import itertools
-        for main_set, helper_set in iter_exhaustive_family_combinations(
-            main=MAIN_FAMILIES, helpers=helpers
-        ):
+        family_sets=iter_exhaustive_family_combinations(main=MAIN_FAMILIES,helpers=helpers)
+        exact_variant_total=variant_combination_count(family_sets,family_variants)
+        family_sets=iter_exhaustive_family_combinations(main=MAIN_FAMILIES,helpers=helpers)
+        variant_candidates=iter_variant_candidates(family_sets,family_variants,length=n)
+        for candidate in variant_candidates:
+            main_set,helper_set=candidate["main_families"],candidate["helper_families"]
             if skip:
                 skip-=1
                 continue
             if evaluated and evaluated % 10000 == 0:
                 persist({"horizon":horizon,"evaluated":evaluated,"best":best})
                 print(f"CHECKPOINT_COMBINATIONS {horizon} {evaluated}",flush=True)
-            mask=np.ones(n,dtype=bool)
-            for fam in main_set: mask &= family_masks[fam]
-            for fam in helper_set: mask &= family_masks[fam]
+            mask=candidate["mask"]
             train=_metrics(mask & (exit_indices<a),returns,0,a)
             validation=_metrics(mask & (exit_indices<b),returns,a,b)
             oos=_metrics(mask & (exit_indices<n),returns,b,n)
@@ -177,6 +174,7 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
             # Validation-only rank; train is a minimum quality gate; OOS never selects.
             score=(validation["median"],validation["win_rate"],validation["samples"])
             row={"main_families":list(main_set),"helper_families":list(helper_set),
+                 "variant_ids":candidate["variant_ids"],
                  "main_count":len(main_set),"helper_count":len(helper_set),
                  "train":train,"validation":validation,"oos_report_only":oos}
             item=(score,evaluated,row)
@@ -190,8 +188,8 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
                 ranked[row_index]=completed[row_index]
                 continue
             mask=np.ones(n,dtype=bool)
-            for fam in row["main_families"]+row["helper_families"]:
-                mask &= family_masks[fam]
+            for fam,variant_id in row["variant_ids"].items():
+                mask &= family_variants[fam][variant_id]
             signals=[{"index":int(i),"direction":direction}
                      for i in np.flatnonzero(mask[:n-1])]
             row["structural_portfolios"]={}
@@ -249,6 +247,8 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
             "last_timestamp":int(frame.timestamp.iloc[-1]),
             "family_level_combinations_available":exhaustive_family_combination_count(
                 main=MAIN_FAMILIES,helpers=helpers),
+            "variant_level_combinations_available":exact_variant_total,
+            "variant_level_combinations_available":exact_variant_total,
             "helper_families_available":helpers,"results":results,
             "exit_policy":EXIT_POLICY_VERSION,"accounting":"STRUCTURAL_TP_SL; FEES_INCLUDED; LIQUIDATION_NOT_MODELLED","research_only":True}
 
