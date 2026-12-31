@@ -6,6 +6,7 @@ import pandas as pd
 from RnD.variant_combinations import (
     apply_causal_age,
     iter_variant_candidates,
+    iter_variant_search,
     variant_combination_count,
 )
 from RnD.exhaustive_combination_search import combine_family_events
@@ -41,6 +42,34 @@ class VariantCombinationTests(unittest.TestCase):
         aged = apply_causal_age(variants, 1)
         self.assertEqual(aged["rsi"]["rsi_7"].tolist(), [True, True, False, False])
         self.assertEqual(aged["rsi"]["rsi_14"].tolist(), [False, False, True, True])
+
+
+    def test_exact_pruning_accounts_for_every_descendant(self):
+        variants = {
+            "main_a": {
+                "a1": np.array([True, False]),
+                "a2": np.array([False, True]),
+            },
+            "main_b": {
+                "b1": np.array([True, False]),
+                "b2": np.array([False, True]),
+            },
+            "helper": {"h1": np.array([True, True])},
+        }
+        family_sets = [(("main_a", "main_b"), ("helper",))]
+        rows = list(iter_variant_search(
+            iter(family_sets), variants, length=2,
+            train_mask=np.array([True, False]),
+            validation_mask=np.array([False, True]),
+            min_events=1,
+        ))
+        self.assertEqual(len(rows), 2)
+        self.assertTrue(all(row["kind"] == "PRUNED_BRANCH" for row in rows))
+        self.assertEqual(sum(row["pruned_descendant_count"] for row in rows), 4)
+        self.assertEqual(
+            sum(row["pruned_descendant_count"] for row in rows),
+            variant_combination_count(iter(family_sets), variants),
+        )
 
     def test_legacy_combiner_requires_explicit_variant_selection(self):
         idx = pd.RangeIndex(3)
