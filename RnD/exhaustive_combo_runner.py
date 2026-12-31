@@ -225,7 +225,7 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
                     for leverage in LEVERAGES:
                         cross=simulate_cross_portfolio(
                             frame,signals,margin_fraction=margin_fraction,
-                            leverage=leverage,max_concurrent_positions=7,
+                            leverage=leverage,max_concurrent_positions=None,
                             fee_per_side=0.001,exit_method=selected)
                         cross.pop("trades",None)
                         cross.pop("rejected",None)
