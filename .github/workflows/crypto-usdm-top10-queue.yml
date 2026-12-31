@@ -31,20 +31,25 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m pip install --disable-pip-version-check requests
-      - name: Audit all 30 symbol-year segments
+      - name: Audit all 30 symbol-year segments from official USD-M archives
         id: audit
         shell: bash
         run: |
           python -m RnD.usdm_universe_audit --symbols BTCUSDT ETHUSDT BNBUSDT XRPUSDT SOLUSDT TRXUSDT HYPEUSDT ZECUSDT LEOUSDT XMRUSDT --output data/research/audits/usdm_top10_coverage_audit.json
           ELIGIBLE="$(python -c "import json; print(json.dumps(json.load(open('data/research/audits/usdm_top10_coverage_audit.json'))['eligible_tasks'], separators=(',', ':')))")"
           echo "eligible_tasks=$ELIGIBLE" >> "$GITHUB_OUTPUT"
+          COUNT="$(python -c "import json; print(len(json.load(open('data/research/audits/usdm_top10_coverage_audit.json'))['eligible_tasks']))")"
+          if [ "$COUNT" -eq 0 ]; then
+            echo "::error::No eligible symbol-year segments. Inspect the uploaded audit artifact; archive access or coverage is not sufficient."
+            exit 1
+          fi
       - name: Publish coverage audit
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: usdm-top10-coverage-audit-${{ github.run_id }}
           path: data/research/audits/usdm_top10_coverage_audit.json
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 90
 
   task_001:
