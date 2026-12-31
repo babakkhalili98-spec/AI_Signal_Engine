@@ -112,6 +112,7 @@ def simulate_portfolio(frame, signals, *, initial_equity=100_000.0,
         pnl = before * net_return
         equity += pnl
         trades.append({
+            "signal_index": i, "entry_index": entry_i, "exit_index": exit_i,
             "signal_time": _utc(data.iloc[i]["timestamp"]),
             "entry_time": _utc(data.iloc[entry_i]["timestamp"]),
             "exit_time": _utc(data.iloc[exit_i]["timestamp"]),
@@ -130,11 +131,29 @@ def simulate_portfolio(frame, signals, *, initial_equity=100_000.0,
     report["gross_profit"] = sum(max(0, t["equity_before"] * t["gross_return_fraction"]) for t in trades)
     report["fees"] = sum(t["fee_amount"] for t in trades)
     report["net_pnl"] = equity - initial_equity
+    # Count simultaneous open intervals; do not serialize or discard overlapping trades.
+    concurrency_events=[]
+    for trade in trades:
+        concurrency_events.append((trade["entry_index"],1))
+        concurrency_events.append((trade["exit_index"],-1))
+    for position in open_at_end:
+        concurrency_events.append((position["entry_index"],1))
+    active=max_active=0
+    for _index,delta in sorted(concurrency_events,key=lambda item:(item[0],item[1])):
+        active+=delta
+        max_active=max(max_active,active)
+    report["max_concurrent_positions"] = max_active
+    report["overlapping_trade_count"] = sum(
+        1 for i,left in enumerate(trades)
+        for right in trades[i+1:]
+        if max(left["entry_index"],right["entry_index"]) <= min(left["exit_index"],right["exit_index"])
+    )
+    report["open_at_end_count"] = len(open_at_end)
     return {"status": "DONE", "initial_equity": initial_equity,
             "final_equity": equity, "trades": trades, "open_at_end": open_at_end, "rejected": rejected,
             "ambiguous_trades": sum(t["ambiguous_intrabar"] for t in trades),
             "returns": report, "accounting": "NET_WITH_CONFIGURED_FEES" if fee_per_side else "GROSS_FEE_EXCLUDED",
-            "position_model": "100_PERCENT_EQUITY_SPOT_UNLEVERAGED",
+            "position_model": "INDEPENDENT_FIXED_INITIAL_EQUITY_NOTIONAL_PER_SIGNAL",
             "entry_rule": "SIGNAL_BODY_ZONE_RETEST_AND_DIRECTIONAL_CLOSE",
             "overlap_policy": "ALL_SIGNALS_INDEPENDENT; OVERLAPPING_POSITIONS_ALLOWED",
             "same_bar_rule": "STOP_FIRST"}
