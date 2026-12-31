@@ -54,9 +54,9 @@ def simulate_portfolio(frame, signals, *, initial_equity=100_000.0,
         for candidate_i in range(search_start, min(len(data), i + 13)):
             candle = data.iloc[candidate_i]
             touched = float(candle["low"]) <= zone_high and float(candle["high"]) >= zone_low
-            confirmed = (float(candle["close"]) > float(candle["open"])
+            confirmed = ((float(candle["close"]) > float(candle["open"]) and float(candle["close"]) > zone_high)
                          if direction == "BUY"
-                         else float(candle["close"]) < float(candle["open"]))
+                         else (float(candle["close"]) < float(candle["open"]) and float(candle["close"]) < zone_low))
             if touched and confirmed:
                 entry_i = candidate_i
                 entry = float(candle["close"])
@@ -70,7 +70,7 @@ def simulate_portfolio(frame, signals, *, initial_equity=100_000.0,
         if levels is None:
             rejected.append({"index": i, "reason": "NO_VALID_STRUCTURAL_EXIT"}); continue
         exit_i, exit_price, exit_reason, ambiguous = None, None, None, False
-        for j in range(entry_i, len(data)):
+        for j in range(entry_i + 1, len(data)):
             candle = data.iloc[j]
             hit_sl = float(candle["low"]) <= levels["sl"] if direction == "BUY" else float(candle["high"]) >= levels["sl"]
             hit_tp = float(candle["high"]) >= levels["tp"] if direction == "BUY" else float(candle["low"]) <= levels["tp"]
@@ -139,7 +139,7 @@ def simulate_portfolio(frame, signals, *, initial_equity=100_000.0,
     for position in open_at_end:
         concurrency_events.append((position["entry_index"],1))
     active=max_active=0
-    for _index,delta in sorted(concurrency_events,key=lambda item:(item[0],item[1])):
+    for _index,delta in sorted(concurrency_events,key=lambda item:(item[0],-item[1])):
         active+=delta
         max_active=max(max_active,active)
     report["max_concurrent_positions"] = max_active
