@@ -20,7 +20,7 @@ from RnD.research_sizing_grid import yearly_sizing
 from RnD.variant_combinations import apply_causal_age, iter_variant_candidates, variant_combination_count
 
 HORIZONS=("TP_SL",)
-EXIT_POLICY_VERSION="STRUCTURAL_TP_SL_V1"
+EXIT_POLICY_VERSION="STRUCTURAL_TP_SL_VARIANT_V2"
 MIN_SPLIT_EVENTS=30
 
 def _family_variant_masks(frame,direction,events):
@@ -52,15 +52,17 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
     checkpoint=Path(checkpoint_path) if checkpoint_path else None
     saved={}
     fingerprint=None
+    archive_offset=0
     if checkpoint:
         fingerprint=hashlib.sha256(pd.util.hash_pandas_object(frame,index=False).values.tobytes()
-            + repr((symbol,timeframe,direction,top_k,max_age,HORIZONS,EXIT_POLICY_VERSION)).encode()).hexdigest()
+            + repr((symbol,timeframe,direction,top_k,max_age,HORIZONS,EXIT_POLICY_VERSION,"VARIANT_ENUMERATION_V2")).encode()).hexdigest()
         if checkpoint.exists():
             try:
                 with gzip.open(checkpoint,"rt",encoding="utf-8") as stream:
                     state=json.load(stream)
                 if state.get("fingerprint")==fingerprint:
                     saved=state.get("results",{})
+                    archive_offset=int(state.get("archive_offset",0))
             except (OSError,EOFError,ValueError):
                 pass
     if finer_frame is not None:
@@ -93,10 +95,10 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
         checkpoint.parent.mkdir(parents=True,exist_ok=True)
         tmp=checkpoint.with_suffix(checkpoint.suffix+".tmp")
         with gzip.open(tmp,"wt",encoding="utf-8") as stream:
-            json.dump({"fingerprint":fingerprint,"results":results,"progress":progress},stream,allow_nan=False)
+            json.dump({"fingerprint":fingerprint,"results":results,"progress":progress,"archive_offset":archive_offset},stream,allow_nan=False)
         tmp.replace(checkpoint)
     progress=state.get("progress") if checkpoint and 'state' in locals() and state.get("fingerprint")==fingerprint else None
-    outcome_path=(checkpoint.with_suffix(".all.jsonl") if checkpoint else
+    outcome_path=(Path("data/research/unified/exhaustive")/f"{symbol}_{timeframe}_{direction}_{fingerprint[:12]}.all.jsonl" if checkpoint else
         Path("data/research/unified/exhaustive")/f"{symbol}_{timeframe}_{direction}.all.jsonl")
     outcome_path.parent.mkdir(parents=True,exist_ok=True)
     for horizon in HORIZONS:
@@ -172,13 +174,17 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
         exact_variant_total=variant_combination_count(family_sets,family_variants)
         family_sets=iter_exhaustive_family_combinations(main=MAIN_FAMILIES,helpers=helpers)
         variant_candidates=iter_variant_candidates(family_sets,family_variants,length=n)
-        outcome_stream=outcome_path.open("a",encoding="utf-8")
+        outcome_stream=outcome_path.open("a+",encoding="utf-8")
+        outcome_stream.truncate(archive_offset)
+        outcome_stream.seek(0,2)
         for candidate in variant_candidates:
             main_set,helper_set=candidate["main_families"],candidate["helper_families"]
             if skip:
                 skip-=1
                 continue
             if evaluated and evaluated % 10000 == 0:
+                outcome_stream.flush()
+                archive_offset=outcome_stream.tell()
                 persist({"horizon":horizon,"evaluated":evaluated,"best":best})
                 print(f"CHECKPOINT_COMBINATIONS {horizon} {evaluated}",flush=True)
             mask=candidate["mask"]
@@ -202,14 +208,16 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
             else:
                 row["eligible"]=True
             outcome_stream.write(json.dumps(row,allow_nan=False,separators=(",",":"))+"\n")
-            if evaluated % 1000 == 0: outcome_stream.flush()
+            if evaluated % 1000 == 0:
+                outcome_stream.flush()
+                archive_offset=outcome_stream.tell()
             if not row["eligible"]: continue
             # Validation-only rank; train is a minimum quality gate; OOS never selects.
             score=(validation["median"],validation["win_rate"],validation["samples"])
             item=(score,evaluated,row)
             if len(best)<top_k: heapq.heappush(best,item)
             elif score>best[0][0]: heapq.heapreplace(best,item)
-        outcome_stream.flush(); outcome_stream.close()
+        outcome_stream.flush(); archive_offset=outcome_stream.tell(); outcome_stream.close()
         ranked=[x[2] for x in sorted(best,key=lambda x:(x[0],-x[1]),reverse=True)]
         # Turn finalists into signals and run the same structural SL/TP PnL engine.
         completed=resume.get("finalists",[]) if resume else []
