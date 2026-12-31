@@ -99,19 +99,26 @@ def _event_sets(frame: pd.DataFrame) -> dict[str, dict[str, pd.Series]]:
     ema20 = close.ewm(span=20, adjust=False, min_periods=20).mean()
     ema50 = close.ewm(span=50, adjust=False, min_periods=50).mean()
     atr14 = tr.ewm(alpha=1/14, adjust=False, min_periods=14).mean()
-    events["trend_ema50_slope"] = {
-        "BUY": (close > ema50) & (ema50 > ema50.shift(5)),
-        "SELL": (close < ema50) & (ema50 < ema50.shift(5)),
-    }
-    events["structure_break_20"] = {
-        "BUY": close > prev_high, "SELL": close < prev_low,
-    }
-    near_support = (close - prev_low).abs() <= atr14 * 0.35
-    near_resistance = (prev_high - close).abs() <= atr14 * 0.35
-    events["support_resistance_rejection"] = {
-        "BUY": near_support & (close > frame["open"]),
-        "SELL": near_resistance & (close < frame["open"]),
-    }
+    for trend_period in (20, 34, 50, 100, 200):
+        trend_ema = close.ewm(span=trend_period, adjust=False, min_periods=trend_period).mean()
+        slope_bars = max(3, trend_period//10)
+        events[f"trend_ema_{trend_period}"] = {
+            "BUY": (close > trend_ema) & (trend_ema > trend_ema.shift(slope_bars)),
+            "SELL": (close < trend_ema) & (trend_ema < trend_ema.shift(slope_bars)),
+        }
+    for structure_n in (10, 20, 30, 50, 100):
+        prior_high = high.shift(1).rolling(structure_n, min_periods=structure_n).max()
+        prior_low = low.shift(1).rolling(structure_n, min_periods=structure_n).min()
+        events[f"structure_break_{structure_n}"] = {
+            "BUY": close > prior_high, "SELL": close < prior_low,
+        }
+        for tolerance in (0.2, 0.35, 0.5, 0.75):
+            near_support = (close - prior_low).abs() <= atr14 * tolerance
+            near_resistance = (prior_high - close).abs() <= atr14 * tolerance
+            events[f"support_resistance_rejection_{structure_n}_{int(tolerance*100)}"] = {
+                "BUY": near_support & (close > frame["open"]),
+                "SELL": near_resistance & (close < frame["open"]),
+            }
     for pivot_n in (1, 5, 10, 20):
         ph = high.shift(1).rolling(pivot_n, min_periods=pivot_n).max()
         pl = low.shift(1).rolling(pivot_n, min_periods=pivot_n).min()
@@ -170,19 +177,19 @@ def _event_sets(frame: pd.DataFrame) -> dict[str, dict[str, pd.Series]]:
                 "SELL": (close < sell_level) & (close.shift(1) >= sell_level.shift(1)),
             }
     # Fibonacci-fan trend proxy: causal rolling regression slope bands; not a manually anchored fan drawing.
-    x = np.arange(20, dtype=float)
-    x_centered = x - x.mean()
-    def rolling_slope(values):
-        y = np.asarray(values, dtype=float)
-        return float(np.dot(x_centered, y - y.mean()) / np.dot(x_centered, x_centered))
-    slope = close.rolling(20, min_periods=20).apply(rolling_slope, raw=True)
-    fan_mid = close.shift(1)
-    fan_one = fan_mid + slope * (20 / 3)
-    fan_two = fan_mid + slope * (40 / 3)
-    events["fib_fan_slope_alignment"] = {
-        "BUY": (slope > 0) & (close > fan_one),
-        "SELL": (slope < 0) & (close < fan_one),
-    }
+    for fan_n in (10, 20, 30, 50):
+        x = np.arange(fan_n, dtype=float)
+        x_centered = x - x.mean()
+        def rolling_slope(values):
+            y = np.asarray(values, dtype=float)
+            return float(np.dot(x_centered, y-y.mean()) / np.dot(x_centered,x_centered))
+        slope = close.rolling(fan_n, min_periods=fan_n).apply(rolling_slope, raw=True)
+        fan_mid = close.shift(1)
+        fan_one = fan_mid + slope * (fan_n/3)
+        events[f"fib_fan_slope_{fan_n}"] = {
+            "BUY": (slope > 0) & (close > fan_one),
+            "SELL": (slope < 0) & (close < fan_one),
+        }
 
     events.update(pattern_event_sets(frame))
     return events
