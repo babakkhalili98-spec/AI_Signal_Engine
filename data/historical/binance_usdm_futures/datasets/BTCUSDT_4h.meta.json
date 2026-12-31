@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "source": "Binance USD-M Futures Kline API",
+  "symbol": "BTCUSDT",
+  "market": "USD-M perpetual futures",
+  "interval": "4h",
+  "timezone": "UTC",
+  "year": 2026,
+  "candle_count": 2190,
+  "first_open_time_utc": "2026-01-01T00:00:00Z",
+  "last_open_time_utc": "2026-12-31T20:00:00Z",
+  "last_close_time_utc": "2026-12-31T23:59:59.999Z",
+  "expected_interval_seconds": 14400,
+  "missing_intervals": 0,
+  "duplicate_open_times": 0,
+  "columns": [
+    "timestamp_epoch_seconds",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume"
+  ],
+  "validation": "2190 unique 4h candles; exact 14400-second spacing; first and last timestamps match full UTC calendar year",
+  "research_only": true
+}
