@@ -98,23 +98,17 @@ def simulate_cross_portfolio(frame, signals, *, initial_equity=100_000.0,
         marked=balance+floating
         peak=max(peak,marked)
         if peak>0: max_dd=max(max_dd,(peak-marked)/peak)
-    # Close remaining positions at last available close; explicit data-end exit.
-    last=data.iloc[-1]
-    for p in open_positions:
-        px=float(last.close)
-        gross=p["notional"]*((px-p["entry"])/p["entry"] if p["direction"]=="BUY" else (p["entry"]-px)/p["entry"])
-        fee=p["notional"]*(px/p["entry"])*fee_per_side
-        net=gross-fee
-        balance += net
-        trades.append({**p,"exit_index":len(data)-1,"exit_time":last.timestamp,
-            "exit_price":px,"gross_pnl":gross,"exit_fee":fee,"net_pnl":net,
-            "exit_reason":"END_OF_DATA","ambiguous_intrabar":False})
+    # Positions still open are censored; do not fabricate a TP/SL exit.
+    # Report mark-to-market equity separately from realized PnL.
+    open_at_end=list(open_positions)
+    last=float(data.iloc[-1].close)
+    unrealized_end=sum(p["notional"]*((last-p["entry"])/p["entry"] if p["direction"]=="BUY" else (p["entry"]-last)/p["entry"]) for p in open_positions)
     wins=sum(t["net_pnl"]>0 for t in trades)
     losses=sum(t["net_pnl"]<0 for t in trades)
     gross_profit=sum(max(0,t["gross_pnl"]) for t in trades)
     gross_loss=sum(max(0,-t["gross_pnl"]) for t in trades)
     fees=sum(t["entry_fee"]+t["exit_fee"] for t in trades)
-    return {"status":"DONE","initial_equity":initial_equity,"final_equity":balance,
+    return {"status":"DONE","initial_equity":initial_equity,"final_equity":balance,"open_at_end":open_at_end,"unrealized_pnl_at_end":unrealized_end,
         "net_pnl":balance-initial_equity,"return_pct":100*(balance/initial_equity-1),
         "max_drawdown_pct":100*max_dd,"trades":trades,"rejected":rejected,
         "trade_count":len(trades),"wins":wins,"losses":losses,
