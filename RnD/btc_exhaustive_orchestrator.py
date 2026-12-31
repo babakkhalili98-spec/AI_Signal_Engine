@@ -82,7 +82,8 @@ def run_year(root, output, start, end, year, symbol="BTCUSDT",
                 manifest["scopes"][key] = {"status": "DONE", "output": path.name,
                                            "resumed": True}
                 continue
-            result = run_scope(frame, symbol, timeframe, direction, top_k=100, max_age=3)
+            result = run_scope(frame, symbol, timeframe, direction, top_k=100, max_age=3,
+                               checkpoint_path=path.with_suffix(".horizons.json.gz"))
             if result.get("status") != "DONE":
                 raise RuntimeError(f"{year} {key} did not complete: {result}")
             temp = path.with_suffix(path.suffix + ".partial")
