@@ -20,7 +20,7 @@ from RnD.research_sizing_grid import yearly_sizing
 from RnD.variant_combinations import apply_causal_age, iter_variant_search, variant_combination_count
 
 HORIZONS=("TP_SL",)
-EXIT_POLICY_VERSION="STRUCTURAL_TP_SL_VARIANT_V2"
+EXIT_POLICY_VERSION="STRUCTURAL_TP_SL_VARIANT_V3"
 MIN_SPLIT_EVENTS=30
 
 def _family_variant_masks(frame,direction,events):
@@ -55,7 +55,7 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
     archive_offset=0
     if checkpoint:
         fingerprint=hashlib.sha256(pd.util.hash_pandas_object(frame,index=False).values.tobytes()
-            + repr((symbol,timeframe,direction,top_k,max_age,HORIZONS,EXIT_POLICY_VERSION,"VARIANT_ENUMERATION_V2")).encode()).hexdigest()
+            + repr((symbol,timeframe,direction,top_k,max_age,HORIZONS,EXIT_POLICY_VERSION,"VARIANT_ENUMERATION_V3")).encode()).hexdigest()
         if checkpoint.exists():
             try:
                 with gzip.open(checkpoint,"rt",encoding="utf-8") as stream:
