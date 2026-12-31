@@ -1,7 +1,7 @@
-"""Exhaustive family-level candidate evaluation for one symbol/timeframe/direction scope.
+"""Exhaustive variant-level candidate evaluation for one research scope.
 
-This is deliberately streaming: 2,669,160 family combinations are not materialized.
-Validation ranks candidates; OOS is report-only. PnL is simulated only for finalists.
+Family and parameter combinations are streamed lazily; every outcome is archived.
+Validation ranks finalists; OOS is report-only. PnL is replayed only for finalists.
 """
 from __future__ import annotations
 import argparse, gzip, heapq, json, hashlib
@@ -274,7 +274,8 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
                 row["oos_portfolio_report_only"]=None
             persist({"horizon":horizon,"evaluated":evaluated,"best":best,
                      "finalists":ranked[:row_index+1]})
-        results[str(horizon)]={"exit_policy":EXIT_POLICY_VERSION,"evaluated_combinations":evaluated,
+        results[str(horizon)]={"exit_policy":EXIT_POLICY_VERSION,"evaluated_variant_combinations":evaluated,
+            "expected_variant_combinations":exact_variant_total,
             "eligible_finalists":len(ranked),"top_candidates":ranked,
             "selection":"TRAIN_GATE_AND_VALIDATION_RANK_ONLY; OOS_REPORT_ONLY"}
         persist()
@@ -287,8 +288,6 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
                 main=MAIN_FAMILIES,helpers=helpers),
             "variant_level_combinations_available":exact_variant_total,
             "all_outcomes_archive":str(outcome_path),
-            "all_outcomes_archive":str(outcome_path),
-            "variant_level_combinations_available":exact_variant_total,
             "helper_families_available":helpers,"results":results,
             "exit_policy":EXIT_POLICY_VERSION,"accounting":"STRUCTURAL_TP_SL; FEES_INCLUDED; LIQUIDATION_NOT_MODELLED","research_only":True}
 
