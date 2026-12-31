@@ -82,9 +82,8 @@ def simulate_portfolio(frame, signals, *, initial_equity=100_000.0,
                 exit_i, exit_price, exit_reason = j, levels["tp"], "TP"
                 break
         if exit_i is None:
-            exit_i = len(data)-1
-            exit_price = float(data.iloc[exit_i]["close"])
-            exit_reason = "END_OF_DATA"
+            rejected.append({"index": i, "reason": "OPEN_AT_END_OF_DATA"})
+            continue
         signed_return = (exit_price-entry)/entry if direction=="BUY" else (entry-exit_price)/entry
         # Fee charged on entry and exit notional (price changes on exit).
         fee_fraction = fee_per_side * (1 + exit_price / entry)
