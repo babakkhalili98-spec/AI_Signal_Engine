@@ -165,17 +165,20 @@ def _event_sets(frame: pd.DataFrame) -> dict[str, dict[str, pd.Series]]:
         swing_high = high.shift(1).rolling(swing_n, min_periods=max(20, swing_n//3)).max()
         swing_low = low.shift(1).rolling(swing_n, min_periods=max(20, swing_n//3)).min()
         span = (swing_high - swing_low).replace(0, np.nan)
-        for level in (0.236, 0.382, 0.5, 0.618, 0.786, 0.888):
+        retracement_levels = (0.236, 0.382, 0.5, 0.618, 0.786, 0.888, 1.0)
+        extension_levels = (1.272, 1.44, 1.618)
+        for level in (*retracement_levels, *extension_levels):
             tag = str(int(level*1000))
             buy_level, sell_level = swing_high-span*level, swing_low+span*level
             events[f"fibonacci_swing_{swing_n}_{tag}"] = {
                 "BUY": (close > buy_level) & (close.shift(1) <= buy_level.shift(1)),
                 "SELL": (close < sell_level) & (close.shift(1) >= sell_level.shift(1)),
             }
-            events[f"fib_retracement_{swing_n}_{tag}"] = {
-                "BUY": (close > buy_level) & (close.shift(1) <= buy_level.shift(1)),
-                "SELL": (close < sell_level) & (close.shift(1) >= sell_level.shift(1)),
-            }
+            if level <= 1.0:
+                events[f"fib_retracement_{swing_n}_{tag}"] = {
+                    "BUY": (close > buy_level) & (close.shift(1) <= buy_level.shift(1)),
+                    "SELL": (close < sell_level) & (close.shift(1) >= sell_level.shift(1)),
+                }
     # Fibonacci-fan trend proxy: causal rolling regression slope bands; not a manually anchored fan drawing.
     for fan_n in (10, 20, 30, 50):
         x = np.arange(fan_n, dtype=float)
