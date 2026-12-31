@@ -46,6 +46,7 @@ def helper_masks(frame):
     close, high, low, volume = (
         frame["close"], frame["high"], frame["low"], frame["volume"]
     )
+    typical = (high + low + close) / 3
     vol_mean = volume.rolling(20, min_periods=20).mean()
     volume_ratio = volume / vol_mean.replace(0, np.nan)
 
@@ -83,12 +84,12 @@ def helper_masks(frame):
     for period in (5, 9, 14, 21, 30):
         ema = close.ewm(span=period, adjust=False, min_periods=period).mean()
         slope = ema.pct_change(max(2, period//5))
-        variants[f"ema{period}_uptrend"] = (close > ema) & (slope > 0)
-        variants[f"ema{period}_downtrend"] = (close < ema) & (slope < 0)
+        variants[f"ema_{period}_uptrend"] = (close > ema) & (slope > 0)
+        variants[f"ema_{period}_downtrend"] = (close < ema) & (slope < 0)
     for period in (10, 20, 30, 50):
         sma = close.rolling(period, min_periods=period).mean()
-        variants[f"sma{period}_uptrend"] = (close > sma) & (sma > sma.shift(3))
-        variants[f"sma{period}_downtrend"] = (close < sma) & (sma < sma.shift(3))
+        variants[f"sma_{period}_uptrend"] = (close > sma) & (sma > sma.shift(3))
+        variants[f"sma_{period}_downtrend"] = (close < sma) & (sma < sma.shift(3))
     for period in (7, 10, 14, 20, 28):
         up, down = high.diff(), -low.diff()
         plus_dm = up.where((up > down) & (up > 0), 0.0)
