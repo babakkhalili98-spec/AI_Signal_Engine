@@ -17,7 +17,7 @@ from RnD.structural_portfolio_simulator import simulate_portfolio, _utc
 from RnD.cross_margin_portfolio_simulator import simulate_cross_portfolio
 from RnD.research_risk_policy import MARGIN_FRACTIONS, LEVERAGES
 from RnD.research_sizing_grid import yearly_sizing
-from RnD.variant_combinations import apply_causal_age, iter_variant_candidates, variant_combination_count
+from RnD.variant_combinations import apply_causal_age, iter_variant_search, variant_combination_count
 
 HORIZONS=("TP_SL",)
 EXIT_POLICY_VERSION="STRUCTURAL_TP_SL_VARIANT_V2"
@@ -162,62 +162,85 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
         # See structural exit index tracking below.
         best=[]
         evaluated=0
+        pruned_combinations=0
         resume=progress if progress and progress.get("horizon")==horizon else None
         if resume:
             evaluated=resume["evaluated"]
+            pruned_combinations=resume.get("pruned_combinations",0)
             best=[(tuple(x[0]),x[1],x[2]) for x in resume["best"]]
             heapq.heapify(best)
         skip=evaluated
-        # The complete requested catalogue count is exact; only helpers with
-        # implemented directional masks can participate in a given scope.
-        import itertools
+        train_completed_mask=np.zeros(n,dtype=bool)
+        train_completed_mask[:a]=np.isfinite(returns[:a]) & (exit_indices[:a]<a)
+        validation_completed_mask=np.zeros(n,dtype=bool)
+        validation_completed_mask[a:b]=np.isfinite(returns[a:b]) & (exit_indices[a:b]<b)
         family_sets=iter_exhaustive_family_combinations(main=MAIN_FAMILIES,helpers=helpers)
         exact_variant_total=variant_combination_count(family_sets,family_variants)
         family_sets=iter_exhaustive_family_combinations(main=MAIN_FAMILIES,helpers=helpers)
-        variant_candidates=iter_variant_candidates(family_sets,family_variants,length=n)
+        variant_search=iter_variant_search(
+            family_sets,family_variants,length=n,
+            train_mask=train_completed_mask,
+            validation_mask=validation_completed_mask,
+            min_events=MIN_SPLIT_EVENTS,
+        )
         outcome_stream=outcome_path.open("a+",encoding="utf-8")
         outcome_stream.truncate(archive_offset)
         outcome_stream.seek(0,2)
-        for candidate in variant_candidates:
-            main_set,helper_set=candidate["main_families"],candidate["helper_families"]
+        last_checkpoint=evaluated
+        for candidate in variant_search:
+            weight=(candidate["pruned_descendant_count"]
+                    if candidate["kind"]=="PRUNED_BRANCH" else 1)
             if skip:
-                skip-=1
+                if skip < weight:
+                    raise RuntimeError("checkpoint ended inside an atomic pruned branch")
+                skip-=weight
                 continue
-            if evaluated and evaluated % 10000 == 0:
-                outcome_stream.flush()
-                archive_offset=outcome_stream.tell()
-                persist({"horizon":horizon,"evaluated":evaluated,"best":best})
-                print(f"CHECKPOINT_COMBINATIONS {horizon} {evaluated}",flush=True)
-            mask=candidate["mask"]
-            train=_metrics(mask & (exit_indices<a),returns,0,a)
-            validation=_metrics(mask & (exit_indices<b),returns,a,b)
-            oos=_metrics(mask & (exit_indices<n),returns,b,n)
-            evaluated+=1
-            row={"main_families":list(main_set),"helper_families":list(helper_set),
-                 "variant_ids":candidate["variant_ids"],
-                 "main_count":len(main_set),"helper_count":len(helper_set),
-                 "train":train,"validation":validation,"oos_report_only":oos,
-                 "completed_trade_count":int(np.sum(mask & np.isfinite(returns))),
-                 "open_at_end_count":int(np.sum(mask & open_at_end_mask)),
-                 "no_retest_count":int(np.sum(mask & no_retest_mask)),
-                 "no_valid_structural_exit_count":int(np.sum(mask & no_valid_exit_mask)),
-                 "eligible":False,"rejection_reason":None}
-            if min(train["samples"],validation["samples"])<MIN_SPLIT_EVENTS:
-                row["rejection_reason"]="INSUFFICIENT_TRAIN_OR_VALIDATION_EVENTS"
-            elif train["median"] is None or validation["median"] is None:
-                row["rejection_reason"]="NO_COMPLETED_STRUCTURAL_EXITS"
+            if candidate["kind"]=="PRUNED_BRANCH":
+                evaluated+=weight
+                pruned_combinations+=weight
+                archive_row={
+                    "record_type":"PRUNED_BRANCH",
+                    "main_families":list(candidate["main_families"]),
+                    "helper_families":list(candidate["helper_families"]),
+                    "variant_prefix":candidate["variant_prefix"],
+                    "pruned_descendant_count":weight,
+                    "train_completed_upper_bound":candidate["train_completed_upper_bound"],
+                    "validation_completed_upper_bound":candidate["validation_completed_upper_bound"],
+                    "reason":candidate["reason"],
+                }
+                outcome_stream.write(json.dumps(archive_row,allow_nan=False,separators=(",",":"))+"\\n")
             else:
-                row["eligible"]=True
-            outcome_stream.write(json.dumps(row,allow_nan=False,separators=(",",":"))+"\n")
-            if evaluated % 1000 == 0:
+                main_set,helper_set=candidate["main_families"],candidate["helper_families"]
+                mask=candidate["mask"]
+                train=_metrics(mask & (exit_indices<a),returns,0,a)
+                validation=_metrics(mask & (exit_indices<b),returns,a,b)
+                oos=_metrics(mask & (exit_indices<n),returns,b,n)
+                evaluated+=1
+                row={"record_type":"CANDIDATE","main_families":list(main_set),
+                     "helper_families":list(helper_set),"variant_ids":candidate["variant_ids"],
+                     "main_count":len(main_set),"helper_count":len(helper_set),
+                     "train":train,"validation":validation,"oos_report_only":oos,
+                     "completed_trade_count":int(np.sum(mask & np.isfinite(returns))),
+                     "open_at_end_count":int(np.sum(mask & open_at_end_mask)),
+                     "no_retest_count":int(np.sum(mask & no_retest_mask)),
+                     "no_valid_structural_exit_count":int(np.sum(mask & no_valid_exit_mask)),
+                     "eligible":True,"rejection_reason":None}
+                outcome_stream.write(json.dumps(row,allow_nan=False,separators=(",",":"))+"\\n")
+                score=(validation["median"],validation["win_rate"],validation["samples"])
+                item=(score,evaluated,row)
+                if len(best)<top_k: heapq.heappush(best,item)
+                elif score>best[0][0]: heapq.heapreplace(best,item)
+            if evaluated-last_checkpoint>=10000:
                 outcome_stream.flush()
                 archive_offset=outcome_stream.tell()
-            if not row["eligible"]: continue
-            # Validation-only rank; train is a minimum quality gate; OOS never selects.
-            score=(validation["median"],validation["win_rate"],validation["samples"])
-            item=(score,evaluated,row)
-            if len(best)<top_k: heapq.heappush(best,item)
-            elif score>best[0][0]: heapq.heapreplace(best,item)
+                persist({"horizon":horizon,"evaluated":evaluated,
+                         "pruned_combinations":pruned_combinations,"best":best})
+                last_checkpoint=evaluated
+                print(f"CHECKPOINT_COMBINATIONS {horizon} {evaluated} / {exact_variant_total}",flush=True)
+        if skip:
+            raise RuntimeError(f"checkpoint progress exceeds deterministic search stream by {skip} combinations")
+        if evaluated!=exact_variant_total:
+            raise RuntimeError(f"variant enumeration mismatch: accounted={evaluated}, expected={exact_variant_total}")
         outcome_stream.flush(); archive_offset=outcome_stream.tell(); outcome_stream.close()
         ranked=[x[2] for x in sorted(best,key=lambda x:(x[0],-x[1]),reverse=True)]
         # Turn finalists into signals and run the same structural SL/TP PnL engine.
@@ -277,6 +300,8 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
                      "finalists":ranked[:row_index+1]})
         results[str(horizon)]={"exit_policy":EXIT_POLICY_VERSION,"evaluated_variant_combinations":evaluated,
             "expected_variant_combinations":exact_variant_total,
+            "pruned_combinations":pruned_combinations,
+            "individually_scored_combinations":evaluated-pruned_combinations,
             "eligible_finalists":len(ranked),"top_candidates":ranked,
             "selection":"TRAIN_GATE_AND_VALIDATION_RANK_ONLY; OOS_REPORT_ONLY"}
         persist()
@@ -288,6 +313,7 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
             "family_level_combinations_available":exhaustive_family_combination_count(
                 main=MAIN_FAMILIES,helpers=helpers),
             "variant_level_combinations_available":exact_variant_total,
+            "pruned_combinations":pruned_combinations,
             "all_outcomes_archive":str(outcome_path),
             "helper_families_available":helpers,"results":results,
             "exit_policy":EXIT_POLICY_VERSION,"accounting":"STRUCTURAL_TP_SL; FEES_INCLUDED; LIQUIDATION_NOT_MODELLED","research_only":True}
