@@ -18,7 +18,8 @@ from RnD.cross_margin_portfolio_simulator import simulate_cross_portfolio
 from RnD.research_risk_policy import MARGIN_FRACTIONS, LEVERAGES
 from RnD.research_sizing_grid import yearly_sizing
 
-HORIZONS=(3,6)
+HORIZONS=("TP_SL",)
+EXIT_POLICY_VERSION="STRUCTURAL_TP_SL_V1"
 MIN_SPLIT_EVENTS=30
 
 def _family_masks(frame,direction,events):
@@ -54,7 +55,7 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
     fingerprint=None
     if checkpoint:
         fingerprint=hashlib.sha256(pd.util.hash_pandas_object(frame,index=False).values.tobytes()
-            + repr((symbol,timeframe,direction,top_k,max_age,HORIZONS,1)).encode()).hexdigest()
+            + repr((symbol,timeframe,direction,top_k,max_age,HORIZONS,EXIT_POLICY_VERSION)).encode()).hexdigest()
         if checkpoint.exists():
             try:
                 with gzip.open(checkpoint,"rt",encoding="utf-8") as stream:
@@ -102,9 +103,36 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
             results[str(horizon)]=saved[str(horizon)]
             print(f"RESUME horizon={horizon}",flush=True)
             continue
-        raw=close[horizon:]/close[:-horizon]-1
-        returns=np.full(n,np.nan); returns[:-horizon]=raw
-        if direction=="SELL": returns=-returns
+        # Rank on actual structural exits, never fixed-bar returns.
+        # Unresolved positions are censored, not force-closed at data end.
+        returns=np.full(n,np.nan)
+        exit_indices=np.full(n,n,dtype=int)
+        from RnD.research_risk_policy import derive_structural_exit
+        opens=frame.open.to_numpy(float)
+        highs=frame.high.to_numpy(float); lows=frame.low.to_numpy(float)
+        # Restrict work to bars on which at least four main families and
+        # one helper could jointly produce a signal.
+        possible=np.zeros(n,dtype=int)
+        for fam in MAIN_FAMILIES: possible+=family_masks[fam]
+        helper_any=np.zeros(n,dtype=bool)
+        for fam in helpers: helper_any |= family_masks[fam]
+        for i in np.flatnonzero((possible>=4)&helper_any):
+            if i+1>=n: continue
+            entry=float(opens[i+1])
+            levels=derive_structural_exit(frame.iloc[max(0,i+1-120):i+1].to_dict("records"),entry,direction,method="SWING")
+            if levels is None: continue
+            sl,tp=levels["sl"],levels["tp"]
+            for j in range(i+1,n):
+                stop=lows[j]<=sl if direction=="BUY" else highs[j]>=sl
+                target=highs[j]>=tp if direction=="BUY" else lows[j]<=tp
+                if stop or target:
+                    exit_price=sl if stop else tp
+                    gross=(exit_price-entry)/entry if direction=="BUY" else (entry-exit_price)/entry
+                    returns[i]=gross-0.001*(1+exit_price/entry)
+                    exit_indices[i]=j
+                    break
+        # Split boundaries must not leak exits into later partitions.
+        # See structural exit index tracking below.
         best=[]
         evaluated=0
         resume=progress if progress and progress.get("horizon")==horizon else None
@@ -128,9 +156,9 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
             mask=np.ones(n,dtype=bool)
             for fam in main_set: mask &= family_masks[fam]
             for fam in helper_set: mask &= family_masks[fam]
-            train=_metrics(mask,returns,0,max(0,a-horizon))
-            validation=_metrics(mask,returns,a,max(a,b-horizon))
-            oos=_metrics(mask,returns,b,max(b,n-horizon))
+            train=_metrics(mask & (exit_indices<a),returns,0,a)
+            validation=_metrics(mask & (exit_indices<b),returns,a,b)
+            oos=_metrics(mask & (exit_indices<n),returns,b,n)
             evaluated+=1
             if min(train["samples"],validation["samples"])<MIN_SPLIT_EVENTS: continue
             if train["median"] is None or validation["median"] is None: continue
@@ -155,7 +183,7 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
             signals=[{"index":int(i),"direction":direction}
                      for i in np.flatnonzero(mask[:n-1])]
             row["structural_portfolios"]={}
-            for method in ("SWING","PIVOT","RANGE","FIB","CONFLUENCE"):
+            for method in ("SWING",):
                 portfolio=simulate_portfolio(frame,signals,exit_method=method,fee_per_side=0.001,
                     finer_candles=finer_frame, bar_seconds=TIMEFRAME_SECONDS[timeframe],
                     finer_seconds=TIMEFRAME_SECONDS[finer_timeframe] if finer_frame is not None else None)
@@ -204,7 +232,7 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
                 row["oos_portfolio_report_only"]=None
             persist({"horizon":horizon,"evaluated":evaluated,"best":best,
                      "finalists":ranked[:row_index+1]})
-        results[str(horizon)]={"evaluated_combinations":evaluated,
+        results[str(horizon)]={"exit_policy":EXIT_POLICY_VERSION,"evaluated_combinations":evaluated,
             "eligible_finalists":len(ranked),"top_candidates":ranked,
             "selection":"TRAIN_GATE_AND_VALIDATION_RANK_ONLY; OOS_REPORT_ONLY"}
         persist()
@@ -216,7 +244,7 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
             "family_level_combinations_available":exhaustive_family_combination_count(
                 main=MAIN_FAMILIES,helpers=helpers),
             "helper_families_available":helpers,"results":results,
-            "accounting":"CONCURRENT_CROSS_MARGIN_GRID_42_SCENARIOS; FEES_INCLUDED; LIQUIDATION_NOT_MODELLED","research_only":True}
+            "exit_policy":EXIT_POLICY_VERSION,"accounting":"STRUCTURAL_TP_SL; FEES_INCLUDED; LIQUIDATION_NOT_MODELLED","research_only":True}
 
 def main():
     p=argparse.ArgumentParser()
