@@ -97,6 +97,7 @@ jobs:
           fi
 
       - name: Run one annual crypto research segment
+        timeout-minutes: 320
         if: ${{ inputs.eligible }}
         run: |
           python -m RnD.btc_exhaustive_orchestrator \
