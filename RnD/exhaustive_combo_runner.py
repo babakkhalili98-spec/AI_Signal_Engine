@@ -81,8 +81,10 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
     if missing: return {"status":"MISSING_MAIN_FAMILY_EVENTS","missing":missing}
     helpers=[f for f in HELPER_FAMILIES if f in family_variants]
     family_variants=apply_causal_age(family_variants,max_age)
-    family_masks={fam:np.logical_or.reduce(list(variants.values()))
-                  for fam,variants in family_variants.items()}
+    # OR is used only as a safe upper-bound prefilter for possible event bars.
+    # Candidate masks below always use one exact variant per family and AND them.
+    family_activity_masks={fam:np.logical_or.reduce(list(variants.values()))
+                           for fam,variants in family_variants.items()}
     a,b=int(n*.6),int(n*.8)
     close=frame.close.to_numpy(float)
     results={}
@@ -112,9 +114,9 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
         # Restrict work to bars on which at least four main families and
         # one helper could jointly produce a signal.
         possible=np.zeros(n,dtype=int)
-        for fam in MAIN_FAMILIES: possible+=family_masks[fam]
+        for fam in MAIN_FAMILIES: possible+=family_activity_masks[fam]
         helper_any=np.zeros(n,dtype=bool)
-        for fam in helpers: helper_any |= family_masks[fam]
+        for fam in helpers: helper_any |= family_activity_masks[fam]
         for i in np.flatnonzero((possible>=4)&helper_any):
             signal_candle=frame.iloc[i]
             zone_low=min(float(signal_candle.open),float(signal_candle.close))
@@ -269,21 +271,39 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("--root",default="data/historical/binance_vision_100_all")
-    p.add_argument("--symbol",default="BTCUSDT")
-    p.add_argument("--timeframe",required=True)
-    p.add_argument("--direction",choices=("BUY","SELL"),required=True)
+    p.add_argument("--root",default="data/historical/binance_usdm_futures")
+    p.add_argument("--symbol",default="BTCUSDT",choices=("BTCUSDT",))
+    p.add_argument("--timeframe",default="4h",choices=("4h",))
+    p.add_argument("--direction",choices=("BUY","SELL","BOTH"),default="BOTH")
     p.add_argument("--output",default="data/research/unified/exhaustive")
     p.add_argument("--top-k",type=int,default=100)
-    p.add_argument("--finer-timeframe",choices=tuple(TIMEFRAME_SECONDS),default=None)
     args=p.parse_args()
     reader=CanonicalCandleReader(args.root,market="CRYPTO",asset_class="CRYPTO",provider="BINANCE_USDM_FUTURES")
-    frame=pd.DataFrame(reader.load_candles(args.symbol,args.timeframe,validate_gaps=True))
-    result=run_scope(frame,args.symbol,args.timeframe,args.direction,top_k=args.top_k)
+    raw=pd.DataFrame(reader.load_candles(args.symbol,"4h",validate_gaps=False))
+    if raw.empty:
+        raise RuntimeError("NO_BINANCE_USDM_FUTURES_CANDLES")
+    timestamps=pd.to_datetime(raw["timestamp"],unit="s",utc=True)
+    frame=raw[(timestamps >= "2026-01-01T00:00:00Z") &
+              (timestamps < "2027-01-01T00:00:00Z")].copy().reset_index(drop=True)
+    expected=365*24*60//240
+    if len(frame)!=expected:
+        raise RuntimeError(f"INCOMPLETE_2026_4H_COVERAGE: expected={expected}, actual={len(frame)}")
+    diffs=frame["timestamp"].diff().dropna()
+    if not diffs.eq(TIMEFRAME_SECONDS["4h"]).all():
+        raise RuntimeError("GAPPED_OR_MISALIGNED_2026_4H_COVERAGE")
     out=Path(args.output); out.mkdir(parents=True,exist_ok=True)
-    path=out/f"{args.symbol}_{args.timeframe}_{args.direction}.json.gz"
-    with gzip.open(path,"wt",encoding="utf-8") as stream: json.dump(result,stream,allow_nan=False)
-    print(json.dumps({"status":result["status"],"output":str(path),
-                      "family_level_combinations":result.get("family_level_combinations_available")},indent=2))
+    directions=("BUY","SELL") if args.direction=="BOTH" else (args.direction,)
+    summary=[]
+    for direction in directions:
+        checkpoint=out/f"{args.symbol}_4h_{direction}.checkpoint.json.gz"
+        result=run_scope(frame,args.symbol,"4h",direction,top_k=args.top_k,checkpoint_path=checkpoint)
+        path=out/f"{args.symbol}_4h_{direction}.json.gz"
+        with gzip.open(path,"wt",encoding="utf-8") as stream:
+            json.dump(result,stream,allow_nan=False)
+        summary.append({"direction":direction,"status":result["status"],"output":str(path),
+            "family_level_combinations":result.get("family_level_combinations_available"),
+            "variant_level_combinations":result.get("variant_level_combinations_available")})
+    print(json.dumps({"symbol":args.symbol,"timeframe":"4h","year":2026,
+        "data_provider":"BINANCE_USDM_FUTURES","results":summary},indent=2))
 
 if __name__=="__main__": main()
