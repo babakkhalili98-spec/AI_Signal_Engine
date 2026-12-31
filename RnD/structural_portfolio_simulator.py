@@ -14,10 +14,10 @@ def _utc(value):
 def simulate_portfolio(frame, signals, *, initial_equity=100_000.0,
                        lookback=120, buffer_atr=0.10, exit_method="SWING", fee_per_side=0.0,
                        finer_candles=None, bar_seconds=None, finer_seconds=None):
-    """signals: iterable of {'index': signal_bar_index, 'direction': BUY|SELL}.
-    Entry is next bar open; SL/TP levels use only bars through signal_bar_index.
-    Full-equity unleveraged spot exposure, one position at a time, no fees/slippage
-    (per approved research protocol). Ambiguous same-bar SL+TP resolves stop-first.
+    """Signals are confirmed indicator-alignment bars. Entry waits for a retest of
+    the signal candle's body zone and a directional confirmation candle. The
+    confirmation candle close is the entry; no next-open shortcut is used.
+    Structural levels use only completed candles before that entry.
     """
     import pandas as pd
     if initial_equity <= 0 or not isfinite(float(initial_equity)):
@@ -44,10 +44,27 @@ def simulate_portfolio(frame, signals, *, initial_equity=100_000.0,
         i, direction = int(signal["index"]), str(signal["direction"]).upper()
         if direction not in ("BUY", "SELL") or i < 0 or i + 1 >= len(data):
             rejected.append({"index": i, "reason": "INVALID_SIGNAL_OR_NO_ENTRY_BAR"}); continue
-        entry_i = i + 1
-        if entry_i < next_available:
+        search_start = i + 1
+        if search_start < next_available:
             rejected.append({"index": i, "reason": "POSITION_ALREADY_OPEN"}); continue
-        entry = float(data.iloc[entry_i]["open"])
+        signal_candle = data.iloc[i]
+        zone_low = min(float(signal_candle["open"]), float(signal_candle["close"]))
+        zone_high = max(float(signal_candle["open"]), float(signal_candle["close"]))
+        entry_i, entry = None, None
+        # Wait up to 12 bars for a genuine body-zone retest followed by a
+        # directional close. No forced entry if price never retests.
+        for candidate_i in range(search_start, min(len(data), i + 13)):
+            candle = data.iloc[candidate_i]
+            touched = float(candle["low"]) <= zone_high and float(candle["high"]) >= zone_low
+            confirmed = (float(candle["close"]) > float(candle["open"])
+                         if direction == "BUY"
+                         else float(candle["close"]) < float(candle["open"]))
+            if touched and confirmed:
+                entry_i = candidate_i
+                entry = float(candle["close"])
+                break
+        if entry_i is None:
+            rejected.append({"index": i, "reason": "NO_RETEST_PRICE_ACTION_CONFIRMATION"}); continue
         levels = derive_structural_exit(
             data.iloc[max(0, entry_i-lookback):entry_i].to_dict("records"),
             entry, direction, lookback=lookback, buffer_atr=buffer_atr, method=exit_method
@@ -116,5 +133,5 @@ def simulate_portfolio(frame, signals, *, initial_equity=100_000.0,
             "ambiguous_trades": sum(t["ambiguous_intrabar"] for t in trades),
             "returns": report, "accounting": "NET_WITH_CONFIGURED_FEES" if fee_per_side else "GROSS_FEE_EXCLUDED",
             "position_model": "100_PERCENT_EQUITY_SPOT_UNLEVERAGED",
-            "entry_rule": "NEXT_CANDLE_OPEN",
+            "entry_rule": "SIGNAL_BODY_ZONE_RETEST_AND_DIRECTIONAL_CLOSE",
             "same_bar_rule": "STOP_FIRST"}
