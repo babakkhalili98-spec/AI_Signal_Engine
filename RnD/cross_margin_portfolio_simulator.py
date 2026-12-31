@@ -11,14 +11,14 @@ from RnD.research_risk_policy import derive_structural_exit, MARGIN_FRACTIONS, L
 
 
 def simulate_cross_portfolio(frame, signals, *, initial_equity=100_000.0,
-        margin_fraction=0.05, leverage=5, max_concurrent_positions=7,
+        margin_fraction=0.05, leverage=5, max_concurrent_positions=None,
         lookback=120, buffer_atr=0.10, exit_method="SWING",
         fee_per_side=0.001):
     import pandas as pd
     if margin_fraction not in MARGIN_FRACTIONS or leverage not in LEVERAGES:
         raise ValueError("margin/leverage outside approved research grid")
-    if not isinstance(max_concurrent_positions, int) or not 1 <= max_concurrent_positions <= 7:
-        raise ValueError("max_concurrent_positions must be between 1 and 7")
+    if max_concurrent_positions is not None and (not isinstance(max_concurrent_positions, int) or max_concurrent_positions < 1):
+        raise ValueError("max_concurrent_positions must be None (unlimited) or a positive integer")
     if not isfinite(float(initial_equity)) or initial_equity <= 0:
         raise ValueError("initial_equity must be positive and finite")
     if not 0 <= fee_per_side < 1:
@@ -65,7 +65,7 @@ def simulate_cross_portfolio(frame, signals, *, initial_equity=100_000.0,
         open_positions=survivors
         # Enter at this candle's open, using only candles strictly before it.
         for direction in pending.get(i,[]):
-            if len(open_positions)>=max_concurrent_positions:
+            if max_concurrent_positions is not None and len(open_positions)>=max_concurrent_positions:
                 rejected.append({"index":i,"reason":"MAX_CONCURRENT_POSITIONS"}); continue
             entry=float(bar.open)
             history=data.iloc[max(0,i-lookback):i].to_dict("records")
@@ -134,6 +134,7 @@ def simulate_cross_portfolio(frame, signals, *, initial_equity=100_000.0,
         "gross_profit":gross_profit,"gross_loss":gross_loss,"fees":fees,
         "margin_fraction":margin_fraction,"leverage":leverage,
         "max_concurrent_positions":max_concurrent_positions,
+        "overlap_policy":"UNLIMITED_UNLESS_EXPLICIT_CAP",
         "observed_max_open_positions":max_open,"peak_used_margin":used_margin_peak,
         "margin_model":"SHARED_CROSS_EQUITY_APPROXIMATION",
         "liquidation":"NOT_MODELLED","funding":"NOT_MODELLED",
