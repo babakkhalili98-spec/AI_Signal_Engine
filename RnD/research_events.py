@@ -35,7 +35,7 @@ def _event_sets(frame: pd.DataFrame) -> dict[str, dict[str, pd.Series]]:
             "SELL": (f < s) & (f.shift(1) >= s.shift(1)),
         }
 
-    for period in (7, 9, 14, 18, 21, 28):
+    for period in (5, 7, 9, 14, 18, 21, 28, 30):
         delta = close.diff()
         gain = delta.clip(lower=0).ewm(alpha=1/period, adjust=False, min_periods=period).mean()
         loss = (-delta.clip(upper=0)).ewm(alpha=1/period, adjust=False, min_periods=period).mean()
@@ -43,8 +43,10 @@ def _event_sets(frame: pd.DataFrame) -> dict[str, dict[str, pd.Series]]:
         rsi = 100 - 100/(1+rs)
         rsi = rsi.mask((loss == 0) & (gain > 0), 100.0)
         rsi = rsi.mask((loss == 0) & (gain == 0), 50.0)
-        events[f"rsi_{period}_oversold_30"] = {"BUY": rsi < 30, "SELL": pd.Series(False, index=frame.index)}
-        events[f"rsi_{period}_overbought_70"] = {"BUY": pd.Series(False, index=frame.index), "SELL": rsi > 70}
+        for threshold in (20, 25, 30, 35):
+            events[f"rsi_{period}_oversold_{threshold}"] = {"BUY": rsi < threshold, "SELL": pd.Series(False, index=frame.index)}
+        for threshold in (65, 70, 75, 80):
+            events[f"rsi_{period}_overbought_{threshold}"] = {"BUY": pd.Series(False, index=frame.index), "SELL": rsi > threshold}
         events[f"rsi_{period}_bull_momentum_50"] = {"BUY": (rsi > 50) & (rsi.shift(1) <= 50), "SELL": pd.Series(False, index=frame.index)}
         events[f"rsi_{period}_bear_momentum_50"] = {"BUY": pd.Series(False, index=frame.index), "SELL": (rsi < 50) & (rsi.shift(1) >= 50)}
 
