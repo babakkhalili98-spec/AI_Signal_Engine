@@ -108,6 +108,10 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
         # Unresolved positions are censored, not force-closed at data end.
         returns=np.full(n,np.nan)
         exit_indices=np.full(n,n,dtype=int)
+        entry_indices=np.full(n,-1,dtype=int)
+        open_at_end_mask=np.zeros(n,dtype=bool)
+        no_retest_mask=np.zeros(n,dtype=bool)
+        no_valid_exit_mask=np.zeros(n,dtype=bool)
         from RnD.research_risk_policy import derive_structural_exit
         opens=frame.open.to_numpy(float)
         highs=frame.high.to_numpy(float); lows=frame.low.to_numpy(float)
@@ -131,9 +135,14 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
                     entry_i=candidate_i
                     entry=float(candle.close)
                     break
-            if entry_i is None: continue
+            if entry_i is None:
+                no_retest_mask[i]=True
+                continue
+            entry_indices[i]=entry_i
             levels=derive_structural_exit(frame.iloc[max(0,entry_i-120):entry_i].to_dict("records"),entry,direction,method="SWING")
-            if levels is None: continue
+            if levels is None:
+                no_valid_exit_mask[i]=True
+                continue
             sl,tp=levels["sl"],levels["tp"]
             for j in range(entry_i,n):
                 stop=lows[j]<=sl if direction=="BUY" else highs[j]>=sl
@@ -144,6 +153,8 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
                     returns[i]=gross-0.001*(1+exit_price/entry)
                     exit_indices[i]=j
                     break
+            if exit_indices[i] == n:
+                open_at_end_mask[i]=True
         # Split boundaries must not leak exits into later partitions.
         # See structural exit index tracking below.
         best=[]
@@ -179,6 +190,10 @@ def run_scope(frame,symbol,timeframe,direction,*,top_k=100,max_age=3,finer_frame
                  "variant_ids":candidate["variant_ids"],
                  "main_count":len(main_set),"helper_count":len(helper_set),
                  "train":train,"validation":validation,"oos_report_only":oos,
+                 "completed_trade_count":int(np.sum(mask & np.isfinite(returns))),
+                 "open_at_end_count":int(np.sum(mask & open_at_end_mask)),
+                 "no_retest_count":int(np.sum(mask & no_retest_mask)),
+                 "no_valid_structural_exit_count":int(np.sum(mask & no_valid_exit_mask)),
                  "eligible":False,"rejection_reason":None}
             if min(train["samples"],validation["samples"])<MIN_SPLIT_EVENTS:
                 row["rejection_reason"]="INSUFFICIENT_TRAIN_OR_VALIDATION_EVENTS"
