@@ -20,23 +20,29 @@ def iter_exhaustive_family_combinations(main=MAIN_FAMILIES, helpers=HELPER_FAMIL
                     yield main_set, helper_set
 
 def combine_family_events(events, main_families, helper_families, family_for_event,
-                          direction, max_age):
-    """OR variants inside each family, then causal age-window AND across families."""
+                          direction, max_age, variant_selection=None):
+    """AND explicitly selected event variants; never OR-collapse a family.
+
+    variant_selection must map every selected family to one exact event name.
+    Each chosen event gets its own causal age window before cross-family AND.
+    """
     import pandas as pd
     if direction not in ("BUY", "SELL") or max_age < 0:
         raise ValueError("invalid direction or max_age")
-    grouped = {}
-    for name, sides in events.items():
-        fam = family_for_event(name)
-        grouped.setdefault(fam, []).append(sides[direction].fillna(False).astype(bool))
     required = list(main_families) + list(helper_families)
-    family_masks = {}
-    for fam in required:
-        variants = grouped.get(fam, [])
-        if not variants:
-            return pd.Series(False, index=next(iter(events.values()))[direction].index)
-        family_masks[fam] = pd.concat(variants, axis=1).any(axis=1)
+    if not isinstance(variant_selection, dict):
+        raise ValueError("variant_selection is required; family-level OR is prohibited")
+    if set(variant_selection) != set(required):
+        raise ValueError("variant_selection must name exactly one variant for every selected family")
+    by_name = {}
+    for name, sides in events.items():
+        by_name[name] = sides[direction].fillna(False).astype(bool)
     confirmations = []
-    for fam in required:
-        confirmations.append(family_masks[fam].rolling(max_age+1, min_periods=1).max().astype(bool))
+    for family in required:
+        name = variant_selection[family]
+        if name not in by_name or family_for_event(name) != family:
+            raise ValueError(f"unknown or mismatched event variant: {family}:{name}")
+        confirmations.append(
+            by_name[name].rolling(max_age + 1, min_periods=1).max().astype(bool)
+        )
     return pd.concat(confirmations, axis=1).all(axis=1)
