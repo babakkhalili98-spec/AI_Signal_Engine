@@ -1,0 +1,132 @@
+name: Crypto USD-M annual multi-family research
+
+on:
+  workflow_call:
+    inputs:
+      symbol:
+        description: "USD-M Futures symbol for this one asset-year segment"
+        required: true
+        type: string
+      eligible:
+        description: "Whether the USD-M audit approved this symbol-year segment"
+        required: true
+        type: boolean
+      year:
+        description: "Calendar-year segment"
+        required: true
+        type: string
+      timeframe:
+        required: true
+        type: string
+      direction:
+        required: true
+        type: string
+      code_ref:
+        description: "Research code branch or commit to check out"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  research:
+    name: ${{ inputs.symbol }} ${{ inputs.year }} ${{ inputs.timeframe }} ${{ inputs.direction }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        if: ${{ inputs.eligible }}
+        with:
+          ref: ${{ inputs.code_ref }}
+      - uses: actions/setup-python@v5
+        if: ${{ inputs.eligible }}
+        with:
+          python-version: "3.11"
+      - name: Install research dependencies
+        if: ${{ inputs.eligible }}
+        run: python -m pip install --disable-pip-version-check numpy pandas pytest requests
+
+      - name: Set annual UTC date range
+        if: ${{ inputs.eligible }}
+        id: dates
+        shell: bash
+        run: |
+          YEAR="${{ inputs.year }}"
+          echo "start=${YEAR}-01-01" >> "$GITHUB_OUTPUT"
+          if [ "$YEAR" = "2024" ]; then
+            echo "end=2025-01-01" >> "$GITHUB_OUTPUT"
+          elif [ "$YEAR" = "2025" ]; then
+            echo "end=2026-01-01" >> "$GITHUB_OUTPUT"
+          else
+            TODAY_UTC="$(date -u +%F)"
+            YEAR_END="2027-01-01"
+            if [[ "$TODAY_UTC" < "$YEAR_END" ]]; then
+              echo "end=$TODAY_UTC" >> "$GITHUB_OUTPUT"
+            else
+              echo "end=$YEAR_END" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
+      - name: Restore symbol-and-year-specific resumable state
+        if: ${{ inputs.eligible }}
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/historical/binance_usdm/${{ inputs.symbol }}/${{ inputs.year }}/
+            data/research/unified/exhaustive/${{ inputs.symbol }}/${{ inputs.year }}/
+          key: crypto-rnd-${{ inputs.symbol }}-${{ inputs.year }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.timeframe }}-${{ inputs.direction }}
+          restore-keys: |
+            crypto-rnd-${{ inputs.symbol }}-${{ inputs.year }}-
+
+      - name: Compile and verify
+        if: ${{ inputs.eligible }}
+        run: |
+          python -m py_compile RnD/btc_exhaustive_orchestrator.py RnD/exhaustive_combo_runner.py RnD/exhaustive_combination_search.py RnD/download_btc_history.py RnD/canonical_candle_reader.py RnD/research_catalog.py RnD/research_events.py RnD/structural_portfolio_simulator.py RnD/timestamp_contract.py RnD/timestamp_utils.py RnD/backtest_engine.py RnD/historical_signal_simulator.py RnD/experiment_result.py RnD/usdm_universe_audit.py
+          python -m pytest -q tests/test_structural_portfolio_simulator.py tests/test_canonical_candle_reader.py tests/test_timestamp_contract.py tests/test_timestamp_units.py tests/test_resampled_epoch_seconds.py tests/test_backtest_timestamp_contract.py tests/test_historical_timestamp_contract.py tests/test_usdm_universe_audit.py
+
+      - name: Download validated USD-M Futures candles
+        if: ${{ inputs.eligible }}
+        shell: bash
+        run: |
+          ROOT="data/historical/binance_usdm/${{ inputs.symbol }}/${{ inputs.year }}"
+          if [ ! -f "$ROOT/datasets/${{ inputs.symbol }}_15m.csv.gz" ]; then
+            python -m RnD.download_btc_history --start "${{ steps.dates.outputs.start }}" --end "${{ steps.dates.outputs.end }}" --output-root "$ROOT" --symbol "${{ inputs.symbol }}"
+          else
+            echo "Using cached year-specific candle dataset for ${{ inputs.symbol }}"
+          fi
+
+      - name: Run one annual crypto research segment
+        if: ${{ inputs.eligible }}
+        run: |
+          python -m RnD.btc_exhaustive_orchestrator \
+            --symbol "${{ inputs.symbol }}" \
+            --year "${{ inputs.year }}" \
+            --start "${{ steps.dates.outputs.start }}" \
+            --end "${{ steps.dates.outputs.end }}" \
+            --root "data/historical/binance_usdm/${{ inputs.symbol }}/${{ inputs.year }}" \
+            --output "data/research/unified/exhaustive/${{ inputs.symbol }}/${{ inputs.year }}" \
+            --timeframes "${{ inputs.timeframe }}" --directions "${{ inputs.direction }}"
+
+      - name: Save resumable state even after a failed segment
+        if: ${{ always() && inputs.eligible }}
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/historical/binance_usdm/${{ inputs.symbol }}/${{ inputs.year }}/
+            data/research/unified/exhaustive/${{ inputs.symbol }}/${{ inputs.year }}/
+          key: crypto-rnd-${{ inputs.symbol }}-${{ inputs.year }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.timeframe }}-${{ inputs.direction }}
+
+      - name: Record ineligible segment
+        if: ${{ !inputs.eligible }}
+        run: echo "::notice::Skipping ${{ inputs.symbol }} ${{ inputs.year }} because the USD-M listing or complete archive coverage audit did not approve it."
+      - name: Upload annual results and checkpoint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: crypto-scope-${{ inputs.symbol }}-${{ inputs.year }}-${{ inputs.timeframe }}-${{ inputs.direction }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: |
+            data/historical/binance_usdm/${{ inputs.symbol }}/${{ inputs.year }}/
+            data/research/unified/exhaustive/${{ inputs.symbol }}/${{ inputs.year }}/
+          if-no-files-found: warn
+          retention-days: 90
