@@ -1,4 +1,4 @@
-"""Return summaries for completed, non-overlapping trades (net or gross as supplied)."""
+"""Return summaries for completed trades; sequential compounding is not overlap-aware."""
 from collections import defaultdict
 from datetime import datetime
 from math import isfinite
