@@ -750,3 +750,22 @@ print("=" * 60)
 print(f"{ENGINE_NAME} Settings Loaded")
 print(f"Version : {ENGINE_VERSION}")
 print("=" * 60)
+
+# =========================================================
+# RESEARCH-ONLY TRADITIONAL MARKET INDICES
+# این فهرست صرفاً برای توسعه و R&D است؛ به اسکن عملیاتی، امتیازدهی،
+# تولید سیگنال یا DNA متصل نیست. فعال‌سازی فقط پس از بررسی پوشش داده و تأیید جداگانه مجاز است.
+RESEARCH_ONLY_TRADITIONAL_MARKET_INDICES = {
+    "RUSSELL_1000": {
+        "name": "Russell 1000",
+        "market": "US_EQUITIES",
+        "category": "BROAD_LARGE_CAP_EQUITY_INDEX",
+        "provider": None,
+        "provider_symbol": None,
+        "data_status": "NOT_CONFIGURED",
+        "research_only": True,
+        "enabled_for_live_scanning": False,
+        "affects_signal_score": False,
+        "affects_market_dna": False,
+    },
+}
