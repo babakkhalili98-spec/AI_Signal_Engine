@@ -1,0 +1,28 @@
+name: BTCUSDT daily R&D - 2024 to 2026
+
+on:
+  workflow_dispatch:
+    inputs:
+      year:
+        description: "Choose one independent year; start each year separately"
+        required: true
+        type: choice
+        options:
+          - "2024"
+          - "2025"
+          - "2026"
+        default: "2026"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: btcusdt-daily-rnd-dispatch-${{ inputs.year }}
+  cancel-in-progress: false
+
+jobs:
+  daily_research:
+    name: BTCUSDT ${{ inputs.year }} 1D BUY + SELL (R&D only)
+    uses: babakkhalili98-spec/AI_Signal_Engine/.github/workflows/btc-daily-rnd.yml@rnd/exhaustive-entry-confirmation
+    with:
+      year: ${{ inputs.year }}
