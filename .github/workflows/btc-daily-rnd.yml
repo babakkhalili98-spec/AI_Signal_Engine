@@ -12,6 +12,12 @@ on:
           - "2025"
           - "2026"
         default: "2026"
+  workflow_call:
+    inputs:
+      year:
+        description: "Run one independent UTC calendar year"
+        required: true
+        type: string
 
 permissions:
   contents: read
