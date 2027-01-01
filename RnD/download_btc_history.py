@@ -148,7 +148,10 @@ def download(start_text, end_text, output_root, symbol=DEFAULT_SYMBOL):
     manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
     tasks = list(periods(start_day, end_day))
-    for index, (kind, period) in enumerate(tasks, 1):
+    completed_archives = 0
+
+    def ingest_archive(kind, period):
+        nonlocal completed_archives
         url = archive_url(kind, period, symbol)
         response = session.get(url, timeout=90)
         response.raise_for_status()
@@ -160,9 +163,34 @@ def download(start_text, end_text, output_root, symbol=DEFAULT_SYMBOL):
         manifest["archive_files"].append({"kind": kind, "period": period,
                                           "url": url, "rows": len(rows),
                                           "rows_in_requested_range": len(in_range)})
+        completed_archives += 1
         manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-        print(f"Downloaded {index}/{len(tasks)} archives: {kind} {period}; "
-              f"rows_in_archive={len(rows):,}; rows_in_range={len(in_range):,}", flush=True)
+        print(f"Downloaded {completed_archives} archives (planned groups: {len(tasks)}): "
+              f"{kind} {period}; rows_in_archive={len(rows):,}; "
+              f"rows_in_range={len(in_range):,}", flush=True)
+
+    for kind, period in tasks:
+        if kind != "monthly":
+            ingest_archive(kind, period)
+            continue
+
+        try:
+            ingest_archive(kind, period)
+        except requests.HTTPError as exc:
+            if exc.response is None or exc.response.status_code != 404:
+                raise
+            # Binance Vision may publish the completed month's daily files before
+            # its consolidated monthly ZIP. Fall back to daily archives only for
+            # that missing monthly ZIP; all candles still pass the same coverage check.
+            month_start = date.fromisoformat(f"{period}-01")
+            next_month = date(month_start.year + (month_start.month == 12),
+                              1 if month_start.month == 12 else month_start.month + 1, 1)
+            print(f"Monthly archive {period} is not published (404); "
+                  "trying official daily archives for that month.", flush=True)
+            day = max(month_start, start_day)
+            while day < min(next_month, end_day):
+                ingest_archive("daily", day.isoformat())
+                day += timedelta(days=1)
 
     frame = pd.DataFrame(all_rows, columns=COLUMNS)
     if frame.empty:
