@@ -118,7 +118,7 @@ def save_resampled_datasets(frame, root, start_s, end_s, symbol=DEFAULT_SYMBOL):
 
 
 
-def download(start_text, end_text, output_root, symbol=DEFAULT_SYMBOL):
+def download(start_text, end_text, output_root, symbol=DEFAULT_SYMBOL, refresh=False):
     symbol = symbol.upper()
     if not symbol.endswith("USDT") or not symbol[:-4].isalnum():
         raise ValueError(f"Unsupported USD-M symbol format: {symbol}")
@@ -134,8 +134,8 @@ def download(start_text, end_text, output_root, symbol=DEFAULT_SYMBOL):
     root = Path(output_root) / "datasets"
     root.mkdir(parents=True, exist_ok=True)
     source_path = root / f"{symbol}_15m.csv.gz"
-    if source_path.exists():
-        raise FileExistsError(f"Refusing to overwrite existing dataset: {source_path}")
+    if source_path.exists() and not refresh:
+        raise FileExistsError(f"Refusing to overwrite existing dataset without --refresh: {source_path}")
 
     session, all_rows = make_session(), []
     manifest = {"symbol": symbol, "market": "BINANCE_USDM_FUTURES",
@@ -149,20 +149,45 @@ def download(start_text, end_text, output_root, symbol=DEFAULT_SYMBOL):
 
     tasks = list(periods(start_day, end_day))
     completed_archives = 0
+    archive_cache = Path(output_root) / "archive_cache"
+    archive_cache.mkdir(parents=True, exist_ok=True)
+    # Rebuild the manifest from the archives actually read in this attempt.
+    manifest["archive_files"] = []
 
     def ingest_archive(kind, period):
         nonlocal completed_archives
         url = archive_url(kind, period, symbol)
-        response = session.get(url, timeout=90)
-        response.raise_for_status()
-        rows = parse_archive(response.content)
+        cached_archive = archive_cache / f"{kind}_{period}.zip"
+        cache_hit = cached_archive.exists()
+        if cache_hit:
+            payload = cached_archive.read_bytes()
+        else:
+            response = session.get(url, timeout=90)
+            response.raise_for_status()
+            payload = response.content
+        try:
+            rows = parse_archive(payload)
+        except (zipfile.BadZipFile, RuntimeError):
+            if cache_hit:
+                cached_archive.unlink(missing_ok=True)
+                response = session.get(url, timeout=90)
+                response.raise_for_status()
+                payload = response.content
+                rows = parse_archive(payload)
+            else:
+                raise
+        if not cache_hit:
+            temp_archive = cached_archive.with_suffix(".zip.partial")
+            temp_archive.write_bytes(payload)
+            temp_archive.replace(cached_archive)
         if not rows:
             raise RuntimeError(f"No valid rows in {kind} archive {period}")
         in_range = [row for row in rows if start_s <= row[0] < end_s]
         all_rows.extend(in_range)
         manifest["archive_files"].append({"kind": kind, "period": period,
                                           "url": url, "rows": len(rows),
-                                          "rows_in_requested_range": len(in_range)})
+                                          "rows_in_requested_range": len(in_range),
+                                          "cache_hit": cache_hit})
         completed_archives += 1
         manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
         print(f"Downloaded {completed_archives} archives (planned groups: {len(tasks)}): "
@@ -231,11 +256,13 @@ def main():
     parser.add_argument("--end", required=True, help="UTC exclusive end date")
     parser.add_argument("--output-root", required=True)
     parser.add_argument("--symbol", default=DEFAULT_SYMBOL)
+    parser.add_argument("--refresh", action="store_true",
+                        help="Rebuild datasets from cached/downloaded official archives")
     args = parser.parse_args()
     print("Source: Binance USD-M Futures official Vision archives")
     print("Timestamp contract: Unix seconds only")
     print(f"UTC range: {args.start} inclusive to {args.end} exclusive", flush=True)
-    download(args.start, args.end, args.output_root, args.symbol)
+    download(args.start, args.end, args.output_root, args.symbol, args.refresh)
 
 
 if __name__ == "__main__":
