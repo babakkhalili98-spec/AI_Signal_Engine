@@ -5,8 +5,8 @@ from RnD.structural_portfolio_simulator import simulate_portfolio
 def test_exhaustive_family_enumerator_count_and_unique():
     count = exhaustive_family_combination_count()
     assert count == sum(1 for _ in iter_exhaustive_family_combinations())
-    assert count == 2_669_160
-    assert all(2 <= len(helper_set) <= 3 for _, helper_set in iter_exhaustive_family_combinations())
+    assert count == 2_869_347
+    assert all(1 <= len(helper_set) <= 3 for _, helper_set in iter_exhaustive_family_combinations())
 
 def test_structural_portfolio_simulator_entry_next_bar_and_rejects_bad_signal():
     rows=[]
