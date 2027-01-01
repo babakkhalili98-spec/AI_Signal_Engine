@@ -43,7 +43,7 @@ class _Session:
         self.calls.append(url)
         if "/monthly/" in url:
             return _Response(status=404)
-        period = url.rsplit("-", 1)[-1].removesuffix(".zip")
+        period = url.rsplit("/", 1)[-1].split("-15m-", 1)[1].removesuffix(".zip")
         day = date.fromisoformat(period)
         return _Response(_archive_for_day(day))
 
