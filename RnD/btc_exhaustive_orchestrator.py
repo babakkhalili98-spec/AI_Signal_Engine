@@ -23,7 +23,7 @@ def _valid_checkpoint(path):
     try:
         with gzip.open(path, "rt", encoding="utf-8") as stream:
             data = json.load(stream)
-        return data.get("status") == "DONE" and data.get("exit_policy") == "STRUCTURAL_TP_SL_V1"
+        return data.get("status") == "DONE" and data.get("exit_policy") == "STRUCTURAL_TP_SL_VARIANT_V3"
     except (OSError, EOFError, json.JSONDecodeError):
         return False
 
